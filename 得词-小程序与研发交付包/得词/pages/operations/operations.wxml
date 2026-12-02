@@ -1,0 +1,12 @@
+<page-meta page-style="background:{{canvas}};"/>
+<view class="skin skin-{{skinCountry}} {{night?'night':''}}" style="{{palette}}"><view class="wrap">
+<view class="heading">内容运营</view>
+<view wx:if="{{!unlocked}}" class="block"><view class="section">运营凭据</view><view class="small">编辑人员可保存教材草稿，发布人员可发布教材与关卡规则。请输入后端签发的个人运营令牌。</view><input password maxlength="-1" bindinput="credential" placeholder="运营令牌"/><button class="cta" bindtap="connect">进入工作台</button></view>
+<block wx:else><view class="filters"><button class="chip {{tab==='book'?'on':''}}" data-tab="book" bindtap="tab">教材</button><button class="chip {{tab==='rules'?'on':''}}" data-tab="rules" bindtap="tab">主题关卡规则</button><button class="muted-btn" bindtap="disconnect">退出运营</button></view>
+<view wx:if="{{tab==='book'}}" class="block"><view class="strong">教材草稿</view><input value="{{bookId}}" bindinput="field" data-name="bookId" placeholder="教材唯一标识"/><input value="{{revision}}" bindinput="field" type="number" data-name="revision" placeholder="草稿版本"/><view class="small">新教材的草稿版本为 0。已有草稿请填写后端上次保存的版本。</view>
+<picker range="{{stageNames}}" value="{{stageIndex}}" bindchange="stage"><view class="chip">学段 · {{stageNames[stageIndex]}} ▾</view></picker>
+<input value="{{edition}}" bindinput="field" data-name="edition" placeholder="教材版本"/><input value="{{grade}}" bindinput="field" data-name="grade" placeholder="年级"/><input value="{{volume}}" bindinput="field" data-name="volume" placeholder="册次"/>
+<view class="strong">单元词表 JSON</view><view class="small">填写单元数组，每项含 id、name 和 words。每个词条含 en 和 zh。</view><textarea value="{{units}}" bindinput="field" data-name="units" maxlength="-1" placeholder="粘贴教材单元数据"/>
+<button class="soft" bindtap="save">保存草稿</button><button class="cta" bindtap="publish">发布服务端草稿</button></view>
+<view wx:else class="block"><button class="soft" bindtap="refreshRules">重新读取现行规则</button><block wx:if="{{chapters.length}}"><picker range="{{chapters}}" range-key="name" value="{{ruleIndex}}" bindchange="chapter"><view class="chip">{{chapters[ruleIndex].name}} ▾</view></picker><view class="small">当前规则版本 {{rules.version}}。可修改题量、词池和奖励档位。</view><textarea data-name="rule" value="{{rule}}" bindinput="field" maxlength="-1"/><button class="cta" bindtap="publishRule">发布关卡规则</button></block></view>
+<view wx:if="{{notice}}" class="banner">{{notice}}</view></block></view><view class="support">—— 深圳市泽帆宸科技提供技术支持 ——</view></view>

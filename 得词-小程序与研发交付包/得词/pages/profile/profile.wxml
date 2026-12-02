@@ -1,0 +1,25 @@
+<page-meta page-style="background:{{canvas}};"/>
+<view class="skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}}" style="{{palette}}">
+<include src="../../templates/network.wxml"/>
+<view wx:if="{{!loading && !pageError}}" class="wrap journal">
+<view class="journal-head illustrated"><include src="../../templates/skin-scene.wxml"/><view class="journal-title">我的</view><view class="small">{{identity==='待选择'?'尚未选择学生身份':identity}}</view></view>
+  <view class="highlight profile-hero"><view class="highlight-copy"><view class="highlight-label">我的段位 · Lv.{{growth.level}}</view><view class="hero-rank">{{growth.rank}}</view><view class="hero-caption">累计 {{growth.xp}} 经验值</view><view wx:if="{{badge}}" class="hero-caption">已佩戴 · {{badge}}</view></view>
+    <image class="highlight-art bird" src="/assets/brand/kingfisher.png" mode="aspectFit"/>
+    <view class="hero-progress"><view class="hero-track"><view style="width:{{growth.within}}%"/></view><view class="hero-caption">距下一级还需 {{growth.need}} 经验值</view></view>
+    <button class="profile-wallet" bindtap="shop" aria-label="{{coins}} 金币，打开发现小铺"><text><text class="strong">{{coins}}</text> 金币</text><text class="wallet-shop">发现小铺 ›</text></button>
+  </view>
+  <view class="journal-card"><view class="spread"><text class="journal-section">学习足迹</text><button class="text-action" bindtap="library">打开词库 ›</button></view>
+    <view class="metrics"><view><text>{{learned}}</text>学过的词</view><view><text>{{wrong}}</text>待复习词</view><view><text>{{rounds}}</text>计榜场次</view></view></view>
+  <view class="journal-card"><view class="spread"><text class="journal-section">显示模式</text><view class="segmented"><button bindtap="setLight" data-value="day" class="{{!night?'chosen':''}}">☀ 白天</button><button bindtap="setLight" data-value="night" class="{{night?'chosen':''}}">☾ 夜晚</button></view></view>
+    <button class="journal-row setting-row" bindtap="appearance"><text>主题皮肤</text><text class="trailing">{{themeName}} ›</text></button>
+    <button class="journal-row setting-row" bindtap="settings"><text>学习方向与素材</text><text class="trailing">{{bookName}} ›</text></button>
+    <button class="journal-row setting-row" bindtap="operations"><text>内容运营</text><text class="trailing">运营人员入口 ›</text></button>
+    <button class="journal-row setting-row" bindtap="notebook"><text>发现手册</text><text class="trailing">查看发现卡 ›</text></button></view>
+  <view class="journal-card"><view class="spread"><text class="journal-section">冒险会员</text><text class="small">{{member?'体验中':used?'体验已结束':'7 天体验'}}</text></view>
+    <view class="small review-note">{{member?'剩余 '+days+' 天，可查看七日学报并练习薄弱词。':used?'免费体验已结束。':'免费体验薄弱词专练和七日学报。'}}</view>
+    <button wx:if="{{!used}}" class="cta train" bindtap="activate">领取免费体验</button>
+    <block wx:if="{{member}}"><view class="journal-row"><view class="row-main"><view class="row-title">七日学报</view><view class="small">完成 {{recent}} 场 · 首次答对率 {{rate}}</view></view></view>
+    <button wx:if="{{weak}}" class="text-action" bindtap="weak">开始薄弱词专练 ›</button><view wx:else class="small">积累错词后，可在这里集中练习。</view></block></view>
+</view>
+<view class="support tab-support">—— 深圳市泽帆宸科技提供技术支持 ——</view>
+</view>

@@ -1,0 +1,9 @@
+button{padding:0;margin:0;border:0;background:transparent;color:var(--accent);font-size:26rpx;line-height:1.5}button::after{border:0}
+.trigger,.close{padding:12rpx 20rpx;border-radius:16rpx;background:var(--tint);font-weight:650}
+.trigger{display:inline-block;margin:8rpx 0}
+.shade{position:fixed;inset:0;background:rgba(18,15,23,.42);z-index:70}
+.panel{position:fixed;z-index:71;bottom:0;left:0;right:0;border-radius:32rpx 32rpx 0 0;background:var(--paper);color:var(--ink);padding:26rpx 32rpx calc(18rpx + env(safe-area-inset-bottom));box-shadow:0 -8rpx 32rpx rgba(18,15,23,.12)}
+.head,.tools,.row{display:flex;align-items:center;justify-content:space-between;gap:18rpx}
+.name{font-size:36rpx;font-weight:750}.tools{margin:12rpx 0;color:var(--muted);font-size:24rpx}.tools button{padding:12rpx 0}
+.list{height:50vh}.row{padding:14rpx 0;border-top:2rpx solid var(--line)}.term{font-size:32rpx;font-weight:650;overflow-wrap:anywhere}.meaning{font-size:26rpx;color:var(--muted);font-weight:400}.row pronounce{flex-shrink:0}.word-link{font-size:inherit;text-align:left;font-weight:inherit}
+.trigger,.close{border-radius:var(--key-shape,16rpx)}

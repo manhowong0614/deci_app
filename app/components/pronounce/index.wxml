@@ -1,0 +1,1 @@
+<button wx:if="{{src}}" class="sound" catchtap="toggle" aria-label="{{playing?'停止播放':label}} {{term}}"><text aria-hidden="true">{{playing?'■':'▶'}}</text> {{playing?'停止':label}}</button>

@@ -1,0 +1,57 @@
+<page-meta page-style="background:{{canvas}};"/>
+<view class="skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}}" style="{{palette}}">
+  <include src="../../templates/network.wxml"/>
+  <view wx:if="{{!loading && !pageError}}" class="wrap hub">
+    <button class="journey illustrated" bindtap="showRoute" aria-label="查看所选词库的闯关地图">
+      <include src="../../templates/skin-scene.wxml"/>
+      <view class="vista-copy">
+        <view class="destination"><text>{{themeName}}</text><text class="place-name">{{skinPlace}}</text></view>
+        <view class="world-name">闯关地图</view>
+        <view class="chapter-name">{{source?source.title_zh:book?book.edition+' · '+book.volume:'从书包里的词库出发'}}</view>
+        <view class="route-link"><image class="route-mark" src="{{skinIcons}}mark.png" mode="aspectFit" aria-hidden="true"/>查看路线 <text>→</text></view>
+      </view>
+    </button>
+
+    <view wx:if="{{active || hub.active}}" class="resume-list">
+      <button wx:if="{{active}}" class="resume-link" bindtap="resume"><text>继续{{activeName}}</text><text>{{active.done}} / {{active.total}} ›</text></button>
+      <button wx:if="{{hub.active}}" class="resume-link" bindtap="resumeTraining"><text>继续教材挑战</text><text>{{hub.active.resolved}} / {{hub.active.actual_count}} ›</text></button>
+    </view>
+
+    <view class="section-head"><button class="theme-route" bindtap="themeRoute"><text class="section">{{boss?'主题守关':'主题挑战'}}</text><text class="small">{{stops[level].name}} ›</text></button></view>
+    <view class="activity-lane lane-{{lane.id}}" wx:for="{{lanes}}" wx:for-item="lane" wx:key="id">
+      <view class="lane-title">{{lane.name}}</view>
+      <view class="activity-grid">
+        <button wx:for="{{lane.items}}" wx:key="id" data-i="{{item.index}}" bindtap="modeTap" class="activity-key" hover-class="pressed">
+          <image class="activity-icon travel-icon" src="{{skinIcons}}{{item.id}}.png" mode="aspectFit" aria-hidden="true"/><text>{{item.name}}</text>
+        </button>
+      </view>
+    </view>
+
+    <view class="study-card">
+      <view class="card-head"><text class="section">我的书包</text>
+        <button class="text-action" bindtap="settings">{{source||book?'更换':'选择教材或词书'}} ›</button>
+      </view>
+      <block wx:if="{{source}}">
+        <view class="book-name">{{source.title_zh}}</view>
+        <view class="book-actions"><button class="primary-action" disabled="{{source.word_count===0}}" bindtap="sourcePractice">{{source.word_count===0?'暂无词条':'练习词卡'}}</button><button class="secondary-action" bindtap="material">本书词表</button></view>
+      </block>
+      <block wx:elif="{{book}}">
+        <view class="book-name">{{book.edition}} · {{book.grade}} · {{book.volume}}</view>
+        <picker wx:if="{{unit}}" range="{{book.units}}" range-key="name" value="{{unitIndex}}" bindchange="chooseUnit"><view class="unit-choice"><text>{{unit.name}}</text><text>▾</text></view></picker>
+        <view class="book-actions"><button class="primary-action" bindtap="textbook" data-view="unit">单元闯关</button><button wx:if="{{unit}}" class="secondary-action" bindtap="selectedWords">单元词表</button></view>
+        <view wx:if="{{groups.length}}" class="quiz-row"><picker range="{{groups}}" value="{{part}}" bindchange="group"><view class="group-choice">{{groups[part]}} ▾</view></picker><button class="text-action" bindtap="bookPlay">分组词义小测 ›</button></view>
+      </block>
+    </view>
+
+    <view class="study-card tasks">
+      <view class="task-row">
+        <view><view class="task-name">每日打卡</view><view class="small">{{checkIn.state==='claimed'?'已打卡':checkIn.state==='ready'?'今日练习已完成':'完成一局练习，得 '+checkIn.reward+' 经验值'}}</view></view>
+        <button wx:if="{{checkIn.state==='ready'}}" class="claim" bindtap="dailyTap">领取 {{checkIn.reward}} 经验值</button>
+        <text wx:elif="{{checkIn.state==='claimed'}}" class="done">✓</text>
+      </view>
+      <button class="task-row" bindtap="textbook" data-view="reviews"><text class="task-name">今日复测</text><text class="task-count">{{hub.review.available}} 项 ›</text></button>
+      <button wx:if="{{wrong}}" class="task-row" bindtap="review"><text class="task-name">错词回练</text><text class="task-count">{{wrong}} 个 ›</text></button>
+    </view>
+  </view>
+  <view class="support tab-support">—— 深圳市泽帆宸科技提供技术支持 ——</view>
+</view>

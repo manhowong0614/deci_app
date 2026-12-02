@@ -1,0 +1,27 @@
+得词 · 教材挑战 V2 微信小程序
+
+用微信开发者工具导入「得词」目录。本机接口根地址为 http://127.0.0.1:9004/deci/v1。开发者工具允许本地 HTTP 调试。手机使用可访问的服务域名；部署时用 extConfig.apiBase 或 lib/api.js 配置对应的 HTTPS 根地址，并在小程序后台配置合法域名。
+
+正常登录使用 wx.login 和 POST /sessions。小程序 AppID、服务端微信凭据需要匹配；密钥只在服务端配置。开发者工具连接本机后端时，也可以在连接失败页粘贴后端为联调账号签发的学习者令牌。此令牌只在当前进程有效，不会写入工程或本地存储。
+
+首页直接展示当前关卡的挑战玩法。通过「我的书包」选择或更换教材和词书；选定教材后，可从「单元闯关」进入教材挑战。设置可按学习方向选择同步教材或专项词书。同步教材可细选版本、课程、册次和单元；词库词书按年级或课程展示每册的实际词数，支持浏览与词卡自评；已有目录但尚未收词的册次会标明“0 词 · 暂无词条”。正式题库的可用状态由后端发布控制。首页「今日复测」支持跨册复测和按单元复测。词库页可浏览源词书，按英文前缀查词和阅读例句。
+
+从「我的 → 内容运营」进入教材草稿和主题关卡规则管理。使用服务端签发的独立运营令牌，编辑者可保存草稿，发布者可发布教材与规则。
+
+教材挑战接口以「接口/教材挑战V2前端对接.md」和同目录 OpenAPI 为准，产品规则见「得词产品设计文档.docx」。旧版主题关卡、分组词义小测和词库练习可从独立入口进入。
+
+从「我的 → 主题皮肤」可选择英国伦敦、澳大利亚悉尼、美国大峡谷或新加坡滨海湾，每款均支持白天和夜晚。首页、教材地图和答题页根据同一主题加载场景插画、背景图案和卡片样式。九个玩法、地图站点、操作按钮、掌握进度条和四个底部导航入口使用同一目的地的标记系统。图标分别位于得词/assets/skins/gb、au、us、sg 目录，对应伦敦站牌、悉尼舷窗、大峡谷公园徽章和滨海湾兰花。外观沿用现有偏好接口，旧账户保存的绿、蓝、橙、粉四种偏好分别对应上述目的地。
+
+四张插画使用内置 ImageGen 生成，工程文件和提示词如下。
+
+得词/assets/skins/gb.jpg
+Create one elegant edge-to-edge, wide 2.5:1 landscape illustration as a country-themed skin for a vocabulary game for school students. No text, labels, flags, UI, frame or borders. Leftmost third should be simple low-detail scenic atmosphere for a separately overlaid title. Place the main recognizable landmark in the right half, with sufficient breathing room. Accessible at small mobile size. Scene and artistic direction: London, United Kingdom. A London travel journal in ink and muted mint watercolor, broad brush shapes and precise architectural silhouettes. Elizabeth Tower with recognisable clock face and Parliament on the RIGHT, River Thames, a little red London double-decker bus crossing Westminster Bridge, pale blue sky. Paper grain, green riverbanks and sage urban canopy.
+
+得词/assets/skins/au.jpg
+Create one elegant edge-to-edge, wide 2.5:1 landscape illustration as a country-themed skin for a vocabulary game for school students. No text, labels, flags, UI, frame or borders. Leftmost third should be simple low-detail scenic atmosphere for a separately overlaid title. Place the main recognizable landmark in the right half, with sufficient breathing room. Accessible at small mobile size. Scene and artistic direction: Sydney Harbour, Australia. Crisp flat nautical screenprint in deep ultramarine, teal blue, warm shell and terracotta. Recognisable white Sydney Opera House sails on Bennelong Point on the RIGHT, water with white wave lines, a green and cream harbour ferry, Harbour Bridge as smaller distant arc. Clean beautifully composed travel poster.
+
+得词/assets/skins/us.jpg
+Create one elegant edge-to-edge, wide 2.5:1 landscape illustration as a country-themed skin for a vocabulary game for school students. No text, labels, flags, UI, frame or borders. Leftmost third should be simple low-detail scenic atmosphere for a separately overlaid title. Place the main recognizable landmark in the right half, with sufficient breathing room. Accessible at small mobile size. Scene and artistic direction: Grand Canyon, United States. Vintage national-park WPA style woodcut poster. Confident big angular layered sandstone buttes in burnt sienna, amber, coral, warm ochre and dusky violet, winding blue Colorado River far below, warm evening light on the rim to the RIGHT, graphic shadows and sparsely textured open desert sky.
+
+得词/assets/skins/sg.jpg
+Create one elegant edge-to-edge, wide 2.5:1 landscape illustration as a country-themed skin for a vocabulary game for school students. No text, labels, flags, UI, frame or borders. Leftmost third should be simple low-detail scenic atmosphere for a separately overlaid title. Place the main recognizable landmark in the right half, with sufficient breathing room. Accessible at small mobile size. Scene and artistic direction: Marina Bay, Singapore. Contemporary ornamental botanical paper-cut illustration, blush lilac sky with orchids and richly layered tropical leaves, distinctive Supertree Grove canopies on the RIGHT, distant silhouette of Marina Bay Sands behind the water. Soft raspberry, jade green, pale pink and plum. Distinct Southeast Asian equatorial garden, no cherry blossoms.

@@ -1,0 +1,3 @@
+@import "../../templates/material-volumes.wxss";
+/* pages/dictionary/dictionary.wxss */
+.word-link{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.entry-audio{flex-shrink:0}

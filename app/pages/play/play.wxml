@@ -1,0 +1,40 @@
+<page-meta page-style="background:{{canvas}};"/>
+<view class="skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}}" style="{{palette}}">
+<include src="../../templates/network.wxml"/>
+<view wx:if="{{!loading && !pageError && round}}" class="wrap arena">
+  <view class="arena-head illustrated"><include src="../../templates/skin-scene.wxml"/><view class="spread"><view class="arena-title"><image class="arena-icon travel-icon" src="{{skinIcons}}{{modeIcon}}.png" mode="aspectFit" aria-hidden="true"/><text>{{title}}</text></view><word-preview words="{{previewWords}}" title="本局词汇" label="预览词表" bind:open="stopAudio"/></view>
+  <view class="round-count">已完成 {{round.done}} / {{round.total}}<text wx:if="{{round.module_id}}"> · {{round.module_title}}</text><text wx:elif="{{round.dictionary_slug}}"> · 全册 {{round.pool_completed_before + round.done}} / {{round.pool_word_count}} 词</text></view>
+  <view class="bar"><view style="width:{{round.done/round.total*100}}%"/></view></view>
+  <block wx:if="{{round.status==='active' || round.status==='ready'}}">
+    <include src="../../templates/mode-guide.wxml"/>
+    <view wx:if="{{round.hypotheses && !round.prediction_closed}}" class="block"><view class="strong">{{round.mystery_prompt}}</view><view class="small">选一个猜想，也可以直接答题。</view>
+      <button wx:for="{{round.hypotheses}}" wx:key="id" class="chip {{round.forecast===item.id?'on':''}}" data-id="{{item.id}}" bindtap="prediction">{{item.label}}</button></view>
+    <view wx:if="{{feedback && round.mode!=='clear'}}" class="banner note"><view class="strong">{{correct?'答对了':'学习反馈'}}</view>{{feedback}}
+      <pronounce wx:if="{{lastWord.audio_url}}" src="{{lastWord.audio_url}}" term="{{lastWord.en}}"/><button wx:if="{{lastWord}}" class="muted-btn" bindtap="bookmark">收藏此词</button></view>
+    <button wx:if="{{round.status==='ready'}}" class="cta" bindtap="settle">查看结算</button>
+    <button wx:elif="{{awaitNext}}" class="cta" bindtap="next">下一词</button>
+    <view wx:elif="{{readArticle}}" class="block question question-article"><view class="section">读短文</view><view class="passage"><text wx:for="{{articleParts}}" wx:key="i" class="{{item.word?'linked':''}}" bindtap="inspect" data-i="{{index}}">{{item.text}}</text></view><view wx:if="{{articleWord}}" class="banner">{{articleWord.en}} · {{articleWord.zh}}<button class="muted-btn" bindtap="bookmark" data-id="{{articleWord.sense_id}}">收藏此词</button></view>
+      <button class="cta" bindtap="readDone">进入词义挑战</button></view>
+    <block wx:elif="{{round.board}}">
+      <view wx:if="{{round.mode==='pair'}}" class="pair-board"><view wx:for="{{[left,right]}}" wx:key="index" class="pair-column"><button wx:for="{{item}}" wx:for-item="card" wx:key="id" bindtap="pick" data-id="{{card.id}}" disabled="{{card.matched}}" class="tile face-{{card.side}} {{first.id===card.id?'selected':''}} {{(hinted[0]===card.id||hinted[1]===card.id)?'hinted':''}}">{{card.matched?'已配对':card.label}}</button></view></view>
+      <view wx:else class="tiles"><button wx:for="{{board}}" wx:key="id" bindtap="pick" data-id="{{item.id}}" aria-hidden="{{item.matched}}" disabled="{{item.matched}}" class="tile {{item.matched?'cleared':''}} face-{{item.side}} {{first.id===item.id?'selected':''}} {{(matchIds[0]===item.id||matchIds[1]===item.id)?matchEffect:''}}">
+        {{item.label}}<text wx:if="{{matchEffect && (matchIds[0]===item.id||matchIds[1]===item.id)}}" class="match-mark">{{matchEffect==='match-win'?'✦':'×'}}</text></button></view>
+      <button wx:if="{{round.mode==='pair' && round.hint_left}}" bindtap="hint" class="soft">词卡提示 · 剩余 {{round.hint_left}} 次</button>
+    </block>
+    <view wx:else class="block question question-{{kind}}">
+      <view class="{{kind==='context'||kind==='order'?'sentence':'prompt'}}">{{current.prompt}}</view><view wx:if="{{current.gloss && kind!=='spell'}}" class="sub">{{current.gloss}}</view>
+      <block wx:if="{{kind==='spell'}}"><view class="word">{{current.mask}}</view><input class="input" value="{{input}}" bindinput="type" bindconfirm="spell" placeholder="输入缺少的字母或完整单词"/><button class="cta" bindtap="spell">核对答案</button></block>
+      <block wx:elif="{{kind==='order'}}"><view class="assembled"><text wx:for="{{order}}" wx:key="id">{{item.label}} </text></view><view class="chunks"><button class="chip" wx:for="{{remaining}}" wx:key="id" bindtap="piece" data-id="{{item.id}}">{{item.label}}</button></view><button class="soft" bindtap="undo">撤回上一块</button><button class="cta" disabled="{{remaining.length>0}}" bindtap="checkOrder">核对句序</button></block>
+      <block wx:elif="{{kind==='flash'}}"><pronounce wx:if="{{flashAudio}}" src="{{flashAudio}}" term="{{current.prompt}}"/><button wx:if="{{!flipped}}" class="soft" bindtap="flip">翻看释义</button><block wx:else><view class="meaning">{{current.flipped_gloss}}</view><view class="recall-actions"><button class="soft" data-known="no" bindtap="selfRate">还不熟</button><button class="cta" data-known="yes" bindtap="selfRate">记住了</button></view></block></block>
+      <block wx:else><button wx:if="{{kind==='listen'}}" class="sound-key" bindtap="listen">▶　播放发音</button><view class="choices"><button class="option" wx:for="{{current.choices}}" wx:key="id" data-id="{{item.id}}" bindtap="choose">{{item.label}}</button></view></block>
+    </view>
+    <button class="muted-btn" bindtap="abandon">结束本局</button>
+  </block>
+  <view wx:elif="{{receipt}}" class="block"><view class="heading">挑战完成</view><view class="section">独立答对 {{receipt.independent}} / {{receipt.total}}</view><view>{{receipt.stars}} 星 · +{{receipt.gain_xp}} 经验值 · +{{receipt.coin_delta}} 金币</view><view class="sub">{{receipt.growth.rank_name}} · Lv.{{receipt.growth.level}} · 余额 {{receipt.balance_after}} 金币</view>
+    <button wx:if="{{receipt.next_chapter}}" class="cta" bindtap="nextChapter">前往下一关</button>
+    <view class="entry" wx:for="{{history}}" wx:key="sense_id"><view>{{item.en}} · {{item.zh}}</view><pronounce wx:if="{{item.audio_url}}" src="{{item.audio_url}}" term="{{item.en}}"/><button class="muted-btn" bindtap="bookmark" data-id="{{item.sense_id}}">收藏</button></view></view>
+  <view wx:else class="empty">本局已结束，可以返回主页继续挑战。</view>
+  <view wx:if="{{round.clues.length}}" class="block"><view class="section">发现线索</view><view wx:for="{{round.clues}}" wx:key="id" class="entry">{{item.text}}</view></view>
+  <view wx:if="{{receipt && round.hypotheses}}" class="block"><view class="section">记录你的发现</view><view>{{round.mystery_prompt}}</view><button wx:for="{{round.hypotheses}}" wx:key="id" class="chip {{conclusion===item.id?'on':''}}" bindtap="conclusion" data-id="{{item.id}}">{{item.label}}</button><view class="small">选择支持结论的线索</view><checkbox-group bindchange="evidence"><label class="entry" wx:for="{{round.clues}}" wx:key="id"><checkbox value="{{item.id}}"/>{{item.text}}</label></checkbox-group><button wx:if="{{!noteSaved}}" class="cta" disabled="{{!conclusion}}" bindtap="discover">核对结论</button><view>{{discoveryFeedback}}</view></view>
+  <button class="soft" bindtap="home">返回主页</button>
+</view><view class="support">—— 深圳市泽帆宸科技提供技术支持 ——</view></view>

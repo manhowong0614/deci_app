@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "词典",
+  "usingComponents": {
+    "pronounce": "/components/pronounce/index"
+  }
+}

@@ -1,0 +1,62 @@
+<page-meta page-style="background:{{canvas}};"/>
+<view class="skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}}" style="{{palette}}">
+  <include src="../../templates/network.wxml"/>
+  <view wx:if="{{!loading && !pageError}}" class="wrap">
+    <block wx:if="{{materialView}}">
+      <view class="spread"><view class="map-heading"><image src="/assets/brand/kingfisher.png" mode="aspectFit"/><view class="heading">闯关地图</view></view><button wx:if="{{bookId}}" class="muted-btn" bindtap="ruleHelp">玩法说明</button></view>
+      <view class="map-postcard"><image class="postcard-art" src="{{skinScene}}" mode="aspectFill" aria-hidden="true"/><view class="material-summary">
+        <view class="spread"><text class="material-name">{{title||'尚未选择词库'}}</text><button class="map-change" bindtap="settings">{{title?'换词库':'选词库'}} ›</button></view>
+        <block wx:if="{{bookId}}"><view class="bar"><view style="width:{{percent}}%"/></view><view class="spread small"><text>已掌握 {{mastered}} / {{total}} 词</text><text>{{percent}}%</text></view></block>
+      </view></view>
+      <view wx:if="{{hasGroups}}" class="small">未标注教材章节的词条，按词库顺序每 24 词分为一个练习组。</view>
+      <view wx:if="{{bookId && !nodes.length}}" class="empty">本册暂无可练词条。</view>
+      <view class="trail">
+        <view class="station {{selected===index?'expanded':''}}" wx:for="{{nodes}}" wx:key="id">
+          <view class="pin {{item.unlocked?'accessible':''}}">{{index+1}}</view>
+          <view class="stop-card">
+            <button class="stop-summary" bindtap="selectModule" data-i="{{index}}">
+              <view class="summary-copy"><view class="stop-title"><image class="station-mark" src="{{skinIcons}}mark.png" mode="aspectFit" aria-hidden="true"/>{{item.title}}</view><text class="small">掌握 {{item.mastered}} / {{item.total}} 词</text></view>
+              <text class="node-status {{item.unlocked?'open':''}}">{{kind==='textbook'&&!item.published?'查看词表':!item.unlocked?'待解锁':item.mastered===item.total?'复习 ›':item.mastered?'继续 ›':'挑战 ›'}}</text>
+            </button>
+            <view wx:if="{{kind==='dictionary' && selected===index}}" class="module-modes">
+              <button wx:for="{{moduleModes}}" wx:for-item="mode" wx:key="id" data-mode="{{mode.id}}" bindtap="modulePlay"><image class="mode-symbol travel-icon" src="{{skinIcons}}{{mode.id}}.png" mode="aspectFit" aria-hidden="true"/>{{mode.name}}</button>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+    <block wx:else>
+    <view class="route-hero">
+      <image class="scene" src="{{world.image}}" mode="aspectFill"/>
+      <view class="scene-shade"/>
+      <view class="scene-title"><text class="overline">WORLD 0{{stage+1}}</text><view class="world-title">{{world.name}}</view><text>已通关 {{passedCount}} / {{stops.length}} 关　·　★ {{totalStars}} / {{maxStars}}</text></view>
+    </view>
+    <view class="trail">
+      <view wx:for="{{stops}}" wx:key="key" id="chapter-{{index}}" class="station {{selected===index?'expanded':''}}">
+        <view class="pin {{item.locked?'':'accessible'}}">{{item.n}}</view>
+        <view class="stop-card">
+          <button class="stop-summary" bindtap="toggle" data-i="{{index}}" aria-label="{{item.name}}，{{item.status}}，{{selected===index?'收起':'展开'}}关卡详情">
+            <view class="summary-copy"><view class="stop-title"><image class="station-mark" src="{{skinIcons}}mark.png" mode="aspectFit" aria-hidden="true"/>{{item.name}}</view><text class="small">{{item.boss?'守关挑战':'主题挑战'}} · 每局 {{item.count}} 题</text></view>
+            <view class="summary-status"><text>{{item.status}}</text><text class="chevron">{{selected===index?'⌃':'⌄'}}</text></view>
+          </button>
+          <view wx:if="{{selected===index && detail}}" class="chapter-detail">
+            <view class="detail-label">本关探究</view><view>{{item.question}}</view><view class="detail-label">本关词汇</view><view>{{detail.examples}}</view>
+            <word-preview words="{{detail.words}}" title="{{item.name}}" label="完整词表"/>
+            <view class="detail-label">挑战方式</view><view>{{detail.modes}}</view>
+            <view class="detail-label">解锁与通关</view><view>{{detail.unlock}}完成全部 {{item.count}} 题，首次答对至少 {{detail.passCount}} 题即可达到 {{item.passStars}} 星，完成本关。</view>
+            <view wx:if="{{!detail.boss}}" class="small">背单词用于自评记忆。想赢得星星，请选择答题玩法。</view>
+            <button class="reward-toggle" bindtap="toggleRewards">{{rewardsOpen?'收起奖励档位':'查看奖励档位'}} {{rewardsOpen?'⌃':'⌄'}}</button>
+            <block wx:if="{{rewardsOpen}}">
+              <view class="tier tier-head"><text>至少答对</text><text>星数</text><text>经验值</text><text>金币</text></view>
+              <view class="tier" wx:for="{{detail.rule.tiers}}" wx:for-item="tier" wx:key="min"><text>{{tier.min}} 题</text><text>{{tier.stars}}</text><text>{{tier.xp}}</text><text>{{tier.coins}}</text></view>
+              <view class="small reward-note">按达到的最高档结算。重玩同一关的同一玩法，只补发超过历史最高奖励的差额。结算时可查看本局实际获得的经验值和金币。</view>
+            </block>
+            <button wx:if="{{!item.locked}}" class="cta" bindtap="choose">去选本关玩法</button>
+          </view>
+        </view>
+      </view>
+    </view>
+    </block>
+  </view>
+  <view class="support">—— 深圳市泽帆宸科技提供技术支持 ——</view>
+</view>

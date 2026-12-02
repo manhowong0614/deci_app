@@ -1,0 +1,22 @@
+<page-meta page-style="background:{{canvas}};"/>
+<view class="skin skin-{{skinCountry}} {{night?'night':''}}" style="{{palette}}"><include src="../../templates/network.wxml"/>
+<view wx:if="{{!loading && !pageError}}" class="wrap">
+<block wx:if="{{view==='detail'}}"><view class="spread"><view class="heading">{{detail.headword}}</view><pronounce class="entry-audio" wx:if="{{detail.audio_url}}" src="{{detail.audio_url}}" term="{{detail.headword}}"/></view><view wx:if="{{detail.phonetic_uk}}" class="small">英 /{{detail.phonetic_uk}}/</view><view wx:if="{{detail.phonetic_us}}" class="small">美 /{{detail.phonetic_us}}/</view>
+<view wx:if="{{detail.memory_hint}}" class="banner">{{detail.memory_hint}}</view>
+<view wx:for="{{sections}}" wx:key="key" class="block"><view class="section">{{item.title}}</view><view wx:for="{{item.rows}}" wx:for-item="line" wx:key="index" class="entry"><view class="spread"><text>{{line.pos}} {{line.en}}</text><pronounce class="entry-audio" wx:if="{{line.audio_url}}" src="{{line.audio_url}}" term="{{line.en}}" label="听例句"/></view><view>{{line.zh}}</view></view></view></block>
+<block wx:else><view class="heading">{{view==='books'?'词书目录':view==='textbook'?'教材词表':'查词'}}</view>
+<button wx:if="{{view==='books'}}" class="cta" bindtap="words">在全部词书中查词</button>
+<view wx:else class="block"><input value="{{draft}}" bindinput="type" bindconfirm="search" confirm-type="search" placeholder="{{view==='words'?'输入英文前缀':'搜索教材词条'}}"/><button class="soft" bindtap="search">搜索</button></view>
+<block wx:if="{{view==='books'}}">
+  <view wx:if="{{goals.length}}" class="block">
+    <view class="section">学习方向</view>
+    <view class="filters"><button wx:for="{{goals}}" wx:key="id" data-id="{{item.id}}" bindtap="choose" class="chip {{goal===item.id?'on':''}}">{{item.name}}</button></view>
+    <block wx:if="{{goal}}"><view class="strong">版本与系列</view><include src="../../templates/material-volumes.wxml"/></block>
+  </view>
+  <view wx:else class="empty">当前还没有收录词书。</view>
+</block>
+<block wx:elif="{{view==='words'}}"><button wx:if="{{bookSlug}}" class="cta" bindtap="selectBook">选择整本词书训练</button><view wx:for="{{rows}}" wx:key="word_id" class="entry spread"><button class="btn-link word-link" data-id="{{item.word_id}}" bindtap="detail">{{item.headword}} ›</button><pronounce class="entry-audio" wx:if="{{item.audio_url}}" src="{{item.audio_url}}" term="{{item.headword}}"/></view></block>
+<block wx:else><view wx:for="{{rows}}" wx:key="entry_id" class="entry">{{item.en}} · {{item.zh}}<button wx:if="{{item.source_word_id}}" class="muted-btn" data-id="{{item.source_word_id}}" bindtap="detail">查词</button></view></block>
+<view wx:if="{{view!=='books' && !rows.length}}" class="empty">当前范围没有匹配的记录。</view>
+<button wx:if="{{cursor}}" class="soft" bindtap="more">加载更多</button></block>
+</view><view class="support">—— 深圳市泽帆宸科技提供技术支持 ——</view></view>

@@ -1,0 +1,8 @@
+.profile-hero{flex-wrap:wrap}
+.hero-rank{font-size:44rpx;font-weight:800;line-height:1.35}
+.hero-progress{width:100%}.hero-track{height:10rpx;background:rgba(255,255,255,.25);border-radius:10rpx;overflow:hidden;margin-bottom:10rpx}.hero-track view{height:100%;background:#ffe4a2}
+.metrics{display:flex;margin-top:26rpx}.metrics>view{flex:1;display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:23rpx;border-left:2rpx solid var(--line)}.metrics>view:first-child{border:0}.metrics text{font-size:43rpx;font-weight:750;color:var(--ink);margin-bottom:3rpx}
+.setting-row{width:100%;text-align:left;justify-content:space-between}.trailing{color:var(--accent);font-size:25rpx}
+.profile-wallet{display:flex;align-items:center;justify-content:space-between;width:100%;padding:18rpx 0 0;border-top:2rpx solid rgba(255,255,255,.28);font-size:30rpx;color:white}.wallet-shop{font-size:25rpx}
+.profile-wallet{color:var(--ink);border-top-color:var(--line)}
+.hero-track{background:var(--paper)}.hero-track view{background:var(--accent)}

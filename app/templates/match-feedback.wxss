@@ -1,0 +1,10 @@
+.skin .arena .match-win,.skin .arena .match-miss{position:relative;isolation:isolate}
+.skin .arena .match-win{background:var(--tint);color:var(--accent);border:3rpx solid var(--accent)}
+.skin .arena .match-miss{background:var(--paper);color:var(--ink);border:3rpx dashed var(--accent)}
+.match-mark{position:absolute;top:2rpx;right:5rpx;font-size:24rpx;font-weight:800;line-height:1;color:var(--accent);pointer-events:none}
+.lively .match-win{animation:card-pop .34s ease-out both}
+.lively .match-win .match-mark{animation:card-spark .34s ease-out both}
+.lively .match-miss{animation:card-shake .30s ease-in-out}
+@keyframes card-pop{0%{transform:scale(1)}35%{transform:scale(1.045)}75%{opacity:1}100%{transform:scale(.91);opacity:.38}}
+@keyframes card-spark{0%{transform:translate(-5rpx,5rpx) scale(.5)}65%{transform:translate(0,0) scale(1.25)}100%{transform:scale(1)}}
+@keyframes card-shake{0%,100%{transform:translateX(0)}22%,68%{transform:translateX(-5rpx)}45%,84%{transform:translateX(5rpx)}}

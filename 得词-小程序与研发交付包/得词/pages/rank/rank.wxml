@@ -1,0 +1,20 @@
+<page-meta page-style="background:{{canvas}};"/>
+<view class="skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}}" style="{{palette}}">
+<include src="../../templates/network.wxml"/>
+<view wx:if="{{!loading && !pageError}}" class="wrap journal">
+<view class="journal-head illustrated"><include src="../../templates/skin-scene.wxml"/><view class="journal-title">挑战排行榜</view><view class="small">按首次答对率排序</view></view>
+  <view class="board-tools"><view class="segmented"><button wx:for="{{periods}}" wx:key="*this" data-i="{{index}}" bindtap="periodTap" class="{{period===index?'chosen':''}}">{{item}}</button></view>
+    <picker range="{{filters}}" value="{{filter}}" bindchange="filter"><view class="outline-pick">{{filters[filter]}} ▾</view></picker></view>
+  <view class="highlight"><view class="highlight-copy"><view class="highlight-label">最佳首次答对率</view>
+    <view class="hero-number">{{rows.length ? rows[0].rate+'%' : '—'}}</view>
+    <view class="hero-caption">{{rows.length ? rows[0].name : '完成一次挑战，记录你的起点。'}}</view></view>
+    <image class="highlight-art trophy" src="{{skinIcons}}rank.png" mode="aspectFit"/></view>
+  <view class="journal-card"><view class="spread"><text class="journal-section">个人战绩</text><text class="small">{{rows.length}} 场</text></view>
+    <view wx:for="{{rows}}" wx:key="id" class="journal-row" bindtap="receipt" data-id="{{item.id}}"><text class="rank-position {{index===0?'first':''}}">{{index+1}}</text>
+      <view class="row-main"><view class="row-title">{{item.name}}</view><view class="small">{{item.date}}</view></view>
+      <view class="row-end"><view class="row-title">{{item.rate}}%</view><view class="small">{{item.correct}} / {{item.total}} 词</view></view></view>
+    <view class="journal-empty" wx:if="{{!rows.length}}"><view>当前范围还没有成绩</view><text class="small">可以切换时间或玩法，背单词自评单独记录。</text></view>
+  </view><button class="cta wide-action" bindtap="home">去挑战</button>
+</view>
+<view class="support tab-support">—— 深圳市泽帆宸科技提供技术支持 ——</view>
+</view>

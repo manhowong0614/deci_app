@@ -1,0 +1,7 @@
+.volume-section{margin:24rpx 0}
+.volume-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12rpx;margin-top:12rpx}
+.volume{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5rpx;width:100%;min-height:100rpx;padding:14rpx 18rpx;text-align:left;border:2rpx solid var(--line);border-radius:16rpx;background:var(--paper);color:var(--ink)}
+.volume.picked{background:var(--tint);border-color:var(--accent)}
+.volume-name{font-size:27rpx;font-weight:650}
+.volume-count{font-size:23rpx;color:var(--muted)}
+.volume[disabled]{color:var(--muted);background:var(--paper);border-style:dashed}
