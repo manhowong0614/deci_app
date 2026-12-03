@@ -13,7 +13,7 @@ from sqlalchemy import text
 from app import create_app
 from deci import store
 from deci.api import signer
-from deyan.models import Learner, Operator
+from deci.identity import Learner, Operator
 from ext import db
 
 

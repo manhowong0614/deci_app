@@ -1,0 +1,32 @@
+<view class="result-backdrop"><view class="result-panel {{receipt.newly_unlocked?'unlock-panel':''}}" role="dialog" aria-label="本局练习结果">
+  <view wx:if="{{receipt.newly_unlocked}}" class="unlock-hero"><image src="{{skinScene}}" mode="aspectFill" aria-hidden="true"/><view class="unlock-copy"><text>新单元已解锁</text><view>下一站，出发！</view><text>新的动物伙伴，正在等你</text></view></view>
+  <view wx:if="{{round.state==='pending'}}"><view class="result-title">本局完成</view><view class="result-subtitle">{{settleError||'正在保存这次进步'}}</view><button class="scene-primary" bindtap="finish">重试保存结果</button></view>
+  <block wx:elif="{{round.state==='settled'}}">
+    <image class="result-mark" src="{{uiIcons}}{{receipt.game_completed?'trophy':'check'}}{{night?'-night':''}}.svg" mode="aspectFit"/>
+    <view class="result-title">{{experience.resultTitle}}</view>
+    <view class="result-subtitle">{{experience.corrected?'刚才卡住的地方，你已经再尝试完成。':speech?'开口练习的每一步，都值得肯定。':receipt.passed===null?'已记录作答，部分题目仍待确认。':receipt.passed?'今天，又多了一点熟悉。':'看看待巩固的词，下次会更熟练。'}}</view>
+    <view class="journey-summary"><view class="journey-summary-head"><text>本局学习足迹</text><text>{{experience.done}} / {{experience.total}}</text></view><view class="journey-trail"><view wx:for="{{experience.trail}}" wx:key="id" class="{{item.done?'trail-done':''}}"><text>{{item.done?'✓':'·'}}</text></view></view><view class="journey-reflection">{{experience.reflection}}</view></view>
+    <view class="result-metrics"><view><text>{{round.actual_count}}</text><text>本局题数</text></view><view><text>{{experience.done}}</text><text>完成题数</text></view><view wx:if="{{experience.corrected}}"><text>{{experience.corrected}}</text><text>再试完成</text></view><view wx:elif="{{!speech}}"><text>{{receipt.correct}}</text><text>首答答对</text></view></view>
+    <view wx:if="{{receipt.coins+receipt.first_coins || receipt.xp+receipt.first_xp}}" class="result-reward">金币 +{{receipt.coins+receipt.first_coins}} · 经验 +{{receipt.xp+receipt.first_xp}}</view>
+    <view wx:if="{{receipt.check_in.new}}" class="result-note">今日已自动打卡 · +{{receipt.check_in.xp_awarded}} 经验</view>
+    <button wx:if="{{receipt.next_unit}}" class="scene-primary" bindtap="nextUnit">出发，去下一单元</button>
+    <button wx:elif="{{round.source!=='mastery' && receipt.incorrect}}" class="scene-primary" data-action="mistakes" bindtap="next">把待巩固的词再练一遍</button>
+    <button wx:elif="{{round.source!=='mastery'}}" class="scene-primary" data-action="continue" bindtap="next">继续下一场冒险</button>
+    <button wx:else class="scene-primary" bindtap="map">看看我的闯关地图</button>
+    <view class="result-actions"><button wx:if="{{round.source!=='mastery'}}" data-action="repeat" bindtap="next">再练这组</button><button bindtap="unit">换个玩法</button><button bindtap="station">去看栗栗</button></view>
+    <button class="scene-small" bindtap="home">今天先到这，回首页</button>
+    <view wx:if="{{receipt.wallet}}" class="learning-reward">
+      <view>本局金币 +{{receipt.wallet.earned}} · 余额 {{receipt.wallet.balance}}</view>
+      <button wx:if="{{receipt.wallet.next}}" class="learning-reward-btn" data-id="{{receipt.wallet.next.id}}" bindtap="rewardShop">{{receipt.wallet.next.affordable?'可兑换':'再赚 '+receipt.wallet.next.missing+' 金币可兑换'}} · {{receipt.wallet.next.title}} ›</button>
+      <button wx:else class="learning-reward-btn" bindtap="rewardShop">打开金币小铺 ›</button>
+    </view>
+    <view wx:if="{{receipt.support_words.length}}" class="result-note">本局辅助词 · 不计入教材掌握</view>
+    <view wx:for="{{receipt.support_words}}" wx:key="id" class="result-note">{{item.headword}} · {{item.gloss_zh}}（{{item.role==='pair'?'配对':item.role==='contrast'?'对比':'语境'}}辅助）<view>来源：{{item.source}}</view></view>
+    <view wx:if="{{receipt.stars}}" class="result-note">地图已获 {{receipt.stars.stars}} / 3 星</view>
+    <view wx:if="{{receipt.pending_review}}" class="result-note">还有 {{receipt.pending_review}} 题等待复核</view>
+    <button class="result-disclosure" bindtap="toggleResultDetails" aria-expanded="{{resultDetailsOpen}}">{{resultDetailsOpen?'收起本局明细':'查看本局明细'}} <text>{{resultDetailsOpen?'−':'+'}}</text></button>
+    <view wx:if="{{resultDetailsOpen}}" class="result-detail-sheet"><view>首答答对 {{receipt.correct}} · 首答错误 {{receipt.incorrect}}</view><view wx:if="{{receipt.accuracy!==null && receipt.accuracy!==undefined}}">首答准确率 {{receipt.accuracy}}% · 再试完成不回改首答成绩</view><view>待复核 {{receipt.pending_review}} · 未判定 {{receipt.unjudged}} · 辅助 {{receipt.assisted}}</view><view wx:if="{{speech}}">语音练习记录完成情况，不提供发音准确分。</view><view wx:if="{{receipt.first_pass==='pending'}}">首通奖励待有效局结算</view><view wx:elif="{{receipt.first_coins}}">含首通奖励 {{receipt.first_coins}} 金币、{{receipt.first_xp}} 经验</view><view wx:if="{{!receipt.coins && !receipt.first_coins && !receipt.xp && !receipt.first_xp}}">本局玩法金币与经验奖励为 0，打卡经验单独记录。</view></view>
+  </block>
+  <block wx:else><view class="result-title">这一站，暂时告一段落</view><view class="result-subtitle">本局已过期或放弃，可以重新开始。</view><button class="scene-primary" bindtap="unit">重新选择玩法</button></block>
+  <button wx:if="{{round.state!=='settled'}}" class="scene-small" bindtap="home">回首页，稍后再继续</button>
+</view></view>

@@ -1,0 +1,31 @@
+const assert=require('node:assert/strict')
+const {api,open,navigate,tap,dialogs}=require('./mini-pages.cjs')
+async function main(){
+  await api.useDevelopmentToken(process.env.DECI_TEST_TOKEN)
+  const page=await open('/pages/training/training?book='+process.env.DECI_TEST_BOOK+'&unit='+process.env.DECI_TEST_UNIT+'&game=R01')
+  assert.equal(page.data.view,'unit')
+  assert.equal(page.data.difficulty,'easy')
+  assert.equal(page.data.levelOptions.find(d=>d.id==='medium').count,0)
+  assert.equal(page.data.level,'low')
+  assert(page.data.available>0)
+  await page.launch(tap({}))
+  const warmed=[]
+  wx.getImageInfo=options=>{warmed.push(options.src);options.success({width:750,height:1332})}
+  const game=await open(navigate())
+  assert.equal(game.data.round.game,'R01')
+  assert.equal(game.data.round.difficulty,'easy')
+  assert.equal(game.data.guideOpen,true)
+  assert(warmed.includes('/gameplay/assets/R01.jpg'))
+  assert(warmed.includes('/gameplay/assets/hamster.png'))
+  game.beginGame()
+  if(process.env.DECI_SCENE_STATES)require('node:fs').writeFileSync(process.env.DECI_SCENE_STATES,JSON.stringify({training:page.data,scene:game.data}))
+  const cards=game.data.cards
+  const english=cards.find(card=>card.label==='book'),meaning=cards.find(card=>card.label==='书')
+  await game.card(tap({id:english.id}));await game.card(tap({id:meaning.id}))
+  assert(game.data.round.board.path_progress>=1)
+  assert.equal(game.data.loading,false)
+  assert.deepEqual(dialogs,[])
+  game.onUnload()
+  console.log('PASS easy-only published unit -> available difficulty -> actual scene -> warmed artwork -> first answer')
+}
+main().catch(error=>{console.error(error);process.exitCode=1})

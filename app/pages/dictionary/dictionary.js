@@ -17,7 +17,7 @@ register({
       return {view,goals,...selection(this.catalog,goal,{group:this.data.group})}
     }
     const result=await this.page(view)
-    return {view,rows:result.items,cursor:result.next_cursor,bookSlug:this.query.slug||null}
+    return {view,rows:result.items,cursor:result.next_cursor,bookSlug:this.query.slug||null,hasUnit:view==='textbook'&&!!this.query.unit}
   },
   page(view,cursor){
     if(view==='textbook')return api.get('/words',{book_id:this.query.book,unit_id:this.query.unit,q:this.data.term,cursor})
@@ -41,6 +41,19 @@ register({
     wx.switchTab({url:'/pages/home/home'})
   },
   detail(e){wx.navigateTo({url:url('dictionary',{id:e.currentTarget.dataset.id})})},
+  async quizOptions(){
+    if(this.data.quizGroups?.length){this.setData({quizOpen:!this.data.quizOpen});return}
+    const result=await api.get('/books')
+    if(this.disposed)return
+    const unit=result.items.find(book=>book.id===this.query.book)?.units.find(unit=>unit.id===this.query.unit)
+    if(!unit?.groups)throw new Error('本单元暂无可做词义小测的词条')
+    this.setData({quizOpen:true,quizIndex:0,quizGroups:Array.from({length:unit.groups},(_,i)=>'第 '+(i+1)+' 组')})
+  },
+  quizGroup(e){const i=Number(e.detail.value);if(this.data.quizGroups?.[i])this.setData({quizIndex:i})},
+  startQuiz(){
+    const {book,unit}=this.query
+    if(this.data.quizGroups?.[this.data.quizIndex])wx.navigateTo({url:api.roundUrl({source:'book',mode:'book',book_id:book,unit_id:unit,group:this.data.quizIndex})})
+  },
   type(e){this.setData({draft:e.detail.value})},
   search(){this.setData({term:this.data.draft.trim()});return this.reload()}
-},['more','selectBook'])
+},['more','selectBook','quizOptions'])

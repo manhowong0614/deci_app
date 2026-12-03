@@ -1,6 +1,8 @@
 const {register,api}=require('../../lib/screen')
 const maps=require('../../lib/map')
 const training=require('../../lib/training')
+const journey=require('../../lib/journey-map')
+const status=require('../../lib/training-status')
 const {modes}=require('../../lib/modes')
 async function details(map,i){
   const stop=map.stops[i]
@@ -15,23 +17,35 @@ async function details(map,i){
 }
 async function learningMap(page){
   const me=await api.get('/me')
-  const source=me.source_book
-  const bookId=source?.book_slug||me.book_id||''
-  let nodes=[], title='', kind=''
+  const override=page.query.book
+  const source=override?null:me.source_book
+  const bookId=override||source?.book_slug||me.book_id||''
+  let nodes=[], title='', kind='',current='',active=null,chapters=[],review=null
   if(source){
     const map=await api.get('/dictionary/books/'+encodeURIComponent(bookId)+'/modules')
     title=map.title
     kind='dictionary'
     nodes=map.modules
   }else if(bookId){
-    const [catalog,map]=await Promise.all([api.get('/books'),api.get(training.path(bookId))])
-    const book=catalog.items.find(b=>b.id===bookId)
+    const responses=await Promise.all([api.get(training.path(bookId)),status.reviews(api)])
+    const map=responses[0];review=responses[1]
+    const book=map.book||(await api.get('/books')).items.find(b=>b.id===bookId)
+    current=map.current_unit||''
+    active=map.active||null
+    chapters=map.chapters||[]
+    const starts=new Map((map.chapters||[]).map(c=>[c.units[0],c.title]))
     title=book?[book.edition,book.grade,book.volume].filter(Boolean).join(' · '):bookId
     kind='textbook'
-    nodes=map.units.map(u=>({...u,id:u.unit_id,kind:'unit'}))
+    nodes=map.units.map(u=>({...u,id:u.unit_id,kind:'unit',chapterTitle:starts.get(u.unit_id)||'',
+      starsText:'★'.repeat(u.star_count||0)+'☆'.repeat(3-(u.star_count||0)),gateRows:training.gateRows(u.unlock_gap)}))
   }
   const total=nodes.reduce((n,u)=>n+u.total,0),mastered=nodes.reduce((n,u)=>n+u.mastered,0)
-  return {materialView:true,bookId,kind,title,nodes,total,mastered,percent:total?Math.floor(100*mastered/total):0,
+  if(kind==='dictionary')current=nodes.find(n=>n.unlocked&&n.mastered<n.total)?.id||nodes.find(n=>n.unlocked)?.id||''
+  const sections=journey.sections(nodes,chapters)
+  const currentNode=nodes.find(n=>n.id===current)
+  return {materialView:true,bookId,kind,title,nodes,total,mastered,current,active,review,gapPanel:null,sections,currentTitle:currentNode?.title||'',
+    expandedChapter:page.data.expandedChapter||sections.find(c=>c.nodes.some(n=>n.id===current))?.id||sections[0]?.id,
+    percent:total?Math.floor(100*mastered/total):0,
     hasGroups:nodes.some(n=>n.kind==='group'),selected:bookId===page.data.bookId?page.data.selected:-1}
 }
 register({
@@ -43,11 +57,25 @@ register({
     const index=map.stops.findIndex(s=>s.id===this.query.chapter)
     return {...map,passedCount:map.stops.filter(s=>s.passed).length,...await details(map,index)}
   },
-  settings(){wx.navigateTo({url:'/pages/settings/settings'})},
+  settings(){wx.navigateTo({url:'/pages/settings/settings?view=material'})},
+  jumpCurrent(){if(this.data.current)wx.pageScrollTo({selector:'#material-'+this.data.current,duration:this.data.motion==='quiet'?0:180})},
+  closeGap(){this.setData({gapPanel:null})},
+  toggleChapter(e){this.setData({expandedChapter:e.currentTarget.dataset.id})},
+  continueMap(){const id=this.data.active?.unit_id||this.data.current;const i=this.data.nodes.findIndex(n=>n.id===id);if(i>=0)return this.selectModule({currentTarget:{dataset:{i}}});this.settings()},
+  async trainGap(){
+    const gap=this.data.gapPanel
+    const recommendation=gap?.recommendation
+    if(recommendation?.unit_id&&gap.studyStatus.canPractice){
+      const next=gap.studyStatus
+      const round=await training.start({source:next.source,book_id:this.data.bookId,unit_id:recommendation.unit_id,...(next.source==='review'?{revision:next.revision}:{})})
+      if(round)wx.navigateTo({url:training.url('session',{id:round.id})})
+    }
+  },
+  gapWords(){const gap=this.data.gapPanel;if(gap)wx.navigateTo({url:training.url('dictionary',{book:this.data.bookId,unit:gap.recommendation?.unit_id||gap.prerequisite})})},
   ruleHelp(){
     const content=this.data.kind==='dictionary'
       ?'每局最多 8 词，优先练未掌握的词。独立答对或翻卡选择“记住了”计入掌握，掌握本关至少 80% 的词即可解锁下一关。'
-      :'每关对应教材目录中的一个单元。已发布的单元按教材通关规则开放；题库待发布时可先查看单元词表。'
+      :'二星解锁下一单元，三星是额外挑战。整单元与适用的易混、词族专项都达到 80%，获得二星。跨日换题巩固，已开放的单元不会重锁。'
     wx.showModal({title:'关卡规则',content,showCancel:false})
   },
   selectModule(e){
@@ -55,11 +83,21 @@ register({
     if(this.data.kind==='textbook'&&!node.published){
       wx.navigateTo({url:training.url('dictionary',{book:this.data.bookId,unit:node.id})});return
     }
+    if(!node.unlocked && this.data.kind==='textbook'){
+      const prev=this.data.nodes.find(n=>n.id===node.prerequisite)
+      this.setData({gapPanel:{...node,art:journey.art(node.theme),previousTitle:prev?.title||node.prerequisite,
+        coverageNotice:status.coverageNotice(node.unlock_coverage),
+        studyStatus:status.studyStatus(node.recommendation,this.data.review,this.data.bookId,node.recommendation?.unit_id)}})
+      return
+    }
     if(!node.unlocked){
       wx.showModal({title:'这一关还未解锁',content:node.missing?'请先通关前面的关卡，还需掌握 '+node.missing+' 个词。':'请先完成前置关卡。',showCancel:false});return
     }
     if(this.data.kind==='textbook'){
-      wx.navigateTo({url:training.url('training',{book:this.data.bookId,unit:node.id})});return
+      const active=this.data.active
+      wx.navigateTo({url:active?.unit_id===node.id?training.url('session',{id:active.round_id}):
+        training.url('training',{book:this.data.bookId,unit:node.id})})
+      return
     }
     this.setData({selected:this.data.selected===i?-1:i})
   },
@@ -77,4 +115,5 @@ register({
   toggleRewards(){this.setData({rewardsOpen:!this.data.rewardsOpen})},
   choose(){const stop=this.data.stops[this.data.selected];if(stop&&!stop.locked){
     getApp().globalData.selectedChapter=stop.id;wx.switchTab({url:'/pages/home/home'})}}
-},["toggle"])
+},["toggle","trainGap","selectModule","continueMap"])
+

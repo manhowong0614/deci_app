@@ -1,0 +1,9 @@
+<block wx:if="{{studentNav}}">
+  <view class="student-nav" style="height:{{studentNav.height}}px;padding-top:{{studentNav.status}}px">
+    <view class="student-nav-row" style="height:{{studentNav.body}}px">
+      <button wx:if="{{studentNav.back}}" class="student-nav-back" bindtap="studentBack" aria-label="返回"><view class="student-nav-chevron" aria-hidden="true"/></button>
+      <view class="student-nav-title" style="margin-left:{{studentNav.reserve}}px;margin-right:{{studentNav.reserve}}px">{{gapPanel?'解锁条件':studentNav.station&&session&&session.title?session.title:game&&game.name?game.name:studentNav.title}}</view>
+    </view>
+  </view>
+  <view class="student-nav-spacer" style="height:{{studentNav.height}}px" aria-hidden="true"/>
+</block>

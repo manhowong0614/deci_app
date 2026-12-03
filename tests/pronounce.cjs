@@ -2,8 +2,8 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 let component
 global.Component = definition => { component = definition }
-require('../word-quest-wechat/components/pronounce/index')
-const {resource} = require('../word-quest-wechat/lib/api')
+require('../app/components/pronounce/index')
+const {resource} = require('../app/lib/api')
 
 test('word and sentence pronunciation follows source, focus and page visibility', () => {
   const errors = []

@@ -1,0 +1,24 @@
+<page-meta page-style="background:{{canvas}};"/>
+<view class="signin skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}}" style="{{palette}}">
+
+  <include src="../../templates/student-nav.wxml"/>
+  <view class="brand">
+    <image class="mark" src="/assets/brand/lili-logo.jpg" mode="aspectFit"/>
+    <text class="explorer-eyebrow">栗栗闯词关</text>
+    <text class="name">和单词，交个朋友</text><text class="tagline">跟着伙伴，把单词变熟悉。</text>
+  </view>
+  <view class="signin-world" aria-hidden="true"><image src="{{skinScene}}" mode="aspectFill"/><view class="signin-world-copy"><text>栗栗在树屋，等你一起出发</text><text>听一听 · 说一说 · 读一读 · 写一写</text></view></view>
+  <view class="signin-actions">
+    <view class="login-card">
+      <text class="reason">登录后可<text>同步学习进度</text>、查看<text>挑战战绩</text></text>
+      <button class="login-button" loading="{{busy}}" disabled="{{busy}}" bindtap="login">微信登录</button>
+      <view class="terms">
+        <button class="tick {{agreed?'checked':''}}" bindtap="toggle" aria-label="{{agreed?'取消同意':'同意协议与隐私政策'}}">{{agreed?'✓':''}}</button>
+        <view><text bindtap="toggle">我已阅读并同意 </text><text class="policy" data-view="terms" bindtap="policy">《用户协议》</text><text> 和 </text><text class="policy" data-view="privacy" bindtap="policy">《隐私政策》</text></view>
+      </view>
+      <text wx:if="{{pageError}}" class="error" role="alert">{{pageError}}</text>
+    </view>
+    <button class="text-btn guest" bindtap="close">先去看看动物伙伴</button>
+  </view>
+</view>
+

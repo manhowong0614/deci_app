@@ -1,5 +1,6 @@
 const focus = require('../../lib/audio-focus')
 const match = require('../../lib/match-feedback')
+const audioSettings=require('../../lib/game-audio')
 const {register,api,confirm,confirmSwitch}=require('../../lib/screen')
 const {modes,modeName,modeTip}=require('../../lib/modes')
 
@@ -21,6 +22,7 @@ function state(round, words){
 register({
   data:{feedback:'',evidence:[],conclusion:'',history:[]},
   async fetchView(){
+    this.visible=true
     this.setData({matchEffect:'',matchIds:[]})
     let round
     if(this.roundId||this.query.id){
@@ -49,6 +51,10 @@ register({
     this.roundId=round.id
     wx.setNavigationBarTitle({title:modeName(round.mode)})
     const preview=await api.get(this.path('/preview'))
+    if(round.status==='active'&&this.visible&&!this.disposed){
+      audioSettings.enter(this)
+      audioSettings.tutorial(this,'legacy.'+round.mode,modeName(round.mode),modeTip(round.mode))
+    }
     return {...state(round,preview.words),articleParts:articleParts(round),awaitNext:false,feedback:'',lastWord:null,previewWords:preview.words,receipt:round.reward||null,
       readArticle:!!round.article&&!round.done&&!this.articleClosed}
   },
@@ -73,9 +79,10 @@ register({
     const audioWord=this.data.previewWords.find(w=>w.sense_id===result.word.sense_id)
     const lastWord={...result.word,audio_url:audioWord?.audio_url||null}
     if(r.mode==='clear'){
-      await match.show(this,result.correct,fields.card_ids,lastWord.audio_url)
+      await match.show(this,result.correct,fields.card_ids,lastWord.audio_url,audioSettings.preferences().game_sound)
+      audioSettings.cue(this,result.correct?'correct':'incorrect',r.stage,{effect:false})
       if(this.disposed||sequence!==this.sequence)return
-    }else this.stopAudio()
+    }else {this.stopAudio();audioSettings.cue(this,result.correct?'correct':'incorrect',r.stage)}
     history.push(lastWord)
     this.setData({...state(result.round,this.data.previewWords),history,lastWord,matchIds:[],matchEffect:'',feedback:r.mode==='clear'?'':result.feedback,correct:result.correct,
       awaitNext:!r.board,bookmarked:false})
@@ -107,8 +114,10 @@ register({
     const id=e.currentTarget.dataset.id||this.data.lastWord?.sense_id
     if(id){await api.put('/words/'+encodeURIComponent(id)+'/bookmark',{saved:true});wx.showToast({title:'已收藏'})}
   },
+  rewardShop(e){const id=e.currentTarget.dataset.id;wx.navigateTo({url:'/pages/shop/shop'+(id?'?offer='+encodeURIComponent(id):'')})},
   async settle(){
     const reward=await this.change('settle',{})
+    audioSettings.cue(this,'finish',this.data.round.stage)
     this.setData({receipt:reward,awaitNext:false,round:{...this.data.round,status:'settled',reward}})
   },
   evidence(e){this.setData({evidence:e.detail.value})},
@@ -146,5 +155,5 @@ register({
     if(this.player){this.player.destroy();this.player=null}
     if(this.audioPath){wx.getFileSystemManager().unlink({filePath:this.audioPath,fail(){}});this.audioPath=null}
   },
-  onHide(){this.sequence++;this.stopAudio()},onUnload(){this.stopAudio()}
+  onHide(){this.visible=false;this.sequence++;audioSettings.leave(this);this.stopAudio()},onUnload(){this.visible=false;audioSettings.leave(this);this.stopAudio()}
 },["choose", "spell", "pick", "hint", "prediction", "selfRate", "checkOrder", "listen", "bookmark", "abandon", "settle", "discover"])

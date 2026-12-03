@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-03",
+  "tool": "image_gen.imagegen",
+  "purpose": "Reference-based illustration layers for three approved student-selectable concepts. Native code renders all text, counters, buttons and navigation.",
+  "references": ["01-林间奶油.png", "02-晴空海盐.png", "03-莓果星夜.png"],
+  "scene_prompt": "Re-create the exact softly painted storybook art and red panda character from the matching approved concept board. One seamless approximately 2:1 landscape only, no device frame, cards, typography, logos or swatches. Friendly orange-red red panda with white facial markings and ringed tail, paws on a cozy wooden treehouse balcony on the right, lantern and little window behind. Left half open, low-contrast landscape for live native text; a few edge leaves only. Matte brushwork, expressive face, character remains visible in a 2.4:1 hero crop. Day matches the leftmost reference phone; night is genuinely re-lit as the rightmost phone, with warm lanterns and matching dark environment, not a dark overlay.",
+  "scene_variants": [
+    {"theme":"green","name":"林间奶油","day":"Cream-white sky, honey sunlight, sage and forest foliage","night":"Deep moss green, mint foliage, amber lanterns","assets":["/assets/themes/green-day.jpg","/assets/themes/green-night.jpg"]},
+    {"theme":"blue","name":"晴空海盐","day":"Pale sky blue ocean, mint foliage, warm wooden deck","night":"Ink navy starry sky, moonlit ocean, soft blue foliage and amber lanterns","assets":["/assets/themes/blue-day.jpg","/assets/themes/blue-night.jpg"]},
+    {"theme":"pink","name":"莓果星夜","day":"Pale lavender, blush sky, lilac foliage and mellow gold light","night":"Deep aubergine, muted violet foliage, restrained fireflies and golden lanterns","assets":["/assets/themes/pink-day.jpg","/assets/themes/pink-night.jpg"]}
+  ],
+  "featured_prompt": "Re-create the illustrated game thumbnail style at the bottom of the approved concept. One 2:1 full-bleed matte storybook animal illustration, no UI, frame or text. Hamster: cheerful golden hamster holding an acorn in a warm sage forest clearing, character fully visible on left-center. Dolphin: cheerful friendly dolphin jumping above clear blue ocean waves with pale sky and clouds. Quiet bottom quarter for real native text.",
+  "featured_assets": ["/assets/themes/featured-R01.jpg", "/assets/themes/featured-H04.jpg"],
+  "optimization": "Scene images encoded as 960px-wide JPEGs and featured cards as 500x250 JPEGs for native package limits. Tab icons are vector-derived PNGs in all three theme palettes, day/night and selected/idle variants. Theme IDs reuse the existing backend preference contract; legacy orange displays the default forest theme."
+}

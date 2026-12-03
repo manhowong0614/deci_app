@@ -1,0 +1,521 @@
+{
+  "date": "2026-12-03",
+  "environment": {
+    "rendering": "Source WXML/WXSS translated for clickable Chrome replay; not the WeChat renderer",
+    "backend": "Real Flask business APIs with isolated SQLite and test identity",
+    "speech": "Prerecorded PCM through recording and WAV handlers; not physical microphone input"
+  },
+  "results": [
+    {
+      "game": "H01",
+      "state": "closed-loop",
+      "correct": 1,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 1
+    },
+    {
+      "game": "H02",
+      "state": "closed-loop",
+      "correct": 1,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 1
+    },
+    {
+      "game": "H03",
+      "state": "closed-loop",
+      "correct": 1,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 1
+    },
+    {
+      "game": "H04",
+      "state": "closed-loop",
+      "correct": 1,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 1
+    },
+    {
+      "game": "H05",
+      "state": "closed-loop",
+      "correct": 1,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 1
+    },
+    {
+      "game": "S01",
+      "state": "closed-loop",
+      "correct": 0,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 1
+    },
+    {
+      "game": "S02",
+      "state": "closed-loop",
+      "correct": 0,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 2
+    },
+    {
+      "game": "S03",
+      "state": "closed-loop",
+      "correct": 0,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 2
+    },
+    {
+      "game": "S04",
+      "state": "closed-loop",
+      "correct": 0,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 2
+    },
+    {
+      "game": "R01",
+      "state": "closed-loop",
+      "correct": 2,
+      "total": 2,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 2
+    },
+    {
+      "game": "R02",
+      "state": "closed-loop",
+      "correct": 0,
+      "total": 1,
+      "nextState": "mistakes-settled",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 2
+    },
+    {
+      "game": "R03",
+      "state": "closed-loop",
+      "correct": 1,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 2
+    },
+    {
+      "game": "R04",
+      "state": "closed-loop",
+      "correct": 1,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 3
+    },
+    {
+      "game": "R05",
+      "state": "closed-loop",
+      "correct": 1,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 3
+    },
+    {
+      "game": "R06",
+      "state": "closed-loop",
+      "correct": 1,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 3
+    },
+    {
+      "game": "R07",
+      "state": "closed-loop",
+      "correct": 1,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 3
+    },
+    {
+      "game": "R08",
+      "state": "closed-loop",
+      "correct": 1,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 3
+    },
+    {
+      "game": "R09",
+      "state": "closed-loop",
+      "correct": 1,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 3
+    },
+    {
+      "game": "W01",
+      "state": "closed-loop",
+      "correct": 0,
+      "total": 1,
+      "nextState": "mistakes-settled",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 4
+    },
+    {
+      "game": "W02",
+      "state": "closed-loop",
+      "correct": 1,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 4
+    },
+    {
+      "game": "W03",
+      "state": "closed-loop",
+      "correct": 1,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 4
+    },
+    {
+      "game": "W04",
+      "state": "closed-loop",
+      "correct": 1,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 4
+    },
+    {
+      "game": "W05",
+      "state": "closed-loop",
+      "correct": 1,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 4
+    },
+    {
+      "game": "W06",
+      "state": "closed-loop",
+      "correct": 1,
+      "total": 1,
+      "nextState": "next-round",
+      "checks": [
+        "play",
+        "settle",
+        "idempotent-receipt",
+        "repeat",
+        "home-resume",
+        "cancel-exit",
+        "confirm-exit",
+        "restore-result",
+        "next-or-unit"
+      ],
+      "batch": 4
+    }
+  ],
+  "runtimeErrors": 0,
+  "faultRecoveryChecks": [
+    "H02: failed audio playback does not mark audio as heard; unheard submit sends no request; retry succeeds",
+    "H04: drag interval then select preset submits the selected preset",
+    "S01: recording metadata fails before request; persisted local recording is recovered and resynchronized after reopening",
+    "R01: one of two pairs completed; homepage resume restores path_progress=1",
+    "R02: committed answer response lost; retry preserves submission and idempotency key; correction and mistakes round complete",
+    "R09: three selected choices can be withdrawn, reselected and cleared with matching highlights",
+    "W01: committed settlement response lost; retry returns original receipt without additional reward; mistakes round completes",
+    "W03: cold rewrite has separate guidance, no choice controls, and settles after typed answer"
+  ],
+  "verification": {
+    "nodeTests": 46,
+    "backendIntegrationTests": 10,
+    "sourceVerification": "passed",
+    "nativeWxmlWxssCompilation": "passed"
+  },
+  "realTextbookReadOnlySnapshot": {
+    "book_id": "cqu-2019-hs-en-selective-compulsory-1",
+    "unit_id": "u1",
+    "available": [
+      "H04",
+      "R01",
+      "R02",
+      "R05",
+      "R08",
+      "W01",
+      "W03",
+      "W04",
+      "W05"
+    ],
+    "empty": [
+      "H01",
+      "H02",
+      "H03",
+      "H05",
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "R03",
+      "R04",
+      "R06",
+      "R07",
+      "R09",
+      "W02",
+      "W06"
+    ],
+    "note": "Content availability at check time; no production learning rounds or data were written"
+  },
+  "limits": [
+    "WeChat automation App bridge timed out even in an independent minimal project",
+    "Physical microphone permissions, native touch drag, device frame rate and varying screen sizes still require device acceptance",
+    "Isolated test-bank coverage does not mean every published textbook provides all 24 question banks"
+  ]
+}

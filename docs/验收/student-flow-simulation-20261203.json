@@ -1,0 +1,63 @@
+{
+  "kind": "Browser replay of source WXML/WXSS and real handlers; isolated Flask/SQLite, not WeChat renderer",
+  "report": [
+    {
+      "case": "waiting-and-refresh",
+      "passed": true,
+      "day": "2026-12-04",
+      "checks": [
+        "server-date",
+        "no-start-action",
+        "stale-content-preserved",
+        "retry-recovers",
+        "locked-gap-to-wordlist"
+      ]
+    },
+    {
+      "case": "insufficient-coverage",
+      "passed": true,
+      "checks": [
+        "server-can_clear",
+        "server-specialty-gap",
+        "prerequisite-coverage-not-next-unit",
+        "no-invalid-start",
+        "wordlist-remains-available"
+      ]
+    },
+    {
+      "case": "correction-with-missing-independent-review",
+      "passed": true,
+      "checks": [
+        "coverage-does-not-block-practice",
+        "scoped-review",
+        "actual-answer-and-settle",
+        "idempotent-receipt",
+        "missing-independent-variant-not-misreported-as-wait",
+        "next-unit-stays-locked"
+      ]
+    },
+    {
+      "case": "earned-stars-and-unlocking",
+      "passed": true,
+      "checks": [
+        "server-earned-two-stars",
+        "consolidation-label",
+        "no-misleading-reearn-message",
+        "unlocked-unit-remains-enterable"
+      ]
+    }
+  ],
+  "errors": [],
+  "runtimeRequests": 52,
+  "date": "2026-12-03",
+  "verification": {
+    "node": 50,
+    "integration": 14,
+    "source": "passed",
+    "nativeCompilation": "passed"
+  },
+  "limitations": [
+    "Isolated test identity and textbook; no real learner changes",
+    "Browser replay is not WeChat rendering or hardware acceptance"
+  ]
+}

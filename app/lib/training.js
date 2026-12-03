@@ -1,56 +1,37 @@
-const {api,confirm,confirmSwitch}=require('./screen')
-const games=[
-  ['G01','词义消消乐','先点英文，再点对应的中文释义。配对成功后消除，两侧都留着的词可以继续尝试。','clear'],
-  ['G02','搭配连线','先选左边的词或语境，再点右边能组成自然搭配的词块。每个目标只有一组匹配。','pair'],
-  ['G03','单词拼写','根据释义，按顺序输入空位里的字母。困难档输入整词或词组，保留空格和连字符。','spell'],
-  ['G04','听音选词','先播放录音，再选出听到的英文。可以重复听，播放次数不影响得分。','listen'],
-  ['G05','看词翻译','阅读英文词或词组，结合给出的词性或主题，输入符合本单元的中文义项。','flash'],
-  ['G06','原文找词','阅读原文，在可点选的片段里找出与题目释义相符的表达，确认后提交。','article'],
-  ['G07','句中辨义','先选这个词在句中的意思，再选支持判断的线索。两项都正确才算答对。','context'],
-  ['G08','句子拼图','依次点选词块还原句子。点已选词块可撤回，所有词块用完后提交。','order'],
-  ['G09','首领试炼','完成六道综合题。至少首答正确四题，且词义、音形、语境搭配三类各答对一题才能通过。','gauntlet'],
-  ['boss_choice','词义选择','阅读英文，从备选项中选出符合教材语境的中文义项。','clear']
-].map(([id,name,guide,icon])=>({id,name,guide,icon}))
-const ability={M:'词义',F:'音形',U:'语境搭配'}
-function url(page,params={}){return '/pages/'+page+'/'+page+'?'+api.query(params)}
-function path(book,unit){
-  const root='/training/books/'+encodeURIComponent(book)
-  return unit?root+'/units/'+encodeURIComponent(unit):root+'/map'
-}
+const {api,confirmSwitch}=require('./screen')
+const groups=[['H','听','listen',['狐獴声呐救援','水獭盲听派件','啄木鸟节拍林','海豚切声浪','河狸听令工地']],['S','说','flash',['鹦鹉回声镜','浣熊口令柜','企鹅路线电台','松鼠禁词谜箱']],['R','读','article',['仓鼠消消乐','兔子空篮记','熊猫反转消','变色龙词形追踪','猫头鹰夜巡案','狐狸辨词法庭','雪豹改写寻踪','蜜蜂词族蜂巢','蚂蚁词义地宫']],['W','写','spell',['鼹鼠字母矿道','蝙蝠密报台','蜘蛛搭配织网','螃蟹词块码头','信鸽任务投递','章鱼改稿工坊']]]
+const guides={H01:'分别听两站录音，每站选择听到的词。',H02:'听录音，选择对应图像。',H03:'听节拍与重音，选择正确表达。',H04:'听录音，选择目标声音的起止片段。',H05:'听指令，组合物品、参照物和位置。',S01:'录制两段声音，与示范对照后保留一段。',S02:'看图说出口令。',S03:'先听指令，再说出目的地、参照物和位置。',S04:'避开禁词，用特征描述目标。',R01:'先选英文卡，再选中文卡，配对后消除。',R02:'独立回忆并输入词义。',R03:'选择一对反义卡，沿路径前进。',R04:'定位句中词形，并选择原形。',R05:'结合语境，选择词义和证据。',R06:'为两处语境分别选择易混词。',R07:'寻找语义等价的片段。',R08:'识别词缀及其含义。',R09:'按广义到具体依次选择三个词。',W01:'根据提示填写完整词或空位字母。',W02:'先听录音，再拼写听到的词。',W03:'先选择搭配，再独立回写；冷题直接回写。',W04:'为每个场景的槽位选择词块。',W05:'根据任务写出完整句子。',W06:'分别改写两处表达。'}
+const games=groups.flatMap(([category,categoryName,icon,titles])=>titles.map((name,i)=>{const id=category+String(i+1).padStart(2,'0');return {id,name,category,categoryName,icon,guide:guides[id]}}))
+const ability={M:'词义',F:'音形',U:'语境搭配',contrast:'易混专项',derivation:'词族专项'}
+function url(page,params={}){return (page==='session'?'/gameplay/session/session':'/pages/'+page+'/'+page)+'?'+api.query(params)}
+function path(book,unit){const root='/training/books/'+encodeURIComponent(book);return unit?root+'/units/'+encodeURIComponent(unit):root+'/map'}
 function sessionPath(id,suffix=''){return '/training/rounds/'+encodeURIComponent(id)+suffix}
-function matchesUnit(round,request){
-  return request.source==='unit' && round.source==='unit' && request.game===round.game &&
-    request.book_id===round.book_id && request.unit_id===round.unit_id &&
-    (request.game==='G09' || (request.count===round.count && request.difficulty===round.difficulty))
-}
 async function start(payload){
-  try{return await api.post('/training/rounds',payload)}
-  catch(e){
-    if(e.network){
-      const home=await api.get('/training/home')
-      if(home.active && matchesUnit(home.active,payload)){
-        if(await confirm('发现已保存的挑战','开局响应未送达，是否恢复当前已保存的对局？','恢复挑战'))return home.active
-        return null
-      }
-      throw new Error('开局尚未确认，请重试。')
-    }
-    if(e.code==='CONFIRM_COUNT'){
-      if(await confirm('调整本局词量','本玩法当前可练 '+e.actual_count+' 词，使用这些词开始吗？','确认开局'))
-        return start({...payload,confirmed_count:e.actual_count})
-      return null
-    }
-    if(e.code==='ACTIVE_ROUND'){
-      const previous=await api.get(sessionPath(e.round_id))
-      if(matchesUnit(previous,payload))return previous
-      const oldName=games.find(g=>g.id===previous.game)?.name||'教材挑战'
-      const newName=games.find(g=>g.id===payload.game)?.name||
-        ({review:'今日复测',repeat:'重练本组',continue:'继续练习',mistakes:'本局错词'})[payload.source]
-      const finished=previous.state==='pending'
-      if(!await confirmSwitch(oldName,newName,finished))return null
-      await api.post(sessionPath(previous.id,finished?'/settle':'/abandon'))
-      return start(payload)
-    }
-    throw e
+  try{return await api.post('/training/rounds',payload)}catch(e){
+    if(e.network)throw new Error('开局尚未确认，请重试原操作；也可从首页恢复已保存的对局。')
+    if(e.code!=='ACTIVE_ROUND')throw e
+    const old=await api.get(sessionPath(e.round_id))
+    const sameBand=payload.level?old.level===payload.level:old.difficulty===(payload.difficulty||'normal')&&(old.word_tier||'all')===(payload.word_tier||'all')
+    const sameLimit=(old.requested_count??old.actual_count)===(payload.count??5)
+    if((payload.source||'unit')==='unit'&&old.source==='unit'&&['book_id','unit_id','game'].every(k=>old[k]===payload[k])&&sameBand&&sameLimit&&!!old.cold===!!payload.cold)return old
+    if(!await confirmSwitch(games.find(g=>g.id===old.game)?.name||'已保存的挑战',games.find(g=>g.id===payload.game)?.name||'新挑战',old.state==='pending'))return null
+    await api.post(sessionPath(old.id,old.state==='pending'?'/settle':'/abandon'))
+    return start(payload)
   }
 }
-module.exports={games,ability,url,path,sessionPath,start}
+function gateRows(gates){
+  const names={unit:'整单元',contrast:'易混专项',derivation:'词族专项'}
+  return ['unit','contrast','derivation'].filter(key=>gates?.[key]).map(key=>{
+    const g=gates[key],count=key==='unit'?'个词':'项'
+    return {key,title:names[key],...g,label:!g.applicable?'不适用':g.passed?'已达标':g.missing?'还差 '+g.missing+' '+count:'暂无有效词条'}
+  })
+}
+function actionHint(rec){
+  if(!rec)return ''
+  const why=rec.action==='review'?'可跨日换题复测'+(ability[rec.ability]||''):
+    rec.action==='practice'?'可补练'+(ability[rec.ability]||''):''
+  const wait=rec.review_on?'从 '+rec.review_on.day+' 可换题复测'+(ability[rec.review_on.ability]||''):''
+  const absent=Object.keys(rec.unavailable||{}).map(k=>ability[k]||k).join('、')
+  return [why,wait,absent?'暂缺可用题面：'+absent:''].filter(Boolean).join('；')
+}
+module.exports={games,ability,url,path,sessionPath,start,gateRows,actionHint}

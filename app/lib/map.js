@@ -2,7 +2,7 @@ const api=require('./api')
 const stages=['primary','junior','senior']
 const stageNames=['小学','初中','高中']
 const worldNames=['风车原野','云帆空港','星轨天文台']
-function growth(g){return {...g,rank:g.rank_name,need:g.to_next_level,within:100-g.to_next_level}}
+function growth(g){return {...g,rank:g.rank_name?.replace(/得词/g,'栗栗')||'',need:g.to_next_level,within:100-g.to_next_level}}
 async function load(){
   const [map,release]=await Promise.all([api.get('/map'),api.get('/rules/current')])
   const stage=stages.indexOf(map.stage)

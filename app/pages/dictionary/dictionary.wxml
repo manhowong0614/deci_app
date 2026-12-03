@@ -1,12 +1,13 @@
 <page-meta page-style="background:{{canvas}};"/>
-<view class="skin skin-{{skinCountry}} {{night?'night':''}}" style="{{palette}}"><include src="../../templates/network.wxml"/>
+<view class="dictionary-page skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}}" style="{{palette}}"><include src="../../templates/network.wxml"/>
 <view wx:if="{{!loading && !pageError}}" class="wrap">
-<block wx:if="{{view==='detail'}}"><view class="spread"><view class="heading">{{detail.headword}}</view><pronounce class="entry-audio" wx:if="{{detail.audio_url}}" src="{{detail.audio_url}}" term="{{detail.headword}}"/></view><view wx:if="{{detail.phonetic_uk}}" class="small">英 /{{detail.phonetic_uk}}/</view><view wx:if="{{detail.phonetic_us}}" class="small">美 /{{detail.phonetic_us}}/</view>
+<block wx:if="{{view==='detail'}}"><view class="dictionary-heading illustrated"><include src="../../templates/skin-scene.wxml"/><view class="dictionary-heading-copy"><text class="dictionary-eyebrow">认识一个词，也发现一个世界</text><view class="spread"><view class="heading">{{detail.headword}}</view><pronounce class="entry-audio" wx:if="{{detail.audio_url}}" src="{{detail.audio_url}}" term="{{detail.headword}}"/></view><view wx:if="{{detail.phonetic_uk}}" class="small">英 /{{detail.phonetic_uk}}/</view><view wx:if="{{detail.phonetic_us}}" class="small">美 /{{detail.phonetic_us}}/</view></view></view>
 <view wx:if="{{detail.memory_hint}}" class="banner">{{detail.memory_hint}}</view>
 <view wx:for="{{sections}}" wx:key="key" class="block"><view class="section">{{item.title}}</view><view wx:for="{{item.rows}}" wx:for-item="line" wx:key="index" class="entry"><view class="spread"><text>{{line.pos}} {{line.en}}</text><pronounce class="entry-audio" wx:if="{{line.audio_url}}" src="{{line.audio_url}}" term="{{line.en}}" label="听例句"/></view><view>{{line.zh}}</view></view></view></block>
-<block wx:else><view class="heading">{{view==='books'?'词书目录':view==='textbook'?'教材词表':'查词'}}</view>
+<block wx:else><view class="dictionary-heading illustrated"><include src="../../templates/skin-scene.wxml"/><view class="dictionary-heading-copy"><view class="heading">{{view==='books'?'词书目录':view==='textbook'?'教材词表':'查词'}}</view><text class="dictionary-caption">{{view==='books'?'挑一本喜欢的词书，开启新的旅程':view==='textbook'?'课堂里的单词，也能成为冒险的本领':'读懂一个词，再听听它的声音'}}</text></view></view>
 <button wx:if="{{view==='books'}}" class="cta" bindtap="words">在全部词书中查词</button>
 <view wx:else class="block"><input value="{{draft}}" bindinput="type" bindconfirm="search" confirm-type="search" placeholder="{{view==='words'?'输入英文前缀':'搜索教材词条'}}"/><button class="soft" bindtap="search">搜索</button></view>
+<view wx:if="{{hasUnit}}" class="block"><button class="btn-link" bindtap="quizOptions" aria-expanded="{{quizOpen}}">{{quizOpen?'收起词义小测':'词义小测 ›'}}</button><view wx:if="{{quizOpen}}" class="spread"><picker range="{{quizGroups}}" value="{{quizIndex}}" bindchange="quizGroup"><view>{{quizGroups[quizIndex]}} ⌄</view></picker><button class="soft" bindtap="startQuiz">开始小测</button></view></view>
 <block wx:if="{{view==='books'}}">
   <view wx:if="{{goals.length}}" class="block">
     <view class="section">学习方向</view>

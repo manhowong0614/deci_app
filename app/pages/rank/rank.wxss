@@ -3,3 +3,6 @@
 .rank-position{font:700 28rpx/60rpx monospace;text-align:center;min-width:60rpx;color:var(--muted);border-radius:15rpx;background:var(--bg)}
 .rank-position.first{color:var(--accent);background:var(--tint)}
 .row-end{text-align:right;flex-shrink:0}.trophy{image-rendering:pixelated}
+
+.journal .highlight{border-radius:32rpx;border:2rpx solid var(--line);padding:28rpx}.journal .hero-number{color:var(--ink)}.journal .hero-caption{font-size:26rpx;color:var(--muted)}.journal .highlight-label{font-size:26rpx}.journal .rank-position{border-radius:20rpx;min-width:64rpx;line-height:64rpx}.journal .rank-position.first{background:var(--warm);color:#725016}.journal .board-tools .segmented{border-radius:22rpx}.journal .board-tools .segmented button{min-height:76rpx;font-size:26rpx;border-radius:18rpx}
+.skin .journal .highlight{background:var(--tint);color:var(--ink)}.journal .rank-position.first{color:var(--ink)}.journal .trophy{image-rendering:auto}.journal .board-tools{margin:16rpx 0}.journal .board-tools .segmented button,.journal .outline-pick{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center}.journal .highlight-copy,.journal .row-main{min-width:0;overflow-wrap:anywhere}

@@ -1,7 +1,0 @@
-{
-  "navigationBarTitleText": "单词挑战",
-  "usingComponents": {
-    "word-preview": "/components/word-preview/index",
-    "pronounce": "/components/pronounce/index"
-  }
-}

@@ -1,73 +1,9 @@
 <page-meta page-style="background:{{canvas}};"/>
-<view class="skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}}" style="{{palette}}">
+<view class="{{view?'':'settings-custom'}} skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}}" style="{{palette}}">
   <include src="../../templates/network.wxml"/>
-  <view wx:if="{{!loading && !pageError}}" class="wrap settings">
-    <view class="backpack illustrated">
-      <include src="../../templates/skin-scene.wxml"/>
-      <view class="backpack-copy">
-        <view class="backpack-title">我的学习书包</view>
-        <view class="backpack-summary">{{savedTitle?'正在学 · '+savedTitle:'尚未选择教材或词书'}}</view>
-      </view>
-    </view>
-
-    <view class="settings-card appearance">
-      <button class="appearance-toggle" bindtap="toggleAppearance" aria-expanded="{{appearanceOpen}}">
-        <text class="card-title">外观与动效</text><text class="appearance-value">{{themeName}} · {{night?'夜晚':'白天'}} {{appearanceOpen?'▴':'▾'}}</text>
-      </button>
-      <block wx:if="{{appearanceOpen}}">
-        <view class="field-label">世界旅行皮肤</view>
-        <view class="theme-grid">
-          <button wx:for="{{themes}}" wx:key="id" class="theme-choice {{themeId===item.id?'picked':''}}" data-field="themeId" data-value="{{item.id}}" bindtap="look" aria-label="{{item.name}}{{themeId===item.id?'，已选择':''}}">
-            <image class="skin-preview" src="{{item.scene}}" mode="aspectFill" aria-hidden="true"/><view class="preview-label"><image class="setting-mark" src="/assets/skins/{{item.countryCode}}/mark.png" mode="aspectFit" aria-hidden="true"/><view><view>{{item.name}}</view><text class="place-name">{{item.place}}</text></view><text wx:if="{{themeId===item.id}}" class="theme-tick">✓</text></view>
-          </button>
-        </view>
-        <view class="field-label">显示模式</view>
-        <view class="kind-options"><button class="goal-option {{light==='day'?'active':''}}" data-field="light" data-value="day" bindtap="look">白天</button><button class="goal-option {{light==='night'?'active':''}}" data-field="light" data-value="night" bindtap="look">夜晚</button></view>
-        <view class="field-label">游戏动效</view>
-        <view class="kind-options"><button bindtap="look" data-field="motion" data-value="full" class="goal-option {{motion==='full'?'active':''}}">轻快</button><button bindtap="look" data-field="motion" data-value="quiet" class="goal-option {{motion==='quiet'?'active':''}}">减少动效</button></view>
-      </block>
-    </view>
-
-    <view class="settings-card">
-      <view class="card-title">学习方向</view>
-      <view class="school-grid">
-        <button wx:for="{{schoolGoals}}" wx:key="id" class="school-card {{goal===item.id?'selected':''}}" data-id="{{item.id}}" bindtap="choose" aria-label="{{item.name}}{{goal===item.id?'，已选':''}}">
-          <image src="{{skinIcons}}{{item.icon}}.png" mode="aspectFit" aria-hidden="true"/>
-          <text>{{item.name}}</text>
-          <text wx:if="{{goal===item.id}}" class="school-check">✓</text>
-        </button>
-      </view>
-      <view wx:if="{{examGoals.length}}" class="exam-options">
-        <button wx:for="{{examGoals}}" wx:key="id" data-id="{{item.id}}" bindtap="choose" class="goal-option {{goal===item.id?'active':''}}">{{item.name}}</button>
-      </view>
-      <button wx:if="{{moreGoals.length}}" class="disclosure" bindtap="toggleGoals" aria-expanded="{{moreOpen}}">
-        <text>大学、留学等方向</text><text>{{moreOpen?'收起 ▴':'展开 ▾'}}</text>
-      </button>
-      <view wx:if="{{moreOpen}}" class="extra-options">
-        <button wx:for="{{moreGoals}}" wx:key="id" data-id="{{item.id}}" bindtap="choose" class="goal-option {{goal===item.id?'active':''}}">{{item.name}}</button>
-      </view>
-      <view wx:if="{{sourceError}}" class="small">词书目录加载失败 · {{sourceError}}<button class="muted-btn" bindtap="reload">重新加载</button></view>
-    </view>
-
-    <view wx:if="{{goal}}" class="settings-card shelf">
-      <view class="card-title">挑选学习素材</view>
-      <block wx:if="{{kinds.length}}">
-        <view wx:if="{{kinds.length>1}}" class="kind-options">
-          <button wx:for="{{kinds}}" wx:key="*this" class="goal-option {{kind===item?'active':''}}" data-id="{{item}}" bindtap="kind">{{item==='textbook'?'同步教材':'配套词书'}}</button>
-        </view>
-        <view class="field-label">{{kind==='textbook'?'教材版本':'词书系列'}}</view>
-        <include src="../../templates/material-volumes.wxml"/>
-        <picker wx:if="{{units.length}}" range="{{units}}" range-key="name" value="{{unitIndex<0?0:unitIndex}}" bindchange="unit">
-          <view class="pick"><text>学习单元</text><text>{{unit.name||'请选择'}} ▾</text></view>
-        </picker>
-        <view wx:if="{{unit}}" class="small">本单元收录 {{unit.word_count}} 词</view>
-        <button class="save-book" disabled="{{!material||material.wordCount===0}}" bindtap="confirm">保存学习素材</button>
-      </block>
-      <view wx:else class="empty">当前方向暂无已收录的学习素材。</view>
-      <button wx:if="{{goal==='primary'||goal==='junior'||goal==='senior'}}" class="stage-only" data-action="stage" bindtap="confirm">仅保存学段，暂不选书</button>
-    </view>
-
-
+  <view wx:if="{{!loading && !pageError}}" class="{{view?'wrap settings':'settings-main'}}">
+    <block wx:if="{{!view}}"><include src="../../templates/account-rows.wxml"/></block>
+    <block wx:else><include src="../../templates/material-settings.wxml"/></block>
   </view>
   <view class="support">—— 深圳市泽帆宸科技提供技术支持 ——</view>
 </view>

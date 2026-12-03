@@ -1,7 +1,55 @@
 <page-meta page-style="background:{{canvas}};"/>
-<view class="skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}}" style="{{palette}}">
-<include src="../../templates/network.wxml"/>
-<view wx:if="{{!loading && !pageError}}" class="wrap"><view class="mast"><view class="heading">发现小铺</view><view class="sub">我的金币　{{balance}}</view></view><block wx:if="{{!reading}}"><view class="block"><view class="section">错词处方</view><view class="sub">从本学段易错词中选 3–5 个，练习在完整语境里独立拼写。</view><view wx:if="{{plan}}" class="note">{{planWords}}</view><button wx:if="{{plan}}" class="cta" bindtap="getPlan">{{planOwned?'再练一次':'兑换本组练习 · '+plan.price+' 金币'}}</button><view wx:else class="small note">积累 3 个有例句的易错词后，这里会出现本次词单。</view><button wx:for="{{plans}}" wx:key="id" class="soft btn-link" data-id="{{item.id}}" bindtap="openPlan">{{item.date}} 处方 · 重测</button><button class="soft btn-link" bindtap="review">免费错词回练</button></view><view class="block"><view class="section">故事与徽章</view><view class="sub">兑换故事，解开谜题后把徽章戴到主页。</view><button class="soft btn-link" wx:for="{{goods}}" wx:key="id" data-i="{{index}}" bindtap="item">{{item.title}}　{{item.equipped?'已佩戴':item.owned?'去阅读':item.price+' 金币'}}</button></view><view class="block"><view class="section">最近金币明细</view><view wx:for="{{entries}}" wx:key="id" class="spread entry"><text>{{item.reason}}</text><text>{{item.amount>0?'+':''}}{{item.amount}}</text></view><button wx:if="{{cursor}}" class="soft" bindtap="more">加载更多</button><view wx:if="{{!entries.length}}" class="empty">完成客观挑战并答对一个词，即可获得第一笔金币。</view></view></block><view wx:else class="block"><view class="section">{{story.title}}</view><view class="note">{{story.passage}}</view><view class="strong">{{story.question}}</view><button class="soft" wx:for="{{story.choices}}" wx:key="id" data-i="{{index}}" bindtap="answer">{{item.label}}</button><view class="sub">{{feedback}}</view><button class="cta" bindtap="close">返回小铺</button></view></view>
-
-<view class="support">—— 深圳市泽帆宸科技提供技术支持 ——</view>
+<view class="shop-page skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}}" style="{{palette}}">
+  <include src="../../templates/network.wxml"/>
+  <view wx:if="{{!loading && !pageError}}" class="wrap">
+    <view class="wallet-hero illustrated"><include src="../../templates/skin-scene.wxml"/><view class="wallet-title"><view class="sub">把学习的收获，变成喜欢的收藏</view><view class="heading">金币钱包与小铺</view></view><view class="wallet-balance"><image src="{{uiIcons}}coin{{night?'-night':''}}.svg"/><text>{{balance}}</text><text>可用金币</text></view></view>
+    <block wx:if="{{!reading}}">
+      <view class="block">
+        <view class="section">金币怎么赚、怎么花</view>
+        <view class="sub">教材练习、正式复习和赛事奖励会自动入账。每天也有一次免费抽奖。</view>
+        <view wx:if="{{summary}}" class="learning-stats">
+          <view><text>{{summary.earned}}</text><text>近 7 天赚取</text></view>
+          <view><text>{{summary.spent}}</text><text>近 7 天支出</text></view>
+          <view><text>{{summary.refunds}}</text><text>报名费返还</text></view>
+        </view>
+        <view wx:if="{{summary}}" class="small">{{summary.start}} 至 {{summary.end}} · 北京时间 · 返还不计入新赚金币</view>
+        <button wx:if="{{suggested}}" class="wallet-goal" bindtap="suggestedOffer"><text>{{suggested.affordable?'够啦，现在可兑换':'再积攒 '+suggested.missing+' 金币'}}</text><view><text>{{suggested.title}} · {{suggested.price}} 金币</text><text>看看 ›</text></view></button>
+        <view wx:if="{{!suggested}}" class="small">本期收藏与故事已解锁完，留着金币等下次上新。</view>
+        <view class="learning-links"><button class="soft" bindtap="earn">去学习</button><button class="soft" bindtap="lottery">今日免费抽奖</button></view>
+      </view>
+      <view wx:if="{{collectibles.length}}" class="block">
+        <view class="section">本周陈列与我的收藏</view>
+        <view class="sub">每周一更新陈列，已获得的装饰和徽记不会过期。下次更新 {{refreshDay}}。</view>
+        <view class="collection-grid"><view wx:for="{{collectibles}}" wx:key="id" id="offer-{{item.id}}" class="collection-card {{focused===item.id?'learning-focus':''}}">
+          <view class="collection-art {{item.room?'room-art':'badge-art'}}"><text>{{item.icon}}</text><text>{{item.room?'树屋主题':'成长徽记'}}</text></view>
+          <view class="strong">{{item.title}}</view><view class="collection-status">{{item.equipped?item.room?'已装饰':'已佩戴':item.owned?'已收藏':item.price+' 金币'}}{{item.owned && !item.available?' · 往期收藏':''}}</view>
+          <view class="sub">{{item.description}}</view>
+          <button class="soft" disabled="{{exchanging || (!item.owned && item.missing>0)}}" loading="{{exchanging===item.id}}" data-id="{{item.id}}" bindtap="collect">{{item.equipped?'取下':item.owned?item.room?'装饰树屋':'佩戴徽记':item.missing>0?'还差 '+item.missing+' 金币':'兑换收藏'}}</button>
+          <button wx:if="{{item.equipped}}" class="collection-view" data-room="{{item.room?'true':'false'}}" bindtap="showCollection">{{item.room?'去树屋看看':'查看我的徽记'}} ›</button>
+        </view></view>
+      </view>
+      <view class="block">
+        <view class="section">故事与徽章</view>
+        <view class="sub">兑换故事，阅读并解开谜题，收集属于你的徽章。</view>
+        <button class="soft btn-link {{focused===item.id?'learning-focus':''}}" wx:for="{{goods}}" wx:key="id" id="offer-{{item.id}}" data-i="{{index}}" bindtap="item">{{item.title}}　{{item.equipped?'已佩戴':item.owned?'去阅读':item.price+' 金币'}}</button>
+      </view>
+      <view class="block">
+        <view class="section">错词专题</view>
+        <view class="sub">基础错词回练免费。可选专题提供有语境的拼写训练。</view>
+        <button class="soft btn-link" bindtap="review">打开免费错词本</button>
+        <view wx:if="{{plan}}" class="note">{{planWords}}</view>
+        <button wx:if="{{plan}}" class="cta" bindtap="getPlan">{{planOwned?'再练一次':'兑换本组专题 · '+plan.price+' 金币'}}</button>
+        <view wx:else class="small note">积累 3 个有例句的易错词后，可兑换专题练习。</view>
+        <button class="soft btn-link" wx:for="{{plans}}" wx:key="id" data-id="{{item.id}}" bindtap="openPlan">{{item.date}} 专题 · 重测</button>
+      </view>
+      <view class="block">
+        <view class="section">最近金币明细</view>
+        <view wx:for="{{entries}}" wx:key="id" class="spread entry"><view><text>{{item.label}}</text><view class="small">{{item.date}}</view></view><text>{{item.amount>0?'+':''}}{{item.amount}}</text></view>
+        <button wx:if="{{cursor}}" class="soft" bindtap="more">加载更多</button>
+        <view wx:if="{{!entries.length}}" class="empty">今天从一小局练习开始，赚取第一笔金币。</view>
+      </view>
+    </block>
+    <view wx:else class="block"><view class="section">{{story.title}}</view><view class="note">{{story.passage}}</view><view class="strong">{{story.question}}</view><button class="soft" wx:for="{{story.choices}}" wx:key="id" data-i="{{index}}" bindtap="answer">{{item.label}}</button><view class="sub">{{feedback}}</view><button class="cta" bindtap="close">返回小铺</button></view>
+  </view>
+  <view class="support">—— 深圳市泽帆宸科技提供技术支持 ——</view>
 </view>

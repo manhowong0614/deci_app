@@ -1,2 +1,0 @@
-.sound{margin:0;padding:10rpx 16rpx;display:inline-flex;align-items:center;gap:6rpx;min-height:64rpx;box-sizing:border-box;background:var(--tint);color:var(--accent);border-radius:var(--key-shape,16rpx);font-size:24rpx;font-weight:650;line-height:1.4;white-space:nowrap}
-.sound::after{border:0}.sound text{font-size:20rpx}

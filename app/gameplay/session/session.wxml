@@ -1,0 +1,42 @@
+<page-meta page-style="background:{{canvas}};"/>
+<view class="storybook game-{{round.game}} category-{{game.category}} {{motion==='quiet'?'quiet':'lively'}} mood-{{mood}} {{night?'night':''}}" style="{{palette}}">
+  <include src="../../templates/network.wxml"/>
+  <block wx:if="{{!loading&&!pageError}}">
+    <view wx:if="{{round.game==='R01'}}" class="tree-layout">
+      <image class="tree-art" src="{{scene.asset}}" mode="scaleToFill" aria-hidden="true"/>
+      <view class="tree-instruction">先点英文，再点中文释义</view>
+      <view class="wood-counter">已配对 <text>{{round.board.path_progress}}/{{round.actual_count}}</text></view>
+      <scroll-view class="wood-board-scroll" scroll-y="{{boardSlots.length>10}}" enhanced="true" show-scrollbar="false"><view class="wood-board"><button wx:for="{{boardSlots}}" wx:key="id" class="word-tile {{item.cleared?'card-cleared':''}} {{selectedCards[0]===item.id?'tile-selected':''}} {{matchIds[0]===item.id||matchIds[1]===item.id?'pair-'+matchEffect:''}}" disabled="{{item.cleared||retryPending}}" data-id="{{item.id}}" bindtap="card"><text style="font-size:{{item.fontSize}}rpx">{{item.label}}</text><view wx:if="{{selectedCards[0]===item.id}}" class="tile-glimmer"/></button></view></scroll-view>
+      <view class="hamster-shadow"/><image class="hamster-sprite" src="/gameplay/assets/hamster.png" mode="aspectFit" aria-hidden="true"/>
+      <view class="tree-firefly firefly-one"/><view class="tree-firefly firefly-two"/><view class="tree-firefly firefly-three"/>
+      <view wx:if="{{mood==='win'}}" class="acorn-reward"><text>✦</text><text>✦</text><text>✦</text></view>
+      <view class="tree-footer buddy-message tone-{{experience.tone}}" aria-live="polite"><text class="buddy-heading">{{selectedCards.length===1?'再点对应的中文小伙伴':experience.heading}}</text><text class="buddy-detail">{{experience.detail}}</text><view wx:if="{{experience.milestone}}" class="journey-milestone">✦ {{experience.milestone}}</view></view>
+      <view class="tree-tools"><button bindtap="showGuide">怎么玩</button><text>·</text><button bindtap="abandon">放弃本局</button><text>·</text><button bindtap="unit">更换玩法</button></view>
+    </view>
+    <view wx:else class="scene-page"><view class="world-backdrop"><image src="{{scene.asset}}" mode="aspectFill" aria-hidden="true"/></view>
+      <view class="scene-heading"><view class="title-line"><text class="game-number">{{game.categoryName}} · {{scene.world}}</text><text class="place-label">{{scene.place}}</text></view><view class="scene-title">{{game.name}}</view><view class="scene-subtitle">{{scene.subtitle}}</view></view>
+      <view class="play-panel"><view class="scene-progress"><text>{{round.game==='H01'?'第 '+(item.phase+1)+' 站 / 2':'已完成 '+experience.done+' / '+experience.total}}</text><view class="progress-dashes" role="progressbar" aria-label="本局完成进度" aria-valuemin="0" aria-valuemax="{{experience.total}}" aria-valuenow="{{experience.done}}"><view wx:for="{{experience.trail}}" wx:key="id" class="{{item.done?'done':''}}"/></view></view>
+        <view class="scene-body {{playing?'sound-playing':''}}">
+          <image class="scene-art" src="{{scene.asset}}" mode="aspectFill" aria-hidden="true"/>
+          <view class="ambient ambient-one"/><view class="ambient ambient-two"/><view class="ambient ambient-three"/>
+          <view wx:if="{{scene.water}}" class="water-glimmer"/>
+          <view class="scene-content">
+            <button wx:if="{{round.game!=='S01'}}" wx:for="{{media}}" wx:key="key" class="audio-track {{playing?'is-playing':''}}" data-key="{{item.key}}" bindtap="listen"><text class="play-disc">{{playing?'Ⅱ':'▶'}}</text><view class="audio-copy"><text>{{item.label}}</text><text class="audio-note">{{round.game==='H01'?'听清信号，找到对应洞口':'可以反复播放，听清再作答'}}</text></view><view class="mini-wave"><view wx:for="{{wave}}" wx:key="id" style="height:{{item.height/2}}rpx;animation-delay:{{item.id*37}}ms"/></view></button>
+            <view wx:if="{{round.has_support}}" class="scene-message">本局含辅助词，只考核当前单元的主考词。</view>
+            <include src="../../templates/game-controls.wxml"/>
+            <view class="scene-message buddy-message tone-{{experience.tone}}" aria-live="polite"><text class="buddy-heading">{{recording?'正在认真听你说话…':experience.heading}}</text><text class="buddy-detail">{{recording?'录完记得回听，听清自己的声音。':experience.detail}}</text><view wx:if="{{experience.milestone}}" class="journey-milestone">✦ {{experience.milestone}}</view></view>
+          </view>
+        </view>
+        <button class="scene-primary" disabled="{{retryPending||sending}}" loading="{{sending}}" bindtap="primary">{{sending?'正在收好这一步…':recording?'停止录音':round.game==='S01'?(clipList.length===0?'先录第一遍':clipList.length===1?'录第二遍':'对照后选择保留的录音'):round.game==='W03'&&textMode?'提交独立回写':scene.action}}</button>
+      </view>
+      <view class="mission-card"><view class="mission-label">玩家任务</view><view class="mission-steps"><block wx:for="{{scene.steps}}" wx:key="index"><text class="mission-step {{index===0?'current':''}}">{{item}}</text><text wx:if="{{index<2}}" class="step-arrow">›</text></block></view><view class="mission-note">{{scene.note}}</view></view>
+      <view wx:if="{{explanation}}" class="explanation-card">{{explanation}}<view wx:if="{{incorrectFields}}">请检查：{{incorrectFields}}</view></view>
+      <view wx:if="{{item.hint_letter}}" class="explanation-card">第 {{item.hint_letter.index+1}} 位：{{item.hint_letter.letter}} · 已使用提示</view>
+      <view class="scene-tools"><button wx:if="{{round.source!=='mastery'&&(round.game==='W01'||round.game==='W02')}}" bindtap="hint">字母提示</button><button wx:if="{{!speech&&round.source!=='mastery'&&round.game!=='R03'}}" bindtap="reveal">查看解析并跳过</button><button bindtap="abandon">放弃本局</button></view>
+      <button class="scene-small" bindtap="showGuide">怎么玩 · 再看一次</button>
+    </view>
+    <view wx:if="{{retryPending}}" class="retry-toast"><text>上次操作尚未确认</text><button bindtap="retry">原样重试</button></view>
+    <block wx:if="{{round.state!=='active'}}"><include src="../../templates/game-result.wxml"/></block>
+    <include src="../../templates/game-guide.wxml"/>
+  </block>
+</view>

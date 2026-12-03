@@ -1,0 +1,158 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "reference": "24款游戏竖屏示意图.zip",
+  "runtimeDirectory": "app/gameplay/assets",
+  "optimization": "JPEG at width 640, quality 76; R01 at width 750; transparent hamster PNG width 360",
+  "prompts": [
+    {
+      "id": "H01",
+      "reference": "H01-狐獴声呐救援.png",
+      "output": "app/gameplay/assets/H01.jpg",
+      "prompt": "Approved game H01 狐獴声呐救援. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "H02",
+      "reference": "H02-水獭盲听派件.png",
+      "output": "app/gameplay/assets/H02.jpg",
+      "prompt": "Approved game H02 水獭盲听派件. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "H03",
+      "reference": "H03-啄木鸟节拍林.png",
+      "output": "app/gameplay/assets/H03.jpg",
+      "prompt": "Approved game H03 啄木鸟节拍林. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "H04",
+      "reference": "H04-海豚切声浪.png",
+      "output": "app/gameplay/assets/H04.jpg",
+      "prompt": "Approved game H04 海豚切声浪. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "H05",
+      "reference": "H05-河狸听令工地.png",
+      "output": "app/gameplay/assets/H05.jpg",
+      "prompt": "Approved game H05 河狸听令工地. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "S01",
+      "reference": "S01-鹦鹉回声镜.png",
+      "output": "app/gameplay/assets/S01.jpg",
+      "prompt": "Approved game S01 鹦鹉回声镜. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "S02",
+      "reference": "S02-浣熊口令柜.png",
+      "output": "app/gameplay/assets/S02.jpg",
+      "prompt": "Approved game S02 浣熊口令柜. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "S03",
+      "reference": "S03-企鹅路线电台.png",
+      "output": "app/gameplay/assets/S03.jpg",
+      "prompt": "Approved game S03 企鹅路线电台. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "S04",
+      "reference": "S04-松鼠禁词谜箱.png",
+      "output": "app/gameplay/assets/S04.jpg",
+      "prompt": "Approved game S04 松鼠禁词谜箱. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "R02",
+      "reference": "R02-兔子空篮记.png",
+      "output": "app/gameplay/assets/R02.jpg",
+      "prompt": "Approved game R02 兔子空篮记. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "R03",
+      "reference": "R03-熊猫反转消.png",
+      "output": "app/gameplay/assets/R03.jpg",
+      "prompt": "Approved game R03 熊猫反转消. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "R04",
+      "reference": "R04-变色龙词形追踪.png",
+      "output": "app/gameplay/assets/R04.jpg",
+      "prompt": "Approved game R04 变色龙词形追踪. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "R05",
+      "reference": "R05-猫头鹰夜巡案.png",
+      "output": "app/gameplay/assets/R05.jpg",
+      "prompt": "Approved game R05 猫头鹰夜巡案. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "R06",
+      "reference": "R06-狐狸辨词法庭.png",
+      "output": "app/gameplay/assets/R06.jpg",
+      "prompt": "Approved game R06 狐狸辨词法庭. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "R07",
+      "reference": "R07-雪豹改写寻踪.png",
+      "output": "app/gameplay/assets/R07.jpg",
+      "prompt": "Approved game R07 雪豹改写寻踪. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "R08",
+      "reference": "R08-蜜蜂词族蜂巢.png",
+      "output": "app/gameplay/assets/R08.jpg",
+      "prompt": "Approved game R08 蜜蜂词族蜂巢. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "R09",
+      "reference": "R09-蚂蚁词义地宫.png",
+      "output": "app/gameplay/assets/R09.jpg",
+      "prompt": "Approved game R09 蚂蚁词义地宫. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "W01",
+      "reference": "W01-鼹鼠字母矿道.png",
+      "output": "app/gameplay/assets/W01.jpg",
+      "prompt": "Approved game W01 鼹鼠字母矿道. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "W02",
+      "reference": "W02-蝙蝠密报台.png",
+      "output": "app/gameplay/assets/W02.jpg",
+      "prompt": "Approved game W02 蝙蝠密报台. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "W03",
+      "reference": "W03-蜘蛛搭配织网.png",
+      "output": "app/gameplay/assets/W03.jpg",
+      "prompt": "Approved game W03 蜘蛛搭配织网. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "W04",
+      "reference": "W04-螃蟹词块码头.png",
+      "output": "app/gameplay/assets/W04.jpg",
+      "prompt": "Approved game W04 螃蟹词块码头. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "W05",
+      "reference": "W05-信鸽任务投递.png",
+      "output": "app/gameplay/assets/W05.jpg",
+      "prompt": "Approved game W05 信鸽任务投递. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "W06",
+      "reference": "W06-章鱼改稿工坊.png",
+      "output": "app/gameplay/assets/W06.jpg",
+      "prompt": "Approved game W06 章鱼改稿工坊. Extract only the central scene from the approved portrait reference. Preserve the animal identity, location, environment, lighting and 3D storybook style. Remove overlaid text, cards, buttons and diagrams, reconstruct scenery behind them, keep the center usable for native interactive controls. Landscape 6:5, no text, no interface."
+    },
+    {
+      "id": "R01",
+      "reference": "R01-仓鼠消消乐.png",
+      "output": "app/gameplay/assets/R01.jpg",
+      "prompt": "Preserve the exact tree-hollow pantry, board frame, plaques, roots, jars, window, acorn jar and moss in the portrait reference. Remove all text, answer tiles and selection highlight, restore empty wood inside the frame. Then remove only the hamster and reconstruct the floor behind it, leaving all other composition unchanged for native animated sprite compositing."
+    },
+    {
+      "id": "hamster",
+      "reference": "R01-仓鼠消消乐.png",
+      "output": "app/gameplay/assets/hamster.png",
+      "prompt": "Extract only the original golden hamster. Preserve its identity, delighted upward gaze, pink paws, golden and cream fur, full silhouette and storybook 3D lighting. Fully transparent background; remove all scenery, jar, wood, interface and text."
+    }
+  ]
+}

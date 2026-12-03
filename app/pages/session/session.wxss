@@ -1,9 +1,1 @@
-@import "../../templates/match-feedback.wxss";
-.board{display:grid;grid-template-columns:1fr 1fr;gap:16rpx}.board button{width:100%;margin-top:12rpx}.input,.assembled{padding:18rpx;border:2rpx solid var(--line);margin-top:16rpx;border-radius:12rpx}.mask{font:600 42rpx monospace;letter-spacing:5rpx;white-space:pre-wrap}.passage{line-height:2.1}.segment{color:var(--accent);text-decoration:underline}.selected{background:var(--tint)}.strong{margin:12rpx 0}
-.board{grid-template-columns:repeat(2,minmax(0,1fr))}
-.board .chip,.board .soft{margin:6rpx 0;min-height:82rpx;border:2rpx solid var(--line);padding:12rpx 8rpx;box-sizing:border-box;overflow-wrap:anywhere;font-size:27rpx}
-.board .soft{background:var(--cool)}.board .chip.on{border-color:var(--accent)}
-.question .section{line-height:1.5;margin-bottom:18rpx;overflow-wrap:anywhere}
-.mask{padding:18rpx 10rpx;text-align:center;border-radius:14rpx;background:var(--tint);overflow-wrap:anywhere}
-.answer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12rpx;margin-top:18rpx}
-.answer-grid .soft{width:100%;min-height:82rpx;margin:0;padding:14rpx 8rpx;overflow-wrap:anywhere}
+.wrap{padding-top:80rpx}.sub{margin:24rpx 0}

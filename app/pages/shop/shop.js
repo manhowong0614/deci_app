@@ -1,17 +1,23 @@
 const {register,api,confirm}=require('../../lib/screen')
+function dateOf(at){return at?new Date((at+28800)*1000).toISOString().slice(0,10):''}
+function ledgerRows(entries){
+  return entries.map(e=>({...e,label:e.label||(e.reason.startsWith('lottery:')?'每日抽奖 · '+e.reason.slice(8):e.reason),date:dateOf(e.at)}))
+}
 function purchases(entries){
-  return entries.filter(e=>e.amount<0&&e.reason.startsWith('clinic/')).map(e=>({id:e.reason.slice(7),date:new Date(e.at*1000).toLocaleDateString()}))
+  return entries.filter(e=>e.amount<0&&e.reason.startsWith('clinic/')).map(e=>({id:e.reason.slice(7),date:dateOf(e.at)}))
 }
 register({
+  data:{exchanging:'',reading:false,collectibles:[],goods:[],entries:[]},
   async fetchView(){
     const [wallet,shop,clinic]=await Promise.all([api.get('/wallet'),api.get('/shop'),api.get('/clinic/preview')])
     const offer=clinic.offer
-    return {balance:wallet.balance,entries:wallet.entries,plans:purchases(wallet.entries),cursor:wallet.next_cursor,goods:shop.items,
+    return {balance:wallet.balance,entries:ledgerRows(wallet.entries),plans:purchases(wallet.entries),cursor:wallet.next_cursor,goods:shop.items,summary:wallet.summary||null,collectibles:(shop.exchange||[]).map(item=>({...item,room:item.slot==='treehouse',missing:Math.max(0,item.price-wallet.balance)})),
+      refreshDay:shop.refresh_day||'',suggested:shop.suggested||null,focused:this.query.offer||'',
       plan:offer,planWords:offer?.words.join('、')||'',planOwned:!!offer?.owned}
   },
   async more(){
     const wallet=await api.get('/wallet',{cursor:this.data.cursor})
-    const entries=[...this.data.entries,...wallet.entries]
+    const entries=[...this.data.entries,...ledgerRows(wallet.entries)]
     this.setData({balance:wallet.balance,entries,plans:purchases(entries),cursor:wallet.next_cursor})
   },
   async item(e){
@@ -38,5 +44,20 @@ register({
     wx.navigateTo({url:'/pages/clinic/clinic?id='+encodeURIComponent(plan.plan_id)})
   },
   openPlan(e){wx.navigateTo({url:'/pages/clinic/clinic?id='+encodeURIComponent(e.currentTarget.dataset.id)})},
-  review(){wx.navigateTo({url:api.roundUrl({source:'wrong',mode:'review'})})}
-},["more", "getPlan", "item", "answer"])
+  async collect(e){
+    const item=this.data.collectibles.find(x=>x.id===e.currentTarget.dataset.id)
+    if(!item)return
+    const action=item.equipped?'unequip':item.owned?'equip':'redeem'
+    if(action==='redeem'&&!await confirm('兑换'+item.title+'？','本次使用 '+item.price+' 金币。已收藏物品不会过期。','兑换'))return
+    this.setData({exchanging:item.id})
+    try{
+      await api.post('/shop/exchange/'+encodeURIComponent(item.id),action==='redeem'?{action,price:item.price}:{action})
+      wx.showToast({title:action==='redeem'?'已收藏，可立即'+(item.room?'装饰':'佩戴'):action==='unequip'?'已取下':item.room?'树屋已装饰':'徽记已佩戴',icon:'none'})
+    }finally{await this.reload();if(!this.disposed)this.setData({exchanging:''})}
+  },
+  showCollection(e){wx.switchTab({url:e.currentTarget.dataset.room==='true'?'/pages/station/station':'/pages/profile/profile'})},
+  suggestedOffer(){const id=this.data.suggested?.id;if(!id)return;this.setData({focused:id});wx.pageScrollTo?.({selector:'#offer-'+id,duration:this.data.motion==='quiet'?0:250})},
+  earn(){wx.switchTab({url:'/pages/home/home'})},
+  lottery(){wx.navigateTo({url:'/pages/lottery/lottery'})},
+  review(){getApp().globalData.libraryTab=2;wx.switchTab({url:'/pages/library/library'})}
+},["more", "getPlan", "item", "answer", "collect"])

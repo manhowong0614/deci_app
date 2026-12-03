@@ -1,4 +1,0 @@
-<view class="mode-guide">
-  <text class="mode-guide-label">{{guideLabel || '本关玩法'}}</text>
-  <text class="mode-guide-copy">{{guide}}</text>
-</view>

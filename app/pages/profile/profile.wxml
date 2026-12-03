@@ -1,25 +1,37 @@
 <page-meta page-style="background:{{canvas}};"/>
-<view class="skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}}" style="{{palette}}">
-<include src="../../templates/network.wxml"/>
-<view wx:if="{{!loading && !pageError}}" class="wrap journal">
-<view class="journal-head illustrated"><include src="../../templates/skin-scene.wxml"/><view class="journal-title">我的</view><view class="small">{{identity==='待选择'?'尚未选择学生身份':identity}}</view></view>
-  <view class="highlight profile-hero"><view class="highlight-copy"><view class="highlight-label">我的段位 · Lv.{{growth.level}}</view><view class="hero-rank">{{growth.rank}}</view><view class="hero-caption">累计 {{growth.xp}} 经验值</view><view wx:if="{{badge}}" class="hero-caption">已佩戴 · {{badge}}</view></view>
-    <image class="highlight-art bird" src="/assets/brand/kingfisher.png" mode="aspectFit"/>
-    <view class="hero-progress"><view class="hero-track"><view style="width:{{growth.within}}%"/></view><view class="hero-caption">距下一级还需 {{growth.need}} 经验值</view></view>
-    <button class="profile-wallet" bindtap="shop" aria-label="{{coins}} 金币，打开发现小铺"><text><text class="strong">{{coins}}</text> 金币</text><text class="wallet-shop">发现小铺 ›</text></button>
+<view class="personal-page skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}}" style="{{palette}}">
+  <include src="../../templates/network.wxml"/>
+  <view wx:if="{{!loading && !pageError}}" class="personal-inner">
+    <view class="personal-heading illustrated"><include src="../../templates/skin-scene.wxml"/><view class="personal-heading-copy"><view class="personal-title">我的成长</view><view class="personal-caption">每一份小小进步，都值得收藏</view></view><button class="gear" bindtap="settings" aria-label="设置"><image src="{{uiIcons}}settings{{night?'-night':''}}.svg" mode="aspectFit"/></button></view>
+    <view wx:if="{{guest}}" class="guest-profile"><image class="guest-portrait" src="/assets/brand/lili-logo.jpg" mode="aspectFit"/><view class="guest-profile-title">收下你的每一次进步</view><view class="guest-profile-copy">登录后，学习记录、动物伙伴和成长足迹都在这里等你。</view><button class="primary-action" bindtap="openSignin">微信登录，开启冒险</button></view>
+    <block wx:else>
+      <view class="profile-card">
+        <button class="account-card" bindtap="settings" aria-label="修改个人资料"><view class="portrait"><image wx:if="{{avatar.id==='kingfisher'}}" src="/assets/brand/lili-logo.jpg" mode="aspectFit"/><text wx:else>{{avatar.icon}}</text></view><view class="account-copy"><text class="account-name">{{displayName}}</text><text class="account-caption">Lv.{{growth.level}} · {{growth.rank}}</text></view><text class="account-edit">资料 ›</text></button>
+        <view class="goal-label"><text>今日学习</text><text>{{stats.today}} / {{goal}} 词</text></view>
+        <view class="goal-track" role="progressbar" aria-label="今日学习目标" aria-valuemin="0" aria-valuemax="{{goal}}" aria-valuenow="{{stats.today>goal?goal:stats.today}}"><view style="width:{{goalPercent}}%"/></view>
+        <view class="goal-message">{{goalReached?'今天的目标完成啦，给自己一个赞！':'再熟悉 '+goalRemaining+' 个词，今天的目标就完成了。'}}</view>
+        <view class="growth-summary"><text>成长进度</text><text>距 Lv.{{growth.level+1}} 还差 {{growth.need}} 经验</text></view><view class="progress-track"><view style="width:{{growth.within}}%"/></view>
+        <view wx:if="{{badge}}" class="earned-badge">已佩戴 · {{badge}}</view>
+        <view wx:if="{{stats.collection_badge}}" class="earned-badge">{{stats.collection_badge.icon}} 收藏徽记 · {{stats.collection_badge.title}}</view>
+      </view>
+      <view class="stats">
+        <button data-id="learned" bindtap="use"><image src="{{uiIcons}}notebook{{night?'-night':''}}.svg"/><text class="stat-value">{{stats.learned}}</text><text class="stat-label">已学词</text></button>
+        <button data-id="saved" bindtap="use"><image src="{{uiIcons}}saved{{night?'-night':''}}.svg"/><text class="stat-value">{{stats.saved}}</text><text class="stat-label">收藏词</text></button>
+        <button data-id="learned" bindtap="use"><image src="{{uiIcons}}book{{night?'-night':''}}.svg"/><text class="stat-value">{{stats.mastered}}</text><text class="stat-label">掌握词</text></button>
+        <view><image src="{{uiIcons}}flame{{night?'-night':''}}.svg"/><text class="stat-value">{{stats.streak}}</text><text class="stat-label">连续签到</text></view>
+        <button bindtap="shop"><image src="{{uiIcons}}coin{{night?'-night':''}}.svg"/><text class="stat-value">{{coins}}</text><text class="stat-label">金币</text></button>
+        <view><image src="{{uiIcons}}trophy{{night?'-night':''}}.svg"/><text class="stat-value">{{stats.achievements}}</text><text class="stat-label">成就</text></view>
+      </view>
+    </block>
+    <button class="profile-lottery" data-id="lottery" bindtap="use"><image src="{{uiIcons}}coin{{night?'-night':''}}.svg"/><view><text>每日抽奖 · 免费惊喜</text><text>{{guest?'登录后，每天可以免费转一次':lottery?lottery.can_draw?'今天还有 1 次机会 · 不消耗金币':'今天已获得 '+lottery.receipt.coins+' 金币 · 明天再来':'每天 1 次免费机会 · 查看今日资格'}}</text></view><text>›</text></button>
+    <view class="feature-title">学习与奖励</view>
+    <view class="feature-grid"><button wx:for="{{common}}" wx:key="id" data-id="{{item.id}}" bindtap="use"><view class="feature-icon"><image src="{{uiIcons}}{{item.art}}{{night?'-night':''}}.svg" mode="aspectFit"/></view><text>{{item.name}}</text></button></view>
+    <view class="feature-title">和伙伴一起</view>
+    <view class="feature-grid social-grid"><block wx:for="{{more}}" wx:key="id"><button wx:if="{{item.id==='invite'}}" open-type="share"><view class="feature-icon"><image src="{{uiIcons}}{{item.art}}{{night?'-night':''}}.svg" mode="aspectFit"/></view><text>{{item.name}}</text></button><button wx:else data-id="{{item.id}}" bindtap="use"><view class="feature-icon"><image src="{{uiIcons}}{{item.art}}{{night?'-night':''}}.svg" mode="aspectFit"/></view><text>{{item.name}}</text></button></block></view>
+    <view class="profile-services">
+      <button wx:if="{{!guest}}" class="service-row" bindtap="member"><image src="{{uiIcons}}notebook{{night?'-night':''}}.svg"/><view><text>家长周报</text><text class="small">{{member?'近 7 天学习与复习建议 · 权益剩余 '+days+' 天':used?'查看体验状态':'领取一次 7 天体验，看看学习足迹'}}</text></view><text>›</text></button>
+      <button class="service-row" data-id="feedback" bindtap="use"><image src="{{uiIcons}}message{{night?'-night':''}}.svg"/><view><text>帮助与反馈</text></view><text>›</text></button>
+    </view>
   </view>
-  <view class="journal-card"><view class="spread"><text class="journal-section">学习足迹</text><button class="text-action" bindtap="library">打开词库 ›</button></view>
-    <view class="metrics"><view><text>{{learned}}</text>学过的词</view><view><text>{{wrong}}</text>待复习词</view><view><text>{{rounds}}</text>计榜场次</view></view></view>
-  <view class="journal-card"><view class="spread"><text class="journal-section">显示模式</text><view class="segmented"><button bindtap="setLight" data-value="day" class="{{!night?'chosen':''}}">☀ 白天</button><button bindtap="setLight" data-value="night" class="{{night?'chosen':''}}">☾ 夜晚</button></view></view>
-    <button class="journal-row setting-row" bindtap="appearance"><text>主题皮肤</text><text class="trailing">{{themeName}} ›</text></button>
-    <button class="journal-row setting-row" bindtap="settings"><text>学习方向与素材</text><text class="trailing">{{bookName}} ›</text></button>
-    <button class="journal-row setting-row" bindtap="operations"><text>内容运营</text><text class="trailing">运营人员入口 ›</text></button>
-    <button class="journal-row setting-row" bindtap="notebook"><text>发现手册</text><text class="trailing">查看发现卡 ›</text></button></view>
-  <view class="journal-card"><view class="spread"><text class="journal-section">冒险会员</text><text class="small">{{member?'体验中':used?'体验已结束':'7 天体验'}}</text></view>
-    <view class="small review-note">{{member?'剩余 '+days+' 天，可查看七日学报并练习薄弱词。':used?'免费体验已结束。':'免费体验薄弱词专练和七日学报。'}}</view>
-    <button wx:if="{{!used}}" class="cta train" bindtap="activate">领取免费体验</button>
-    <block wx:if="{{member}}"><view class="journal-row"><view class="row-main"><view class="row-title">七日学报</view><view class="small">完成 {{recent}} 场 · 首次答对率 {{rate}}</view></view></view>
-    <button wx:if="{{weak}}" class="text-action" bindtap="weak">开始薄弱词专练 ›</button><view wx:else class="small">积累错词后，可在这里集中练习。</view></block></view>
-</view>
-<view class="support tab-support">—— 深圳市泽帆宸科技提供技术支持 ——</view>
+  <view class="personal-footer">深圳市泽帆宸科技提供技术支持</view>
 </view>

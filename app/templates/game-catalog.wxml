@@ -1,0 +1,12 @@
+<view class="catalog-categories" role="tablist" aria-label="选择听说读写分类">
+  <button wx:for="{{catalogCategories}}" wx:key="id" role="tab" aria-selected="{{catalogCategory===item.id}}" class="catalog-tab {{catalogCategory===item.id?'active':''}}" data-category="{{item.id}}" bindtap="filterGames"><text class="catalog-letter">{{item.label}}</text><text class="catalog-count">{{item.count}}</text></button>
+</view>
+<view class="catalog-search"><image src="{{uiIcons}}search{{night?'-night':''}}.svg" mode="aspectFit"/><input value="{{catalogSearch}}" placeholder="找一位动物伙伴" placeholder-class="catalog-placeholder" bindinput="searchGames" confirm-type="search" maxlength="40"/><button wx:if="{{catalogSearch}}" bindtap="clearSearch" aria-label="清空搜索">×</button></view>
+<view class="catalog-section"><text>{{catalogHeading}}</text><text>{{catalogNote}}</text></view>
+<view class="catalog-results {{compactCatalog?'compact-catalog':''}}">
+  <button wx:for="{{catalogItems}}" wx:key="id" class="catalog-game {{game===item.id?'selected-game':''}}" data-game="{{item.id}}" bindtap="trainingGame" hover-class="catalog-pressed">
+    <image class="catalog-cover" src="{{item.cover}}" mode="aspectFill"/><view class="catalog-copy"><view class="catalog-name">{{item.name}}</view><view class="catalog-description">{{item.guide}}</view><view class="catalog-partner">{{item.availability || '和'+item.animal+'一起探索'}}</view></view><text class="catalog-chevron" aria-hidden="true">›</text>
+  </button>
+  <view wx:if="{{!catalogItems.length}}" class="catalog-empty">这一分类暂时没有找到“{{catalogSearch}}”。<button bindtap="clearSearch">查看本类全部玩法</button></view>
+</view>
+

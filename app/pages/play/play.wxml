@@ -31,6 +31,12 @@
     <button class="muted-btn" bindtap="abandon">结束本局</button>
   </block>
   <view wx:elif="{{receipt}}" class="block"><view class="heading">挑战完成</view><view class="section">独立答对 {{receipt.independent}} / {{receipt.total}}</view><view>{{receipt.stars}} 星 · +{{receipt.gain_xp}} 经验值 · +{{receipt.coin_delta}} 金币</view><view class="sub">{{receipt.growth.rank_name}} · Lv.{{receipt.growth.level}} · 余额 {{receipt.balance_after}} 金币</view>
+    <view wx:if="{{receipt.wallet}}" class="learning-reward">
+      <view>本局金币 +{{receipt.wallet.earned}} · 余额 {{receipt.wallet.balance}}</view>
+      <view wx:if="{{receipt.check_in.new}}">已自动打卡 · +{{receipt.check_in.xp_awarded}} 经验</view>
+      <button wx:if="{{receipt.wallet.next}}" class="learning-reward-btn" data-id="{{receipt.wallet.next.id}}" bindtap="rewardShop">{{receipt.wallet.next.affordable?'可兑换':'再赚 '+receipt.wallet.next.missing+' 金币可兑换'}} · {{receipt.wallet.next.title}} ›</button>
+      <button wx:else class="learning-reward-btn" bindtap="rewardShop">打开金币小铺 ›</button>
+    </view>
     <button wx:if="{{receipt.next_chapter}}" class="cta" bindtap="nextChapter">前往下一关</button>
     <view class="entry" wx:for="{{history}}" wx:key="sense_id"><view>{{item.en}} · {{item.zh}}</view><pronounce wx:if="{{item.audio_url}}" src="{{item.audio_url}}" term="{{item.en}}"/><button class="muted-btn" bindtap="bookmark" data-id="{{item.sense_id}}">收藏</button></view></view>
   <view wx:else class="empty">本局已结束，可以返回主页继续挑战。</view>

@@ -1,32 +1,36 @@
 <page-meta page-style="background:{{canvas}};"/>
-<view class="skin skin-{{skinCountry}} {{night?'night':''}}" style="{{palette}}"><include src="../../templates/network.wxml"/>
-<view wx:if="{{!loading && !pageError}}" class="wrap">
-  <block wx:if="{{view==='reviews'}}"><view class="heading">今日待复测</view>
-    <view class="banner">可练 {{review.available}} 项 · 暂缺题面 {{review.unavailable}} 项</view>
-    <button wx:if="{{review.available}}" class="cta" bindtap="launch">从最早到期的项目开始</button>
-    <view wx:for="{{groups}}" wx:key="index" class="block"><view class="strong">{{item.book_id}} · {{item.unit_id}}</view>
-      <text class="small">{{item.breakdown}} · 暂缺 {{item.unavailable}} 项</text>
-      <button class="soft" disabled="{{!item.available}}" data-i="{{index}}" bindtap="launch">复测本单元</button></view>
-    <view wx:if="{{!groups.length}}" class="empty">今天没有到期的复测项目。</view>
+<view class="training-page skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}}" style="{{palette}}"><include src="../../templates/network.wxml"/>
+<view wx:if="{{!loading && !pageError}}">
+  <block wx:if="{{view==='reviews'}}"><view class="training-content"><view class="heading">教材补练与复测</view><view class="banner">可练 {{review.available}} 项 · 错词补练 {{review.correction || 0}} 项 · 到期复测 {{review.scheduled || 0}} 项 · 暂缺题面 {{review.unavailable}} 项</view><button wx:if="{{review.available}}" class="cta" bindtap="launch">{{review.correction ? '先补练错词' : '开始到期复测'}}</button><view wx:for="{{groups}}" wx:key="index" class="block"><view class="strong">{{item.book_id}} · {{item.unit_id}}</view><view class="small">{{item.breakdown}} · 暂缺 {{item.unavailable}} 项</view><button class="soft" disabled="{{!item.available}}" data-i="{{index}}" bindtap="launch">练习本单元</button></view><view wx:if="{{!groups.length}}" class="empty">今天没有待补练或到期复测的教材项目。</view></view></block>
+  <block wx:else>
+    <view class="unit-summary">
+      <view class="unit-overline"><button bindtap="map">查看闯关地图 ›</button><button bindtap="settings">更换教材 ›</button></view>
+      <view class="unit-heading"><text>{{view==='unit'?node.title:'24 款动物挑战'}}</text><picker wx:if="{{map.units.length}}" range="{{map.units}}" range-key="title" bindchange="pickUnit"><view class="unit-picker">选择单元⌄</view></picker></view>
+      <view wx:if="{{view==='unit'}}" class="unit-progress"><text>已掌握 {{unit.metrics.mastered}} / {{unit.metrics.total}} 词</text><text class="unit-progress-hint">{{progressHint}}</text></view>
+      <view wx:if="{{view==='unit'&&coverageNotice}}" class="catalog-notice" role="status">{{coverageNotice}}</view>
+      <view wx:if="{{notice}}" class="catalog-notice">{{notice}}</view>
+      <view wx:if="{{view==='unit'}}" class="unit-shortcuts"><button bindtap="words"><image class="training-link-icon" src="{{uiIcons}}book{{night?'-night':''}}.svg" mode="aspectFit"/>单元词表</button><button bindtap="map"><image class="training-link-icon" src="{{uiIcons}}map{{night?'-night':''}}.svg" mode="aspectFit"/>闯关路线</button><button wx:if="{{studyStatus.canPractice}}" bindtap="practiceNext"><image class="training-link-icon" src="{{uiIcons}}refresh{{night?'-night':''}}.svg" mode="aspectFit"/>{{studyStatus.actionLabel}}</button><button wx:else bindtap="map"><image class="training-link-icon" src="{{uiIcons}}trophy{{night?'-night':''}}.svg" mode="aspectFit"/>{{unit.stars.stars||0}} / 3 星</button></view>
+      <button wx:if="{{view==='unit'&&map.active.unit_id===node.unit_id}}" class="resume-unit" bindtap="resume">继续上次未完成的练习 ›</button>
+      <view wx:if="{{view==='unit'&&studyStatus.title}}" class="study-next" role="status"><view class="strong">{{studyStatus.title}}</view><view>{{studyStatus.detail}}</view><view wx:if="{{studyStatus.upcoming}}">{{studyStatus.upcoming}}</view><view wx:if="{{studyStatus.absent}}">{{studyStatus.absent}}</view><button wx:if="{{studyStatus.kind==='wait'||studyStatus.kind==='unavailable'}}" bindtap="words">先看看单元词表 ›</button></view>
+    </view>
+    <view class="training-content"><view class="catalog-title"><text>选个玩法</text><text>和动物伙伴一起出发</text></view><include src="../../templates/game-catalog.wxml"/>
+      <view wx:if="{{view==='unit'}}" class="unit-details"><view class="strong">本单元二星进度 · {{unit.stars.stars||0}} / 3 星</view><view class="small">二星解锁下一单元，三星是额外挑战。</view><view class="spread small" wx:for="{{gates}}" wx:key="key"><text>{{item.title}}</text><text>{{item.applicable?item.mastered+' / '+item.total:'不适用'}}</text><text>{{item.label}}</text></view><button wx:if="{{unit.mastery.state==='ready'}}" class="soft" data-source="mastery" bindtap="mapPractice">冲三星 · {{unit.mastery.needed}} 词，需答对 {{unit.mastery.correct_required}} 词</button><word-preview words="{{preview}}" title="{{node.title}}" label="预习词卡" bind:worddetail="dictionary"/></view>
+    </view>
+    <view wx:if="{{optionsOpen}}" class="game-options-overlay"><view class="game-options-scrim" bindtap="closeOptions"/><scroll-view scroll-y class="game-options-sheet" style="height:{{view==='unit'?'78vh':map.units.length?'64vh':'auto'}}"><view class="options-head"><view><text class="options-label">{{selected.categoryName}} · 动物伙伴</text><view class="options-title">{{selected.name}}</view></view><button bindtap="closeOptions" aria-label="关闭">×</button></view><view class="options-guide">{{selected.guide}}</view>
+      <block wx:if="{{view==='unit'}}">
+        <view class="choice-label">选择难度 · 同时确定本单元词汇范围</view>
+        <view class="difficulty-options"><button wx:for="{{levelOptions}}" wx:key="id" class="difficulty-chip level-chip {{level===item.id?'on':''}}" disabled="{{!item.enabled}}" data-field="level" data-value="{{item.id}}" bindtap="choose">
+          <text class="level-name">{{item.label}}</text>
+          <text>{{item.word_label}} {{item.word_count}} 词</text>
+          <text>{{item.count?'可练 '+item.count+' 词':item.otherCount?'另一模式可练 '+item.otherCount+' 词':gameHasQuestions?'当前档暂无题':'本单元暂无题'}}</text>
+        </button></view>
+        <view wx:if="{{selectionNote}}" class="selection-note" role="status">{{selectionNote}}</view>
+        <view wx:if="{{game==='W03'}}" class="filters"><button class="chip {{!cold?'on':''}}" data-field="cold" data-value="false" disabled="{{!instantAvailable}}" bindtap="choose">即时练习 · {{instantAvailable}} 题</button><button class="chip {{cold?'on':''}}" data-field="cold" data-value="true" disabled="{{!coldAvailable}}" bindtap="choose">独立冷题 · {{coldAvailable}} 题</button></view>
+        <view wx:if="{{difficultyGuide}}" class="options-guide">{{difficultyGuide}}</view>
+        <view class="choice-label">本局词数</view><view class="filters"><button wx:for="{{sizes}}" wx:key="*this" class="chip {{count===item?'on':''}}" data-field="count" data-value="{{item}}" bindtap="choose">{{item?item+' 词':'本档全部可练词'}}</button></view>
+        <view class="options-guide">{{available?'本局练 '+actual+' 词，本档共有 '+available+' 词可练':gameHasQuestions?'当前难度暂无可练题，可选其他档位。':'本单元这个玩法暂无可练题。'}}</view><view class="options-note">{{exploration?'探索练习，不发教材奖励':'独立作答累计对应能力进度'}} · {{scoring==='completion'?'完成练习，不评分':'首答评分'}}</view><button class="options-start" disabled="{{!available || launching}}" loading="{{launching}}" bindtap="launch">{{available?'进入场景 · '+actual+' 词':gameHasQuestions?'当前档暂无题':'本玩法暂无题'}}</button>
+        <view wx:if="{{!available}}" class="unavailable-options"><view>可选择有题的难度或其他玩法。不会用其他档位的词补齐。</view><block wx:if="{{alternatives.length}}"><text>本单元可以先玩：</text><view class="filters"><button wx:for="{{alternatives}}" wx:key="id" class="soft alternative-game" data-game="{{item.id}}" bindtap="trainingGame">{{item.name}}</button></view></block><picker range="{{map.units}}" range-key="title" bindchange="pickUnit"><view class="soft">更换学习单元</view></picker><button class="text-action" bindtap="textbookWords">先查看单元词表</button></view>
+      </block><block wx:else><view class="options-guide">{{notice||'选择有可用题库的单元，再和伙伴一起出发。'}}</view><picker wx:if="{{map.units.length}}" range="{{map.units}}" range-key="title" bindchange="pickUnit"><view class="options-start">选择挑战单元</view></picker><button wx:else class="options-start" bindtap="settings">选择教材</button><button wx:if="{{map.units.length}}" class="text-action" bindtap="settings">更换教材 ›</button><view wx:for="{{map.units}}" wx:key="unit_id" class="options-unit"><button data-i="{{index}}" bindtap="selectUnit">{{item.title}} <text>{{!item.published?'题库待发布':item.unlocked?'可挑战 ›':'待解锁'}}</text></button><button class="options-note" data-unit="{{item.unit_id}}" bindtap="textbookWords">查看词表</button></view></block>
+    </scroll-view></view>
   </block>
-  <block wx:elif="{{view==='map'}}"><view class="spread"><view class="heading">教材地图</view><button class="muted-btn" bindtap="settings">更换教材</button></view>
-    <view wx:if="{{notice}}" class="banner">{{notice}}</view>
-    <view wx:for="{{map.units}}" wx:key="unit_id" class="block"><button class="btn-link" data-i="{{index}}" bindtap="selectUnit">
-      <view class="spread"><text class="strong">{{item.title}}</text><text class="pill">{{!item.published?'题库待发布':item.unlocked?'可挑战':'待解锁'}}</text></view>
-      <view class="small">{{item.published ? '已掌握 '+item.mastered+' / '+item.total+' 词' : '教材已收录 '+item.total+' 词，点击查看词表 ›'}}</view>
-    </button><button wx:if="{{item.published}}" class="muted-btn" data-unit="{{item.unit_id}}" bindtap="textbookWords">教材词表</button></view><view wx:if="{{!notice && !map.units.length}}" class="empty">这册教材还没有单元。</view>
-  </block>
-  <block wx:else><view class="spread"><view class="heading">{{node.title}}</view><button class="muted-btn" bindtap="map">切换单元</button></view>
-    <view class="block"><view class="strong">已掌握 {{unit.metrics.mastered}} / {{unit.metrics.total}} 词</view><view class="bar"><view style="width:{{unit.metrics.percent}}%"/></view>
-      <view class="small">训练进度 {{unit.metrics.percent}}% · 独立作答覆盖 {{unit.metrics.covered}} 词</view>
-      <word-preview words="{{preview}}" title="{{node.title}}" label="预习词卡" bind:worddetail="dictionary"/>
-      <button class="muted-btn" bindtap="textbookWords">教材词表</button></view>
-    <view class="section">选择玩法</view><view class="game-grid"><button wx:for="{{games}}" wx:key="id" class="game-tile family-{{index<3?0:index<6?1:2}} {{game===item.id?'picked':''}}" aria-label="{{item.name}}{{game===item.id?'，已选':''}}" data-field="game" data-value="{{item.id}}" bindtap="choose"><image class="game-symbol travel-icon" src="{{skinIcons}}{{item.icon}}.png" mode="aspectFit" aria-hidden="true"/>{{item.name}}</button></view>
-    <view class="block"><view class="strong">本关玩法</view><view class="sub">{{selected.guide}}</view>
-      <block wx:if="{{game!=='G09'}}"><view class="choice-label">挑战难度</view><view class="filters"><button wx:for="{{difficulties}}" wx:key="*this" class="chip {{difficulty===item?'on':''}}" data-field="difficulty" data-value="{{item}}" bindtap="choose">{{difficultyNames[index]}}</button></view>
-      <view class="choice-label">本局词量</view><view class="filters"><button wx:for="{{sizes}}" wx:key="*this" class="chip {{count===item?'on':''}}" data-field="count" data-value="{{item}}" bindtap="choose">{{item?item+' 词':'整单元'}}</button></view></block>
-      <view class="small">{{available ? (game==='G09'?'固定 6 题':'本局 '+actual+' 词，本档可练 '+available+' 词') : '当前条件没有可用题面，请换档或换玩法。'}}</view>
-      <view wx:if="{{unit.boss_recommended}}" class="small">已覆盖本单元词汇，可以尝试首领试炼。</view>
-      <button class="cta" disabled="{{!available}}" bindtap="launch">进入{{selected.name}}</button></view>
-  </block>
-</view><view class="support">—— 深圳市泽帆宸科技提供技术支持 ——</view></view>
+</view></view>

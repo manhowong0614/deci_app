@@ -1,0 +1,155 @@
+{
+  "kind": "Source template browser replay with isolated Flask SQLite backend and emulated native tab bar",
+  "report": [
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "slides": [
+        "/assets/themes/green-day.jpg",
+        "/assets/themes/banner-lottery.jpg",
+        "/assets/journey/station-initial.jpg",
+        "/assets/themes/banner-contest.jpg"
+      ],
+      "featured": 6
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "slides": [
+        "/assets/themes/green-day.jpg",
+        "/assets/themes/banner-lottery.jpg",
+        "/assets/journey/station-initial.jpg",
+        "/assets/themes/banner-contest.jpg"
+      ],
+      "featured": 6
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "slides": [
+        "/assets/themes/green-night.jpg",
+        "/assets/themes/banner-lottery.jpg",
+        "/assets/journey/station-initial.jpg",
+        "/assets/themes/banner-contest.jpg"
+      ],
+      "featured": 6
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "slides": [
+        "/assets/themes/green-night.jpg",
+        "/assets/themes/banner-lottery.jpg",
+        "/assets/journey/station-initial.jpg",
+        "/assets/themes/banner-contest.jpg"
+      ],
+      "featured": 6
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "slides": [
+        "/assets/themes/blue-day.jpg",
+        "/assets/themes/banner-lottery.jpg",
+        "/assets/journey/station-initial.jpg",
+        "/assets/themes/banner-contest.jpg"
+      ],
+      "featured": 6
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "slides": [
+        "/assets/themes/blue-day.jpg",
+        "/assets/themes/banner-lottery.jpg",
+        "/assets/journey/station-initial.jpg",
+        "/assets/themes/banner-contest.jpg"
+      ],
+      "featured": 6
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "slides": [
+        "/assets/themes/blue-night.jpg",
+        "/assets/themes/banner-lottery.jpg",
+        "/assets/journey/station-initial.jpg",
+        "/assets/themes/banner-contest.jpg"
+      ],
+      "featured": 6
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "slides": [
+        "/assets/themes/blue-night.jpg",
+        "/assets/themes/banner-lottery.jpg",
+        "/assets/journey/station-initial.jpg",
+        "/assets/themes/banner-contest.jpg"
+      ],
+      "featured": 6
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "slides": [
+        "/assets/themes/pink-day.jpg",
+        "/assets/themes/banner-lottery.jpg",
+        "/assets/journey/station-initial.jpg",
+        "/assets/themes/banner-contest.jpg"
+      ],
+      "featured": 6
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "slides": [
+        "/assets/themes/pink-day.jpg",
+        "/assets/themes/banner-lottery.jpg",
+        "/assets/journey/station-initial.jpg",
+        "/assets/themes/banner-contest.jpg"
+      ],
+      "featured": 6
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "slides": [
+        "/assets/themes/pink-night.jpg",
+        "/assets/themes/banner-lottery.jpg",
+        "/assets/journey/station-initial.jpg",
+        "/assets/themes/banner-contest.jpg"
+      ],
+      "featured": 6
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "slides": [
+        "/assets/themes/pink-night.jpg",
+        "/assets/themes/banner-lottery.jpg",
+        "/assets/journey/station-initial.jpg",
+        "/assets/themes/banner-contest.jpg"
+      ],
+      "featured": 6
+    }
+  ],
+  "errors": [],
+  "runtimeRequests": 177,
+  "additional": [
+    "Resume opens the original server round",
+    "Loading greeting and logo rendered from actual template"
+  ]
+}

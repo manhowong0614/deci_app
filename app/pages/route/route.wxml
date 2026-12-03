@@ -3,26 +3,29 @@
   <include src="../../templates/network.wxml"/>
   <view wx:if="{{!loading && !pageError}}" class="wrap">
     <block wx:if="{{materialView}}">
-      <view class="spread"><view class="map-heading"><image src="/assets/brand/kingfisher.png" mode="aspectFit"/><view class="heading">闯关地图</view></view><button wx:if="{{bookId}}" class="muted-btn" bindtap="ruleHelp">玩法说明</button></view>
-      <view class="map-postcard"><image class="postcard-art" src="{{skinScene}}" mode="aspectFill" aria-hidden="true"/><view class="material-summary">
-        <view class="spread"><text class="material-name">{{title||'尚未选择词库'}}</text><button class="map-change" bindtap="settings">{{title?'换词库':'选词库'}} ›</button></view>
-        <block wx:if="{{bookId}}"><view class="bar"><view style="width:{{percent}}%"/></view><view class="spread small"><text>已掌握 {{mastered}} / {{total}} 词</text><text>{{percent}}%</text></view></block>
-      </view></view>
-      <view wx:if="{{hasGroups}}" class="small">未标注教材章节的词条，按词库顺序每 24 词分为一个练习组。</view>
-      <view wx:if="{{bookId && !nodes.length}}" class="empty">本册暂无可练词条。</view>
-      <view class="trail">
-        <view class="station {{selected===index?'expanded':''}}" wx:for="{{nodes}}" wx:key="id">
-          <view class="pin {{item.unlocked?'accessible':''}}">{{index+1}}</view>
-          <view class="stop-card">
-            <button class="stop-summary" bindtap="selectModule" data-i="{{index}}">
-              <view class="summary-copy"><view class="stop-title"><image class="station-mark" src="{{skinIcons}}mark.png" mode="aspectFit" aria-hidden="true"/>{{item.title}}</view><text class="small">掌握 {{item.mastered}} / {{item.total}} 词</text></view>
-              <text class="node-status {{item.unlocked?'open':''}}">{{kind==='textbook'&&!item.published?'查看词表':!item.unlocked?'待解锁':item.mastered===item.total?'复习 ›':item.mastered?'继续 ›':'挑战 ›'}}</text>
-            </button>
-            <view wx:if="{{kind==='dictionary' && selected===index}}" class="module-modes">
-              <button wx:for="{{moduleModes}}" wx:for-item="mode" wx:key="id" data-mode="{{mode.id}}" bindtap="modulePlay"><image class="mode-symbol travel-icon" src="{{skinIcons}}{{mode.id}}.png" mode="aspectFit" aria-hidden="true"/>{{mode.name}}</button>
-            </view>
+      <view wx:if="{{gapPanel}}" class="gap-page">
+        <view class="map-topline"><button bindtap="closeGap">查看地图</button><text>锁定说明</text></view>
+        <view class="gap-hero"><image src="{{gapPanel.art}}" mode="aspectFill"/><view class="gap-hero-shade"/><view class="gap-hero-copy"><text class="big-lock">▣</text><view>{{gapPanel.title}}</view><text>暂未解锁</text></view></view>
+        <view class="gap-card"><view class="map-strong">前置单元　{{gapPanel.previousTitle}}</view><view wx:if="{{gapPanel.studyStatus.title}}" class="gap-hint"><view class="map-strong">{{gapPanel.studyStatus.title}}</view><view>{{gapPanel.studyStatus.detail}}</view><view wx:if="{{gapPanel.studyStatus.upcoming}}">{{gapPanel.studyStatus.upcoming}}</view><view wx:if="{{gapPanel.studyStatus.absent}}">{{gapPanel.studyStatus.absent}}</view></view><view wx:else class="gap-hint">完成下面适用项目的 80%，一起开启下一站。</view><view wx:for="{{gapPanel.gateRows}}" wx:key="key" class="gate-line {{item.passed?'passed':'missing'}}"><text>{{item.title}}</text><text>{{item.applicable?item.mastered+' / '+item.total:'—'}}</text><text class="gate-pill">{{item.label}}</text></view><view wx:if="{{gapPanel.coverageNotice}}" class="gap-hint" role="status"><view class="map-strong">前置单元题库需补充</view><view>{{gapPanel.coverageNotice}}</view></view><view class="map-fine">二星解锁下一单元，三星是额外挑战。</view></view>
+        <view class="gap-bottom"><button wx:if="{{gapPanel.recommendation.unit_id&&gapPanel.studyStatus.canPractice}}" class="map-primary" bindtap="trainGap">{{gapPanel.studyStatus.actionLabel}}</button><button wx:else class="map-primary" bindtap="gapWords">先看看前置单元词表</button><button class="map-text-button" bindtap="closeGap">返回地图</button></view>
+      </view>
+      <view wx:else class="journey-map">
+        <view class="map-topline"><view class="map-strong">教材路线</view><text>栗栗闯词关</text></view>
+        <view class="book-progress"><view class="book-progress-name"><text>{{title||'选择教材，开始旅程'}}</text><button bindtap="settings">{{title?'换教材':'选教材'}}</button></view><block wx:if="{{bookId}}"><view class="book-count"><text>整册已掌握 {{mastered}} / {{total}} 词</text><text>{{percent}}%</text></view><view class="map-progress-track"><view style="width:{{percent}}%"/></view></block></view>
+        <view wx:if="{{hasGroups}}" class="map-fine">未标注章节的词条，每 24 词分为一个练习组。</view>
+        <view wx:if="{{kind==='textbook'}}" class="map-fine map-rule-note">二星解锁下一单元，三星是额外挑战。</view>
+        <view wx:if="{{bookId && !nodes.length}}" class="empty">本册暂无可练词条，可以更换教材。</view>
+        <view wx:for="{{sections}}" wx:for-item="chapter" wx:key="id" class="journey-chapter">
+          <view wx:if="{{expandedChapter===chapter.id}}" class="chapter-landscape"><image class="chapter-art" src="{{chapter.art}}" mode="scaleToFill" aria-hidden="true"/><view class="chapter-caption"><text>第 {{chapter.number}} 章</text><view>{{chapter.title}}</view></view>
+            <view wx:for="{{chapter.nodes}}" wx:key="id" id="material-{{item.id}}" class="journey-node side-{{item.side}} {{item.unlocked?'node-open':'node-locked'}} {{current===item.id?'node-current':''}}" style="top:{{item.top}}%">
+              <button class="journey-pin" data-i="{{item.nodeIndex}}" bindtap="selectModule" aria-label="{{item.title}}{{item.unlocked?'，已开放':'，查看解锁条件'}}">{{item.unlocked?item.nodeIndex+1:'▣'}}</button>
+              <button class="journey-node-card" data-i="{{item.nodeIndex}}" bindtap="selectModule"><view class="node-title-line"><text>{{item.title}}</text><text class="node-stars">{{item.starsText}}</text></view><view class="node-caption">{{kind==='textbook'&&!item.published?'题库待发布 · 可查看词表':!item.unlocked?(kind==='textbook'?'上一单元二星后解锁':'上一关达标后解锁'):item.mastered+' / '+item.total+' 词'}}</view><text wx:if="{{item.needs_consolidation}}" class="node-consolidate">待巩固 · 已开放关卡保持开放</text></button>
+            </view><view class="map-firefly fly-one"/><view class="map-firefly fly-two"/>
           </view>
+          <button wx:else class="chapter-preview" data-id="{{chapter.id}}" bindtap="toggleChapter"><image src="{{chapter.art}}" mode="aspectFill"/><view><text>第 {{chapter.number}} 章　{{chapter.title}}</text><text>{{chapter.subtitle}} 起 · {{chapter.open?'继续探索':'等待前置关卡达标'}}　›</text></view></button>
         </view>
+        <view wx:if="{{kind==='dictionary' && selected>=0}}" class="dictionary-mode-card"><view class="map-strong">{{nodes[selected].title}}</view><view class="module-modes"><button wx:for="{{moduleModes}}" wx:for-item="mode" wx:key="id" data-mode="{{mode.id}}" bindtap="modulePlay">{{mode.name}}</button></view></view>
+        <view class="map-sticky-footer"><button class="map-primary" bindtap="continueMap">{{active?'继续上次练习':currentTitle?'继续学 '+currentTitle:'选择教材出发'}}</button><button wx:if="{{bookId}}" class="map-text-button" bindtap="ruleHelp">玩法说明 · 查看地图图例</button></view>
       </view>
     </block>
     <block wx:else>
@@ -36,7 +39,7 @@
         <view class="pin {{item.locked?'':'accessible'}}">{{item.n}}</view>
         <view class="stop-card">
           <button class="stop-summary" bindtap="toggle" data-i="{{index}}" aria-label="{{item.name}}，{{item.status}}，{{selected===index?'收起':'展开'}}关卡详情">
-            <view class="summary-copy"><view class="stop-title"><image class="station-mark" src="{{skinIcons}}mark.png" mode="aspectFit" aria-hidden="true"/>{{item.name}}</view><text class="small">{{item.boss?'守关挑战':'主题挑战'}} · 每局 {{item.count}} 题</text></view>
+            <view class="summary-copy"><view class="stop-title"><image class="station-mark" src="{{uiIcons}}map{{night?'-night':''}}.svg" mode="aspectFit" aria-hidden="true"/>{{item.name}}</view><text class="small">{{item.boss?'守关挑战':'主题挑战'}} · 每局 {{item.count}} 题</text></view>
             <view class="summary-status"><text>{{item.status}}</text><text class="chevron">{{selected===index?'⌃':'⌄'}}</text></view>
           </button>
           <view wx:if="{{selected===index && detail}}" class="chapter-detail">

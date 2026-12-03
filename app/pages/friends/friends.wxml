@@ -1,0 +1,22 @@
+<page-meta page-style="background:{{canvas}};"/>
+<view class="service-page friends-page skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}}" style="{{palette}}">
+  <include src="../../templates/network.wxml"/>
+  <view wx:if="{{!loading && !pageError}}" class="service-box">
+    <view class="service-heading illustrated"><include src="../../templates/skin-scene.wxml"/><view class="service-heading-copy"><text class="service-title">好友对战</text><text class="service-intro">同一组 5 道词义题，各自完成后对比首答成绩。不改变教材进度、金币或经验。</text></view></view>
+    <block wx:if="{{duel}}">
+      <block wx:if="{{!duel.expired && !duel.joined}}"><button class="service-primary" open-type="share">发给一位好友</button><text class="paragraph">邀请 3 天内有效，好友不必和你同时在线。</text></block>
+      <view wx:if="{{duel.current}}" class="question"><text class="form-label">第 {{duel.answered+1}} / {{duel.total}} 题 · 选择正确词义</text><text class="word">{{duel.current.prompt}}</text>
+        <button wx:for="{{duel.current.choices}}" wx:key="id" class="service-soft" data-id="{{item.id}}" bindtap="answer">{{item.label}}</button>
+      </view>
+      <text wx:if="{{duel.finished}}" class="form-label">我的成绩 {{duel.score}} / {{duel.total}}</text>
+      <text wx:if="{{duel.finished}}" class="paragraph">好友成绩 {{duel.friend_score}} / {{duel.total}} · {{duel.score===duel.friend_score?'平局':duel.score>duel.friend_score?'本轮你领先':'本轮好友领先'}}</text>
+      <text wx:elif="{{duel.done && !duel.expired}}" class="paragraph">等待好友完成后揭晓结果。</text>
+      <text wx:if="{{duel.expired && !duel.finished}}" class="paragraph">邀请已过期。</text>
+      <button wx:if="{{duel.done && !duel.finished && !duel.expired}}" class="service-soft" bindtap="reload">刷新结果</button>
+      <button wx:if="{{duel.expired || duel.finished}}" class="service-primary" bindtap="create">再开一局</button>
+    </block>
+    <button wx:elif="{{invite}}" class="service-primary" bindtap="accept">接受邀请</button>
+    <block wx:else><button class="service-primary" bindtap="create">发起好友对战</button><button class="service-soft" bindtap="material">选择同步教材</button></block>
+  </view>
+</view>
+

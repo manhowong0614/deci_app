@@ -1,0 +1,40 @@
+<view class="setting-title"><text>栗栗闯词关 · 冒险装备</text>设置</view>
+<view class="pref-heading">个人资料</view>
+<view class="pref-card">
+  <button class="pref-row" bindtap="chooseAvatar"><text>头像</text><view class="pref-value"><image wx:if="{{avatar.id==='kingfisher'}}" class="avatar-icon" src="/assets/brand/lili-logo.jpg" mode="aspectFit"/><text wx:else class="avatar-icon">{{avatar.icon}}</text><text class="chevron">›</text></view></button>
+  <button class="pref-row" bindtap="nickname"><text>昵称</text><view class="pref-value">{{me?displayName:'未登录'}}<text class="chevron">›</text></view></button>
+</view>
+<view class="pref-heading">声音与陪伴</view>
+<view class="pref-card">
+  <view wx:for="{{soundOptions}}" wx:key="id" class="pref-row">
+    <view class="pref-copy"><text>{{item.title}}</text><text class="pref-help">{{item.description}}</text></view>
+    <switch color="{{accent}}" checked="{{prefs[item.id]}}" data-id="{{item.id}}" bindchange="sound" aria-label="{{item.title}}"/>
+  </view>
+  <button class="pref-row" bindtap="voice"><view class="pref-copy"><text>鼓励语音风格</text><text class="pref-help">当前播放风格 · {{voiceMode}}</text></view><text class="pref-value blue">{{voiceStyle}} <text class="chevron">›</text></text></button>
+  <view class="pref-row"><view class="pref-copy"><text>⏰ 明日学习提醒</text><text class="pref-help">签到后，可订阅一次微信学习提醒</text></view><button class="reminder-pill" bindtap="reminder">{{reminder.scheduled?'已设置':'设置提醒'}}</button></view>
+  <button class="pref-row" bindtap="material"><view class="pref-copy"><text>当前教材</text><text class="pref-help">{{savedTitle || '点击选择学习教材'}}</text></view><text class="chevron">›</text></button>
+  <button class="pref-row" bindtap="appearanceSettings"><view class="pref-copy"><text>外观与动效</text><text class="pref-help">旅行主题、白天与夜晚、简化动效</text></view><text class="chevron">›</text></button>
+</view>
+<view class="pref-heading">学习节奏</view>
+<view class="pref-card">
+  <button class="pref-row" bindtap="goal"><view class="pref-copy"><text>每日目标</text><text class="pref-help">每天想学多少个词</text></view><text class="pref-value blue">{{prefs.daily_goal}} 词/天 <text class="chevron">›</text></text></button>
+</view>
+<view class="pref-heading">帮助与反馈</view>
+<view class="pref-card">
+  <button class="pref-row" open-type="contact"><view class="pref-copy"><text>在线客服</text><text class="pref-help">在微信里直接联系我们</text></view><text class="chevron">›</text></button>
+  <button class="pref-row" data-view="partner" bindtap="support"><view class="pref-copy"><text>合伙人计划</text><text class="pref-help">教材、课程与学校合作</text></view><text class="chevron">›</text></button>
+  <button class="pref-row" data-view="author" bindtap="support"><view class="pref-copy"><text>联系作者 / 合作</text><text class="pref-help">教材定制、版本合作、问题反馈</text></view><text class="chevron">›</text></button>
+  <button class="pref-row" open-type="share"><view class="pref-copy"><text>分享给好友</text><text class="pref-help">把栗栗闯词关推荐给同学或家长</text></view><text class="chevron">›</text></button>
+</view>
+<view class="pref-heading">关于栗栗闯词关</view>
+<view class="pref-card">
+  <button class="pref-row" bindtap="clearCache"><view class="pref-copy"><text>清除缓存</text><text class="pref-help">清理教材与配置缓存，不影响学习进度</text></view><text class="chevron">›</text></button>
+  <button class="pref-row" bindtap="guide"><view class="pref-copy"><text>重看玩法图解</text><text class="pref-help">下次打开游戏时重新显示玩法说明</text></view><text class="chevron">›</text></button>
+  <button class="pref-row" data-view="terms" bindtap="legal"><text>用户协议</text><text class="chevron">›</text></button>
+  <button class="pref-row" data-view="privacy" bindtap="legal"><text>隐私政策</text><text class="chevron">›</text></button>
+  <button class="pref-row" bindtap="operations"><view class="pref-copy"><text>内容运营</text><text class="pref-help">运营人员入口</text></view><text class="chevron">›</text></button>
+  <view class="pref-row"><text>版本</text><text class="pref-help">{{version}}</text></view>
+</view>
+<view wx:if="{{me}}" class="account-actions"><button class="logout-button" bindtap="logout">退出登录</button><button class="close-link" data-view="close_account" bindtap="support">注销账号</button></view>
+<view wx:else class="account-actions"><button class="logout-button blue" bindtap="openSignin">登录栗栗闯词关</button></view>
+

@@ -1,0 +1,2189 @@
+{
+  "replay": [
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "profile",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "library",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "settings",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "appearance",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "material",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "terms",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "privacy",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "feedback",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "weekly",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "signin",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "wordbooks",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "wordlist",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "worddetail",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "notebook",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "clinic",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "rank",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "daily",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "lottery",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "shop",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "friends",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "map",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "training",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "train-options",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "reviews",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "station",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 390,
+      "name": "legacy-play",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "profile",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "library",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "settings",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "appearance",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "material",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "terms",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "privacy",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "feedback",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "weekly",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "signin",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "wordbooks",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "wordlist",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "worddetail",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "notebook",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "clinic",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "rank",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "daily",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "lottery",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "shop",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "friends",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "map",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "training",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "train-options",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "reviews",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "station",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "name": "legacy-play",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "profile",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "library",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "settings",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "appearance",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "material",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "terms",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "privacy",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "feedback",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "weekly",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "signin",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "wordbooks",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "wordlist",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "worddetail",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "notebook",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "clinic",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "rank",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "daily",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "lottery",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "shop",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "friends",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "map",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "training",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "train-options",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "reviews",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "station",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 390,
+      "name": "legacy-play",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "profile",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "library",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "settings",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "appearance",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "material",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "terms",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "privacy",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "feedback",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "weekly",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "signin",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "wordbooks",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "wordlist",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "worddetail",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "notebook",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "clinic",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "rank",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "daily",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "lottery",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "shop",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "friends",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "map",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "training",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "train-options",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "reviews",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "station",
+      "ok": true
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "name": "legacy-play",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "profile",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "library",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "settings",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "appearance",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "material",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "terms",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "privacy",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "feedback",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "weekly",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "signin",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "wordbooks",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "wordlist",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "worddetail",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "notebook",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "clinic",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "rank",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "daily",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "lottery",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "shop",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "friends",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "map",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "training",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "train-options",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "reviews",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "station",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 390,
+      "name": "legacy-play",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "profile",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "library",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "settings",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "appearance",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "material",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "terms",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "privacy",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "feedback",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "weekly",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "signin",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "wordbooks",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "wordlist",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "worddetail",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "notebook",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "clinic",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "rank",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "daily",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "lottery",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "shop",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "friends",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "map",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "training",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "train-options",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "reviews",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "station",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "day",
+      "width": 320,
+      "name": "legacy-play",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "profile",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "library",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "settings",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "appearance",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "material",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "terms",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "privacy",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "feedback",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "weekly",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "signin",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "wordbooks",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "wordlist",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "worddetail",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "notebook",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "clinic",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "rank",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "daily",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "lottery",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "shop",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "friends",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "map",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "training",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "train-options",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "reviews",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "station",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 390,
+      "name": "legacy-play",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "profile",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "library",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "settings",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "appearance",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "material",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "terms",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "privacy",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "feedback",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "weekly",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "signin",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "wordbooks",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "wordlist",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "worddetail",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "notebook",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "clinic",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "rank",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "daily",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "lottery",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "shop",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "friends",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "map",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "training",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "train-options",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "reviews",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "station",
+      "ok": true
+    },
+    {
+      "theme": "blue",
+      "light": "night",
+      "width": 320,
+      "name": "legacy-play",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "profile",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "library",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "settings",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "appearance",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "material",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "terms",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "privacy",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "feedback",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "weekly",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "signin",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "wordbooks",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "wordlist",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "worddetail",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "notebook",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "clinic",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "rank",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "daily",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "lottery",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "shop",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "friends",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "map",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "training",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "train-options",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "reviews",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "station",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 390,
+      "name": "legacy-play",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "profile",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "library",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "settings",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "appearance",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "material",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "terms",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "privacy",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "feedback",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "weekly",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "signin",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "wordbooks",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "wordlist",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "worddetail",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "notebook",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "clinic",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "rank",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "daily",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "lottery",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "shop",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "friends",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "map",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "training",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "train-options",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "reviews",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "station",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "day",
+      "width": 320,
+      "name": "legacy-play",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "profile",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "library",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "settings",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "appearance",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "material",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "terms",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "privacy",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "feedback",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "weekly",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "signin",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "wordbooks",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "wordlist",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "worddetail",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "notebook",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "clinic",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "rank",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "daily",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "lottery",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "shop",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "friends",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "map",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "training",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "train-options",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "reviews",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "station",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 390,
+      "name": "legacy-play",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "profile",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "library",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "settings",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "appearance",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "material",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "terms",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "privacy",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "feedback",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "weekly",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "signin",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "wordbooks",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "wordlist",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "worddetail",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "notebook",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "clinic",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "rank",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "daily",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "lottery",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "shop",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "friends",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "map",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "training",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "train-options",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "reviews",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "station",
+      "ok": true
+    },
+    {
+      "theme": "pink",
+      "light": "night",
+      "width": 320,
+      "name": "legacy-play",
+      "ok": true
+    }
+  ],
+  "locatorErrors": []
+}

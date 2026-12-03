@@ -1,0 +1,48 @@
+<!-- The artwork is a background plate. Every answer and input remains native. -->
+<view wx:if="{{face.prompt && round.game!=='R03'}}" class="scene-prompt">{{face.prompt}}</view>
+<view wx:if="{{face.context}}" class="reading-slip">{{face.context}}</view>
+<view wx:if="{{face.clue}}" class="clue-slip">线索 · {{face.clue}}</view>
+<view wx:if="{{image}}" class="object-frame"><image class="question-illustration" src="{{image}}" mode="aspectFit"/></view>
+<view wx:if="{{face.forbidden}}" class="forbidden-slip">禁用词 {{face.forbidden}}</view>
+<block wx:if="{{speech}}">
+  <view wx:if="{{round.game==='S04'}}" class="mystery-options"><view wx:for="{{choices}}" wx:key="id"><image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit"/><text>{{item.label}}</text></view></view>
+  <view class="voice-deck">
+    <button wx:for="{{clipList}}" wx:key="id" class="voice-track" data-id="{{item.id}}" bindtap="playback"><text class="play-disc">▶</text><view><text>我的第 {{index+1}} 遍</text><view class="mini-wave"><view wx:for="{{wave}}" wx:key="id" style="height:{{item.height/2}}rpx"/></view></view></button>
+    <button wx:for="{{clipList}}" wx:key="id" wx:if="{{!item.registered}}" class="scene-small" data-id="{{item.id}}" bindtap="submitSaved">第 {{index+1}} 遍已保存在本机 · 点此同步后继续</button>
+    <view wx:if="{{!clipList.length}}" class="voice-track"><text class="record-disc">●</text><text>先读一遍，留下自己的声音</text></view>
+    <button wx:if="{{round.game==='S01'}}" wx:for="{{media}}" wx:key="key" class="voice-track" data-key="{{item.key}}" bindtap="listen"><text class="play-disc">▶</text><view><text>示范声音</text><view class="mini-wave"><view wx:for="{{wave}}" wx:key="id" style="height:{{item.height/2}}rpx"/></view></view></button>
+    <view wx:if="{{draft}}" class="draft-controls"><button class="scene-small" bindtap="playback">▶ 试听本次录音</button><button class="scene-small" disabled="{{!draft.checked}}" bindtap="acceptClip">声音清晰，保留这一遍</button></view>
+    <view wx:for="{{clipList}}" wx:key="id"><button wx:if="{{round.game==='S01'&&item.registered&&clipList.length===2}}" disabled="{{!echoCompared}}" class="scene-small" data-id="{{item.id}}" bindtap="complete">保留第 {{index+1}} 遍并完成</button></view>
+    <button wx:if="{{round.game==='S01'&&clipList.length===2}}" disabled="{{!canCompare || echoCompared}}" class="scene-small" bindtap="compare">{{echoCompared?'已完成两遍声音对照':'已与示范声音对照'}}</button>
+    <button wx:if="{{item.last==='unjudged'}}" class="scene-small" bindtap="defer">暂缓此题，不记错</button>
+    <view wx:if="{{round.game==='S01'}}" class="scene-caption">比较两遍读音里的音节</view>
+  </view>
+</block>
+<block wx:elif="{{round.game==='R03'}}">
+  <view wx:if="{{round.board.dimensions.length}}" class="scene-caption">辨析维度 <text wx:for="{{round.board.dimensions}}" wx:key="*this"> · {{item}}</text></view>
+  <view class="panda-cards"><button wx:for="{{boardSlots}}" wx:key="id" class="scene-choice {{item.cleared?'card-cleared':''}} {{selectedCards[0]===item.id?'picked':''}} {{matchIds[0]===item.id||matchIds[1]===item.id?'pair-'+matchEffect:''}}" disabled="{{item.cleared||retryPending}}" data-id="{{item.id}}" bindtap="card">{{item.label}}</button></view>
+  <view class="path-stones"><view wx:for="{{steps}}" wx:key="id" class="{{item.done?'lit':''}}">{{item.id+1}}</view></view>
+  <view class="scene-caption">每消一对，点亮一段通道</view>
+</block>
+<block wx:elif="{{round.game==='R09'}}">
+  <view class="word-path"><view wx:for="{{orderSlots}}" wx:key="index" class="path-word {{orderLabels[index]?'filled':''}}"><text>{{index+1}}</text>{{orderLabels[index]||item}}</view></view>
+  <view class="order-choices"><button wx:for="{{choices}}" wx:key="id" class="scene-choice {{orderSelected[item.id]?'picked':''}}" data-id="{{item.id}}" bindtap="piece">{{item.label}}</button></view>
+</block>
+<block wx:elif="{{round.game==='W04'}}">
+  <view wx:for="{{scenes}}" wx:key="index" wx:for-item="cargo" class="cargo-scene"><view class="cargo-task">{{cargo.prompt}}</view><view class="cargo-slots"><button wx:for="{{cargo.slots}}" wx:key="key" wx:for-item="slot" class="cargo-slot {{sceneValues[cargo.index][slot.key]?'loaded':''}} {{focusedCargo.scene===cargo.index&&focusedCargo.key===slot.key?'focused':''}}" data-scene="{{cargo.index}}" data-key="{{slot.key}}" bindtap="cargoSlot">{{sceneLabels[cargo.index][slot.key]||slot.label}}</button></view><view class="cargo-chunks"><button wx:for="{{cargo.choices}}" wx:key="id" data-scene="{{cargo.index}}" data-id="{{item.id}}" bindtap="loadCargo" catchtouchstart="dragCargoStart" catchtouchmove="dragCargoMove" catchtouchend="dragCargoEnd" catchtouchcancel="dragCargoEnd">{{item.label}}</button></view></view>
+  <view wx:if="{{draggingChunk}}" class="cargo-floating" style="left:{{draggingChunk.x}}px;top:{{draggingChunk.y}}px">{{draggingChunk.label}}</view>
+</block>
+<block wx:elif="{{fields.length}}">
+  <view class="field-deck"><view wx:for="{{fields}}" wx:key="key" wx:for-item="field" class="field-card field-{{field.key}}"><view class="field-tag">{{field.label}}</view><view wx:if="{{field.prompt}}" class="field-prompt">{{field.prompt}}</view><view wx:if="{{field.choices.length}}" class="field-choices"><button wx:for="{{field.choices}}" wx:key="id" class="scene-choice {{fieldsValue[field.key]===item.id?'picked':''}}" data-key="{{field.key}}" data-value="{{item.id}}" bindtap="field">{{item.label}}</button></view><textarea wx:else class="writing-paper short-paper" maxlength="2000" data-key="{{field.key}}" bindinput="field" value="{{fieldsValue[field.key]}}" placeholder="输入更准确的表达"/></view></view>
+</block>
+<block wx:elif="{{textMode}}">
+  <block wx:if="{{round.game==='W01'}}"><view class="mining-slots"><text wx:for="{{maskLetters}}" wx:key="index">{{item}}</text></view><input class="radio-input" value="{{text}}" maxlength="80" placeholder="点击输入空位字母或完整单词" bindinput="type"/></block>
+  <input wx:elif="{{round.game==='W02'||round.game==='W03'}}" class="radio-input" value="{{text}}" maxlength="200" placeholder="{{round.game==='W02'?'输入一个英文单词':'独立写回完整搭配'}}" bindinput="type"/>
+  <view wx:else class="writing-desk"><textarea class="writing-paper" value="{{text}}" maxlength="2000" placeholder="{{round.game==='R02'?'写下你想起的中文意思':round.game==='W05'?'写一句英文，让队友读懂':'输入你的答案'}}" bindinput="type"/><view wx:if="{{round.game==='R02'}}" class="desk-note">提交前不显示候选释义</view></view>
+</block>
+<block wx:elif="{{round.game==='H04'}}">
+  <movable-area class="wave-area" style="width:{{waveWidth}}px"><view class="waveform"><view wx:for="{{wave}}" wx:key="id" style="height:{{item.height}}rpx"/></view><movable-view class="wave-handle" direction="horizontal" x="{{bounds[0]/face.duration_ms*(waveWidth-22)}}" data-index="0" bindchange="moveWave"><view/><text>起</text></movable-view><movable-view class="wave-handle" direction="horizontal" x="{{bounds[1]/face.duration_ms*(waveWidth-22)}}" data-index="1" bindchange="moveWave"><view/><text>终</text></movable-view></movable-area><view class="wave-legend">{{bounds[0]}} — {{bounds[1]}} ms · 声浪示意，拖动浮标选区</view>
+  <view class="interval-options"><button wx:for="{{choices}}" wx:key="id" class="scene-choice {{pendingChoice===item.id?'picked':''}}" data-id="{{item.id}}" bindtap="selectChoice">{{item.label}}</button></view>
+  <button class="scene-small" bindtap="audition">▶ 试听选区</button>
+</block>
+<view wx:else class="scene-options options-{{round.game}}"><button wx:for="{{choices}}" wx:key="id" class="scene-choice {{pendingChoice===item.id?'picked':''}}" data-id="{{item.id}}" bindtap="selectChoice"><view wx:if="{{round.game==='H01'}}" class="burrow-hole"/><image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit"/><text>{{item.label}}</text></button></view>

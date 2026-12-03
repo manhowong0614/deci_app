@@ -1,0 +1,22 @@
+{
+  "tool": "内置 image_gen.imagegen",
+  "assets": [
+    {
+      "path": "app/assets/journey/forest.jpg",
+      "prompt": "Use case: illustration-story. Asset type: native mobile educational game map BACKGROUND ART ONLY. Create a beautiful polished hand-painted 2.5D fantasy forest journey map, vertical 3:4 composition. Inspired by a gentle Chinese children's game mockup: jade green and mint forest, moss-covered rocks, softly glowing pavilion and treehouse at upper right, waterfall and turquoise brook, wooden bridge at lower left, large ferns and tiny white flowers, atmospheric sunlight. A broad winding pale cream stone path snakes from upper left (20% x, 24% y) to mid right (78% x, 46% y), to lower left (23% x, 68% y), then lower right (80% x, 87% y). Keep these four locations and the middle of the path visually open for native circular numbered game nodes and white cards that will be overlaid. Detailed lush foliage at edges. No words, letters, numerals, badges, circles, buttons, UI panels, border, watermark, phone frame or characters. Fill entire canvas with landscape. Premium softly painted fairytale game illustration, coherent depth and a warm welcoming living environment."
+    },
+    {
+      "path": "app/assets/journey/island.jpg",
+      "prompt": "Use case: illustration-story. Asset type: native mobile educational game map BACKGROUND ART ONLY. A premium polished hand-painted 2.5D underwater island journey map, vertical 3:4, coherent gentle fairytale game landscape. Turquoise clear shallows, small emerald tropical islands, coral gardens, orange fish, glowing water ripples and ancient pale stone arches. A broad light sandy winding trail snakes from upper left (20% x,24% y) to mid right (78% x,46% y), to lower left (23% x,68% y), then lower right (80% x,87% y). These four positions kept open for native numbered nodes and cards overlaid by code. Leafy islands at edges, sunlight rays through blue sea, underwater adventure mood, detailed charming stylized game illustration matching jade-green forest map aesthetic. No words, letters, numbers, badges, circles, buttons, UI panels, border, phone frame, watermark. Fill canvas with landscape."
+    },
+    {
+      "path": "app/assets/journey/station.jpg",
+      "prompt": "Use case: illustration-story. Asset type: storybook landscape background for a mobile vocabulary animal station. A warm charming 2.5D hand-painted red panda home in a lush forest. Landscape 3:2 composition. A friendly adorable red panda named Lili with a round fluffy rust-red face, white cheeks, dark eyes, striped bushy tail sits at lower right beside a mossy giant tree and a cozy wooden treehouse with amber lit round window and wooden steps. A simple handmade wind chime hanging by the eaves, a bird nest tucked in a branch. Lower left path, small empty flower meadow and open light softly colored mist area in upper left for native headline text. Premium detailed children's storybook game illustration, warm morning light, jade and sage foliage, butter yellow sunlight, tiny floating golden fireflies, tactile wood, ferns, little white daisies. Peaceful and alive, clear appealing character not geometric. Entire canvas filled. No words, letters, numerals, logos, banners, UI, badges, frame or watermark."
+    },
+    {
+      "path": "app/assets/journey/station-initial.jpg",
+      "reference": "app/assets/journey/station.jpg",
+      "prompt": "Use case: precise-object-edit. Edit target: the attached red panda treehouse illustration. Make the exact same picture usable for the initial uncompleted story state. Change ONLY three objects: turn the warm glowing round treehouse window at upper right into a softly dark unlit natural wood interior (no glowing lamp or yellow illuminated glass), remove the wooden wind chime hanging by the eaves, and remove the birds nest with eggs at upper center. Inpaint those small spots with matching forest foliage/wood. Keep the red panda, treehouse, layout, camera, sunlight, environment, colors and dimensions otherwise identical. Preserve the sunny morning overall lighting; only the house window is unlit. Do not add any text, UI or other objects."
+    }
+  ]
+}

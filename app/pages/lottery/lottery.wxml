@@ -1,0 +1,31 @@
+<page-meta page-style="background:{{canvas}};"/>
+<view class="lottery-page skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}}" style="{{palette}}">
+  <include src="../../templates/network.wxml"/>
+  <view wx:if="{{!loading && !pageError && state}}" class="lottery-content">
+    <view class="lottery-head illustrated"><include src="../../templates/skin-scene.wxml"/><view class="lottery-title-copy"><view class="lottery-title">每日抽奖</view><view class="lottery-subtitle">{{state.day}} · 北京时间 · 每天免费一次</view></view><button class="odds-button" bindtap="wallet"><image src="{{uiIcons}}coin{{night?'-night':''}}.svg"/>{{state.balance}} 金币 ›</button></view>
+    <view class="lottery-summary"><view><text>{{state.can_draw?'1':'0'}}</text><text>今日剩余机会</text></view><view><text>{{prizes.length}}</text><text>可获奖项</text></view><view><text>0</text><text>消耗金币</text></view></view>
+    <view class="wheel-card"><view class="wheel-title"><text>{{state.receipt?'今天的惊喜，已收好':'转动转盘，收一份今日惊喜'}}</text><text>每次都会获得金币</text></view>
+      <view class="wheel-frame"><view class="pointer"/><view class="wheel {{rolling?'rolling':''}}" style="background:{{gradient}};transform:rotate({{rotation}}deg)"><view wx:for="{{prizes}}" wx:key="id" class="wedge-label" style="left:{{item.left}}%;top:{{item.top}}%;color:{{item.ink}}"><text>{{item.coins}}</text><text>金币</text></view></view><button class="wheel-center" disabled="{{pending || !state.can_draw}}" bindtap="draw" aria-label="每日免费抽奖">{{pending?'…':state.can_draw?'抽奖':'已领'}}</button></view>
+      <button class="draw-button" loading="{{pending}}" disabled="{{pending || !state.can_draw}}" bindtap="draw">{{pending?rolling?'正在揭晓…':'正在确认结果…':state.can_draw?'免费抽一次':'今天已领取，明天再来'}}</button>
+      <view wx:if="{{state.receipt}}" class="draw-result" role="status"><text class="reward-amount">获得 {{state.receipt.coins}} 金币</text><text>已自动入账 · 本次入账后余额 {{state.receipt.balance_after===undefined?state.balance:state.receipt.balance_after}}</text><text class="receipt-number">凭据 {{state.receipt.id}}</text></view>
+      <view wx:elif="{{notice}}" class="draw-result" role="status">{{notice}}</view>
+      <view wx:else class="footnote">不扣金币 · 无需付费 · 奖励直接进入钱包</view>
+    </view>
+    <view class="odds-panel"><button class="odds-heading" bindtap="toggleRules" aria-expanded="{{showRules}}"><text>奖品与概率公示</text><text>{{showRules?'收起 −':'展开 +'}}</text></button><view wx:if="{{showRules}}" class="odds-grid"><view wx:for="{{prizes}}" wx:key="id"><text class="swatch" style="background:{{item.color}}"/><text class="odds-coins">{{item.coins}} 金币</text><text class="odds-value">{{item.probability}}</text></view></view><view class="odds-note">等分转盘只作动画展示，中奖概率以公示为准。奖项由服务端确定。</view></view>
+    <view class="lottery-rules"><view class="rules-title">每日领取说明</view><view><text>次数</text><text>每个账号每日免费 1 次，未使用不累计。</text></view><view><text>刷新</text><text>{{nextOpening}} 开放下一次机会（北京时间）。</text></view><view><text>入账</text><text>金币自动到账，可在金币小铺查看「每日抽奖」流水。</text></view><view><text>用途</text><text>用于栗栗闯词关内的金币权益，不涉及付费或提现。</text></view><button class="wallet-button" bindtap="wallet">前往金币小铺，查看奖励 ›</button></view>
+  </view>
+  <view wx:if="{{awardOpen && awardReceipt}}" class="award-overlay" catchtouchmove="holdAward">
+    <view class="award-scrim"/>
+    <view class="award-dialog" role="dialog" aria-modal="true" aria-label="抽奖成功，获得 {{awardReceipt.coins}} 金币">
+      <view class="award-confetti" aria-hidden="true"><view wx:for="{{sparkles}}" wx:key="id" class="award-spark" style="left:{{item.left}}%;animation-delay:{{item.delay}}s;--turn:{{item.turn}}deg"/></view>
+      <button class="award-close" bindtap="closeAward" aria-label="关闭奖励提示">×</button>
+      <view class="award-medal"><view class="award-halo"/><image src="{{uiIcons}}coin{{night?'-night':''}}.svg" mode="aspectFit"/></view>
+      <view class="award-eyebrow">今日惊喜已揭晓</view><view class="award-title">恭喜获得</view>
+      <view class="award-amount"><text>{{awardReceipt.coins}}</text><text>金币</text></view>
+      <view class="award-description">金币已自动存入你的钱包</view>
+      <view class="award-balance">本次入账后余额 {{awardReceipt.balance_after===undefined?state.balance:awardReceipt.balance_after}} 金币</view>
+      <button class="award-confirm" bindtap="closeAward">开心收下</button><button class="award-wallet" bindtap="awardWallet">去金币小铺看看 ›</button>
+      <view class="award-note">明天还有一次免费机会</view>
+    </view>
+  </view>
+</view>

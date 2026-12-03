@@ -1,0 +1,55 @@
+const assert=require('node:assert/strict')
+const {api,open,navigate,tap,dialogs}=require('./mini-pages.cjs')
+const pages=[]
+async function page(url){const p=await open(url);pages.push(p);return p}
+async function main(){
+  await assert.rejects(api.get('/lottery'),e=>e.code==='LOGIN_REQUIRED')
+  await api.useDevelopmentToken(process.env.DECI_TEST_TOKEN)
+  const profile=await page('/pages/profile/profile')
+  profile.use(tap({id:'lottery'}));assert.equal(navigate(),'/pages/lottery/lottery')
+  const p=await page(navigate());p.setData({motion:'quiet'})
+  const balance=p.data.state.balance,day=p.data.state.day
+  assert.equal(p.data.state.can_draw,true)
+  assert.equal(p.data.prizes.reduce((sum,item)=>sum+item.chance_bp,0),10000)
+  assert.deepEqual(p.data.prizes.map(item=>item.probability),['40%','30%','20%','8%','2%'])
+  const request=wx.request,attempts=[]
+  wx.request=opts=>{
+    if(!opts.url.endsWith('/lottery/draw'))return request(opts)
+    attempts.push({key:opts.header['Idempotency-Key'],body:structuredClone(opts.data)})
+    return request({...opts,success:response=>attempts.length<=2?opts.fail():opts.success(response)})
+  }
+  await p.draw()
+  assert(p.data.notice.includes('未确认'))
+  assert.equal(p.data.state.balance,balance)
+  await p.draw();wx.request=request
+  assert.equal(attempts.length,3)
+  assert(attempts.every(item=>item.key===attempts[0].key))
+  assert(attempts.every(item=>item.body.day===day))
+  assert.equal(p.data.state.receipt.prize_id,'coins-30')
+  assert.equal(p.data.rotation,108)
+  assert.equal(p.data.state.balance,balance+30)
+  assert.equal(p.data.state.can_draw,false)
+  assert.equal(p.data.awardOpen,true)
+  assert.equal(p.data.awardReceipt.coins,30)
+  p.closeAward()
+  assert.equal(p.data.awardOpen,false)
+  const receipt=p.data.state.receipt.id
+  assert.equal((await api.post('/lottery/draw',{day})).receipt.id,receipt)
+  const resumed=await page('/pages/lottery/lottery')
+  assert.equal(resumed.data.state.receipt.id,receipt)
+  assert.equal(resumed.data.awardOpen,false)
+  const wallet=await page('/pages/shop/shop')
+  const entries=wallet.data.entries.filter(item=>item.reason==='lottery:'+day)
+  assert.equal(entries.length,1);assert.equal(entries[0].amount,30)
+  assert.equal(entries[0].label,'每日抽奖 · '+day)
+  await profile.reload();assert.equal(profile.data.coins,balance+30)
+  const home=await page('/pages/home/home');assert.equal(home.data.lottery.can_draw,false)
+  await api.useDevelopmentToken(process.env.DECI_TEST_TOKEN_TWO)
+  const other=await page('/pages/lottery/lottery');other.setData({motion:'quiet'})
+  assert.equal(other.data.state.can_draw,true)
+  await other.draw();assert.equal(other.data.state.receipt.coins,30)
+  assert.notEqual(other.data.state.receipt.id,receipt)
+  assert.deepEqual(dialogs,[])
+  console.log('PASS lottery consent gate, real API, lost replies, idempotent retry, server prize, wallet, page recovery and account isolation')
+}
+main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{for(const p of pages)p.onUnload?.()})

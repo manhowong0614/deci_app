@@ -1,0 +1,59 @@
+<page-meta page-style="background:{{canvas}};"/>
+<view class="service-page {{view==='member'?'report-page':''}} skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}}" style="{{palette}}">
+  <include src="../../templates/network.wxml"/>
+  <view wx:if="{{!loading && !pageError}}" class="service-box">
+    <view class="service-heading illustrated"><include src="../../templates/skin-scene.wxml"/><view class="service-heading-copy"><text class="service-title">{{title}}</text><text wx:if="{{intro}}" class="service-intro">{{intro}}</text></view></view>
+    <text wx:for="{{paragraphs}}" wx:key="*this" class="paragraph">{{item}}</text>
+    <button wx:if="{{view==='privacy'}}" class="service-soft" bindtap="wxPolicy">查看微信平台的隐私保护指引</button>
+    <view wx:if="{{receipt}}" class="success"><text>{{receipt.status==='resolved'?'工单已办结':receipt.status==='processing'?'工单处理中':'工单已受理'}}</text><text>受理编号 {{receipt.id}}</text><text wx:if="{{view==='close_account'}}">工单状态不代表账号已注销。</text></view>
+    <block wx:if="{{form}}">
+      <text class="form-label">{{label}}</text><textarea maxlength="600" value="{{message}}" data-key="message" bindinput="input" placeholder="请描述具体情况（最多 600 字）"/>
+      <text class="form-label">联系方式{{view==='partner'?'（必填）':'（选填）'}}</text>
+      <input maxlength="100" value="{{contact}}" data-key="contact" bindinput="input" placeholder="便于联系的邮箱或微信号"/>
+      <button class="service-primary" bindtap="send">提交</button>
+    </block>
+    <button wx:elif="{{view==='close_account' && !receipt}}" class="service-danger" bindtap="closeAccount">申请注销账号</button>
+    <block wx:elif="{{view==='member'}}">
+      <block wx:if="{{remaining && report}}">
+        <view class="weekly-hero"><view class="weekly-identity"><image src="{{uiIcons}}notebook{{night?'-night':''}}.svg"/><view><text class="form-label">{{displayName}}的学习足迹</text><text class="report-caption">{{report.start}} 至 {{report.end}}</text></view></view><text class="report-caption">北京时间 · 含今天的最近 7 天 · 每次进步都算数</text></view>
+        <view class="learning-stats">
+          <view><text>{{report.active_days || 0}} / 7</text><text>有效学习天</text></view>
+          <view><text>{{report.rounds || 0}}</text><text>完成练习</text></view>
+          <view><text>{{report.accuracyLabel}}</text><text>已判定准确率</text></view>
+        </view>
+        <view class="week-comparison"><text>{{report.comparison}}</text><text>前 7 天学习 {{report.prior_active_days || 0}} 天 · 这 7 天练过 {{report.books_count || 0}} 册教材</text></view>
+        <text class="report-caption">共记录 {{report.observed || 0}} 次有效作答，其中 {{report.total || 0}} 次已判定，答对 {{report.correct || 0}} 次。</text>
+        <view class="weekly-section">
+          <text class="form-label">一周练习节奏</text>
+          <text class="report-caption">柱高表示有效作答量，点击日期查看当天记录。</text>
+          <view class="week-chart"><button wx:for="{{report.days}}" wx:key="day" class="week-day {{item.rounds?'observed':''}} {{selectedDay.day===item.day?'chosen':''}}" data-day="{{item.day}}" bindtap="selectDay" aria-label="{{item.day}}，完成 {{item.rounds}} 局，{{item.observed || 0}} 次有效作答" aria-pressed="{{selectedDay.day===item.day}}"><text>{{item.observed || 0}}</text><view class="week-bar"><view style="height:{{item.height}}%"/></view><text>{{item.shortDay}}</text></button></view>
+          <view wx:if="{{selectedDay}}" class="week-day-detail"><text>{{selectedDay.day}} · {{selectedDay.rounds}} 局 · {{selectedDay.observed || 0}} 次作答</text><text>{{selectedDay.accuracyLabel}}</text></view>
+          <view wx:if="{{!report.rounds}}" class="report-caption">这 7 天还没有有效练习记录。先做一小局，下次打开就能看见足迹。</view>
+        </view>
+        <view class="weekly-section">
+          <text class="form-label">这些练习，让记忆更牢</text>
+          <view wx:for="{{report.sources}}" wx:key="id" class="week-line"><view><text>{{item.label}}</text><text class="report-caption">{{item.observed}} 次有效作答 · {{item.total?item.correct+' / '+item.total+' 答对':'尚无已判定作答'}}</text></view><text class="week-rounds">{{item.rounds}} 局</text></view>
+          <text class="report-caption">准确率只计算已判定的独立作答。完成式跟读和待复核会记录练习量，不当作答错。</text>
+        </view>
+        <view class="weekly-section">
+          <text class="form-label">下一步，照顾这些词</text>
+          <view class="week-targets"><view><text>{{report.weak_count || 0}}</text><text>待巩固词</text></view><view><text>{{report.due_count || 0}}</text><text>到期复测词</text></view></view>
+          <view wx:if="{{report.weak_words.length}}" class="week-words"><view wx:for="{{report.weak_words}}" wx:key="word">{{item.word}} · {{item.focus}}</view></view>
+          <text wx:else class="paragraph">暂未发现需要优先复习的词。</text>
+        </view>
+        <view class="weekly-section"><text class="form-label">下一步怎么练</text>
+          <view wx:for="{{report.advice}}" wx:key="title" class="week-tip"><text>{{item.title}}</text><text class="paragraph">{{item.text}}</text></view>
+          <button wx:if="{{report.weak_count}}" class="service-soft" bindtap="consolidate">回教材补练</button>
+          <button wx:if="{{report.due_count}}" class="service-soft" bindtap="weak">进入到期复测</button>
+          <button wx:if="{{report.hasWordReview}}" class="service-soft" bindtap="freeWrong">打开免费错词本</button>
+          <button wx:if="{{!report.weak_count && !report.due_count}}" class="service-soft" bindtap="weeklyStart">去练一局</button>
+        </view>
+        <text class="report-caption">权益剩余 {{remaining}} 天 · 仅展示当前登录学员的汇总记录</text>
+      </block>
+      <view wx:elif="{{used}}" class="weekly-section"><text class="form-label">7 天体验已结束</text><text class="paragraph">本账号已领取过体验。日常学习、基础错词本和复习仍可继续使用。</text><button class="service-soft" bindtap="weeklyStart">继续今天的学习</button></view>
+      <view wx:else class="weekly-section"><text class="form-label">陪孩子看见学习的变化</text><text class="paragraph">查看 7 天学习节奏、练习来源、待巩固词和复习建议。每位学员可领取一次 7 天免费体验。</text><text class="report-caption">沿用当前学员账号 · 暂未开通付费会员</text><button class="service-primary" disabled="{{activating}}" loading="{{activating}}" bindtap="activate">领取 7 天免费体验</button></view>
+    </block>
+  </view>
+</view>
+
+

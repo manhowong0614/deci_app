@@ -1,0 +1,202 @@
+<page-meta page-style="background:{{canvas}};"/>
+<view class="station skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}}" style="{{palette}}">
+  <include src="../../templates/network.wxml"/>
+  <block wx:if="{{!loading && !pageError && home}}">
+    <view wx:if="{{!session}}" class="station-heading"><view><view class="hero-title">栗栗的动物驿站</view><text class="small">{{home.adopted?'我们一起走过 '+home.days+' 个成长日':'同一只小熊猫，一直陪你学习。'}}</text></view><button bindtap="appearance" aria-label="切换主题">{{themeName}} ›</button></view>
+    <view wx:if="{{!session}}" class="treehouse {{home.awards.length?'lit':''}} {{home.decoration?home.decoration.id:''}}">
+      <image class="station-illustration" src="{{skinScene}}" mode="aspectFill"/><view class="station-hero-shade"/><text wx:if="{{home.decoration}}" class="station-ornament">{{home.decoration.icon}} {{home.decoration.title}}</text><view wx:if="{{home.awards.length && home.awards.length<3}}" class="station-lamp"/><view wx:if="{{home.awards.length>=2 && home.awards.length<3}}" class="earned-chime"><view/><view/><view/></view><view class="station-glow"/><view class="station-mote mote-one"/><view class="station-mote mote-two"/>
+    </view>
+
+    <block wx:if="{{!session}}">
+      <button class="companion-note" bindtap="greet" aria-label="再和栗栗聊一句"><text class="eyebrow">栗栗的小纸条　↻</text><text>{{greeting || home.message}}</text></button>
+      <view wx:if="{{home.adopted}}" class="station-overview">
+        <button data-tab="history" bindtap="tabChange"><text>{{home.days}}</text><text>成长日</text></button><button data-tab="history" bindtap="tabChange"><text>{{home.awards.length}}</text><text>永久成果</text></button><button data-tab="history" bindtap="tabChange"><text>{{home.skillsList.length}}</text><text>已得本领</text></button><button data-tab="tasks" bindtap="tabChange"><text>{{home.board.length}}</text><text>可选任务</text></button>
+      </view>
+      <view wx:if="{{home.adopted && !result}}" class="card today-invitation"><view class="section-line"><text class="eyebrow">今天一起做什么</text><text class="station-tag">{{home.day_counted?'今日成长已记录':'一起前进一小步'}}</text></view><image class="invitation-art" src="{{skinScene}}" mode="aspectFill" aria-hidden="true"/><text class="heading">{{home.next.title}}</text><text class="small">{{home.next.detail}}</text><button class="primary" bindtap="nextActivity">{{home.next.label}}</button><text wx:if="{{home.latest_action}}" class="recent-action">最近做到 · {{home.latest_action.label}} · {{home.latest_action.day}}</text></view>
+    </block>
+
+    <view wx:if="{{!home.adopted}}" class="card">
+      <text class="eyebrow">我们的树屋，从一盏灯开始</text><text class="heading">{{home.next.title}}</text><text class="small">{{home.next.detail}}</text><button class="primary" bindtap="nextActivity">{{home.next.label}}</button>
+      <view class="station-section-title"><text>领养后，一起去发现</text><text>三章故事 · 九个阶段</text></view>
+      <view wx:for="{{home.chapters}}" wx:key="code" class="chapter-preview"><image src="{{uiIcons}}{{item.icon}}{{night?'-night':''}}.svg"/><view><text>{{item.chapter}} · {{item.title}}</text><text class="small">{{item.intro}}</text><text class="preview-unlock">学会{{item.skillName}} · 开放{{item.task}}</text></view></view>
+      <text class="muted">故事按不同成长日推进，领养后可查看任务、本领和树屋工程。</text>
+    </view>
+
+    <block wx:elif="{{session}}">
+      <view class="card">
+        <view class="line"><text class="eyebrow">{{session.kind==='story'?'成长故事':session.kind==='review'?'普通同伴复习':typeNames[session.type]}}</text><button class="link" bindtap="exitSession">回树屋，保留本轮</button></view>
+        <text class="heading">{{session.title}}</text>
+        <text wx:if="{{session.state==='paused'}}" class="muted">原内容暂不可用，答题与成长记录已保留。内容恢复后可继续。</text>
+        <block wx:elif="{{session.kind!=='task' && question}}">
+          <text class="small">{{session.kind==='story'?'阶段 '+(session.stage+1)+' / 3 · ':''}}{{session.step}} · 第 {{question.index}} / {{session.total}} 题</text>
+          <text class="muted">{{question.mode==='scene'?'场景选择':'同伴复习'}}{{question.key && session.kind==='story'?' · 关键题':''}}{{question.official==='candidate'?' · 提交时核验正式复测资格':''}}</text>
+          <text class="prompt" selectable>{{question.face.prompt}}</text>
+          <text wx:if="{{question.face.context}}" class="small">{{question.face.context}}</text>
+          <text wx:if="{{question.face.mask}}" class="small" selectable>{{question.face.mask}}</text>
+          <text wx:if="{{question.face.clue}}" class="small">{{question.face.clue}}</text>
+          <text wx:for="{{question.face.segments}}" wx:key="choice_id" class="small">{{item.text}}</text>
+          <button wx:for="{{question.face.choices}}" wx:key="id" wx:if="{{question.format==='choice'}}" class="option" data-id="{{item.id}}" bindtap="choice">{{item.label}}</button>
+          <input wx:if="{{question.format==='text'}}" class="field" placeholder="输入答案" value="{{selection.text}}" bindinput="textInput" maxlength="180"/>
+          <picker wx:for="{{question.fields}}" wx:key="id" range="{{item.options}}" range-key="label" data-id="{{item.id}}" bindchange="field">
+            <view class="option">{{item.title}} · {{selection.fieldLabels[item.id]||'请选择'}}　⌄</view>
+          </picker>
+          <view wx:for="{{question.scenes}}" wx:for-item="scene" wx:key="index" class="controls">
+            <text class="small">{{scene.prompt || scene.title || '场景 '+(scene.index+1)}}</text>
+            <picker wx:for="{{scene.rows}}" wx:key="id" range="{{item.options}}" range-key="label" data-scene="{{scene.index}}" data-id="{{item.id}}" bindchange="slot">
+              <view class="option">{{item.id}} · {{selection.sceneLabels[scene.index][item.id]||'请选择'}}　⌄</view>
+            </picker>
+          </view>
+          <button wx:if="{{question.format!=='choice'}}" class="primary" bindtap="answerStory">提交答案</button>
+          <text wx:if="{{question.tried && session.stage<2 && session.kind==='story'}}" class="muted">还可以在不看答案的情况下纠正一次。</text><text wx:if="{{session.stage===2 && session.kind==='story'}}" class="muted">第三阶段按独立首答判定，仔细想好再提交。</text>
+        </block>
+
+        <block wx:elif="{{session.kind==='task'}}">
+          <text class="muted">{{session.project?'这一轮已绑定当前工程阶段。':'不改变教材掌握、金币或经验。'}}</text>
+          <text class="prompt" selectable>{{session.instruction}}</text>
+          <block wx:if="{{session.facility==='shelter'}}">
+            <text class="small">树屋避雨角 · {{session.facility_state==='parked'?'篮子暂放在遮雨处，可以先改路线。':'栗栗正带着篮子。'}}</text>
+            <button class="option" data-id="{{session.facility_state==='parked'?'carried':'parked'}}" bindtap="facility">{{session.facility_state==='parked'?'取回篮子':'把篮子放在遮雨处'}}</button>
+          </block>
+          <block wx:if="{{session.facility==='platform'}}">
+            <text class="small">林梢观察台 · {{session.facility_state==='upper'?'高处视角':'地面视角'}}</text>
+            <button class="option" data-id="{{session.facility_state==='upper'?'ground':'upper'}}" bindtap="facility">{{session.facility_state==='upper'?'回到地面':'到高处回看已见的线索'}}</button>
+          </block>
+          <view wx:if="{{session.type==='route'}}" class="controls">
+            <view class="trail"><text>起点</text><text>{{controls.path || '还没有选路'}}</text><text>{{controls.arrived?'已连到终点':'··· 终点'}}</text></view>
+            <button wx:for="{{controls.edges}}" wx:key="id" class="option" data-id="{{item.id}}" bindtap="addEdge">{{item.label}}{{item.skillLabel?' · '+item.skillLabel:''}}</button>
+            <button wx:if="{{selection.ids.length}}" class="link" bindtap="undoEdge">退回一段</button>
+            <text class="small">选择沿路实际使用的本领</text>
+            <view class="chips"><button wx:for="{{controls.skills}}" wx:key="id" class="option {{selection.skill===item.id?'selected':''}}" data-id="{{item.id}}" bindtap="skill">{{item.label}}</button></view>
+          </view>
+          <view wx:elif="{{session.type==='build'}}" class="controls">
+            <text class="small">按从左到右的顺序摆放。每个位置只能放一个部件。</text>
+            <view class="chips"><text wx:for="{{controls.slots}}" wx:key="id" class="chip">{{item.label}}</text></view>
+            <picker wx:for="{{controls.parts}}" wx:key="id" range="{{controls.slots}}" range-key="label" data-id="{{item.id}}" bindchange="place"><view class="option">{{item.label}} · {{item.selected || '选择位置'}}</view></picker>
+          </view>
+          <view wx:else class="controls">
+            <text class="small">实际观察后，标记至少两条不同的线索，并选出它们共同指向的对象。</text>
+            <view wx:for="{{controls.clues}}" wx:key="id" class="line evidence">
+              <button class="option" disabled="{{!item.available}}" data-id="{{item.id}}" bindtap="inspect">{{item.label}}{{item.skillLabel?' · '+item.skillLabel:''}}</button>
+              <button wx:if="{{item.detail}}" class="option {{item.selected?'selected':''}}" data-id="{{item.id}}" bindtap="toggleClue">{{item.selected?'✓ ':''}}{{item.detail}}</button>
+              <text wx:if="{{item.observation}}" class="muted">{{item.observation}}</text>
+            </view>
+            <button wx:for="{{controls.targets}}" wx:key="id" class="option {{selection.choice_id===item.id?'selected':''}}" data-id="{{item.id}}" bindtap="target">{{item.label}}</button>
+          </view>
+          <button class="primary" bindtap="answerTask">提交方案</button>
+          <button class="secondary" bindtap="draft">保存草稿</button>
+        </block>
+
+        <text wx:if="{{notice}}" class="notice" role="status">{{notice}}</text>
+        <view wx:if="{{retryPending}}" class="notice"><text>上次操作尚未确认，已保留原提交。</text><button class="primary" bindtap="retry">原样重试</button></view>
+        <text wx:if="{{example}}" class="notice">{{example}}</text>
+        <view class="line"><button wx:if="{{session.state==='active'}}" class="link" bindtap="reveal">看看答案</button><button class="link danger" bindtap="abandon">结束本轮</button></view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view wx:if="{{result}}" class="card accent">
+        <text class="eyebrow">{{result.day}}</text>
+        <text class="heading">{{!result.passed?'这次先练到这里':result.action.label || result.title || result.action || '栗栗做到了！'}}</text>
+        <text wx:if="{{result.kind==='story'}}">{{result.correct}} / {{result.total}} 道有效答对 · 需要 {{result.needed}} 道并答对关键题</text>
+        <text wx:if="{{result.kind==='review'}}">{{result.correct}} / {{result.total}} 道答对。本轮不记录成长日或教材成绩。</text>
+        <text wx:if="{{result.reason==='key_incorrect'}}" class="small">关键题还没有通过。</text>
+        <text wx:if="{{result.growth_day}}">已记录今天的成长，一共 {{result.days}} 个成长日。</text>
+        <text wx:elif="{{result.passed && result.kind!=='review'}}" class="muted">本轮未新增成长日，原有成果不变。</text>
+        <text wx:if="{{result.artifact}}" class="chip">永久成果 · {{result.artifact.artifact}}</text>
+        <text wx:if="{{result.project}}" class="chip">工程进度 · {{result.project.step}}</text>
+        <text wx:if="{{result.next_day}}" class="small">{{result.next_day}} 可继续下一阶段。</text>
+        <text wx:if="{{result.retry}}" class="small">今天还可用一组新题再试。</text>
+        <view wx:if="{{result.textbook}}" class="notice">符合正式复测资格的原题已按教材结算，奖励以教材钱包记录为准。</view><view wx:if="{{result.textbook.check_in.new}}" class="notice">已自动打卡 · +{{result.textbook.check_in.xp_awarded}} 经验</view>
+        <text wx:if="{{notice}}" class="notice">{{notice}}</text>
+        <button class="primary" bindtap="clearResult">回树屋</button>
+      </view>
+
+      <view wx:if="{{!home.try_seen || trial}}" class="card accent">
+        <text class="heading">{{home.trial.title}}</text>
+        <text class="small">体验片段 · 不计成长与教材成绩</text>
+        <button wx:if="{{!trial}}" class="primary" bindtap="startTrial">先陪栗栗走一段</button>
+        <block wx:else>
+          <text class="prompt">{{home.trial.prompt}}</text>
+          <button wx:for="{{home.trial.choices}}" wx:key="id" wx:if="{{!trialPassed}}" class="option" data-id="{{item.id}}" bindtap="tryChoice">{{item.label}}</button>
+          <text wx:if="{{trialHelp}}" class="notice">屋檐能遮雨，看看哪条路在屋檐下面。</text>
+          <text wx:if="{{trialMoment}}" class="notice" role="status">{{trialMoment}}</text>
+          <button wx:if="{{!trialPassed && !trialHelp}}" class="link" bindtap="tryHelp">需要一点帮助</button>
+          <button class="secondary" bindtap="closeTrial">{{trialPassed?'回到树屋':'跳过试玩'}}</button>
+        </block>
+      </view>
+
+      <view class="station-section-title"><text>想去哪里逛逛</text><text>故事之外，还有小小日常</text></view>
+      <view class="station-destinations" role="tablist" aria-label="动物驿站内容">
+        <button wx:for="{{home.destinations}}" wx:key="id" role="tab" aria-selected="{{tab===item.id}}" class="destination {{tab===item.id?'destination-selected':''}}" disabled="{{!!tabBusy}}" loading="{{tabBusy===item.id}}" data-tab="{{item.id}}" bindtap="tabChange"><image src="{{uiIcons}}{{item.icon}}{{night?'-night':''}}.svg"/><view><text>{{item.title}}</text><text>{{item.detail}}</text></view><text>›</text></button>
+      </view><view id="station-panel" class="station-anchor"/>
+
+      <block wx:if="{{tab==='story'}}">
+        <view class="station-section-title"><text>我们的成长故事</text><text>{{home.journeyDone}} / 9 阶段</text></view>
+          <view wx:for="{{home.plans}}" wx:for-item="plan" wx:key="code" class="card story-chapter {{plan.status==='locked'?'chapter-locked':''}}">
+          <view class="chapter-heading"><image src="{{uiIcons}}{{plan.icon}}{{night?'-night':''}}.svg"/><view><text class="eyebrow">CHAPTER {{plan.chapter}}</text><text class="heading">{{plan.title}}</text></view><text class="station-tag">{{plan.status==='locked'?'待开放':plan.status==='completed'?'已完成':plan.stage+' / 3'}}</text></view>
+          <text class="small">{{plan.intro}}</text>
+          <view class="story-stages"><view wx:for="{{plan.stepsView}}" wx:key="label" class="story-stage {{item.done?'stage-done':''}} {{item.current?'stage-current':''}}"><text>{{item.done?'✓':index+1}}</text><text>{{item.label}}</text></view></view>
+          <view class="chapter-rewards"><text>永久成果 · {{plan.artifact}}</text><text>学会{{plan.skillName}} · 开放{{plan.task}}</text></view>
+          <text wx:if="{{plan.status==='completed'}}" class="chip">已留下 · {{plan.artifact}}</text>
+          <text wx:if="{{plan.status==='locked'}}" class="muted">完成前一份故事后开放。</text>
+          <button wx:if="{{plan.status==='available'}}" class="primary" disabled="{{!!home.active_session}}" data-id="{{plan.code}}" bindtap="choosePlan">开始这份故事</button>
+          <block wx:if="{{plan.status==='active'}}">
+            <text class="small">{{plan.steps[plan.stage]}}</text>
+            <button wx:if="{{home.story_status.state==='ready'}}" class="primary" disabled="{{!!home.active_session}}" bindtap="openStory">和栗栗复习 · {{home.story_status.count || ''}} 题</button>
+            <text wx:if="{{status[home.story_status.state]}}" class="muted">{{status[home.story_status.state]}}{{home.story_status.next_day?' '+home.story_status.next_day+' 继续。':''}}</text>
+            <button wx:if="{{home.story_status.state==='no_items'}}" class="secondary" bindtap="learn">回教材练习</button>
+          </block>
+        </view>
+        <view class="card"><view class="section-line"><text class="heading">栗栗的本领图鉴</text><text class="small">跟着故事慢慢学会</text></view><view class="skill-grid"><view wx:for="{{home.skillCards}}" wx:key="skill" class="skill-card {{item.learned?'skill-earned':''}}"><image src="{{uiIcons}}{{item.icon}}{{night?'-night':''}}.svg"/><text>{{item.skillName}}</text><text>{{item.learned?item.levelText:item.gate}}</text></view></view></view>
+        <view class="card practice-card"><text class="heading">学过的词，陪栗栗再温习</text><text class="small">普通同伴复习可以重复练习，不新增成长日或教材成绩。</text><button class="secondary" disabled="{{!!home.active_session}}" bindtap="openReview">和栗栗做普通复习</button></view>
+      </block>
+
+      <block wx:if="{{tab==='tasks'}}">
+        <view class="card"><text class="heading">一起做点小事</text>
+          <text class="small">学过的词可以用来做任务。故事与任务每天共记一个成长日。</text>
+          <text wx:if="{{home.day_counted}}" class="chip">今天已成长，还能练玩</text>
+          <view wx:for="{{home.taskKinds}}" wx:key="id" class="task-kind"><image src="{{uiIcons}}{{item.icon}}{{night?'-night':''}}.svg"/><view><view class="section-line"><text>{{item.title}}</text><text class="preview-unlock">{{item.unlocked?'已开放':'待开放'}}</text></view><text class="small">{{item.intro}}</text><text wx:if="{{!item.unlocked}}" class="preview-unlock">完成「{{item.gate}}」后开放</text></view></view>
+          <text wx:if="{{!home.types.length}}" class="muted">完成「点亮树屋」后开放合作出行。</text>
+          <text wx:elif="{{!home.board.length}}" class="muted">暂时没有符合当前教材词义和本领的新任务。可以继续教材练习，原有进度不会回退。</text>
+          <button wx:if="{{home.types.length && !home.board.length}}" class="secondary" disabled="{{!!home.active_session}}" bindtap="openReview">和栗栗做普通复习</button>
+        </view>
+        <view wx:for="{{home.board}}" wx:key="id" class="card">
+          <view class="chapter-heading"><image src="{{uiIcons}}{{item.icon}}{{night?'-night':''}}.svg"/><view><text class="eyebrow">{{item.kind}} · {{item.minutes}} 分钟</text><text class="heading">{{item.title}}</text></view></view><text class="task-instruction">{{item.instruction}}</text>
+          <text wx:if="{{item.project}}" class="chip">可推进选中的工程</text>
+          <button class="primary" disabled="{{!!home.active_session}}" data-id="{{item.id}}" bindtap="openTask">打开任务</button>
+          <button wx:if="{{home.replacement_left}}" class="link" data-id="{{item.id}}" bindtap="replaceTask">今天换这一张</button>
+        </view>
+      </block>
+
+      <block wx:if="{{tab==='projects'}}">
+        <view class="card habitat-card"><text class="eyebrow">一点一点，把树屋变成家</text><text class="heading">{{home.decoration?home.decoration.icon+' '+home.decoration.title:'树屋，也可以有自己的模样'}}</text><text class="small">{{home.decoration?'当前主题正在使用。已获得的收藏可以随时换装。':'在金币小铺收藏树屋主题，兑换后可免费装饰。'}}</text><button class="secondary" bindtap="shop">去小铺挑选树屋主题 ›</button></view>
+        <view wx:if="{{!home.projects_unlocked}}" class="card"><text class="heading">先看看未来的树屋</text><text class="small">完成「帮小鸟找回家」后开放下面的工程，每项工程分两次成长日完成。</text></view>
+        <view wx:for="{{home.projects}}" wx:for-item="project" wx:key="code" class="card">
+          <view class="section-line"><text class="heading">{{project.title}}</text><text class="station-tag">{{home.projects_unlocked?project.finished_at?'已完工':project.progress+' / 2':'工程预览'}}</text></view><text class="small">建成后 · {{project.facility}}</text>
+          <view class="project-stages"><view wx:for="{{project.stageRows}}" wx:key="label" class="{{item.done?'project-done':''}}"><text>{{item.done?'✓':index+1}}</text><text>{{item.label}}</text></view></view>
+          <text wx:if="{{project.finished_at}}" class="chip">已完工 · {{project.facility}}</text>
+          <button wx:elif="{{home.projects_unlocked && project.selected}}" class="secondary" data-id="none" bindtap="chooseProject">暂停，保留进度</button>
+          <button wx:elif="{{home.projects_unlocked}}" class="primary" data-id="{{project.code}}" bindtap="chooseProject">选择这个工程</button>
+        </view>
+      </block>
+
+      <block wx:if="{{tab==='history'}}">
+        <view class="card">
+          <text class="heading">栗栗的成长册</text><text class="small">{{home.days}} 个成长日 · 每件成果，都有一段共同的回忆</text>
+          <view class="collection-shelf"><view wx:for="{{home.collection}}" wx:key="code" class="collection-piece {{item.earned?'piece-earned':''}}"><image src="{{uiIcons}}{{item.icon}}{{night?'-night':''}}.svg"/><text>{{item.artifact}}</text><text>{{item.earned?'已留下':'故事完成后留下'}}</text></view></view>
+          <text wx:for="{{home.skillsList}}" wx:key="label" class="chip">{{item.label}} · {{item.levelText}}</text>
+          <text wx:for="{{home.claimed}}" wx:key="*this" class="chip">常驻纪念 · {{item}}</text>
+          <view wx:for="{{home.souvenirs}}" wx:for-item="group" wx:key="type" class="controls">
+            <text class="small">{{group.title}} · 选择一件常驻纪念物</text>
+            <button wx:for="{{group.options}}" wx:key="*this" class="option" data-id="{{group.type}}" data-item="{{item}}" bindtap="keepsake">{{item}}</button>
+          </view>
+        </view>
+        <view wx:if="{{history && !history.items.length}}" class="card"><text class="heading">第一段回忆，等我们一起写</text><text class="small">完成故事或常驻任务后，这里会记下日期与结果。</text></view>
+        <view wx:for="{{history.items}}" wx:key="id" class="card compact"><text>{{item.kind==='story'?'故事 · 第 '+item.stage+' 阶段':item.title}}</text><text class="small">{{item.day}} · {{item.passed?'已完成':'本次未通过'}}{{item.growth_day?' · 成长日':''}}</text></view>
+        <button wx:if="{{history.next_cursor}}" class="secondary" bindtap="more">查看更早的记录</button>
+      </block>
+      <view class="station-rules"><button bindtap="toggleRules" aria-expanded="{{rulesOpen}}">成长怎么记录 <text>{{rulesOpen?'收起 −':'展开 +'}}</text></button><view wx:if="{{rulesOpen}}"><text>故事与常驻任务每天共记录一个成长日；今天已记录后仍可练玩。</text><text>普通同伴复习不增加成长日，普通任务不发教材金币或经验。</text><text>已得本领、永久成果和工程进度都会保留，不必着急一次完成。</text></view></view>
+    </block>
+  </block>
+</view>
+

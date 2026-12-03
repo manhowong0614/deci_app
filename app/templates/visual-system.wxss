@@ -1,0 +1,24 @@
+/* Shared rhythm, touch feedback and semantic surfaces for native pages. */
+page{--bg:#f3f8f5;--paper:#ffffff;--ink:#203c35;--muted:#536c63;--line:#dce9e1;--tint:#e2f3e8;--accent:#177451;--on:#ffffff;--deep:#184f3c;--mid:#308563;--swatch:#8fd7b0;--warm:#ffe8ad;--cool:#e8e7fb;--radius-card:32rpx;--radius-control:22rpx;--surface-shadow:0 8rpx 0 rgba(25,62,45,.035);font-size:28rpx;line-height:1.55;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button{box-sizing:border-box;overflow-wrap:anywhere;transition:transform .12s ease,opacity .12s ease}
+button:not([disabled]):active{transform:translateY(3rpx);opacity:.88}button[disabled]{opacity:.48}
+.quiet button{transition:none}.quiet button:active{transform:none}
+.explorer-heading{display:flex;align-items:center;justify-content:space-between;gap:18rpx;padding:12rpx 0 24rpx}
+.explorer-copy{flex:1;min-width:0}.explorer-eyebrow{display:block;color:var(--accent);font-size:24rpx;font-weight:700;letter-spacing:2rpx;margin-bottom:8rpx}
+.explorer-title{font-size:44rpx;font-weight:800;line-height:1.25;color:var(--ink)}
+.explorer-caption{font-size:26rpx;line-height:1.6;color:var(--muted);margin-top:10rpx}
+.explorer-mascot{width:100rpx;height:100rpx;flex:none;padding:10rpx;box-sizing:border-box;background:var(--paper);border:2rpx solid var(--line);border-radius:32rpx;transform:rotate(7deg)}
+.explorer-stamp{display:inline-flex;align-items:center;gap:8rpx;border-radius:30rpx;background:var(--warm);color:#725016;padding:7rpx 18rpx;font-size:24rpx;font-weight:700}
+.skin.skin .cta,.skin.skin .primary,.skin.skin .primary-action,.skin.skin .claim,.skin.skin .save-book,.skin.skin .route-link{min-height:80rpx;box-sizing:border-box;border:0;border-bottom:5rpx solid var(--deep);border-radius:22rpx;background:var(--accent);color:var(--on);box-shadow:none;font-size:28rpx;font-weight:750;line-height:1.4;padding:20rpx 24rpx}
+.skin.skin .cta[disabled],.skin.skin .primary[disabled],.skin.skin .primary-action[disabled]{background:var(--line);color:var(--muted);border-bottom-color:var(--line);opacity:.65}
+.skin.skin .soft,.skin.skin .secondary-action{min-height:80rpx;border-radius:22rpx;padding:20rpx 24rpx;box-sizing:border-box;background:var(--tint);color:var(--accent);font-size:28rpx;font-weight:700}
+.skin.skin .block,.skin.skin .journal-card,.skin.skin .study-card,.skin.skin .settings-card{border:2rpx solid var(--line);box-shadow:var(--surface-shadow);border-radius:32rpx}
+.skin.skin .small{font-size:26rpx;line-height:1.6}.skin.skin .sub{font-size:28rpx}.skin.skin .section{font-size:34rpx;font-weight:800}
+.skin.skin .bar{height:14rpx;background:var(--line);border-radius:20rpx}.skin.skin .bar view{border-radius:20rpx;background:var(--accent)}
+.skin.skin .chip{font-size:26rpx;padding:14rpx 20rpx;border-radius:18rpx}.skin.skin .pill{font-size:24rpx;border-radius:14rpx}
+.skin.skin .support,.personal-footer{font-size:20rpx;line-height:1.6;color:var(--muted);opacity:.8}
+.skin.night{--surface-shadow:0 8rpx 0 rgba(0,0,0,.08)}
+/* Keep text and touch targets readable on smaller phones. */
+.skin.skin .primary-action,.skin.skin .cta,.skin.skin .primary,.skin.skin .soft,.skin.skin .secondary-action{min-height:44px;font-size:16px}
+.skin.skin .small{font-size:13px}.skin.skin .section{font-size:18px}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}

@@ -1,0 +1,104 @@
+{
+  "kind": "Source-template browser replay, not WeChat renderer; native tab appearance emulated from real app config",
+  "report": [
+    {
+      "theme": "green",
+      "name": "林间奶油",
+      "light": "day",
+      "checks": [
+        "real-preference-save",
+        "back-to-home-restores",
+        "all-four-native-tabs",
+        "all-images-loaded",
+        "station-greeting",
+        "all-24-games-expand",
+        "320px-no-horizontal-overflow"
+      ]
+    },
+    {
+      "theme": "green",
+      "name": "林间奶油",
+      "light": "night",
+      "checks": [
+        "real-preference-save",
+        "back-to-home-restores",
+        "all-four-native-tabs",
+        "all-images-loaded",
+        "station-greeting",
+        "all-24-games-expand",
+        "320px-no-horizontal-overflow"
+      ]
+    },
+    {
+      "theme": "blue",
+      "name": "晴空海盐",
+      "light": "day",
+      "checks": [
+        "real-preference-save",
+        "back-to-home-restores",
+        "all-four-native-tabs",
+        "all-images-loaded",
+        "station-greeting",
+        "all-24-games-expand",
+        "320px-no-horizontal-overflow"
+      ]
+    },
+    {
+      "theme": "blue",
+      "name": "晴空海盐",
+      "light": "night",
+      "checks": [
+        "real-preference-save",
+        "back-to-home-restores",
+        "all-four-native-tabs",
+        "all-images-loaded",
+        "station-greeting",
+        "all-24-games-expand",
+        "320px-no-horizontal-overflow"
+      ]
+    },
+    {
+      "theme": "pink",
+      "name": "莓果星夜",
+      "light": "day",
+      "checks": [
+        "real-preference-save",
+        "back-to-home-restores",
+        "all-four-native-tabs",
+        "all-images-loaded",
+        "station-greeting",
+        "all-24-games-expand",
+        "320px-no-horizontal-overflow"
+      ]
+    },
+    {
+      "theme": "pink",
+      "name": "莓果星夜",
+      "light": "night",
+      "checks": [
+        "real-preference-save",
+        "back-to-home-restores",
+        "all-four-native-tabs",
+        "all-images-loaded",
+        "station-greeting",
+        "all-24-games-expand",
+        "320px-no-horizontal-overflow"
+      ]
+    }
+  ],
+  "errors": [],
+  "runtimeRequests": 312,
+  "date": "2026-12-03",
+  "verification": {
+    "nodeTests": 56,
+    "integrationTests": 15,
+    "nativeTemplates": "passed",
+    "sourceAndPackage": "passed"
+  },
+  "scope": "Three student-selectable themes; six theme/day-night combinations; actual source WXML/WXSS and handlers, local isolated Flask/SQLite. Native bottom tabs are emulated from app configuration.",
+  "limits": [
+    "Not a physical-device or native WeChat rendering test",
+    "Illustrations re-created from approved concepts; text and controls are native and reflect real server data",
+    "OS navigation bars, fonts and safe areas may differ on actual devices"
+  ]
+}

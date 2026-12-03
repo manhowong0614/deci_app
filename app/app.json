@@ -13,24 +13,33 @@
     "pages/training/training",
     "pages/session/session",
     "pages/dictionary/dictionary",
-    "pages/operations/operations"
+    "pages/operations/operations",
+    "pages/daily/daily",
+    "pages/station/station",
+    "pages/signin/signin",
+    "pages/account/account",
+    "pages/friends/friends",
+    "pages/lottery/lottery"
   ],
+  "subPackages": [{"root":"gameplay","name":"gameplay","pages":["session/session"]}],
+  "preloadRule": {"pages/training/training":{"network":"all","packages":["gameplay"]}},
   "window": {
-    "navigationBarTitleText": "得词",
-    "navigationBarBackgroundColor": "#f7faf3",
+    "navigationStyle": "custom",
+    "navigationBarTitleText": "栗栗闯词关",
+    "navigationBarBackgroundColor": "#f3f8f5",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#f7faf3",
+    "backgroundColor": "#f3f8f5",
     "pageOrientation": "portrait"
   },
   "sitemapLocation": "sitemap.json",
   "tabBar": {
     "color": "#65708a",
-    "selectedColor": "#216a4d",
+    "selectedColor": "#177451",
     "backgroundColor": "#ffffff",
     "list": [
       {
         "pagePath": "pages/home/home",
-        "text": "游戏",
+        "text": "学习",
         "iconPath": "assets/skins/gb/home-idle.png",
         "selectedIconPath": "assets/skins/gb/home.png"
       },
@@ -41,10 +50,10 @@
         "selectedIconPath": "assets/skins/gb/library.png"
       },
       {
-        "pagePath": "pages/rank/rank",
-        "text": "排行",
-        "iconPath": "assets/skins/gb/rank-idle.png",
-        "selectedIconPath": "assets/skins/gb/rank.png"
+        "pagePath": "pages/station/station",
+        "text": "驿站",
+        "iconPath": "assets/skins/gb/station-idle.png",
+        "selectedIconPath": "assets/skins/gb/station.png"
       },
       {
         "pagePath": "pages/profile/profile",

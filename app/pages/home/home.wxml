@@ -1,57 +1,41 @@
 <page-meta page-style="background:{{canvas}};"/>
-<view class="skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}}" style="{{palette}}">
+<view class="skin concept-home skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}}" style="{{palette}}">
   <include src="../../templates/network.wxml"/>
+  <view wx:if="{{showWelcome&&!loading&&!pageError}}" class="lili-hello" role="status"><image src="/assets/brand/lili-logo.jpg" mode="aspectFill" aria-hidden="true"/><text>嗨，我是栗栗，一起闯关吧！</text><text class="hello-hand" aria-hidden="true">👋</text></view>
   <view wx:if="{{!loading && !pageError}}" class="wrap hub">
-    <button class="journey illustrated" bindtap="showRoute" aria-label="查看所选词库的闯关地图">
-      <include src="../../templates/skin-scene.wxml"/>
-      <view class="vista-copy">
-        <view class="destination"><text>{{themeName}}</text><text class="place-name">{{skinPlace}}</text></view>
-        <view class="world-name">闯关地图</view>
-        <view class="chapter-name">{{source?source.title_zh:book?book.edition+' · '+book.volume:'从书包里的词库出发'}}</view>
-        <view class="route-link"><image class="route-mark" src="{{skinIcons}}mark.png" mode="aspectFit" aria-hidden="true"/>查看路线 <text>→</text></view>
-      </view>
-    </button>
-
-    <view wx:if="{{active || hub.active}}" class="resume-list">
-      <button wx:if="{{active}}" class="resume-link" bindtap="resume"><text>继续{{activeName}}</text><text>{{active.done}} / {{active.total}} ›</text></button>
-      <button wx:if="{{hub.active}}" class="resume-link" bindtap="resumeTraining"><text>继续教材挑战</text><text>{{hub.active.resolved}} / {{hub.active.actual_count}} ›</text></button>
-    </view>
-
-    <view class="section-head"><button class="theme-route" bindtap="themeRoute"><text class="section">{{boss?'主题守关':'主题挑战'}}</text><text class="small">{{stops[level].name}} ›</text></button></view>
-    <view class="activity-lane lane-{{lane.id}}" wx:for="{{lanes}}" wx:for-item="lane" wx:key="id">
-      <view class="lane-title">{{lane.name}}</view>
-      <view class="activity-grid">
-        <button wx:for="{{lane.items}}" wx:key="id" data-i="{{item.index}}" bindtap="modeTap" class="activity-key" hover-class="pressed">
-          <image class="activity-icon travel-icon" src="{{skinIcons}}{{item.id}}.png" mode="aspectFit" aria-hidden="true"/><text>{{item.name}}</text>
-        </button>
+    <view class="home-opening">
+      <view class="home-carousel" aria-label="首页推荐活动轮播">
+        <swiper class="home-swiper" current="{{bannerIndex}}" autoplay="{{bannerVisible && !bannerPaused && !bannerTouching && motion!=='quiet' && !loading}}" interval="5000" duration="{{motion==='quiet'?0:350}}" circular bindchange="bannerChange" bindtouchstart="bannerTouchStart" bindtouchend="bannerTouchEnd" bindtouchcancel="bannerTouchEnd">
+          <swiper-item class="banner-slide" wx:for="{{banners}}" wx:key="id"><button class="home-banner banner-{{item.id}}" data-id="{{item.id}}" bindtap="openBanner" aria-label="{{item.label}}，{{item.status}}，{{item.cta}}"><image class="banner-art" src="{{item.id==='learning'?skinScene:item.image}}" mode="aspectFill" aria-hidden="true"/><text class="banner-tag">{{item.label}} ›</text></button></swiper-item>
+        </swiper>
+        <view class="banner-controls"><view class="banner-dots"><button wx:for="{{banners}}" wx:key="id" class="banner-dot" data-index="{{index}}" bindtap="selectBanner" aria-label="查看{{item.label}}" aria-pressed="{{bannerIndex===index}}"><view class="banner-dot-mark {{bannerIndex===index?'is-current':''}}"/></button></view></view>
       </view>
     </view>
-
-    <view class="study-card">
-      <view class="card-head"><text class="section">我的书包</text>
-        <button class="text-action" bindtap="settings">{{source||book?'更换':'选择教材或词书'}} ›</button>
-      </view>
-      <block wx:if="{{source}}">
-        <view class="book-name">{{source.title_zh}}</view>
-        <view class="book-actions"><button class="primary-action" disabled="{{source.word_count===0}}" bindtap="sourcePractice">{{source.word_count===0?'暂无词条':'练习词卡'}}</button><button class="secondary-action" bindtap="material">本书词表</button></view>
-      </block>
-      <block wx:elif="{{book}}">
-        <view class="book-name">{{book.edition}} · {{book.grade}} · {{book.volume}}</view>
-        <picker wx:if="{{unit}}" range="{{book.units}}" range-key="name" value="{{unitIndex}}" bindchange="chooseUnit"><view class="unit-choice"><text>{{unit.name}}</text><text>▾</text></view></picker>
-        <view class="book-actions"><button class="primary-action" bindtap="textbook" data-view="unit">单元闯关</button><button wx:if="{{unit}}" class="secondary-action" bindtap="selectedWords">单元词表</button></view>
-        <view wx:if="{{groups.length}}" class="quiz-row"><picker range="{{groups}}" value="{{part}}" bindchange="group"><view class="group-choice">{{groups[part]}} ▾</view></picker><button class="text-action" bindtap="bookPlay">分组词义小测 ›</button></view>
-      </block>
+    <view wx:if="{{!guestPreview}}" class="learning-dashboard">
+      <view wx:if="{{overview}}" class="dashboard-stats"><view><image src="{{uiIcons}}book{{night?'-night':''}}.svg"/><view><text>今日练习</text><text>{{overview.today}} / {{goal}}</text></view></view><view><image src="{{uiIcons}}flame{{night?'-night':''}}.svg"/><view><text>连续签到</text><text>{{overview.streak}} 天</text></view></view><button bindtap="profile"><image src="{{uiIcons}}coin{{night?'-night':''}}.svg"/><view><text>我的金币</text><text>{{me.balance}} ›</text></view></button></view>
+      <view wx:else class="dashboard-notice">完成一局练习，在这里记录今天的进步。</view>
     </view>
-
-    <view class="study-card tasks">
-      <view class="task-row">
-        <view><view class="task-name">每日打卡</view><view class="small">{{checkIn.state==='claimed'?'已打卡':checkIn.state==='ready'?'今日练习已完成':'完成一局练习，得 '+checkIn.reward+' 经验值'}}</view></view>
-        <button wx:if="{{checkIn.state==='ready'}}" class="claim" bindtap="dailyTap">领取 {{checkIn.reward}} 经验值</button>
-        <text wx:elif="{{checkIn.state==='claimed'}}" class="done">✓</text>
+    <view wx:else class="guest-facts"><text>听说读写 4 项本领</text><text>24 位动物伙伴</text><text>记录每次进步</text></view>
+    <block wx:if="{{!guestPreview}}">
+      <view class="learning-hero">
+        <text class="learning-kicker">{{learning.action==='training'||learning.action==='round'?'继续闯关':'学习任务'}}</text>
+        <view class="learning-title">{{learning.detail}}</view><view class="learning-detail">{{learning.action==='training'||learning.action==='round'?'上次学到这里，一起接着玩！':learning.note}}</view>
+        <view wx:if="{{learning.progress}}" class="mastered-track" role="progressbar" aria-label="学习进度" aria-valuemin="0" aria-valuemax="{{learning.progress.total}}" aria-valuenow="{{learning.progress.done}}"><view style="width:{{learning.progress.percent}}%"/></view>
+        <view class="learning-bottom"><view class="learning-note" wx:if="{{learning.progress}}">{{learning.action==='textbook'?'已掌握 ':'已完成 '}}{{learning.progress.percent}}% · 还剩 {{learning.progress.remaining}} {{learning.progress.label}}</view><view class="learning-note" wx:else>{{learning.action==='training'||learning.action==='round'?learning.note:''}}</view><button class="primary-action" bindtap="startLearning">{{learning.progress?'开始':learning.label}} <text aria-hidden="true">›</text></button></view>
       </view>
-      <button class="task-row" bindtap="textbook" data-view="reviews"><text class="task-name">今日复测</text><text class="task-count">{{hub.review.available}} 项 ›</text></button>
-      <button wx:if="{{wrong}}" class="task-row" bindtap="review"><text class="task-name">错词回练</text><text class="task-count">{{wrong}} 个 ›</text></button>
+      <button wx:if="{{active && hub.active}}" class="other-progress" bindtap="resume">还有一局{{activeName}}未完成 · 查看进度</button>
+      <view class="today-tools"><button bindtap="textbook" data-view="reviews"><image src="{{uiIcons}}refresh{{night?'-night':''}}.svg"/><view><text>补练与复测</text><text>{{hub.review.available}} 项 ›</text></view></button><button bindtap="wrongWords"><image src="{{uiIcons}}wrong{{night?'-night':''}}.svg"/><view><text>错词回练</text><text>{{wrong}} 个 ›</text></view></button><button wx:if="{{checkIn.state==='ready'}}" bindtap="dailyTap"><image src="{{uiIcons}}check{{night?'-night':''}}.svg"/><view><text>每日打卡</text><text>补领 {{checkIn.reward}} 经验</text></view></button><view wx:elif="{{checkIn.state==='claimed'}}"><image src="{{uiIcons}}check{{night?'-night':''}}.svg"/><view><text>今日已打卡</text><text>继续积累本领</text></view></view><button wx:else bindtap="startLearning"><image src="{{uiIcons}}check{{night?'-night':''}}.svg"/><view><text>每日打卡</text><text>完成练习即记录</text></view></button></view>
+    </block>
+    <view wx:else class="guest-note"><text>先认识动物伙伴，登录后记录进步。</text><button bindtap="openSignin">微信登录 ›</button></view>
+    <view class="activity-center">
+      <button class="activity-station" bindtap="station"><image src="{{uiIcons}}home{{night?'-night':''}}.svg"/><text class="activity-name">栗栗成长</text><text class="activity-copy">故事与任务</text></button>
+      <button bindtap="showRoute"><image src="{{uiIcons}}map{{night?'-night':''}}.svg"/><text class="activity-name">教材地图</text><text class="activity-copy">二星开新关</text></button>
+      <button bindtap="contest"><image src="{{uiIcons}}trophy{{night?'-night':''}}.svg"/><text class="activity-name">每日挑战</text><text class="activity-copy">{{dailyHome?dailyStatus:'每日 10 题'}}</text></button>
+      <button class="activity-draw" bindtap="lottery"><image src="{{uiIcons}}coin{{night?'-night':''}}.svg"/><text class="activity-name">每日抽奖</text><text class="activity-copy">{{lottery?lottery.can_draw?'免费 1 次':'今日已领取':'每天免费 1 次'}}</text></button>
     </view>
+    <view class="section-head"><view class="section">动物玩法广场</view><button class="text-action" bindtap="toggleCatalog" aria-expanded="{{catalogExpanded}}">{{catalogExpanded?'收起分类':'全部 24 款 ›'}}</button></view>
+    <view wx:if="{{!catalogExpanded}}" class="catalog-results compact-catalog featured-games"><button wx:for="{{featuredGames}}" wx:key="id" class="catalog-game" data-game="{{item.id}}" bindtap="trainingGame"><image class="catalog-cover" src="{{item.cover}}" mode="aspectFill"/><view class="catalog-copy"><view class="catalog-name">{{item.name}}</view><text class="catalog-partner">{{item.showcase}} · {{item.animal}}伙伴</text></view><text class="catalog-chevron">›</text></button></view>
+    <block wx:else><include src="../../templates/game-catalog.wxml"/></block>
   </view>
-  <view class="support tab-support">—— 深圳市泽帆宸科技提供技术支持 ——</view>
+  <view class="support tab-support">深圳市泽帆宸科技提供技术支持</view>
 </view>

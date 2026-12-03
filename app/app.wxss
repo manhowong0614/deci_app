@@ -1,4 +1,6 @@
+@import "templates/visual-system.wxss";
 @import "templates/skins.wxss";
+@import "templates/student-nav.wxss";
 page{background:#f2f9ec;color:#203329;font-family:-apple-system,"PingFang SC",sans-serif}
 button{margin:0;padding:0;border-radius:0;font:inherit;color:inherit;background:transparent;line-height:1.4}
 button::after{border:0}
@@ -42,8 +44,11 @@ button::after{border:0}
 .boot{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22rpx;background:var(--bg);color:var(--accent);font-weight:700}
 .boot-mark{position:relative;width:108rpx;height:108rpx;display:flex;align-items:center;justify-content:center}
 .boot-ring{position:absolute;inset:0;box-sizing:border-box;border:5rpx solid var(--line);border-top-color:var(--accent);border-right-color:var(--accent);border-radius:50%;animation:spin .85s linear infinite}
-.boot-logo{display:block;width:86rpx;height:86rpx}
+.boot-logo{display:block;width:86rpx;height:86rpx;border-radius:50%}
 .boot-greeting{font-size:24rpx}
+.boot-hello{font-size:34rpx;color:var(--ink)}.boot-wave .boot-logo{animation:lili-hello .76s ease-out both}.hello-hand{display:inline-block;transform-origin:75% 75%;animation:lili-wave .72s ease-in-out 2}.quiet .boot-logo,.quiet .hello-hand,.quiet .lili-hello{animation:none}
+@keyframes lili-wave{0%,100%{transform:rotate(0)}25%,70%{transform:rotate(-22deg)}45%{transform:rotate(17deg)}}
+@keyframes lili-hello{from{opacity:0;transform:translateY(12rpx) scale(.8)}55%{opacity:1;transform:translateY(-5rpx) scale(1.06)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 .skin .sheet-stars{color:var(--accent)}.skin .btn-link{color:var(--ink)}.skin .card[disabled]{color:var(--ink)}.skin .route{background:var(--deep)}.skin .here .node{background:#ffe28e}.skin .result-copy{color:white}
@@ -104,3 +109,28 @@ button::after{border:0}
 .arena .question .input{background:var(--bg);border:2rpx solid var(--line);border-radius:16rpx;padding:12rpx 16rpx;box-sizing:border-box;height:80rpx}
 .arena .question .assembled{border:2rpx dashed var(--accent);background:var(--bg);border-radius:16rpx}
 .arena .sound-key{display:block;margin:18rpx auto;padding:14rpx 28rpx;border-radius:40rpx;background:var(--accent);color:var(--on);font-weight:700;font-size:28rpx;width:fit-content}
+
+.refresh-notice{position:fixed;left:24rpx;right:24rpx;bottom:calc(24rpx + env(safe-area-inset-bottom));z-index:95;display:flex;align-items:center;gap:16rpx;padding:14rpx 18rpx;background:var(--paper,#fff);color:var(--ink,#203c35);border:2rpx solid var(--line,#dce9e1);border-radius:22rpx;box-shadow:0 6rpx 24rpx #102b2226;font-size:13px;line-height:1.6}.refresh-notice>text{flex:1;min-width:0}.refresh-notice>button{flex:none;min-height:44px;padding:12rpx;color:var(--accent,#177451);font-weight:700}
+
+/* Learning rewards, wallet and family report share the active appearance palette. */
+.learning-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10rpx;margin:14rpx 0}
+.learning-stats>view{display:flex;flex-direction:column;gap:4rpx;min-width:0;padding:13rpx;border-radius:14rpx;background:var(--tint,#edf4e8);color:var(--ink,#203329);font-size:22rpx}
+.learning-stats>view text:first-child{font-weight:780;font-size:32rpx}
+.learning-links{display:flex;flex-wrap:wrap;gap:10rpx}
+.learning-links button{margin:8rpx 0}
+.learning-offer{border-top:1rpx solid var(--line,#c6d9c7);margin-top:14rpx;padding:13rpx 4rpx}
+.learning-focus{border:2rpx solid var(--accent,#146d4c);border-radius:12rpx;padding:12rpx}
+.learning-reward{display:flex;flex-direction:column;align-items:stretch;gap:8rpx;margin:14rpx 0;padding:15rpx;border-radius:15rpx;background:var(--tint,#ebf3e6);color:var(--ink,#203329);font-size:24rpx}
+.learning-reward-btn{font-size:25rpx;line-height:1.35;text-align:left;margin:3rpx 0 0;padding:10rpx 12rpx;border-radius:10rpx;background:var(--paper,#fff);color:var(--accent,#146d4c)}
+.learning-reward-btn::after{border:0}
+.weekly-hero,.weekly-section{padding:13rpx 0;border-top:1rpx solid var(--line,#c6d9c7);display:flex;flex-direction:column;gap:8rpx}
+.week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5rpx}
+.week-grid>view{display:flex;flex-direction:column;align-items:center;font-size:19rpx;background:var(--paper,#fff);border:1rpx solid var(--line,#c6d9c7);border-radius:8rpx;padding:7rpx 0}
+.week-grid .observed{background:var(--tint,#ebf3e6);font-weight:720}
+.week-line{display:flex;justify-content:space-between;gap:10rpx;padding:8rpx 0;font-size:24rpx}
+.week-words{display:flex;flex-wrap:wrap;gap:8rpx}
+.week-words>view{padding:5rpx 10rpx;border-radius:10rpx;background:var(--tint,#ebf3e6);font-size:24rpx}
+.week-tip{display:flex;flex-direction:column;gap:2rpx;margin:8rpx 0}
+
+/* Shared concept palette across the complete student journey. */
+.skin.skin-gb,.skin.skin-au,.skin.skin-sg{background-image:none}.skin{--surface-shadow:0 5rpx 14rpx rgba(35,50,35,.035)}.skin.night{--surface-shadow:0 5rpx 16rpx rgba(0,0,0,.08)}.skin.night .skin-scene,.skin.night .postcard-art{opacity:1}.skin .illustrated{background:var(--paper)}.skin .scene-wash{background:linear-gradient(90deg,var(--paper),transparent 80%)}.skin.night .scene-wash{background:linear-gradient(90deg,var(--paper),transparent 80%)}.skin.skin .block,.skin.skin .journal-card,.skin.skin .study-card,.skin.skin .settings-card{border-width:1rpx;border-radius:28rpx;box-shadow:var(--surface-shadow)}.skin.skin .cta,.skin.skin .primary,.skin.skin .primary-action{border-radius:36rpx;border-bottom-width:3rpx}.skin .heading,.skin .section,.skin .journal-title{letter-spacing:0}.skin.night .hero-copy,.skin.night .hero-copy .small{color:var(--ink)}.skin .tab-support{padding-top:26rpx}

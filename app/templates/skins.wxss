@@ -1,96 +1,25 @@
-/* The illustration, paper pattern and component silhouettes form one skin. */
-.skin-gb {
-  --card-shape:8rpx 26rpx 26rpx 8rpx;
-  --key-shape:7rpx 14rpx 14rpx 7rpx;
-  --pin-shape:55% 55% 55% 18%;
-  --wallpaper:linear-gradient(90deg,var(--line) 1rpx,transparent 1rpx),linear-gradient(var(--line) 1rpx,transparent 1rpx);
-  --repeat:36rpx 36rpx;
-}
-.skin-au {
-  --card-shape:32rpx 12rpx 32rpx 12rpx;
-  --key-shape:25rpx;
-  --pin-shape:50%;
-  --wallpaper:radial-gradient(ellipse 52rpx 22rpx at 50% -5rpx,transparent 88%,var(--line) 91%,var(--line) 96%,transparent 100%);
-  --repeat:100rpx 60rpx;
-}
-.skin-us {
-  --card-shape:12rpx;
-  --key-shape:7rpx;
-  --pin-shape:8rpx;
-  --wallpaper:repeating-radial-gradient(ellipse at 14% 110%,transparent 0,transparent 23rpx,var(--line) 24rpx,var(--line) 25rpx,transparent 26rpx,transparent 34rpx);
-  --repeat:230rpx 185rpx;
-}
-.skin-sg {
-  --card-shape:36rpx 36rpx 36rpx 15rpx;
-  --key-shape:28rpx;
-  --pin-shape:50% 50% 14% 50%;
-  --wallpaper:radial-gradient(ellipse 5rpx 9rpx at 17% 36%,var(--line) 90%,transparent),radial-gradient(ellipse 9rpx 5rpx at 27% 44%,var(--line) 90%,transparent),radial-gradient(ellipse 5rpx 8rpx at 75% 83%,var(--line) 90%,transparent);
-  --repeat:98rpx 84rpx;
-}
-.skin.skin-gb,.skin.skin-au,.skin.skin-us,.skin.skin-sg,.skin .boot {
-  background-color:var(--bg);
-  background-image:var(--wallpaper);
-  background-size:var(--repeat);
-  background-repeat:repeat;
-}
-.skin .illustrated {
-  position:relative;overflow:hidden;isolation:isolate;
-  background:var(--tint);border-radius:var(--card-shape)
-}
-.skin .skin-scene,.skin .scene-wash {
-  position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none
-}
-.skin .scene-wash{background:linear-gradient(90deg,var(--tint) 3%,var(--tint) 15%,transparent 71%)}
+/* One component language. Travel themes change colour and illustration. */
+.skin{--card-shape:32rpx;--key-shape:22rpx;--pin-shape:50%}
+.skin.skin-gb,.skin.skin-au,.skin.skin-us,.skin.skin-sg{background-color:var(--bg);background-image:radial-gradient(ellipse at 100% 0,var(--tint),transparent 58%);background-size:100% 680rpx;background-repeat:no-repeat}
+.skin .illustrated{position:relative;overflow:hidden;isolation:isolate;background:var(--tint);border-radius:32rpx}
+.skin .skin-scene,.skin .scene-wash{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.skin .scene-wash{background:linear-gradient(90deg,var(--tint) 3%,var(--tint) 15%,transparent 78%)}
 .skin.night .illustrated{background:var(--bg)}
 .night .skin-scene,.night .postcard-art{opacity:.48}
 .night .scene-wash{background:linear-gradient(90deg,var(--bg) 8%,transparent 82%)}
-.illustrated .vista-copy,.illustrated .backpack-copy,.illustrated .journal-title,.illustrated .small,
-.arena-head .spread,.arena-head .round-count,.arena-head .bar{position:relative}
-.illustrated.journal-head,.arena-head{padding:22rpx 24rpx}
-.illustrated.journal-head .small{max-width:65%}.illustrated.journal-head{min-height:114rpx;box-sizing:border-box}
+.illustrated .vista-copy,.illustrated .backpack-copy,.illustrated .journal-title,.illustrated .small,.arena-head .spread,.arena-head .round-count,.arena-head .bar{position:relative}
+.illustrated.journal-head,.arena-head{padding:28rpx}
+.illustrated.journal-head{min-height:154rpx;box-sizing:border-box}
+.illustrated.journal-head .small{max-width:70%}
 .arena .arena-head .bar{margin-bottom:0;background:var(--paper)}
-.skin .journal-card,.skin .study-card,.skin .settings-card,.skin .stop-card,.skin .arena .question,.skin .activity-lane,.skin .mode-guide{border-radius:var(--card-shape)}
-.skin .activity-key,.skin .game-tile,.skin .arena .tile,.skin .arena .option,.skin .arena .board button,.skin .answer-grid button,.skin .cta,.skin .arena-icon,.skin .route-link{border-radius:var(--key-shape)}
-.skin .pin{border-radius:var(--pin-shape)}
-.skin .postcard-art{display:block;width:100%;height:130rpx;pointer-events:none}
-.skin .map-postcard{overflow:hidden;border-radius:var(--card-shape);margin:16rpx 0;background:var(--paper);border:2rpx solid var(--line)}
+.skin .journal-card,.skin .study-card,.skin .settings-card,.skin .stop-card,.skin .arena .question,.skin .activity-lane,.skin .mode-guide{border-radius:32rpx}
+.skin .activity-key,.skin .game-tile,.skin .arena .tile,.skin .arena .option,.skin .arena .board button,.skin .answer-grid button,.skin .arena-icon{border-radius:22rpx}
+.skin .pin{border-radius:50%}
+.skin .postcard-art{display:block;width:100%;height:150rpx;pointer-events:none}
+.skin .map-postcard{overflow:hidden;border-radius:32rpx;margin:20rpx 0;background:var(--paper);border:2rpx solid var(--line)}
 .skin .map-postcard .material-summary{margin:0;border:0;background:var(--paper)}
-.skin .activity-lane{position:relative;overflow:hidden}
-.skin-gb .activity-lane,.skin-gb .arena .question,.skin-gb .journal-card{border-left:7rpx solid var(--swatch)}
-.skin-gb .activity-key{border-bottom:3rpx solid var(--line)}
-.skin-au .activity-lane{border-top:3rpx dashed var(--swatch)}
-.skin-au .activity-key{border:2rpx solid var(--line)}
-.skin-au .lane-title::before{content:'⚓';margin-right:8rpx;color:var(--accent)}
-.skin-au .arena .question,.skin-au .journal-card{border-top:5rpx double var(--swatch)}
-.skin-au .pin{outline:2rpx dashed var(--swatch);outline-offset:3rpx}
-.skin-us .activity-lane,.skin-us .arena .question,.skin-us .journal-card{border-left:4rpx dashed var(--swatch)}
-.skin-us .activity-key{border-bottom:3rpx dashed var(--line)}
-.skin-us .lane-title::after{content:'';display:inline-block;vertical-align:middle;width:42rpx;height:14rpx;margin-left:12rpx;background:repeating-linear-gradient(90deg,var(--accent) 0,var(--accent) 3rpx,transparent 3rpx,transparent 7rpx)}
-.skin-us .trail .station:not(:last-child)::before{border-left:5rpx double var(--swatch)}
-.skin-sg .activity-lane{background-image:radial-gradient(ellipse 16rpx 8rpx at 91% 11%,var(--paper) 88%,transparent),radial-gradient(ellipse 8rpx 15rpx at 96% 9%,var(--paper) 88%,transparent)}
-.skin-sg .activity-icon{border-radius:50%;background:var(--bg);width:50rpx;height:50rpx;line-height:50rpx}
-.skin-sg .lane-title::before{content:'✿';margin-right:8rpx;color:var(--accent)}
-.skin-sg .arena .question,.skin-sg .journal-card{border:3rpx solid var(--line);box-shadow:0 4rpx 0 var(--tint)}
-.skin-gb .lane-title::before{content:'';display:inline-block;margin-right:9rpx;width:14rpx;height:14rpx;border:3rpx double var(--accent);border-radius:50%;background:transparent}
-.skin-sg .trail .station:not(:last-child)::before{border-left:3rpx dotted var(--swatch)}
-
-/* Controls share the same sign shapes as the route and native tab icons. */
 .skin .activity-icon.travel-icon,.skin .game-symbol.travel-icon{width:52rpx;height:52rpx;background:transparent;border-radius:0}
 .skin .arena-icon.travel-icon{width:65rpx;height:65rpx;background:transparent;border-radius:0}
 .skin .mode-symbol.travel-icon,.skin .route-mark,.skin .station-mark,.skin .setting-mark{width:38rpx;height:38rpx;flex:none;vertical-align:middle}
 .skin .station-mark{margin-right:8rpx}.skin .setting-mark{margin-right:7rpx}
-.skin .route-mark{width:32rpx;height:32rpx}
-.skin .route-link{gap:9rpx}
-.skin .primary-action,.skin .secondary-action,.skin .claim,.skin .soft,.skin .outline-pick,.skin .save-book,.skin .sound-key,.skin .chip,.skin .segmented button,.skin .goal-option,.skin .map-change{border-radius:var(--key-shape)}
-.skin-gb .cta,.skin-gb .route-link,.skin-gb .save-book,.skin-gb .primary-action{box-shadow:inset 0 0 0 2rpx var(--accent),inset 0 0 0 4rpx var(--tint)}
-.skin-au .cta,.skin-au .route-link,.skin-au .save-book,.skin-au .primary-action{border-bottom:4rpx solid var(--swatch)}
-.skin-us .cta,.skin-us .route-link,.skin-us .save-book,.skin-us .primary-action{outline:2rpx dashed var(--tint);outline-offset:-6rpx}
-.skin-sg .cta,.skin-sg .route-link,.skin-sg .save-book,.skin-sg .primary-action{border-radius:32rpx 32rpx 10rpx 32rpx;box-shadow:0 3rpx 0 var(--swatch)}
-.skin-gb .bar>view,.skin-gb .hero-track>view{background-image:radial-gradient(circle at 15rpx 50%,var(--paper) 2rpx,transparent 3rpx);background-size:31rpx 100%}
-.skin-au .bar>view,.skin-au .hero-track>view{background-image:radial-gradient(ellipse 14rpx 8rpx at 50% -2rpx,transparent 65%,var(--tint) 74%,var(--tint) 86%,transparent 95%);background-size:28rpx 100%}
-.skin-us .bar>view,.skin-us .hero-track>view{background-image:repeating-linear-gradient(130deg,transparent 0,transparent 13rpx,var(--swatch) 14rpx,var(--swatch) 17rpx,transparent 18rpx)}
-.skin-sg .bar>view,.skin-sg .hero-track>view{background-image:radial-gradient(ellipse 5rpx 2.5rpx at 50% 50%,var(--tint) 85%,transparent);background-size:20rpx 100%}
-.skin-gb .activity-grid{background:linear-gradient(transparent 47%,var(--swatch) 47%,var(--swatch) 52%,transparent 52%)}
-.skin-au .activity-key{background:var(--paper) radial-gradient(ellipse 15rpx 7rpx at 50% -1rpx,transparent 67%,var(--line) 73%,var(--line) 86%,transparent 95%) repeat-x left bottom / 30rpx 9rpx}
-.skin-us .activity-key{background:radial-gradient(circle at left 65%,var(--warm) 5rpx,transparent 6rpx),radial-gradient(circle at right 65%,var(--warm) 5rpx,transparent 6rpx),var(--paper);border:2rpx dashed var(--line)}
-.skin-sg .activity-key{border-radius:26rpx 26rpx 8rpx 26rpx;background:radial-gradient(ellipse 10rpx 4rpx at 91% 12%,var(--tint) 88%,transparent),radial-gradient(ellipse 4rpx 9rpx at 95% 19%,var(--tint) 88%,transparent),var(--paper)}
+.skin .route-mark{width:32rpx;height:32rpx}.skin .route-link{gap:9rpx}
