@@ -104,3 +104,8 @@ button::after{border:0}
 .arena .question .input{background:var(--bg);border:2rpx solid var(--line);border-radius:16rpx;padding:12rpx 16rpx;box-sizing:border-box;height:80rpx}
 .arena .question .assembled{border:2rpx dashed var(--accent);background:var(--bg);border-radius:16rpx}
 .arena .sound-key{display:block;margin:18rpx auto;padding:14rpx 28rpx;border-radius:40rpx;background:var(--accent);color:var(--on);font-weight:700;font-size:28rpx;width:fit-content}
+
+.skin .theme-dawn{background:linear-gradient(125deg,#ffe5ac,#e99e65);color:#442c24}
+.skin .theme-nightfall{background:linear-gradient(120deg,#263b59,#494069);color:#fff}
+.skin .frame-mint,.skin .frame-aurora{border:6rpx solid #55cda8;border-radius:50%;box-sizing:border-box}
+.skin .frame-aurora{border-color:#b9a3ff;box-shadow:0 0 18rpx #ae9bde}

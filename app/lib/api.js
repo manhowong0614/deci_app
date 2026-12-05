@@ -1,5 +1,5 @@
 // Both wx.request and the audio player use the same server.
-const defaultBase='http://127.0.0.1:9004/deci/v1'
+const defaultBase='http://127.0.0.1:9014/deci/v1'
 function base(){
   const config=wx.getExtConfigSync?wx.getExtConfigSync():null
   return ((config&&config.apiBase)||defaultBase).replace(/\/+$/,'')

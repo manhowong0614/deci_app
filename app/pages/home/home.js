@@ -35,7 +35,7 @@ register({
   themeRoute(){wx.navigateTo({url:training.url('route',{chapter:this.data.stops[this.data.level].id})})},
   async dailyTap(){
     if(this.data.checkIn.state==='ready'){
-      try{const receipt=await api.post('/check-in/claim',{day:this.data.checkIn.day});wx.showToast({title:'+'+receipt.xp_awarded+' 经验值',icon:'none'})}
+      try{const receipt=await api.post('/check-in/claim',{day:this.data.checkIn.day});wx.showToast({title:'+'+receipt.xp_awarded+' 经验值 · +'+(receipt.coins_awarded||0)+' 金币',icon:'none'})}
       finally{await this.reload()}
     }
   },

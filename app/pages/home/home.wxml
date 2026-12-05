@@ -45,7 +45,7 @@
 
     <view class="study-card tasks">
       <view class="task-row">
-        <view><view class="task-name">每日打卡</view><view class="small">{{checkIn.state==='claimed'?'已打卡':checkIn.state==='ready'?'今日练习已完成':'完成一局练习，得 '+checkIn.reward+' 经验值'}}</view></view>
+        <view><view class="task-name">每日打卡</view><view class="small">{{checkIn.state==='claimed'?'已打卡':checkIn.state==='ready'?'今日练习已完成':'完成一局练习，得 '+checkIn.reward+' 经验值和 '+checkIn.coin_reward+' 金币'}}</view></view>
         <button wx:if="{{checkIn.state==='ready'}}" class="claim" bindtap="dailyTap">领取 {{checkIn.reward}} 经验值</button>
         <text wx:elif="{{checkIn.state==='claimed'}}" class="done">✓</text>
       </view>

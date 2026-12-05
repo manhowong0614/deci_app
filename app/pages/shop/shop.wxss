@@ -1,0 +1,13 @@
+.plus-banner,.good-row,.shop-tabs,.bird-stage{display:flex;align-items:center;gap:12rpx}
+.plus-banner{background:#443665;color:#fff;border-radius:24rpx;justify-content:space-between;padding:28rpx;margin:22rpx 0;font-weight:700}
+.plus-benefits{line-height:1.7;margin:16rpx 0}
+.shop-bird{width:110rpx;height:110rpx}
+.bird-stage{padding:20rpx;border-radius:20rpx}
+.shop-tabs{margin:18rpx 0;flex-wrap:wrap}
+.shop-tabs button,.good-row button{font-size:24rpx;margin:0;padding:8rpx 14rpx}
+.shop-tabs .current{background:#265749;color:white}
+.good-row{border-top:1rpx solid #a6b5ab;padding:22rpx 0}
+.good-row>view{flex:1}
+.bounce{animation:catchball .45s ease-in-out 4 alternate}
+@keyframes catchball{to{transform:translateY(-14rpx) rotate(10deg)}}
+.quiet .bounce{animation:none}
