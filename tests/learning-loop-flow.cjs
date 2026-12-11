@@ -39,7 +39,8 @@ async function main(){
   game.rewardShop(tap({id:receipt.wallet.next.id}))
   const shop=await page(navigate())
   assert.equal(shop.data.focused,receipt.wallet.next.id)
-  assert.equal(shop.data.summary.earned,receipt.wallet.earned)
+  assert.equal(receipt.check_in.coins_awarded,6)
+  assert.equal(shop.data.summary.earned,receipt.wallet.earned+receipt.check_in.coins_awarded)
   const badge=shop.data.collectibles.find(item=>item.id==='badge-sprout')
   const balance=shop.data.balance,request=wx.request
   let replies=0
@@ -81,7 +82,7 @@ async function main(){
   assert(navigate().includes('book='+process.env.DECI_TEST_BOOK))
   assert(navigate().includes('unit='+process.env.DECI_TEST_UNIT))
   const practice=await page(navigate())
-  assert.equal(practice.data.view,'unit');assert(practice.data.available>0)
+  assert.equal(practice.data.view,'unit');assert(practice.data.starter?.pick.count>0)
   if(process.env.DECI_LOOP_STATES)require('node:fs').writeFileSync(process.env.DECI_LOOP_STATES,JSON.stringify({report:account.data,shop:shop.data}))
   await api.useDevelopmentToken(process.env.DECI_TEST_TOKEN_TWO)
   await account.onShow()

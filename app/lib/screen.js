@@ -25,7 +25,7 @@ function register(config,actions=[]){
       this.setData({...patch,loading:false,refreshing:false})
       studentNav.refresh(this)
       if(patch.me){
-        appearance.remember(this,patch.me.preferences)
+        appearance.remember(this,patch.me.preferences,patch.me)
         personal.remember(patch.me.preferences,patch.me.stage)
       }
     }catch(e){
@@ -36,7 +36,6 @@ function register(config,actions=[]){
       }
     }
   }
-  config.openSignin=function(){wx.navigateTo({url:'/pages/signin/signin'})}
   config.onLoad=function(q){this.query=q;if(load)load.call(this,q)}
   config.onShow=show?async function(){
     await this.reload()

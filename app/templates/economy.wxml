@@ -1,0 +1,10 @@
+<wxs src="../lib/image-assets.wxs" module="asset"/>
+<template name="wallet-strip">
+  <view class="wallet-counter economy-wallet">
+    <view class="wallet-count">
+      <image class="wallet-coin" src="{{asset.image((uiIcons)+'coin'+(night?'-night':'')+'.svg')}}" mode="aspectFit" aria-hidden="true"/>
+      <view class="wallet-label"><text>我的金币</text><text class="wallet-value">{{balance}}<text class="wallet-unit"> 金币</text></text></view>
+    </view>
+    <button wx:if="{{showLedger}}" class="ledger-link board-soft" disabled="{{walletBusy}}" bindtap="ledger">收支明细<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+  </view>
+</template>

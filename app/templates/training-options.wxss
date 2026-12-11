@@ -1,0 +1,29 @@
+.game-options-overlay{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center}
+.game-options-scrim{position:absolute;inset:0;background:rgba(24,22,24,.52)}
+.training-page .game-options-sheet{position:relative;box-sizing:border-box;width:100%;max-width:840rpx;max-height:min(86vh,calc(100vh - var(--student-nav-height,64px) - 12px));min-height:0;display:flex;flex-direction:column;overflow:hidden;border:1rpx solid var(--line);border-top:4rpx solid var(--brass);border-bottom:0;border-radius:var(--card-shape) var(--card-shape) 0 0;background:var(--paper);color:var(--ink);box-shadow:0 -12rpx 38rpx #190d1050}
+.options-hero,.options-footer{flex:none;padding-inline:24rpx}
+.options-hero{padding-bottom:13rpx;background:linear-gradient(110deg,var(--tint),var(--paper));border-bottom:1rpx solid var(--line)}
+.options-grip{width:62rpx;height:6rpx;margin:9rpx auto 11rpx;border-radius:8rpx;background:var(--brass)}
+.options-head{display:flex;gap:13rpx;align-items:center}
+.options-cover{display:block;flex:none;width:100rpx;height:80rpx;box-sizing:border-box;border:2rpx solid var(--line);border-radius:calc(var(--card-shape) * .65);background:var(--cool)}
+.options-intro{flex:1;min-width:0;overflow-wrap:anywhere}
+.options-label{display:block;color:var(--accent);font-size:12px;font-weight:750;line-height:1.4}
+.options-title{margin-top:3rpx;color:var(--ink);font-size:21px;line-height:1.25;font-weight:850}
+.training-page .options-close{display:flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;margin:0;padding:0;border:1rpx solid var(--line);border-radius:var(--control-shape);background:var(--paper);color:var(--muted);font-size:23px;font-weight:550;line-height:1}
+.options-guide{margin:10rpx 0 0;color:var(--muted);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.options-scroll{display:block;box-sizing:border-box;max-height:55vh;min-height:0;flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain}
+.options-scroll.measured{max-height:none}
+.options-inner{box-sizing:border-box;padding:16rpx 24rpx;overflow-wrap:anywhere}
+.options-row-label{display:flex;align-items:baseline;justify-content:space-between;gap:6rpx 12rpx;flex-wrap:wrap;margin:6rpx 0 10rpx}
+.options-row-label>text:first-child{font-size:15px;line-height:1.35;font-weight:800;color:var(--ink)}
+.options-size-pills{display:flex;flex-wrap:wrap;gap:8rpx;margin-top:9rpx}
+.options-footer .options-size-pills{margin-top:0}
+.training-page .option-pill{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;margin:0;padding:6rpx 12rpx;text-align:center;background:var(--paper);color:var(--ink);border:1rpx solid var(--line);border-radius:var(--control-shape);font-size:13px;font-weight:700;line-height:1.35}
+.options-rule-copy{font-size:12px;line-height:1.5;color:var(--muted)}
+.training-page .options-text-key{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:4rpx 8rpx;border-radius:var(--control-shape);color:var(--accent);font-size:12px;font-weight:750;line-height:1.35}
+.unavailable-title{font-size:14px;font-weight:800;margin-bottom:4rpx}
+.options-unit{display:flex;align-items:center;gap:8rpx;border-bottom:1rpx solid var(--line)}
+.options-unit button:first-child{display:flex;flex:1;align-items:center;justify-content:space-between;gap:10rpx;min-width:0;min-height:44px;margin:0;padding:5rpx 0;color:var(--ink);font-size:13px;text-align:left;line-height:1.35;overflow-wrap:anywhere}
+.options-unit button:first-child text:last-child{flex:none;font-size:12px;color:var(--muted)}
+.options-footer{padding-top:10rpx;padding-bottom:calc(14rpx + env(safe-area-inset-bottom,0px));background:var(--paper);border-top:1rpx solid var(--line);box-shadow:0 -5rpx 14rpx #21141b0a}
+.training-page .options-footer .options-start{box-sizing:border-box;width:100%;min-height:46px;margin:0;padding:7rpx 16rpx;border-radius:var(--control-shape);font-size:15px;line-height:1.3}

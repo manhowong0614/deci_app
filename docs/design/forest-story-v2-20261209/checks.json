@@ -1,0 +1,114 @@
+{
+  "source": "Current WXML/WXSS and real page handlers, isolated profile/round fixtures. Browser adapter, not WeChat renderer.",
+  "checks": [
+    {
+      "name": "home",
+      "theme": "green",
+      "light": "day",
+      "width": 414,
+      "overflow": false,
+      "broken": [],
+      "questions": false
+    },
+    {
+      "name": "profile",
+      "theme": "green",
+      "light": "day",
+      "width": 414,
+      "overflow": false,
+      "broken": [],
+      "questions": false
+    },
+    {
+      "name": "game",
+      "theme": "green",
+      "light": "day",
+      "width": 414,
+      "overflow": false,
+      "broken": [],
+      "questions": false
+    },
+    {
+      "name": "home",
+      "theme": "green",
+      "light": "night",
+      "width": 414,
+      "overflow": false,
+      "broken": [],
+      "questions": false
+    },
+    {
+      "name": "profile",
+      "theme": "green",
+      "light": "night",
+      "width": 414,
+      "overflow": false,
+      "broken": [],
+      "questions": false
+    },
+    {
+      "name": "game",
+      "theme": "green",
+      "light": "night",
+      "width": 414,
+      "overflow": false,
+      "broken": [],
+      "questions": false
+    },
+    {
+      "name": "home",
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "overflow": false,
+      "broken": [],
+      "questions": false
+    },
+    {
+      "name": "profile",
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "overflow": false,
+      "broken": [],
+      "questions": false
+    },
+    {
+      "name": "game",
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "overflow": false,
+      "broken": [],
+      "questions": false
+    },
+    {
+      "name": "home",
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "overflow": false,
+      "broken": [],
+      "questions": false
+    },
+    {
+      "name": "profile",
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "overflow": false,
+      "broken": [],
+      "questions": false
+    },
+    {
+      "name": "game",
+      "theme": "green",
+      "light": "night",
+      "width": 320,
+      "overflow": false,
+      "broken": [],
+      "questions": false
+    }
+  ],
+  "errors": []
+}

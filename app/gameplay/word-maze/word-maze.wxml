@@ -1,0 +1,48 @@
+<import src="../../templates/game-hud.wxml"/>
+<page-meta page-style="background:{{deciCanvas}};"/>
+<import src="../../templates/pet-scene.wxml"/>
+<view class="maze-page {{quiet ? 'quiet' : ''}} pet-scene-page deci-play {{deciNight?'night':''}}" style="{{deciPalette}}">
+  <template is="forest-scene" data="{{name:'trail',night:deciNight}}"/>
+  <view wx:if="{{loading || error || !run}}" class="maze-note deci-card" role="status">
+    <text>{{loading ? '正在铺好森林小路…' : (error || '迷宫没能打开。')}}</text>
+    <button wx:if="{{!loading}}" class="maze-main deci-action" bindtap="retry">再试一次</button>
+  </view>
+  <block wx:else>
+    <template is="deci-game-hud" data="{{ability:deciAbility,icon:deciIcon,done:run.done,total:run.total}}"/>
+    <view class="maze-prompt {{run.complete ? 'maze-win deci-result' : ''}} deci-card">
+      <text>{{run.complete ? '走出迷宫啦' : '点对应的英文路牌'}}</text>
+      <view>{{run.complete ? '找到森林宝箱！' : run.fork.clue}}</view>
+    </view>
+    <view class="maze-board">
+      <view wx:for="{{rows}}" wx:for-item="row" wx:key="index" class="maze-row">
+        <view wx:for="{{row.edges}}" wx:for-item="edge" wx:key="id" class="maze-edge edge-{{edge.dir}} {{edge.done ? 'edge-walked' : ''}}" style="left:{{edge.left}};"></view>
+        <view wx:for="{{row.cells}}" wx:key="col" class="maze-cell cell-{{item.tile}}">
+          <button wx:if="{{item.tile === 'road'}}" data-road="{{item.roadId}}" bindtap="move" hover-class="sign-press"
+            disabled="{{busy || pending || limit}}" class="maze-sign {{item.hinted ? 'sign-hint' : ''}} {{item.missed ? 'sign-miss' : ''}} deci-choice">{{item.label}}</button>
+          <text wx:elif="{{item.tile === 'visited'}}" class="maze-visited">{{item.label}}</text>
+          <button wx:elif="{{item.tile === 'exit' && run.complete && !chestOpen}}" class="maze-exit ready-exit" bindtap="openChest" aria-label="打开森林宝箱">🎁</button>
+          <text wx:elif="{{item.tile === 'exit'}}" class="maze-exit">{{chestOpen ? '🌟' : '🏁'}}</text>
+          <text wx:elif="{{item.tile === 'start'}}" class="maze-start">起点</text>
+          <view wx:else class="maze-brush"></view>
+        </view>
+      </view>
+      <view class="maze-player {{run.complete ? 'maze-at-exit' : ''}}" style="left:{{playerLeft}};top:{{playerTop}}rpx;">
+        <image src="/assets/themes/xiaode-reading.png" mode="aspectFit" aria-label="小得"/>
+      </view>
+    </view>
+    <view wx:if="{{notice}}" class="maze-notice" role="status">{{notice}}</view>
+    <view class="maze-actions">
+      <button wx:if="{{pending}}" class="maze-main deci-action" bindtap="send">重试刚才的操作</button>
+      <button wx:elif="{{limit}}" class="maze-main deci-action" bindtap="restart">重新开局</button>
+      <button wx:elif="{{!run.complete}}" class="maze-light" bindtap="hint" disabled="{{busy || !!run.fork.hint}}">
+         {{run.fork.hint ? '亮的是下一块路牌' : '亮一下正确路牌'}}
+      </button>
+      <button wx:elif="{{!chestOpen}}" class="maze-main deci-action" bindtap="openChest">打开宝箱</button>
+    </view>
+    <view wx:if="{{chestOpen}}" class="maze-note chest-card deci-card">
+      <text class="chest-title">宝箱里是刚认过的词</text>
+      <view wx:for="{{run.visited}}" wx:key="en" class="chest-word"><text>{{item.en}}</text><text>{{item.zh}}</text></view>
+      <button class="maze-main deci-action" bindtap="restart">再走一轮</button>
+    </view>
+  </block>
+</view>

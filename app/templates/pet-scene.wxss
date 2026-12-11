@@ -1,0 +1,18 @@
+/* Native decorative scenes share the forest palette and stay behind usable cards. */
+.pet-scene-page{position:relative;z-index:0;min-height:100vh;background:transparent!important}
+.pet-page-world{position:fixed;z-index:-1;left:0;top:0;width:100vw;height:100vh;height:100dvh;pointer-events:none;object-fit:cover;object-position:center}
+.pet-page-world.world-night{filter:brightness(.55) saturate(.8)}
+.pet-scene-page .student-nav{background:var(--paper,#f8f7ea);border-bottom:1px solid var(--line,#96bb87);box-shadow:0 2px 0 #f9ffe84d}
+.pet-scene-page.night .student-nav{background:rgba(33,54,48,.94)}
+.deci-ui.student-ui.pet-scene-page .club-detail-heading,.deci-ui.student-ui.pet-scene-page .deci-page-heading{padding-top:12px;margin-bottom:16px}
+.deci-ui.student-ui.pet-scene-page .detail-caption,.deci-ui.student-ui.pet-scene-page .deci-page-caption,.deci-ui.student-ui.pet-scene-page .theme-lead{color:var(--ink);text-shadow:0 1px 0 #ffffffe0}
+.deci-ui.student-ui.pet-scene-page .card,.deci-ui.student-ui.pet-scene-page .block,.deci-ui.student-ui.pet-scene-page .settings-card,.deci-ui.student-ui.pet-scene-page .appearance-card,.deci-ui.student-ui.pet-scene-page .content-browser,.deci-ui.student-ui.pet-scene-page .inbox-row{background:var(--paper);border:2px solid #8ba86c;border-bottom-width:4px;border-radius:20px;box-shadow:inset 0 2px 0 #fff9,0 3px 0 #4f723b18}
+.deci-ui.student-ui.pet-scene-page.night .block,.deci-ui.student-ui.pet-scene-page.night .card{border-color:var(--line);box-shadow:none}
+.deci-ui.student-ui.pet-scene-page .boutique-panel,.deci-ui.student-ui.pet-scene-page .boutique-card,.deci-ui.student-ui.pet-scene-page .boutique-feature{border:2px solid #8ba86c;border-bottom-width:4px;border-radius:20px;box-shadow:inset 0 2px 0 #fff9}
+.deci-ui.student-ui.pet-scene-page .boutique-avatar-art{overflow:hidden;background:#fffdf1}
+.boutique-kitten{position:relative;display:block;width:100%;height:100%;border-radius:50%}
+.board-tabs{background:rgba(255,254,242,.97);border-color:#8fae73;box-shadow:0 -3px 0 #e8f4c94d}
+.skin .theme-choice{background:var(--paper)}
+.pet-scene-page .garden-scene{border:2px solid #8ba86c;border-bottom-width:4px}
+.pet-lobby .mascot-sheet{image-rendering:auto;backface-visibility:hidden}
+@media(prefers-reduced-motion:reduce){.pet-scene-page{scroll-behavior:auto}}

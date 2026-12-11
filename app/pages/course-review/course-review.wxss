@@ -1,0 +1,6 @@
+@import "../course-route/course-route.wxss";
+.cr-review-group{display:grid;gap:14rpx}
+.cr-review-head{display:flex;justify-content:space-between;align-items:baseline;gap:14rpx}
+.cr-review-head>text{flex:none}
+.course-review .cr-kicker{color:var(--cr-secondary);font-size:22rpx}
+.course-review .cr-retry{margin-top:14rpx}

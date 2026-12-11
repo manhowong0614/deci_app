@@ -1,0 +1,15 @@
+.chapter-intro{display:flex;flex-direction:column;gap:6rpx;color:var(--muted);margin:14rpx 0 21rpx}
+.chapter-stages{display:grid;gap:14rpx;margin-bottom:20rpx}
+.chapter-stage{display:flex;align-items:center;gap:16rpx;border:1rpx solid var(--line);border-radius:var(--control-shape);background:var(--tint);padding:18rpx;min-height:58rpx}
+.chapter-stage.route-current{border-color:var(--accent)}
+.chapter-step-mark{flex:none;width:60rpx;height:60rpx;display:grid;place-items:center;border-radius:50%;font-weight:750;background:var(--paper);color:var(--accent)}
+.chapter-step-copy{display:flex;flex:1;flex-direction:column;gap:4rpx;font-weight:700;color:var(--ink)}
+.chapter-step-copy text+text,.chapter-step-state{font-size:12px;font-weight:500;color:var(--muted)}
+.chapter-step-state{flex:none}
+.chapter-scope{margin:12rpx 0;color:var(--muted);font-size:13px;line-height:1.5}
+.chapter-example{display:block;margin:6rpx 0;color:var(--ink);overflow-wrap:anywhere}
+.chapter-scope .chapter-words-toggle{margin:0;padding:0 8rpx;background:transparent;color:var(--accent);font-size:13px;text-align:left;min-height:44px;line-height:44px}
+.chapter-word-list{margin-bottom:12rpx;padding:0 10rpx;border:1rpx solid var(--line);background:var(--paper);border-radius:var(--control-shape)}
+.chapter-word-row{display:flex;gap:12rpx;padding:8rpx;border-top:1rpx solid var(--line);overflow-wrap:anywhere}
+.chapter-word-row:first-child{border-top:0}
+.chapter-word-row text:first-child{color:var(--ink);font-weight:700}

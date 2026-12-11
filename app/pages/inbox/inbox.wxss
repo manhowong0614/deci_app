@@ -1,0 +1,13 @@
+@import "../../templates/deci-system.wxss";
+@import "../../templates/student-experience.wxss";
+.inbox-page{min-height:100vh;background:var(--bg);color:var(--ink)}
+.inbox-wrap{padding:22rpx 26rpx;display:flex;flex-direction:column;gap:14rpx}
+.inbox-head,.inbox-message{display:flex;align-items:center;justify-content:space-between;gap:12rpx}
+.inbox-head{font-weight:800}
+.inbox-row{background:var(--paper);padding:16rpx 20rpx;border:2rpx solid var(--line);border-radius:24rpx}
+.inbox-row.is-unread{border-color:var(--accent)}
+.inbox-message{width:100%;min-height:44px;text-align:left;font-weight:750;color:var(--ink)}
+.inbox-time{font-size:22rpx;color:var(--muted);flex:none}
+.inbox-dot{display:inline-block;width:13rpx;height:13rpx;background:var(--accent);border-radius:50%;margin-right:10rpx}
+.inbox-detail{padding:12rpx 0 0;color:var(--muted);overflow-wrap:anywhere;border-top:1rpx solid var(--line)}
+.inbox-wrap button:not(.inbox-message){min-height:44px;color:var(--accent);font-size:26rpx;font-weight:750}

@@ -1,6 +1,11 @@
+<import src="../../templates/pet-scene.wxml"/>
+<import src="../../templates/club-detail-head.wxml"/>
 <page-meta page-style="background:{{canvas}};"/>
-<view class="service-page friends-page skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}}" style="{{palette}}">
+<wxs src="../../lib/image-assets.wxs" module="asset"/>
+<view class="deci-ui student-ui club-detail detail-friends service-page friends-page skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} pet-scene-page deci-surface" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'challenge',night:night}}"/>
   <include src="../../templates/network.wxml"/>
+<template wx:if="{{!loading&&!pageError}}" is="club-detail-head" data="{{code:'09',headline:'好朋友，来一场！',caption:'同样的 5 个词，看看谁先读懂。',glyph:'VS'}}"/><view wx:if="{{!loading&&!pageError&&!duel.current}}" class="duel-versus" aria-hidden="true"><view><image src="/assets/themes/xiaode-reading.png" mode="aspectFit"/><text>我方探险员</text></view><text>VS</text><view><text class="duel-guest">?</text><text>等待好友加入</text></view></view>
   <view wx:if="{{!loading && !pageError}}" class="service-box">
     <view class="service-heading illustrated"><include src="../../templates/skin-scene.wxml"/><view class="service-heading-copy"><text class="service-title">好友对战</text><text class="service-intro">同一组 5 道词义题，各自完成后对比首答成绩。不改变教材进度、金币或经验。</text></view></view>
     <block wx:if="{{duel}}">

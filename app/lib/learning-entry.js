@@ -6,7 +6,7 @@ function meter(done,total,label){
   return {done,total,label,percent:Math.floor(100*done/total),remaining:total-done}
 }
 function learningEntry({hub,active,source,book,unit,learningProgress}){
-  if(hub?.active){
+  if(hub?.active?.game==='word-match'){
     const round=hub.active,game=training.games.find(g=>g.id===round.game)
     return {action:'training',title:'继续上次学习',detail:game?.name||'动物挑战',
       note:'已完成 '+(round.score?.completed||0)+' / '+round.actual_count+' 题',progress:meter(round.score?.completed,round.actual_count,'题'),label:'继续学习'}

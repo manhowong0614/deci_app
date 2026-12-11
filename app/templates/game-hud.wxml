@@ -1,0 +1,10 @@
+<template name="deci-game-hud">
+  <view class="deci-game-hud" aria-label="{{ability}}自由选练，已完成 {{done}} 项，共 {{total}} 项">
+    <view class="deci-game-hud-line">
+      <image src="/assets/lobby/{{icon}}.svg" mode="aspectFit" aria-hidden="true"/>
+      <text class="deci-game-hud-kind">{{ability}}</text><text class="deci-game-hud-mode">自由选练</text>
+      <text class="deci-game-hud-count">{{done}} / {{total}}</text>
+    </view>
+    <view class="deci-game-hud-rail" role="progressbar" aria-valuemin="0" aria-valuenow="{{done}}" aria-valuemax="{{total}}"><view style="width:{{total?done*100/total:0}}%"/></view>
+  </view>
+</template>

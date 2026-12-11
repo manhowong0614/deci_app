@@ -5,6 +5,7 @@ const {api,open,tap,navigate}=require('./mini-pages.cjs')
 test('guest mode never requests wx.login and consent gates explicit sign-in',async()=>{
   const original={login:wx.login,request:wx.request,navigateBack:wx.navigateBack}
   const calls=[]
+  let home
   wx.login=({success})=>{calls.push('wx.login');success({code:'fixture'})}
   wx.request=opts=>{
     calls.push(opts)
@@ -13,29 +14,31 @@ test('guest mode never requests wx.login and consent gates explicit sign-in',asy
   }
   wx.navigateBack=()=>calls.push('closed')
   try{
-    const home=await open('/pages/home/home')
+    home=await open('/pages/home/home')
     assert.equal(home.data.guestPreview,true)
     const profile=await open('/pages/profile/profile')
     assert.equal(profile.data.guest,true)
     assert.deepEqual(calls,[])
     profile.use(tap({id:'wrong'}))
-    assert.equal(navigate(),'/pages/signin/signin')
-    const p=await open(navigate())
-    await p.login()
+    assert.equal(profile.data.authOpen,true)
+    const p=profile,route=p.route,before=navigate()
+    let refreshed=0;p.reload=async()=>{refreshed++}
+    await p.confirmAuth()
     assert.equal(calls.length,0)
-    assert(p.data.pageError.length>0)
-    p.toggle()
-    await p.login()
+    assert(p.data.authError.length>0)
+    p.toggleAuthAgreement()
+    await p.confirmAuth()
     assert.equal(calls[0],'wx.login')
     const data=calls.find(call=>call.url?.endsWith('/sessions')).data
     assert.equal(data.agreement,'deci-1')
     assert(data.device_id.length>=20)
-    assert(calls.includes('closed'))
+    assert.equal(p.data.authOpen,false);assert.equal(p.route,route);assert.equal(navigate(),before);assert.equal(refreshed,1)
     await api.signOut()
     assert(calls.some(call=>call.url?.endsWith('/me/session/revoke')))
     await assert.rejects(api.get('/me'),e=>e.code==='LOGIN_REQUIRED')
     assert.equal(calls.filter(call=>call==='wx.login').length,1)
   }finally{
+    home?.onUnload()
     for(const name of Object.keys(original)){if(original[name])wx[name]=original[name];else delete wx[name]}
   }
 })
@@ -49,6 +52,7 @@ test('settings save functional preferences and profile shortcuts use real pages'
     if(path==='/me')return me
     if(path==='/books')return {items:[{id:'demo',edition:'Example',volume:'1'}]}
     if(path==='/me/reminder')return {available:false,checkin:false}
+    if(path==='/course-route-books')return {selected:'new',items:[{id:'new',title:'人教版高中英语必修第一册'}]}
     if(path==='/me/overview')return {mastered:3,today:5,streak:2,achievements:1}
     if(path==='/shop')return {items:[]}
     throw new Error(path)
@@ -57,12 +61,18 @@ test('settings save functional preferences and profile shortcuts use real pages'
   try{
     const settings=await open('/pages/settings/settings')
     assert.equal(settings.data.savedTitle,'Example · 1')
+    assert.equal(settings.data.courseBook.id,'new')
     await settings.sound({...tap({id:'game_sound'}),detail:{value:false}})
     assert.equal(settings.data.prefs.game_sound,false)
     settings.material()
+    assert(navigate().endsWith('course-route?view=map&picker=1'))
+    settings.legacyMaterial()
     assert(navigate().endsWith('settings?view=material'))
     const profile=await open('/pages/profile/profile')
     assert.equal(profile.data.stats.mastered,3)
+    assert.equal(profile.data.courseBook.id,'new')
+    profile.material()
+    assert(navigate().endsWith('course-route?view=map&picker=1'))
     assert.equal(profile.data.goalPercent,50)
     assert.equal(profile.data.goalRemaining,5)
     assert.equal(profile.data.goalReached,false)

@@ -1,0 +1,11 @@
+<wxs src="../lib/image-assets.wxs" module="asset"/>
+<template name="compact-heading">
+  <view class="compact-heading">
+    <image class="compact-icon" src="{{asset.image((uiIcons)+(icon)+(night?'-night':'')+'.svg')}}" mode="aspectFit" aria-hidden="true"/>
+    <view class="compact-copy">
+      <text wx:if="{{eyebrow}}" class="compact-label">{{eyebrow}}</text>
+      <text wx:if="{{headline}}" class="compact-title">{{headline}}</text>
+      <text wx:if="{{description}}" class="compact-description">{{description}}</text>
+    </view>
+  </view>
+</template>

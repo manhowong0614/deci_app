@@ -1,0 +1,54 @@
+<import src="../../templates/pet-scene.wxml"/>
+<page-meta page-style="background:{{canvas}};"/>
+<view class="deci-ui student-ui skin garden-page {{night?'night':''}} pet-scene-page deci-surface" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'garden',night:night}}"/>
+  <include src="../../templates/network.wxml"/>
+  <view wx:if="{{!loading&&!pageError&&garden}}" class="garden-body">
+    <view class="garden-tabs">
+      <button class="{{tab==='field'?'on':''}}" data-tab="field" bindtap="tabTo">我的词田</button>
+      <button class="{{tab==='album'?'on':''}}" data-tab="album" bindtap="tabTo">花园图鉴</button>
+      <button class="{{tab==='stock'?'on':''}}" data-tab="stock" bindtap="tabTo">仓库</button>
+    </view>
+    <block wx:if="{{tab==='field'}}">
+      <view class="garden-heading"><view><text>把单词种成小花园</text><text>学习领种子，认词来照料。</text></view><text>✦ {{garden.balance}}</text></view>
+      <view class="garden-block garden-action deci-card" wx:if="{{!garden.fruit&&!plots[0].en&&!plots[1].en}}">
+        <view><text>送你第一颗单词种子</text><text>来自当前教材，约 45 秒可收获。</text></view>
+        <button class="garden-main deci-action" bindtap="first">种下第一颗</button>
+      </view>
+      <view class="garden-scene">
+        <image class="garden-yard-art" src="/assets/scenes/garden.svg" mode="aspectFill" aria-hidden="true"/>
+        <view class="garden-scene-head"><text>🌱 词田</text><button bindtap="companion">去伙伴树屋<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button></view>
+        <text wx:if="{{decoration}}" class="garden-decoration">{{decoration.icon}} {{decoration.title}}</text>
+        <view class="garden-plots">
+          <button wx:for="{{plots}}" wx:key="index" class="plot plot-{{item.status}}" data-index="{{item.index}}" bindtap="act" disabled="{{item.status==='locked'}}">
+            <text class="plot-sprout">{{item.status==='locked'?'🔒':item.status==='empty'?'+':item.status==='ready'?'🍎':'🌱'}}</text>
+            <text>{{item.en||(item.status==='locked'?'收获 3 次开放':'种在这里')}}</text>
+            <text wx:if="{{item.en}}">{{item.status==='ready'?'可收获':item.seconds+' 秒 · 照料'}}</text>
+          </button>
+        </view>
+      </view>
+      <view wx:if="{{question}}" class="garden-block garden-quiz deci-card">
+        <view class="garden-action"><text>{{question.action==='harvest'?'答对收获':'答对浇水'}}</text><button bindtap="closeQuiz">收起</button></view>
+        <text class="garden-word">{{question.en}}</text>
+        <button wx:for="{{question.choices}}" wx:key="id" class="garden-choice" data-id="{{item.id}}" bindtap="answer">{{item.label}}</button>
+      </view>
+      <text wx:if="{{feedback}}" class="garden-note" role="status">{{feedback}}</text>
+      <view class="garden-block deci-card">
+        <view class="garden-action"><text>{{garden.today_done?'今天的成长已点亮':'今天，认对 1 个词'}}</text><text>{{garden.days}} / 14 天</text></view>
+        <view class="garden-calendar"><view wx:for="{{calendar}}" wx:key="day"><text class="{{item.complete?'lit':''}}">{{item.complete?'✓':'·'}}</text><text>{{item.label}}</text></view></view>
+        <text class="garden-muted">{{nextReward?'再照料 '+(nextReward.days-garden.days)+' 天，解锁'+nextReward.title:'花园装饰已全部解锁'}}。累计计算，不要求连续。</text>
+      </view>
+      <view class="garden-block garden-action deci-card"><text>浇水还剩 {{garden.water_left}} 次</text><text>种子 {{garden.seeds}} · 词果 {{garden.fruit}}</text></view>
+      <button class="garden-main deci-action" bindtap="learn">去学新词 · 再练 {{garden.words_to_seed}} 个可领种子</button>
+      <button class="garden-alt" bindtap="material">换一本教材</button>
+    </block>
+    <view wx:elif="{{tab==='album'}}" class="garden-block deci-card">
+      <view wx:for="{{garden.milestones}}" wx:key="days" class="garden-collect"><text>{{item.icon}} {{item.title}}</text><text>{{item.unlocked?'已解锁':'累计照料 '+item.days+' 天'}}</text></view>
+    </view>
+    <view wx:else class="garden-block deci-card">
+      <view class="garden-collect"><text>🌱 单词种子</text><text>{{garden.seeds}} 颗</text></view>
+      <view class="garden-collect"><text>🍎 词果收藏</text><text>{{garden.fruit}} 枚</text></view>
+      <text class="garden-muted">练到更多不同的词，就会有下一颗种子。词果记录你的每一次收获。</text>
+    </view>
+  </view>
+</view>

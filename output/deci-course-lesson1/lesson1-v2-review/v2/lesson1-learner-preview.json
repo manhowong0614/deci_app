@@ -1,0 +1,468 @@
+{
+  "state": "offline_development_preview",
+  "published": false,
+  "unit_title": "Hello, New Friends!",
+  "lesson_title": "Hello! I’m Baobao",
+  "cover_media": [
+    {
+      "scope": "unit",
+      "path": "assets/cover-unit-01.jpg",
+      "alt": "Unit 1 教材单元彩图"
+    },
+    {
+      "scope": "lesson",
+      "path": "assets/cover-unit-01-lesson-01.jpg",
+      "alt": "第 1 课教材课文彩图"
+    }
+  ],
+  "study_words": [
+    {
+      "text": "hello/hi",
+      "meaning_zh": "你好（问候语）",
+      "readings": [
+        {
+          "text": "hello",
+          "audio": "assets/rec-01.wav"
+        },
+        {
+          "text": "hi",
+          "audio": "assets/rec-02.wav"
+        }
+      ]
+    },
+    {
+      "text": "what",
+      "meaning_zh": "什么",
+      "readings": [
+        {
+          "text": "what",
+          "audio": "assets/rec-03.wav"
+        }
+      ]
+    },
+    {
+      "text": "your",
+      "meaning_zh": "你的；你们的",
+      "readings": [
+        {
+          "text": "your",
+          "audio": "assets/rec-04.wav"
+        }
+      ]
+    },
+    {
+      "text": "name",
+      "meaning_zh": "名字",
+      "readings": [
+        {
+          "text": "name",
+          "audio": "assets/rec-05.wav"
+        }
+      ]
+    },
+    {
+      "text": "nice",
+      "meaning_zh": "令人愉快的，令人高兴的",
+      "readings": [
+        {
+          "text": "nice",
+          "audio": "assets/rec-06.wav"
+        }
+      ]
+    },
+    {
+      "text": "meet",
+      "meaning_zh": "见到，看到",
+      "readings": [
+        {
+          "text": "meet",
+          "audio": "assets/rec-07.wav"
+        }
+      ]
+    }
+  ],
+  "audio_examples": [
+    {
+      "label": "单词 · my",
+      "path": "assets/rec-08.wav"
+    },
+    {
+      "label": "词组 · my name",
+      "path": "assets/rec-09.wav"
+    },
+    {
+      "label": "整句自然版 · What’s your name?",
+      "path": "assets/rec-10.wav"
+    },
+    {
+      "label": "整句慢速版 · What’s your name?",
+      "path": "assets/rec-15.wav"
+    }
+  ],
+  "entries": [
+    {
+      "category": "recognize",
+      "label": "认词",
+      "demo_target_count": 6,
+      "published_target_count": 0,
+      "practice_faces": {
+        "prompt": "选英文和中文，找出一对。",
+        "cards": [
+          {
+            "id": "e39ed1bca723b41ae33e95",
+            "label": "令人愉快的，令人高兴的",
+            "side": "zh"
+          },
+          {
+            "id": "beb1e6cea6ee1b9143237c",
+            "label": "meet",
+            "side": "en"
+          },
+          {
+            "id": "c36a85ee596e4d0ba6984d",
+            "label": "名字",
+            "side": "zh"
+          },
+          {
+            "id": "a8fe31830666814bf59d35",
+            "label": "name",
+            "side": "en"
+          },
+          {
+            "id": "895370a2792c3a0509153f",
+            "label": "nice",
+            "side": "en"
+          },
+          {
+            "id": "2fb194d60c357168862df4",
+            "label": "什么",
+            "side": "zh"
+          },
+          {
+            "id": "7cd7d85a879478de656a2f",
+            "label": "见到，看到",
+            "side": "zh"
+          },
+          {
+            "id": "d0042e12b62d11be327f4c",
+            "label": "你的；你们的",
+            "side": "zh"
+          },
+          {
+            "id": "9d98304a7ffa3df145bd3a",
+            "label": "你好（问候语）",
+            "side": "zh"
+          },
+          {
+            "id": "4e86e7174e2cf83a393863",
+            "label": "hello",
+            "side": "en"
+          },
+          {
+            "id": "5a872ee00bc0b73628976e",
+            "label": "your",
+            "side": "en"
+          },
+          {
+            "id": "8a4ae44f8c409a7f1bdad6",
+            "label": "what",
+            "side": "en"
+          }
+        ]
+      }
+    },
+    {
+      "category": "listen",
+      "label": "听力",
+      "demo_target_count": 2,
+      "published_target_count": 0,
+      "practice_faces": [
+        {
+          "id": "236735493a823524fbe3",
+          "face": {
+            "prompt": "听两段录音，每次选出你听到的词。",
+            "media": {
+              "first": "assets/rec-04.wav",
+              "second": "assets/rec-13.wav"
+            },
+            "stations": [
+              [
+                {
+                  "id": "28ae522fe507798d1867",
+                  "label": "my"
+                },
+                {
+                  "id": "e2818babde7bba13d973",
+                  "label": "your"
+                },
+                {
+                  "id": "9e7650844d72e80e4dd3",
+                  "label": "what"
+                }
+              ],
+              [
+                {
+                  "id": "9e7650844d72e80e4dd3",
+                  "label": "what"
+                },
+                {
+                  "id": "28ae522fe507798d1867",
+                  "label": "my"
+                },
+                {
+                  "id": "e2818babde7bba13d973",
+                  "label": "your"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "0dc510636df526eecd4d",
+          "face": {
+            "prompt": "听两段录音，每次选出你听到的词。",
+            "media": {
+              "first": "assets/rec-05.wav",
+              "second": "assets/rec-14.wav"
+            },
+            "stations": [
+              [
+                {
+                  "id": "c14aa429d1452292060a",
+                  "label": "meet"
+                },
+                {
+                  "id": "efd15bf88733e6a65e81",
+                  "label": "name"
+                },
+                {
+                  "id": "be7c205386775b767130",
+                  "label": "nice"
+                }
+              ],
+              [
+                {
+                  "id": "be7c205386775b767130",
+                  "label": "nice"
+                },
+                {
+                  "id": "c14aa429d1452292060a",
+                  "label": "meet"
+                },
+                {
+                  "id": "efd15bf88733e6a65e81",
+                  "label": "name"
+                }
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "category": "spell",
+      "label": "拼写",
+      "demo_target_count": 6,
+      "published_target_count": 0,
+      "practice_faces": [
+        {
+          "id": "994c30d9ce19213d6319",
+          "face": {
+            "prompt": "写出本课词表中的一种英语问候语（你好）。"
+          }
+        },
+        {
+          "id": "b3471776b1bd0eead406",
+          "face": {
+            "prompt": "按本课词表，把「什么」写成英文单词。"
+          }
+        },
+        {
+          "id": "883e6e2a5fa14699686c",
+          "face": {
+            "prompt": "按本课词表，把「你的；你们的」写成英文单词。"
+          }
+        },
+        {
+          "id": "b328face822900648a4f",
+          "face": {
+            "prompt": "按本课词表，把「名字」写成英文单词。"
+          }
+        },
+        {
+          "id": "292718a9544ae44c6b4a",
+          "face": {
+            "prompt": "按本课词表，把「令人愉快的，令人高兴的」写成英文单词。"
+          }
+        },
+        {
+          "id": "b0ab586e049931d3b4f4",
+          "face": {
+            "prompt": "按本课词表，把「见到，看到」写成英文单词。"
+          }
+        }
+      ]
+    },
+    {
+      "category": "speak",
+      "label": "口语",
+      "demo_target_count": 2,
+      "published_target_count": 0,
+      "practice_faces": [
+        {
+          "id": "b320cfa8ba339bf66c77",
+          "face": {
+            "prompt": "听范读，再跟读两次并回听对比。your",
+            "media": {
+              "sample": "assets/rec-04.wav"
+            }
+          }
+        },
+        {
+          "id": "364a766a357d5b1d34b6",
+          "face": {
+            "prompt": "听范读，再跟读两次并回听对比。What’s your name?",
+            "media": {
+              "sample": "assets/rec-10.wav"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "category": "phrase",
+      "label": "词组",
+      "demo_target_count": 1,
+      "published_target_count": 0,
+      "practice_faces": [
+        {
+          "id": "58db54a27a3613a5955e",
+          "face": {
+            "prompt": "用两个英文词写出‘我的名字’。",
+            "cold": true
+          }
+        }
+      ]
+    },
+    {
+      "category": "sentence",
+      "label": "句子",
+      "demo_target_count": 3,
+      "published_target_count": 0,
+      "practice_faces": [
+        {
+          "id": "b2536f76c0236c7e6ef6",
+          "face": {
+            "prompt": "按顺序把词块放进空格。",
+            "scenes": [
+              {
+                "prompt": "问对方的名字",
+                "slots": [
+                  "1",
+                  "2",
+                  "3"
+                ],
+                "choices": [
+                  {
+                    "id": "105a519cea2fff5b5544",
+                    "label": "What’s"
+                  },
+                  {
+                    "id": "e83502080bf419b9b6b6",
+                    "label": "name?"
+                  },
+                  {
+                    "id": "a37eef59e12a45ee3a59",
+                    "label": "my"
+                  },
+                  {
+                    "id": "22c08a7d4fe8a57f01a7",
+                    "label": "your"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "547076f239b9ded2589f",
+          "face": {
+            "prompt": "按顺序把词块放进空格。",
+            "scenes": [
+              {
+                "prompt": "介绍自己的名字",
+                "slots": [
+                  "1",
+                  "2",
+                  "3",
+                  "4"
+                ],
+                "choices": [
+                  {
+                    "id": "f2ce0f1f5cbaf4351c39",
+                    "label": "Mia."
+                  },
+                  {
+                    "id": "34478d7143697fd06c70",
+                    "label": "My"
+                  },
+                  {
+                    "id": "acde29d373528fcfb016",
+                    "label": "name"
+                  },
+                  {
+                    "id": "6a1c1660f2457a2dcfa0",
+                    "label": "Your"
+                  },
+                  {
+                    "id": "8030f71c3e5ebbc45b5e",
+                    "label": "is"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "c7844dafc87cd28ff545",
+          "face": {
+            "prompt": "按顺序把词块放进空格。",
+            "scenes": [
+              {
+                "prompt": "第一次见面时打招呼",
+                "slots": [
+                  "1",
+                  "2",
+                  "3",
+                  "4"
+                ],
+                "choices": [
+                  {
+                    "id": "139d1c587a1284ba4c5f",
+                    "label": "Nice"
+                  },
+                  {
+                    "id": "dc7d5ca0f57b0a5149d3",
+                    "label": "meet"
+                  },
+                  {
+                    "id": "1a633e8bb4c93d3736bf",
+                    "label": "name"
+                  },
+                  {
+                    "id": "3cc83fa8c9d3ce0213cd",
+                    "label": "to"
+                  },
+                  {
+                    "id": "fa71eb36436214707a25",
+                    "label": "you."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

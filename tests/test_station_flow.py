@@ -14,6 +14,23 @@ from deci.station_catalog import solutions
 from game_fixtures import BOOK, UNIT
 
 
+def test_free_training_alone_grants_adoption_and_practice_story(app, monkeypatch):
+    player = Player(app)
+    at(monkeypatch, "2026-12-08T10:00:00")
+    server = make_server("127.0.0.1", 0, app, threaded=True)
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        subprocess.run(["node", str(Path(__file__).with_name("station-flow.cjs")), "free-eligibility"],
+                       env=dict(os.environ, DECI_TEST_BASE=f"http://127.0.0.1:{server.server_port}/deci/v1",
+                                DECI_TEST_TOKEN=player.token, DECI_TEST_BOOK=BOOK, DECI_TEST_UNIT=UNIT),
+                       check=True, timeout=40)
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
+
+
 def test_station_learning_growth_project_loop(app, tmp_path, monkeypatch):
     player = Player(app)
     at(monkeypatch, "2026-12-01T10:00:00")

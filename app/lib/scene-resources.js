@@ -1,3 +1,4 @@
+const {image}=require('./image-assets')
 const ready=new Map()
 function prepareImage(src){
   if(!wx.getImageInfo)return Promise.resolve()
@@ -11,6 +12,6 @@ function prepareImage(src){
   return ready.get(src)
 }
 async function prepareScene(scene){
-  await Promise.all([prepareImage(scene.asset),...(scene.id==='R01'?[prepareImage('/gameplay/assets/hamster.png')]:[])])
+  await Promise.all([prepareImage(scene.asset),...(scene.id==='R01'?[prepareImage(image('/gameplay/assets/hamster.png'))]:[])])
 }
 module.exports={prepareScene}

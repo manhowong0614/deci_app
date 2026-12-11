@@ -1,0 +1,49 @@
+<import src="../../templates/pet-scene.wxml"/>
+<page-meta page-style="background:{{canvas}};"/>
+<import src="../../templates/mall-art.wxml"/>
+<import src="../../templates/mall-wallet.wxml"/>
+<view class="deci-ui student-ui skin tab-shell mall boutique {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} pet-scene-page deci-surface" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'market',night:night}}"/>
+  <include src="../../templates/network.wxml"/>
+<view wx:if="{{!loading&&!pageError}}" class="deci-page-heading"><text class="deci-page-eyebrow">DECI · 橡果探险社</text><view class="deci-page-title">探险补给商店</view><view  class="deci-page-description">用学到的本领，换一点喜欢的小美好。</view></view>
+  <view wx:if="{{!loading&&!pageError}}" class="boutique-body">
+    <view wx:if="{{featured}}" class="boutique-hero">
+      <view class="boutique-hero-art tone-{{featured.id}}">
+        <template is="mall-art" data="{{product:featured}}"/>
+      </view>
+      <view class="boutique-hero-copy">
+        <text class="boutique-ribbon">精选</text>
+        <text class="boutique-hero-title">{{featured.title}}</text>
+        <view class="boutique-hero-price" aria-label="{{featured.priceLabel}}">
+          <image wx:if="{{!featured.plus_only}}" class="deci-coin-icon" src="/assets/lobby/coin.svg" mode="aspectFit" aria-hidden="true"/>
+          <text>{{featured.priceLabel}}</text>
+        </view>
+        <button class="boutique-button is-inverse" data-id="{{featured.id}}" bindtap="item" aria-label="{{featured.action}} {{featured.title}}">{{featured.action}}</button>
+      </view>
+    </view>
+
+    <template is="boutique-wallet" data="{{balance,showLedger:true}}"/>
+    <button class="boutique-button is-secondary" bindtap="purchaseHistory">购买记录<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+
+    <view class="boutique-tabs" role="group" aria-label="商城分类">
+      <button wx:for="{{categories}}" wx:key="id" class="boutique-button boutique-tab {{category===item.id?'is-current':''}}" data-id="{{item.id}}" bindtap="switchCategory" aria-pressed="{{category===item.id}}"><text class="boutique-tab-icon" aria-hidden="true">{{item.icon}}</text><text>{{item.label}}</text></button>
+    </view>
+
+    <view wx:if="{{visibleGoods.length}}" class="boutique-grid">
+      <view wx:for="{{visibleGoods}}" wx:key="id" class="boutique-good tone-{{item.id}}">
+        <button class="boutique-preview" data-id="{{item.id}}" bindtap="item" aria-label="预览{{item.title}}">
+          <template is="mall-art" data="{{product:item}}"/>
+          <text wx:if="{{item.badge&&(!item.plus_only||item.equipped)}}" class="boutique-badge">{{item.badge}}</text>
+        </button>
+        <text class="boutique-name">{{item.title}}</text>
+        <view class="boutique-good-footer">
+          <view class="boutique-price {{item.plus_only?'is-plus':''}}" aria-label="{{item.priceLabel}}">
+            <image wx:if="{{!item.plus_only}}" class="deci-coin-icon" src="/assets/lobby/coin.svg" mode="aspectFit" aria-hidden="true"/><text>{{item.plus_only?'PLUS 限定':item.price}}<text wx:if="{{item.quantity>1}}" class="boutique-pack"> / {{item.quantity}} 张</text></text>
+          </view>
+          <button class="boutique-button {{item.action==='查看'?'is-secondary':'is-primary'}}" data-id="{{item.id}}" bindtap="item" aria-label="{{item.action}} {{item.title}}">{{item.action}}</button>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="boutique-panel boutique-empty" role="status">暂无商品</view>
+  </view>
+</view>

@@ -1,9 +1,54 @@
+<import src="../../templates/pet-scene.wxml"/>
+<import src="../../templates/club-detail-head.wxml"/>
 <page-meta page-style="background:{{canvas}};"/>
-<view class="shop-page skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}}" style="{{palette}}">
+<wxs src="../../lib/image-assets.wxs" module="asset"/>
+<import src="../../templates/economy.wxml"/>
+<import src="../../templates/mall-wallet.wxml"/>
+<view class="deci-ui student-ui club-detail detail-shop shop-page skin {{ledgerOnly?'boutique':''}} look-{{themeId}} skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}} {{!loading&&!pageError&&!reading&&!ledgerOnly?'store-open':''}} pet-scene-page deci-surface" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'market',night:night}}"/>
   <include src="../../templates/network.wxml"/>
-  <view wx:if="{{!loading && !pageError}}" class="wrap">
-    <view class="wallet-hero illustrated"><include src="../../templates/skin-scene.wxml"/><view class="wallet-title"><view class="sub">把学习的收获，变成喜欢的收藏</view><view class="heading">金币钱包与小铺</view></view><view class="wallet-balance"><image src="{{uiIcons}}coin{{night?'-night':''}}.svg"/><text>{{balance}}</text><text>可用金币</text></view></view>
+<template wx:if="{{!loading&&!pageError&&!ledgerOnly}}" is="club-detail-head" data="{{code:'07',headline:'努力，换点小美好',caption:'',glyph:'★'}}"/>
+  <view wx:if="{{ledgerOnly&&!loading&&!pageError}}" class="boutique-body">
+    <template is="boutique-wallet" data="{{balance}}"/>
+    <view wx:if="{{entries.length}}" class="boutique-panel boutique-ledger">
+      <view class="boutique-ledger-list" role="list" aria-label="金币明细">
+        <view wx:for="{{entries}}" wx:key="id" class="boutique-transaction {{item.amount>0?'is-earned':''}}" role="listitem">
+          <view class="boutique-transaction-info"><text>{{item.label}}</text><text class="boutique-date">{{item.date}}</text></view>
+          <text class="boutique-amount">{{item.amount>0?'+':''}}{{item.amount}}</text>
+        </view>
+      </view>
+      <button wx:if="{{cursor}}" class="boutique-button is-secondary" bindtap="more">加载更多</button>
+    </view>
+    <view wx:else class="boutique-panel boutique-empty" role="status">暂无金币明细</view>
+  </view>
+  <view wx:elif="{{!ledgerOnly&&!loading&&!pageError}}" class="wrap">
+    <view wx:if="{{!reading}}" class="shop-front">
+      <view class="store-sign">
+        <image wx:if="{{themeId==='moss'||themeId==='green'||themeId==='blue'}}" class="store-canopy" src="{{themeShopArt}}" mode="aspectFill" aria-hidden="true"/>
+        <view class="store-sign-label">
+          <image wx:if="{{themeId==='moss'||themeId==='green'||themeId==='blue'}}" class="store-plaque-art" src="{{asset.image('/assets/themes/'+(themeId)+'-store-sign.jpg')}}" mode="scaleToFill" aria-hidden="true"/>
+          <text class="store-sign-name">金币小铺</text>
+        </view>
+      </view>
+      <template is="wallet-strip" data="{{uiIcons,night,balance,showLedger:true,walletBusy:!!exchanging}}"/>
+      <view class="store-illustration"><image src="{{themeShelfArt}}" mode="aspectFill" aria-hidden="true"/><text wx:if="{{!collectibles.length}}">树屋藏品</text></view>
+    </view>
     <block wx:if="{{!reading}}">
+      <view wx:if="{{collectibles.length}}" class="block store-collection">
+        <view class="section shelf-caption">树屋藏品</view>
+        <view class="collection-grid"><view wx:for="{{collectibles}}" wx:key="id" id="offer-{{item.id}}" class="collection-card {{item.room?'room-offer':'badge-offer'}} {{focused===item.id?'learning-focus':''}}">
+          <view class="collection-art {{item.room?'room-art':'badge-art'}}">
+            <image src="{{asset.image('/assets/themes/'+(themeId)+'-'+(item.room?'room':'badge')+'-display.jpg')}}" mode="aspectFit" aria-hidden="true"/>
+            <text class="offer-icon" aria-hidden="true">{{item.icon}}</text>
+          </view>
+          <view class="strong">{{item.title}}</view><view class="collection-status economy-price">{{item.equipped?item.room?'已装饰':'已佩戴':item.owned?'已收藏':item.price+' 金币'}}{{item.owned && !item.available?' · 往期收藏':''}}</view>
+          <view class="sub">{{item.description}}</view>
+          <button class="soft board-key raised-key" disabled="{{exchanging || (!item.owned && item.missing>0)}}" loading="{{exchanging===item.id}}" data-id="{{item.id}}" bindtap="collect">{{item.equipped?'取下':item.owned?item.room?'装饰树屋':'佩戴徽记':item.missing>0?'还差 '+item.missing+' 金币':'兑换收藏'}}</button>
+          <button wx:if="{{item.equipped}}" class="collection-view" data-room="{{item.room?'true':'false'}}" bindtap="showCollection">{{item.room?'去树屋看看':'查看我的徽记'}}<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+        </view></view>
+        <view wx:if="{{themeCounterArt}}" class="shelf-bottom" aria-hidden="true"><image src="{{themeCounterArt}}" mode="aspectFill"/></view>
+        <view class="small shop-restock">下次更新 {{refreshDay}} · 已获得的藏品不会过期</view>
+      </view>
       <view class="block">
         <view class="section">金币怎么赚、怎么花</view>
         <view class="sub">教材练习、正式复习和赛事奖励会自动入账。每天也有一次免费抽奖。</view>
@@ -13,20 +58,9 @@
           <view><text>{{summary.refunds}}</text><text>报名费返还</text></view>
         </view>
         <view wx:if="{{summary}}" class="small">{{summary.start}} 至 {{summary.end}} · 北京时间 · 返还不计入新赚金币</view>
-        <button wx:if="{{suggested}}" class="wallet-goal" bindtap="suggestedOffer"><text>{{suggested.affordable?'够啦，现在可兑换':'再积攒 '+suggested.missing+' 金币'}}</text><view><text>{{suggested.title}} · {{suggested.price}} 金币</text><text>看看 ›</text></view></button>
+        <button wx:if="{{suggested}}" class="wallet-goal" bindtap="suggestedOffer"><text>{{suggested.affordable?'够啦，现在可兑换':'再积攒 '+suggested.missing+' 金币'}}</text><view><text>{{suggested.title}} · {{suggested.price}} 金币</text><text>看看<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></text></view></button>
         <view wx:if="{{!suggested}}" class="small">本期收藏与故事已解锁完，留着金币等下次上新。</view>
         <view class="learning-links"><button class="soft" bindtap="earn">去学习</button><button class="soft" bindtap="lottery">今日免费抽奖</button></view>
-      </view>
-      <view wx:if="{{collectibles.length}}" class="block">
-        <view class="section">本周陈列与我的收藏</view>
-        <view class="sub">每周一更新陈列，已获得的装饰和徽记不会过期。下次更新 {{refreshDay}}。</view>
-        <view class="collection-grid"><view wx:for="{{collectibles}}" wx:key="id" id="offer-{{item.id}}" class="collection-card {{focused===item.id?'learning-focus':''}}">
-          <view class="collection-art {{item.room?'room-art':'badge-art'}}"><text>{{item.icon}}</text><text>{{item.room?'树屋主题':'成长徽记'}}</text></view>
-          <view class="strong">{{item.title}}</view><view class="collection-status">{{item.equipped?item.room?'已装饰':'已佩戴':item.owned?'已收藏':item.price+' 金币'}}{{item.owned && !item.available?' · 往期收藏':''}}</view>
-          <view class="sub">{{item.description}}</view>
-          <button class="soft" disabled="{{exchanging || (!item.owned && item.missing>0)}}" loading="{{exchanging===item.id}}" data-id="{{item.id}}" bindtap="collect">{{item.equipped?'取下':item.owned?item.room?'装饰树屋':'佩戴徽记':item.missing>0?'还差 '+item.missing+' 金币':'兑换收藏'}}</button>
-          <button wx:if="{{item.equipped}}" class="collection-view" data-room="{{item.room?'true':'false'}}" bindtap="showCollection">{{item.room?'去树屋看看':'查看我的徽记'}} ›</button>
-        </view></view>
       </view>
       <view class="block">
         <view class="section">故事与徽章</view>
@@ -42,7 +76,7 @@
         <view wx:else class="small note">积累 3 个有例句的易错词后，可兑换专题练习。</view>
         <button class="soft btn-link" wx:for="{{plans}}" wx:key="id" data-id="{{item.id}}" bindtap="openPlan">{{item.date}} 专题 · 重测</button>
       </view>
-      <view class="block">
+      <view class="block" id="coin-ledger">
         <view class="section">最近金币明细</view>
         <view wx:for="{{entries}}" wx:key="id" class="spread entry"><view><text>{{item.label}}</text><view class="small">{{item.date}}</view></view><text>{{item.amount>0?'+':''}}{{item.amount}}</text></view>
         <button wx:if="{{cursor}}" class="soft" bindtap="more">加载更多</button>
@@ -51,5 +85,5 @@
     </block>
     <view wx:else class="block"><view class="section">{{story.title}}</view><view class="note">{{story.passage}}</view><view class="strong">{{story.question}}</view><button class="soft" wx:for="{{story.choices}}" wx:key="id" data-i="{{index}}" bindtap="answer">{{item.label}}</button><view class="sub">{{feedback}}</view><button class="cta" bindtap="close">返回小铺</button></view>
   </view>
-  <view class="support">—— 深圳市泽帆宸科技提供技术支持 ——</view>
+  <view wx:if="{{!ledgerOnly}}" class="support">—— 深圳市泽帆宸科技提供技术支持 ——</view>
 </view>

@@ -1,0 +1,3 @@
+@import "../../templates/mall-store.wxss";
+@import "../../templates/deci-system.wxss";
+@import "../../templates/student-experience.wxss";

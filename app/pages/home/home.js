@@ -1,118 +1,75 @@
 const {register,api}=require('../../lib/screen')
-const training=require('../../lib/training')
-const {modeName}=require('../../lib/modes')
-const {catalog}=require('../../lib/game-catalog')
-const {learningEntry}=require('../../lib/learning-entry')
-const personal=require('../../lib/personal')
-const daily=require('../../lib/daily')
-const {homeBanners}=require('../../lib/home-banners')
-const appearance=require('../../lib/appearance')
-const {progressHint}=require('../../lib/training-status')
-const featuredPicks=[['R01','英汉配对'],['H04','听音定位'],['S01','跟读对照'],['W01','单词拼写'],['R05','语境推理'],['W04','词块组句']]
-const featuredGames=featuredPicks.map(([id,showcase])=>{
-  const game=catalog(id[0]).catalogItems.find(g=>g.id===id)
-  return {...game,showcase,...(['R01','H04'].includes(id)?{cover:'/assets/themes/featured-'+id+'.jpg'}:{})}
-})
-function learningProgress(map,unit){
-  const node=map?.units?.find(row=>row.unit_id===unit?.id)
-  if(!node?.unlocked||!Number.isFinite(node.mastered)||!Number.isFinite(node.total))return null
-  const stars=node.star_count||0
-  return {...node,hint:progressHint(node,node),starsText:'★'.repeat(stars)+'☆'.repeat(3-stars),wordPercent:node.total?Math.min(100,100*node.mastered/node.total):0}
-}
-const animalLanes=[['H','听力'],['S','口语'],['R','阅读'],['W','写作']].map(([id,name])=>({id,name,items:training.games.filter(g=>g.category===id)}))
-function groupNames(unit){return unit?Array.from({length:unit.groups},(_,i)=>'第 '+(i+1)+' 组'):[]}
+const published=require('../../lib/published-games'),overlay=require('../../lib/page-overlay'),personal=require('../../lib/personal')
+const editor=require('../../lib/lobby-editor')
+const studentNav=require('../../lib/student-nav')
+const courseBooks=require('../../lib/course-books')
+const practiceCatalog=require('../../lib/practice-catalog')
+const has=(record,key)=>Object.prototype.hasOwnProperty.call(record,key)
+const services=[['map','教材地图','books'],['otherMaps','其他教材地图','books'],['material','我的教材','books'],['words','单元词表','review'],['dictionary','查单词','search'],['review','复习计划','review'],['wrong','我的错词','wrong'],['station','小得伙伴','profile'],['garden','我的词田','gift'],['notebook','发现手册','books'],['rank','学习记录','trophy'],['daily','每日挑战','calendar'],['inbox','站内消息','friends']].map(([id,name,icon])=>({id,name,icon}))
 register({
-  data:{animalLanes,studyToolsOpen:false,compactCatalog:true,catalogExpanded:false,featuredGames,banners:homeBanners({guestPreview:true}),bannerIndex:0,bannerPaused:false,bannerVisible:true,bannerTouching:false,...catalog()},
-  onLoad(){
-    const app=getApp()
-    if(!app.globalData||app.globalData.liliWelcomed)return
-    app.globalData.liliWelcomed=true
-    this.setData({showWelcome:true})
-    this.welcomeTimer=setTimeout(()=>{if(!this.disposed)this.setData({showWelcome:false})},1900)
-  },
-  async fetchView(){
-    this.setData({bannerVisible:true,bannerTouching:false})
-    try{
-    const [me,checkIn,books,wrong,saved,hub,overview,lottery,dailyHome,stationHome]=await Promise.all([
-      api.get('/me'),api.get('/check-in/today'),api.get('/books'),
-      api.all('/words',{filter:'wrong'}),api.get('/rounds/active'),api.get('/training/home'),
-      api.get('/me/overview').catch(()=>null),api.get('/lottery').catch(()=>null),api.get('/daily').catch(()=>null),api.get('/station').catch(()=>null)])
-    const active=saved?.source==='chapter'?null:saved
-    const book=books.items.find(b=>b.id===me.book_id)
-    const sameSelection=book && book.id===this.data.book?.id && me.unit_id===this.data.me?.unit_id
-    const last=hub.last_unit
-    const preferred=me.unit_id||(last?.book_id===book?.id?last?.unit_id:null)
-    const unit=book?.units.find(u=>u.id===(sameSelection?this.data.unit?.id:preferred))||book?.units[0]
-    let homeMap=null
-    if(book&&unit)try{homeMap=await api.get(training.path(book.id))}catch(error){if(error.code==='LOGIN_REQUIRED')throw error}
-    const groups=groupNames(unit)
-    const goal=me.preferences?.daily_goal||personal.prefs.daily_goal
-    const progress=learningProgress(homeMap,unit)
-    const view={guestPreview:false,me,displayName:personal.displayName(me.nickname),book:book||null,source:me.source_book,hub,checkIn,active,activeName:active?modeName(active.mode):'',
-      overview,lottery,dailyHome,goal,goalPercent:overview?Math.min(100,Math.round(overview.today/goal*100)):0,
-      learningDay:checkIn.day||lottery?.day||'',dailyStatus:dailyHome?daily.states[dailyHome.state]||'查看今日赛事':'查看今日赛事',
-      learning:learningEntry({hub,active,source:me.source_book,book,unit,learningProgress:progress}),bookTitle:book?[book.edition,book.grade,book.volume].filter(Boolean).join(' · ')||'当前教材':'',
-      activeTrainingName:training.games.find(g=>g.id===hub.active?.game)?.name||'动物挑战',wrong:wrong.length,unit:unit||null,unitIndex:unit?book.units.indexOf(unit):0,
-      groups,stationHome,homeMap,learningProgress:progress,part:Math.min(sameSelection?this.data.part||0:0,Math.max(0,groups.length-1))}
-    return {...view,banners:homeBanners(view)}
-    }catch(e){
-      if(e.code!=='LOGIN_REQUIRED')throw e
-      return {guestPreview:true,me:null,book:null,source:null,unit:null,overview:null,lottery:null,dailyHome:null,stationHome:null,homeMap:null,learningProgress:null,learningDay:'',goalPercent:0,banners:homeBanners({guestPreview:true})}
-    }
-  },
-  onHide(){clearTimeout(this.welcomeTimer);this.setData({bannerVisible:false,bannerTouching:false,showWelcome:false})},
-  onUnload(){clearTimeout(this.welcomeTimer)},
-  bannerChange(e){const index=Number(e.detail.current);if(Number.isInteger(index)&&index>=0&&index<this.data.banners.length)this.setData({bannerIndex:index})},
-  selectBanner(e){const index=Number(e.currentTarget.dataset.index);if(Number.isInteger(index)&&index>=0&&index<this.data.banners.length)this.setData({bannerIndex:index})},
-  toggleBanner(){this.setData({bannerPaused:!this.data.bannerPaused})},
-  bannerTouchStart(){this.setData({bannerTouching:true})},
-  bannerTouchEnd(){this.setData({bannerTouching:false})},
-  openBanner(e){
-    if(this.data.guestPreview){this.openSignin();return}
-    if(e.currentTarget.dataset.id==='contest'&&this.data.dailyHome?.round_id&&['active','completed'].includes(this.data.dailyHome.state)){
-      wx.navigateTo({url:'/pages/daily/daily?id='+encodeURIComponent(this.data.dailyHome.round_id)});return
-    }
-    const action={learning:'startLearning',lottery:'lottery',station:'station',contest:'contest'}[e.currentTarget.dataset.id]
-    if(action)this[action]()
-  },
-  trainingGame(e){if(this.data.guestPreview){this.openSignin();return}wx.navigateTo({url:training.url('training',{book:this.data.book?.id,unit:this.data.unit?.id,game:e.currentTarget.dataset.game})})},
-  startLearning(){
-    const actions={training:'resumeTraining',round:'resume',dictionary:'sourcePractice',textbook:'textbook',material:'settings'}
-    const action=actions[this.data.learning?.action]
-    if(action)this[action]()
-  },
-  toggleStudyTools(){this.setData({studyToolsOpen:!this.data.studyToolsOpen})},
-  toggleCatalog(){this.setData({catalogExpanded:!this.data.catalogExpanded})},
-  wrongWords(){getApp().globalData.libraryTab=2;wx.switchTab({url:'/pages/library/library'})},
-  filterGames(e){this.setData(catalog(e.currentTarget.dataset.category,this.data.catalogSearch))},
-  searchGames(e){this.setData(catalog(this.data.catalogCategory,e.detail.value))},
-  clearSearch(){this.setData(catalog(this.data.catalogCategory))},
-  contest(){wx.navigateTo({url:'/pages/daily/daily'})},
-  station(){wx.switchTab({url:'/pages/station/station'})},
-  appearance(){if(this.data.guestPreview){this.openSignin();return}wx.navigateTo({url:'/pages/settings/settings?view=appearance'})},
-  async toggleLight(){if(this.data.guestPreview){this.openSignin();return}await appearance.setPreference(this,'light',this.data.night?'day':'night')},
-  lottery(){if(this.data.guestPreview){this.openSignin();return}wx.navigateTo({url:'/pages/lottery/lottery'})},
-  profile(){wx.switchTab({url:'/pages/profile/profile'})},
-  textbook(e){
-    const view=e?.currentTarget?.dataset?.view
-    if(view==='reviews'){wx.navigateTo({url:training.url('training',{view})});return}
-    wx.navigateTo({url:training.url('training',{book:this.data.book?.id,unit:this.data.unit?.id})})
-  },
-  material(){wx.navigateTo({url:training.url('dictionary',{view:'words',slug:this.data.source.book_slug})})},
-  sourcePractice(){if(this.data.source.word_count!==0)wx.navigateTo({url:api.roundUrl({source:'dictionary',mode:'flash',dictionary_slug:this.data.source.book_slug})})},
-  selectedWords(){wx.navigateTo({url:training.url('dictionary',{book:this.data.book.id,unit:this.data.unit.id})})},
-  resumeTraining(){wx.navigateTo({url:training.url('session',{id:this.data.hub.active.id})})},
-  showRoute(){wx.navigateTo({url:training.url('route',{view:'material'})})},
-  resume(){wx.navigateTo({url:api.roundUrl({id:this.data.active.id})})},
-  async dailyTap(){
-    if(this.data.checkIn.state==='ready'){
-      try{const receipt=await api.post('/check-in/claim',{day:this.data.checkIn.day});wx.showToast({title:'+'+receipt.xp_awarded+' 经验值',icon:'none'})}
-      finally{await this.reload()}
-    }
-  },
-  chooseUnit(e){const unitIndex=Number(e.detail.value),unit=this.data.book.units[unitIndex],progress=learningProgress(this.data.homeMap,unit),learning=learningEntry({...this.data,unit,learningProgress:progress});this.setData({unit,unitIndex,groups:groupNames(unit),part:0,learning,learningProgress:progress,banners:homeBanners({...this.data,unit,learning})})},
-  group(e){this.setData({part:Number(e.detail.value)})},
-  bookPlay(){wx.navigateTo({url:api.roundUrl({source:'book',mode:'book',book_id:this.data.book.id,unit_id:this.data.unit.id,group:this.data.part})})},
-  settings(){wx.navigateTo({url:'/pages/settings/settings?view=material'})},
-  review(){wx.navigateTo({url:api.roundUrl({source:'wrong',mode:'review'})})}
-},["dailyTap","toggleLight"])
+ data:{lobbyMode:true,moduleOpen:false,practiceOnly:false,layoutEditing:false,lobbyEntries:[],mascotFrame:0,mascotSpeech:'',tools:[...Object.values(published.entries),...services],gameGroups:published.groups,services,guestPreview:true,me:null,balance:0,courseBook:null},
+ onLoad(){editor.init(this)},
+ onReady(){
+  // DevTools starts the main package first. Enter the game's subpackage by navigation.
+  if(this.query?.preview&&api.coursePreviewEnabled()&&has(published.previews,this.query.preview))this.openGame(published.previews[this.query.preview])
+ },
+ onShow(){if(this.data.openingGame)this.setData({openingGame:''});editor.refresh(this);overlay.sync(this);this.startMascot()},
+ onResize(){studentNav.refresh(this,true);this.cancelLobbyDrag();editor.refresh(this)},
+ onHide(){this.cancelLobbyDrag();this.stopMascot()},onUnload(){this.stopMascot()},
+ ...editor.methods,
+ startMascot(){this.stopMascot();if(this.data.motion==='quiet')return;this.blinkInterval=setInterval(()=>{if(this.data.layoutEditing||this.data.mascotFrame===2)return;this.setData({mascotFrame:1});this.blinkTimeout=setTimeout(()=>{if(!this.disposed)this.setData({mascotFrame:0})},170)},5500)},
+ stopMascot(){clearInterval(this.blinkInterval);clearTimeout(this.blinkTimeout);clearTimeout(this.greetingTimeout);clearTimeout(this.speechTimeout);this.setData({mascotFrame:0,mascotSpeech:'',mascotGreeting:false})},
+ greetMascot(){if(this.data.layoutEditing)return;clearTimeout(this.blinkTimeout);clearTimeout(this.greetingTimeout);clearTimeout(this.speechTimeout);const lines=['你好呀，我是小得！','一起认识新单词吧！','一点点进步，也很棒！'];this.greetingIndex=(this.greetingIndex||0)+1;this.setData({mascotFrame:2,mascotGreeting:true,mascotSpeech:lines[(this.greetingIndex-1)%lines.length]});this.greetingTimeout=setTimeout(()=>{if(!this.disposed)this.setData({mascotFrame:0,mascotGreeting:false})},1400);this.speechTimeout=setTimeout(()=>{if(!this.disposed)this.setData({mascotSpeech:''})},2800)},
+ async fetchView(){
+  let me;try{me=await api.get('/me')}catch(e){if(e.code!=='LOGIN_REQUIRED')throw e;return {guestPreview:true,me:null,balance:0,book:null,courseBook:null,bookTitle:'选择正在学的教材',checkIn:null,lottery:null}}
+  const [books,checkIn,lottery,courseBook]=await Promise.all([api.get('/books'),api.get('/check-in/today').catch(()=>null),api.get('/lottery').catch(()=>null),courseBooks.current().catch(()=>null)])
+  const book=books.items.find(b=>b.id===me.book_id)
+  return {guestPreview:false,me,balance:me.balance,book:book||null,courseBook,bookTitle:me.source_book?.title_zh||(book?[book.edition,book.grade,book.volume].filter(Boolean).join(' · '):'选择正在学的教材'),checkIn,lottery}
+ },
+ openCourseMatch(){if(!this.data.layoutEditing)wx.navigateTo({url:published.first.route})},
+ continueCourse(){if(!this.data.layoutEditing)wx.navigateTo({url:'/pages/course-route/course-route?resume=1'})},
+ openCourseMap(){if(!this.data.layoutEditing)wx.navigateTo({url:courseBooks.mapPage,fail:()=>wx.showToast({title:'教材地图没打开，请重试',icon:'none'})})},
+ openCoursePicker(){if(!this.data.layoutEditing)wx.navigateTo({url:courseBooks.pickerPage})},
+ freeCourse(){if(!this.data.layoutEditing){this.setData({moduleOpen:true,practiceOnly:true});overlay.sync(this);if(api.coursePreviewEnabled())practiceCatalog.warm()}},
+ openGame(id){
+  if(!has(published.entries,id))return false
+  const game=published.entries[id]
+  this.setData({openingGame:game.name})
+  wx.navigateTo({url:game.route,fail:()=>{
+    if(!this.disposed)this.setData({openingGame:''})
+    wx.showToast({title:'游戏没打开，请从学习工具再试',icon:'none'})
+  }})
+  return true
+ },
+ openSoundCourier(){this.closeModules();this.openGame('courier')},
+ requireAccount(){if(this.data.me)return true;this.closeModules();this.openSignin();return false},
+ showModules(){this.setData({moduleOpen:true,practiceOnly:false});overlay.sync(this)},
+ closeModules(){this.setData({moduleOpen:false});overlay.sync(this)},holdLobby(){},
+ settings(){if(!this.data.layoutEditing)wx.navigateTo({url:'/pages/settings/settings'})},
+ appearance(){if(this.requireAccount())wx.navigateTo({url:'/pages/settings/settings?view=appearance'})},
+ wallet(){if(this.requireAccount())wx.switchTab({url:'/pages/mall/mall'})},
+ profile(){wx.switchTab({url:'/pages/profile/profile'})},
+ dictionary(){wx.navigateTo({url:'/pages/dictionary/dictionary?view=words'})},
+ review(){if(this.requireAccount())wx.navigateTo({url:'/pages/spaced-review/spaced-review'})},
+ wrongWords(){if(this.requireAccount()){getApp().globalData.libraryTab=2;wx.switchTab({url:'/pages/library/library'})}},
+ lottery(){if(this.requireAccount())wx.navigateTo({url:'/pages/lottery/lottery'})},
+ records(){if(this.requireAccount())wx.navigateTo({url:'/pages/rank/rank'})},
+ contest(){if(!this.data.layoutEditing&&this.requireAccount())wx.navigateTo({url:'/pages/daily/daily'})},
+ async checkIn(){
+  if(!this.requireAccount())return
+  const state=this.data.checkIn?.state
+  if(state==='claimed'){wx.showToast({title:'今天已签到，明天再来',icon:'none'});return}
+  if(state!=='ready'){wx.showModal({title:'今日签到',content:'完成今日学习任务后，可以回来领取签到奖励。',showCancel:false});return}
+  const result=await api.post('/check-in/claim',{day:this.data.checkIn.day})
+  wx.showToast({title:'签到成功 · 经验 +'+result.xp_awarded,icon:'none'});await this.reload();editor.refresh(this)
+ },
+ useTool(e){
+  const id=e.currentTarget.dataset.id;this.closeModules()
+  if(this.openGame(id))return
+  if(id==='map'){this.openCourseMap();return}
+  if(id==='material'){this.openCoursePicker();return}
+  if(id==='dictionary'){this.dictionary();return}if(!this.requireAccount())return
+  const links={otherMaps:'/pages/route/route?view=material',words:'/pages/training/training?book='+encodeURIComponent(this.data.book?.id||'')+'&unit='+encodeURIComponent(this.data.me?.unit_id||''),review:'/pages/spaced-review/spaced-review',garden:'/pages/garden/garden',notebook:'/pages/notebook/notebook',rank:'/pages/rank/rank',daily:'/pages/daily/daily',inbox:'/pages/inbox/inbox'}
+  if(id==='wrong'){this.wrongWords();return}if(id==='station'){wx.switchTab({url:'/pages/station/station'});return}if(links[id])wx.navigateTo({url:links[id]})
+ },onShareAppMessage:personal.share
+},['checkIn'])

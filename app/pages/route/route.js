@@ -75,6 +75,7 @@ register({
   ruleHelp(){
     const content=this.data.kind==='dictionary'
       ?'每局最多 8 词，优先练未掌握的词。独立答对或翻卡选择“记住了”计入掌握，掌握本关至少 80% 的词即可解锁下一关。'
+      :this.data.nodes.some(n=>n.chapter_route)?'分关试点按教材顺序完成每个小关，最后一关通过后获得二星并解锁下一单元。其他单元继续沿用原规则。已开放的单元不会重锁。'
       :'二星解锁下一单元，三星是额外挑战。整单元与适用的易混、词族专项都达到 80%，获得二星。跨日换题巩固，已开放的单元不会重锁。'
     wx.showModal({title:'关卡规则',content,showCancel:false})
   },
@@ -85,7 +86,7 @@ register({
     }
     if(!node.unlocked && this.data.kind==='textbook'){
       const prev=this.data.nodes.find(n=>n.id===node.prerequisite)
-      this.setData({gapPanel:{...node,art:journey.art(node.theme),previousTitle:prev?.title||node.prerequisite,
+      this.setData({gapPanel:{...node,art:journey.art(node.theme),previousTitle:prev?.title||node.prerequisite,previousRoute:prev?.chapter_route,
         coverageNotice:status.coverageNotice(node.unlock_coverage),
         studyStatus:status.studyStatus(node.recommendation,this.data.review,this.data.bookId,node.recommendation?.unit_id)}})
       return

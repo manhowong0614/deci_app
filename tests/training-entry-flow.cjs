@@ -1,22 +1,21 @@
+const {image}=require('../app/lib/image-assets')
 const assert=require('node:assert/strict')
 const {api,open,navigate,tap,dialogs}=require('./mini-pages.cjs')
 async function main(){
   await api.useDevelopmentToken(process.env.DECI_TEST_TOKEN)
   const page=await open('/pages/training/training?book='+process.env.DECI_TEST_BOOK+'&unit='+process.env.DECI_TEST_UNIT+'&game=R01')
   assert.equal(page.data.view,'unit')
-  assert.equal(page.data.difficulty,'easy')
-  assert.equal(page.data.levelOptions.find(d=>d.id==='medium').count,0)
-  assert.equal(page.data.level,'low')
-  assert(page.data.available>0)
-  await page.launch(tap({}))
+  assert.equal(page.data.optionsOpen,false)
   const warmed=[]
   wx.getImageInfo=options=>{warmed.push(options.src);options.success({width:750,height:1332})}
   const game=await open(navigate())
   assert.equal(game.data.round.game,'R01')
   assert.equal(game.data.round.difficulty,'easy')
-  assert.equal(game.data.guideOpen,true)
-  assert(warmed.includes('/gameplay/assets/R01.jpg'))
-  assert(warmed.includes('/gameplay/assets/hamster.png'))
+  assert.equal(game.data.round.word_tier,'all')
+  assert.equal(game.data.round.level,undefined)
+  assert.equal(game.data.guideOpen,false)
+  assert(warmed.includes(image('/gameplay/assets/R01.jpg')))
+  assert(warmed.includes(image('/gameplay/assets/hamster.png')))
   game.beginGame()
   if(process.env.DECI_SCENE_STATES)require('node:fs').writeFileSync(process.env.DECI_SCENE_STATES,JSON.stringify({training:page.data,scene:game.data}))
   const cards=game.data.cards
@@ -26,6 +25,6 @@ async function main(){
   assert.equal(game.data.loading,false)
   assert.deepEqual(dialogs,[])
   game.onUnload()
-  console.log('PASS easy-only published unit -> available difficulty -> actual scene -> warmed artwork -> first answer')
+  console.log('PASS easy-only published unit -> direct whole-unit round -> warmed artwork -> first answer')
 }
 main().catch(error=>{console.error(error);process.exitCode=1})

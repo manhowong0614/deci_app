@@ -25,16 +25,21 @@ function request(options){
     },fail:()=>reject(Object.assign(new Error('无法连接学习服务，请检查网络和服务地址'),{network:true}))}))
 }
 Object.assign(labels,{NOT_ENROLLED:'请先报名本月赛事',DAILY_MAINTENANCE:'今日赛事暂未开放，不消耗机会',DAILY_ALREADY_STARTED:'今日已经开局，请恢复原局',DAILY_PACK_CHANGED:'题包已更新，请重新检查音频后开局',AUDIO_NOT_READY:'全部音频准备好后才能开始',GRADE_CAN_ONLY_RISE:'年级只能上调',GRADE_CHANGE_CLOSED:'本月年级调整已结束',FINAL_FORFEIT_CONFIRM:'此次调整会放弃决赛席位，请重新确认',CONFIRM_REQUIRED:'请先确认操作',KEY_REUSED:'提交标识冲突，请重新加载进度'})
-Object.assign(labels,{STATION_ACTIVE:'栗栗还有一轮未完成，请先恢复原进度',STATION_ATTEMPTS:'今天的故事尝试已用完，下一个成长日再来',CONTENT_PAUSED:'内容暂时维护，已保留原进度',NO_ELIGIBLE_ITEM:'暂时没有匹配当前已学词义和本领的内容，可先回教材学习',DAY_ALREADY_COUNTED:'今天的这项机会已使用，原进度不变',SESSION_STALE:'进度已更新，请返回树屋重新查看'})
+Object.assign(labels,{STATION_ACTIVE:'小得还有一轮未完成，请先恢复原进度',STATION_ATTEMPTS:'今天的故事尝试已用完，下一个成长日再来',CONTENT_PAUSED:'内容暂时维护，已保留原进度',NO_ELIGIBLE_ITEM:'暂时没有匹配当前已学词义和本领的内容，可先回教材学习',DAY_ALREADY_COUNTED:'今天的这项机会已使用，原进度不变',SESSION_STALE:'进度已更新，请返回树屋重新查看'})
 Object.assign(labels,{AGREEMENT_REQUIRED:'请先阅读并勾选用户协议和隐私政策',INVALID_NICKNAME:'昵称不能为空或包含控制字符',SUPPORT_MESSAGE_REQUIRED:'请至少填写 4 个字',SUPPORT_CONTACT_REQUIRED:'请留下便于联系的方式',SUPPORT_SLOW_DOWN:'提交过于频繁，请稍候再试',DUEL_NO_MATERIAL:'当前教材暂无可用的五道词义题，请选择已发布题目的教材',DUEL_EXPIRED:'好友邀请已过期，请重新发起对战',DUEL_FULL:'这场对战已有两位参与者',REMINDER_UNCONFIGURED:'微信学习提醒尚未配置',REMINDER_CHECKIN:'请先完成今天的签到'})
 const agreement='deci-1'
+Object.assign(labels,{INSUFFICIENT_COINS:'金币不足，可以先去学习赚金币',ENTITLEMENT_REQUIRED:'当前账号未拥有这项 PLUS 权益',NO_STOCK:'道具库存不足，请先兑换',NO_PRACTICE_WORDS:'暂无学过的词，本次没有消耗回想卡'})
 const consentKey='deci.auth.consent'
+Object.assign(labels,{EMPTY_BOOK:'本册暂无词条，请选择其他册次',EMPTY_UNIT:'本单元暂无词条，请选择其他单元'})
+Object.assign(labels,{SUPPORT_IMAGE_INVALID:'只支持每张 1 MB 以内的 JPG 或 PNG 图片',SUPPORT_TERMS_REQUIRED:'请先确认年满 18 周岁并同意资料使用说明',SUPPORT_PARTNER_REQUIRED:'请填写称呼、微信号和主要推广渠道'})
+Object.assign(labels,{USE_IN_GAME:'请在自由拼写中使用这张卡',TOOL_UNAVAILABLE:'当前题目不能使用提示卡，未扣库存'})
+Object.assign(labels,{OFFER_UNAVAILABLE:'商品已下架，未扣金币',GARDEN_NEEDS_WORDS:'先选教材或练几个不同的词，再来种植',GARDEN_PLOT_UNAVAILABLE:'这块地的状态已改变，请刷新',GARDEN_NEEDS_SEEDS:'种子用完了，接着练新词就能领取',GARDEN_NOT_READY:'词苗还没有成熟',GARDEN_WATER_USED:'今天的浇水机会已用完或这株今天已经浇过'})
 let session,loggingIn,authRevision=0
 function consent(){
   const saved=wx.getStorageSync(consentKey)
   return saved?.version===agreement && saved.base===base()?saved:null
 }
-function loginRequired(){return Object.assign(new Error('请先登录栗栗闯词关'),{code:'LOGIN_REQUIRED',status:401})}
+function loginRequired(){return Object.assign(new Error('请先登录得词 · 闯词关'),{code:'LOGIN_REQUIRED',status:401})}
 function wxCode(){
   return new Promise((resolve,reject)=>wx.login({success:r=>r.code?resolve(r.code):reject(new Error('微信未返回登录码，请重试')),
     fail:()=>reject(new Error('微信登录失败，请重试'))}))
@@ -46,7 +51,7 @@ function clearAccountCache(){
   }
   if(typeof getApp==='function'){
     const data=getApp().globalData
-    if(data){data.selectedChapter=null;delete data.libraryTab}
+    if(data){data.selectedChapter=null;delete data.libraryTab;delete data.returnToGarden}
   }
 }
 async function revoke(active){
@@ -176,8 +181,22 @@ function staffWriter(credential){
   }
 }
 function roundUrl(input){return '/pages/play/play?'+query(input)}
+function coursePreviewEnabled(){
+  const config=wx.getExtConfigSync?wx.getExtConfigSync():null
+  return config?.coursePreview===true||/^http:\/\/(127\.0\.0\.1|localhost):\d+\/deci\/v1$/.test(base())
+}
+async function coursePreview(method,path,data){
+  const isMap=method==='GET'&&/^\/course-map(?:\?book=[\w-]{1,120})?$/.test(path)
+  if(!isMap&&!/^\/(lessons|lesson(?:\?lesson=[0-9]{1,2})?|(?:(?:practice|maze|sorting)\/)?rounds(?:\/[\w-]{16,96}(?:\/actions)?)?)$/.test(path))throw new Error('无效的教材试练地址')
+  const url=base()+'/course-preview'+path
+  const options={url,method,data}
+  let response
+  try{response=await request(options)}catch(e){if(!e.network)throw e;response=await request(options)}
+  // Restored preview rounds can still contain previous authored character labels.
+  return path.startsWith('/practice/rounds')?require('./companion-copy').labels(response):response
+}
 async function audio(path){
   if(!/^\/deci\/v1\/rounds\/[\w-]+\/audio\/[\w-]+$/.test(path))throw new Error('发音地址无效')
   return call('GET',path.slice('/deci/v1'.length),undefined,{responseType:'arraybuffer'})
 }
-module.exports={signIn,signOut,wxCode,agreement,staffWriter,query,base,resource,get,post,put,all,roundUrl,audio}
+module.exports={signIn,signOut,wxCode,agreement,staffWriter,query,base,resource,get,post,put,all,roundUrl,audio,coursePreview,coursePreviewEnabled}

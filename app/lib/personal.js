@@ -1,7 +1,8 @@
+const {image}=require('./image-assets')
 const api=require('./api')
 const prefs={game_sound:true,background_music:true,encouragement:true,voice_style:'auto',daily_goal:10}
 const voices=[{id:'auto',name:'自动按年级'},{id:'bright',name:'活泼童声'},{id:'calm',name:'温柔陪伴'}]
-const avatars=[{id:'kingfisher',name:'栗栗',icon:'🐾'},{id:'owl',name:'猫头鹰',icon:'🦉'},{id:'otter',name:'水獭',icon:'🦦'},
+const avatars=[{id:'kingfisher',name:'小得',icon:'🐾'},{id:'owl',name:'猫头鹰',icon:'🦉'},{id:'otter',name:'水獭',icon:'🦦'},
   {id:'fox',name:'狐狸',icon:'🦊'},{id:'panda',name:'熊猫',icon:'🐼'},{id:'hamster',name:'仓鼠',icon:'🐹'}]
 const storage='deci.ui.playback'
 const cache=()=>({...prefs,...wx.getStorageSync(storage)})
@@ -9,10 +10,10 @@ const remember=(value,stage)=>{const copy={...prefs,...value,school_stage:stage=
 const voiceMode=(value,stage)=>value==='auto'?(stage==='junior'||stage==='senior'?'calm':'bright'):value
 const voiceName=(value)=>voices.find(s=>s.id===value)?.name||voices[0].name
 const avatar=(id)=>avatars.find(a=>a.id===id)||avatars[0]
-const displayName=name=>name==='得词学习者'?'栗栗学习伙伴':name||'学习伙伴'
+const displayName=name=>name==='得词学习者'?'小得学习伙伴':name||'学习伙伴'
 const account=(view)=>wx.navigateTo({url:'/pages/account/account?view='+view})
-const signin=()=>wx.navigateTo({url:'/pages/signin/signin'})
-const share=()=>({title:'栗栗闯词关 · 和我一起闯关记单词',path:'/pages/home/home',imageUrl:'/assets/themes/green-day.jpg'})
+const signin=()=>require('./auth-sheet').openCurrent()
+const share=()=>({title:'得词 · 闯词关 · 和我一起闯关记单词',path:'/pages/home/home',imageUrl:image('/assets/themes/green-day.jpg')})
 function clearLocalCache(){
   const files=wx.getFileSystemManager?.()
   for(const key of wx.getStorageInfoSync?.().keys||[]){

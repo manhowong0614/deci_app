@@ -1,12 +1,11 @@
-﻿const assert=require('node:assert/strict')
+﻿const isOssImage=value=>/^https:\/\/[^/]+\/deci\/images\/[a-f0-9]{64}\.(?:png|jpg|svg|webp)$/.test(value)
+const assert=require('node:assert/strict')
 const {api,open,tap,navigate,dialogs}=require('./mini-pages.cjs')
 const forms=require(process.env.DECI_TEST_FORMS)
 const fs=require('node:fs'),path=require('node:path'),warmed=new Set()
 function capture(name,page){if(!process.env.DECI_GAME_STATES)return;fs.mkdirSync(process.env.DECI_GAME_STATES,{recursive:true});fs.writeFileSync(path.join(process.env.DECI_GAME_STATES,name+'.json'),JSON.stringify(page.data))}
 wx.getImageInfo=options=>{
-  const file=path.join(__dirname,'../app',options.src)
-  assert(fs.existsSync(file),'Missing scene image '+options.src)
-  assert(fs.statSync(file).size>0,'Empty scene image '+options.src)
+  assert(isOssImage(options.src),'Invalid OSS scene image '+options.src)
   warmed.add(options.src);queueMicrotask(()=>options.success({width:750,height:1332}))
 }
 const storage=new Map()
@@ -20,7 +19,12 @@ async function respond(page){
   const g=page.data.game.id, key=forms[g].answer
   for(const media of page.data.media)await page.listen(tap({key:media.key}))
   switch(g){
-    case 'H01': page.selectChoice(tap({id:key.stations[page.data.item.phase]}));await page.primary();break
+    case 'H01': {
+      const form=page.data.item.form_id,phase=page.data.item.phase
+      page.rescueChoose(tap({id:key.stations[phase]}))
+      for(let n=0;page.working||(page.data.round.state==='active'&&page.data.item?.form_id===form&&page.data.item?.phase===phase);n++){assert(n<100);await new Promise(resolve=>setTimeout(resolve,20))}
+      break
+    }
     case 'H02': case 'H03': case 'R07': page.selectChoice(tap({id:key.choices[0]}));await page.primary();break
     case 'H04': page.changeBound({...tap({index:1}),detail:{value:500}});page.selectChoice(tap({id:key.segment}));assert.equal(page.data.rangeDirty,false);await page.primary();break
     case 'H05': case 'R04': case 'R05': case 'R06': case 'R08':
@@ -55,7 +59,7 @@ async function main(){
   const browse=await open('/pages/training/training')
   assert.equal(browse.data.view,'map')
   assert.equal(browse.data.games.length,24)
-  browse.choose(tap({field:'game',value:'W06'}))
+  await browse.trainingGame(tap({game:'W06'}))
   assert.equal(browse.data.selected.id,'W06')
   const get=api.get
   try{
@@ -66,7 +70,7 @@ async function main(){
     const unpublished=await open('/pages/training/training?book=unpublished&unit=unpublished')
     assert.equal(unpublished.data.view,'map')
     assert.equal(unpublished.data.games.length,24)
-    unpublished.choose(tap({field:'game',value:'R01'}))
+    await unpublished.trainingGame(tap({game:'R01'}))
     assert.equal(unpublished.data.selected.id,'R01')
     await unpublished.selectUnit(tap({i:0}))
     assert.equal(unpublished.data.view,'map')
@@ -75,11 +79,21 @@ async function main(){
   const unit=await open('/pages/training/training?book='+process.env.DECI_TEST_BOOK+'&unit='+process.env.DECI_TEST_UNIT)
   assert.equal(unit.data.games.length,24)
   const catalog=await api.get('/training/games');assert.equal(catalog.items.length,24)
+  assert.equal(unit.data.missionCards.length,6)
+  const starter=unit.data.starter
+  assert(starter?.pick)
+  await unit.mission(tap({id:starter.id}))
+  const byMission=await open(navigate())
+  assert.equal(byMission.data.round.game,starter.pick.game)
+  assert.equal(byMission.data.round.word_tier,'all')
+  assert.equal(byMission.data.round.actual_count,starter.pick.count)
+  await api.post('/training/rounds/'+byMission.data.round.id+'/abandon');byMission.onUnload()
   let firstRound
   for(const game of unit.data.games){
-    unit.choose(tap({field:'game',value:game.id}));assert(unit.data.available>0)
-    await unit.launch(tap({}));let page=await open(navigate())
-    assert.equal(page.data.guideOpen,true)
+    await unit.trainingGame(tap({game:game.id}));assert.equal(unit.data.optionsOpen,false);let page=await open(navigate())
+    assert.equal(page.data.round.game,game.id);assert.equal(page.data.round.word_tier,'all')
+    assert.equal(page.data.guideOpen,false)
+    page.showGuide();assert.equal(page.data.guideOpen,true)
     capture(game.id+'-guide',page)
     if(game.id==='R01'){firstRound=page.data.round.id;capture('first-guide',page)}
     page.beginGame()
@@ -105,12 +119,13 @@ async function main(){
     assert.deepEqual(page.data.receipt,await api.post('/training/rounds/'+page.query.id+'/settle'))
     console.log('PASS '+game.id)
   }
-  unit.choose(tap({field:'game',value:'W03'}));unit.choose(tap({field:'cold',value:'true'}));await unit.launch(tap({}));const cold=await open(navigate());cold.beginGame();assert(cold.data.textMode);assert.equal(cold.data.choices.length,0);await write(cold,'make progress');assert.equal(cold.data.round.state,'settled')
+  const independent=await api.post('/training/rounds',{source:'unit',book_id:unit.data.unit.book_id,unit_id:unit.data.unit.unit_id,game:'W03',difficulty:'normal',word_tier:'all',count:5,cold:true})
+  const cold=await open('/gameplay/session/session?id='+independent.id);cold.beginGame();assert(cold.data.textMode);assert.equal(cold.data.choices.length,0);await write(cold,'make progress');assert.equal(cold.data.round.state,'settled')
   console.log('PASS cold W03 and lost-response retry')
   const repeat=await api.post('/training/rounds',{source:'repeat',previous_id:firstRound})
   const familiar=await open('/gameplay/session/session?id='+repeat.id)
-  assert.equal(familiar.data.guideOpen,true);assert.equal(familiar.data.guideCompact,true)
-  capture('quick-guide',familiar)
+  assert.equal(familiar.data.guideOpen,false)
+  capture('replay-start',familiar)
   await api.post('/training/rounds/'+repeat.id+'/abandon');familiar.onUnload()
   assert.equal(warmed.size,25,'24 scene images and the hamster sprite must be prepared')
 }

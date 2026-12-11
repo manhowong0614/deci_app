@@ -1,9 +1,13 @@
 // These are navigation labels. Book IDs, editions, volumes and units come from the catalogues.
 const goalNames={primary:'小学同步教材',junior:'初中同步教材',senior:'高中同步教材'}
 const school=['primary','junior','senior']
+const {cover}=require('./material-covers')
 const coursePattern = /选择性必修|选修|必修/
 const gradePattern = /(?:[一二三四五六七八九十]+|\d+)年级/
 const termPattern = /上册|下册|全一册|全册/
+// These exact slugs identify the older imported school wordbooks, not the
+// current curriculum. A newly imported edition must have its own slug.
+const legacyWordbook = /^(?:PEPXiaoXue[3-6]_[12]|PEPChuZhong(?:[78]_[12]|9_1)|WaiYanSheChuZhong_[1-6]|(?:PEPGaoZhong|BeiShiGaoZhong)_(?:[1-9]|1[01]))$/
 
 function volumeDetails(title, gradeLabel = '') {
   const grade = (gradeLabel.match(gradePattern) || title.match(gradePattern) || [])[0] || ''
@@ -18,7 +22,8 @@ function volumeDetails(title, gradeLabel = '') {
 function sourceMaterial(book) {
   return {id:book.book_slug, title:book.title_zh, group:book.series_name, goal:book.category_id,
     goalName:book.category_name, kind:'dictionary', units:[], wordCount:book.word_count,
-    grade:book.section_name, course:'', shortTitle:book.leaf_name}
+    grade:book.section_name, course:'', shortTitle:book.leaf_name,cover:cover(book.book_slug,book.cover_url),
+    editionNote:legacyWordbook.test(book.book_slug)?'旧版词表':''}
 }
 
 function catalogMaterials(tree) {
@@ -42,7 +47,7 @@ function textbookMaterial(book) {
   const course = {compulsory:'必修', selective_compulsory:'选择性必修'}[book.course_type]
   return {id:book.id, title:book.volume, group:book.edition, goal:book.stage, kind:'textbook', units:book.units,
     ...details, course:course || details.course || book.course_type || '',
-    wordCount:book.units.reduce((sum, unit) => sum + unit.word_count, 0)}
+    wordCount:book.units.reduce((sum, unit) => sum + unit.word_count, 0),cover:cover(book.id,book.cover_url)}
 }
 
 function unique(list) { return Array.from(new Set(list)) }
@@ -53,7 +58,7 @@ function selection(all, goal, state = {}) {
   const kind = kinds.includes(state.kind) ? state.kind : kinds[0] || ''
   const rows = available.filter(row => row.kind === kind)
   const groups = unique(rows.map(row => row.group))
-  const group = groups.includes(state.group) ? state.group : groups.length === 1 ? groups[0] : ''
+  const group = groups.includes(state.group) ? state.group : groups[0] || ''
   const groupOptions = groups.map(name => ({name, count:rows.filter(row => row.group === name).length}))
   const volumes = rows.filter(row => row.group === group)
   const sections = new Map()
@@ -63,9 +68,21 @@ function selection(all, goal, state = {}) {
     sections.get(name).books.push({id:book.id, index, title:book.shortTitle, count:book.wordCount, empty:book.wordCount === 0})
   })
   const material = volumes.find(row => row.id === state.id) || null
+  const volumeCards=volumes.map((book,index)=>({id:book.id,index,caption:book.grade&&/^(上册|下册|全一册|全册)$/.test(book.shortTitle)?book.grade+book.shortTitle:book.title,
+    edition:book.group,cover:book.cover,empty:book.wordCount===0,
+    statusText:book.wordCount===0?'词表未收录':book.editionNote||''}))
   const units = material?.units || []
   const unit = units.find(u => u.id === state.unit) || null
-  return {goal, kind, kinds, group, groupOptions, volumeSections:Array.from(sections.values()), volumes, material, units, unit,
+  return {goal, kind, kinds, group, groupOptions, volumeSections:Array.from(sections.values()), volumeCards,volumes, material, units, unit,
     unitIndex:units.indexOf(unit)}
 }
-module.exports = {goalNames, school, sourceMaterial, textbookMaterial, selection, catalogGoals, catalogMaterials}
+function selectionView(page,patch){
+  page.setData({...patch,materialScrollTop:page.materialListTop||0},()=>{if(!page.disposed)page.setData({materialScrollTop:0})})
+  page.materialListTop=0
+}
+function materialScroll(e){this.materialListTop=e.detail.scrollTop||0}
+function coverError(e){
+  const {i,id}=e.currentTarget.dataset,index=Number(i)
+  if(Number.isInteger(index)&&this.data.volumeCards?.[index]?.id===id)this.setData({['volumeCards['+index+'].cover']:''})
+}
+module.exports = {goalNames, school, sourceMaterial, textbookMaterial, selection, catalogGoals, catalogMaterials,selectionView,materialScroll,coverError}

@@ -1,0 +1,2909 @@
+{
+  "date": "2026-12-09",
+  "books": [
+    {
+      "id": "bnu-2019-hs-en-compulsory-1",
+      "title": "必修第一册",
+      "group": "北师大",
+      "scope": "高中教材",
+      "edition": "2019年审定系列 · 北京师范大学出版社",
+      "count": 359,
+      "units": [
+        {
+          "name": "Unit 1 · Life Choices",
+          "count": 139,
+          "lessons": 25
+        },
+        {
+          "name": "Unit 2 · Sports and Fitness",
+          "count": 118,
+          "lessons": 22
+        },
+        {
+          "name": "Unit 3 · Celebrations",
+          "count": 102,
+          "lessons": 19
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.cpsenglish.com/index.php/article/733"
+    },
+    {
+      "id": "cqu-2019-hs-en-compulsory-1",
+      "title": "必修第一册",
+      "group": "重大",
+      "scope": "高中教材",
+      "edition": "2019年审定普通高中课标教材 · 重庆大学出版社",
+      "count": 688,
+      "units": [
+        {
+          "name": "Unit 1 · Learning Strategies and Habits",
+          "count": 114,
+          "lessons": 19
+        },
+        {
+          "name": "Unit 2 · Being a Good Language Learner",
+          "count": 116,
+          "lessons": 19
+        },
+        {
+          "name": "Unit 3 · Powerful Music",
+          "count": 123,
+          "lessons": 21
+        },
+        {
+          "name": "Unit 4 · Unforgettable Films",
+          "count": 109,
+          "lessons": 18
+        },
+        {
+          "name": "Unit 5 · Amazing Animals",
+          "count": 106,
+          "lessons": 18
+        },
+        {
+          "name": "Unit 6 · Surprising Plants",
+          "count": 120,
+          "lessons": 20
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://www.haoduoyun.cc/book/cdb/yingyu/tvbx1.shtml"
+    },
+    {
+      "id": "fltrp-2019-hs-en-compulsory-1",
+      "title": "必修第一册",
+      "group": "外研",
+      "scope": "高中教材",
+      "edition": "新标准（2019 课标教材系列） · 外语教学与研究出版社",
+      "count": 411,
+      "units": [
+        {
+          "name": "Unit 1 · A new start",
+          "count": 84,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 2 · Exploring English",
+          "count": 66,
+          "lessons": 11
+        },
+        {
+          "name": "Unit 3 · Family matters",
+          "count": 72,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 4 · Friends forever",
+          "count": 73,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 5 · Into the wild",
+          "count": 56,
+          "lessons": 9
+        },
+        {
+          "name": "Unit 6 · At one with nature",
+          "count": 60,
+          "lessons": 10
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets_document/d33e4538-ed9b-413f-813d-63929d3135d6.pkg/pdf.pdf"
+    },
+    {
+      "id": "jj-hs-en-compulsory-1",
+      "title": "必修第一册",
+      "group": "冀教",
+      "scope": "高中教材",
+      "edition": "普通高中课标新教材系列 · 河北教育出版社",
+      "count": 312,
+      "units": [
+        {
+          "name": "Unit 1 · Being a Teenager",
+          "count": 55,
+          "lessons": 9
+        },
+        {
+          "name": "Unit 2 · Friendship",
+          "count": 67,
+          "lessons": 11
+        },
+        {
+          "name": "Unit 3 · Dancing with Words",
+          "count": 83,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 4 · Culture and Cultural Diversity",
+          "count": 52,
+          "lessons": 9
+        },
+        {
+          "name": "Unit 5 · Natural Disasters",
+          "count": 55,
+          "lessons": 9
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://www.yeyulingfeng.com/wendang/641351.html"
+    },
+    {
+      "id": "pep-2019-hs-en-compulsory-1",
+      "title": "必修第一册",
+      "group": "人教",
+      "scope": "高中教材",
+      "edition": "2019年审定 · 人民教育出版社",
+      "count": 364,
+      "units": [
+        {
+          "name": "Welcome Unit",
+          "count": 54,
+          "lessons": 9
+        },
+        {
+          "name": "Unit 1 · Teenage Life",
+          "count": 55,
+          "lessons": 9
+        },
+        {
+          "name": "Unit 2 · Travelling Around",
+          "count": 69,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 3 · Sports and Fitness",
+          "count": 59,
+          "lessons": 10
+        },
+        {
+          "name": "Unit 4 · Natural Disasters",
+          "count": 74,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 5 · Languages Around the World",
+          "count": 53,
+          "lessons": 9
+        }
+      ],
+      "status": "卡片待核",
+      "link": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets_document/8e62f140-1990-411e-8831-59a69bb53c1d.pkg/pdf.pdf"
+    },
+    {
+      "id": "sfl-2020-hs-en-compulsory-1",
+      "title": "必修第一册",
+      "group": "沪外教",
+      "scope": "高中教材",
+      "edition": "2020年审定系列 · 上海外语教育出版社",
+      "count": 303,
+      "units": [
+        {
+          "name": "Unit 1 · School Life",
+          "count": 53,
+          "lessons": 9
+        },
+        {
+          "name": "Unit 2 · Language and Culture",
+          "count": 66,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 3 · Travel",
+          "count": 80,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 4 · Customs and Traditions",
+          "count": 104,
+          "lessons": 17
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.scribd.com/document/681452993/"
+    },
+    {
+      "id": "she-2020-hs-en-compulsory-1",
+      "title": "必修第一册",
+      "group": "沪教",
+      "scope": "高中教材",
+      "edition": "2020年审定系列 · 上海教育出版社",
+      "count": 294,
+      "units": [
+        {
+          "name": "Unit 1 · Our world",
+          "count": 69,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 2 · Places",
+          "count": 93,
+          "lessons": 16
+        },
+        {
+          "name": "Unit 3 · Choices",
+          "count": 67,
+          "lessons": 11
+        },
+        {
+          "name": "Unit 4 · My space",
+          "count": 65,
+          "lessons": 11
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.scribd.com/document/947148887/"
+    },
+    {
+      "id": "yl-2019-hs-en-compulsory-1",
+      "title": "必修第一册",
+      "group": "译林",
+      "scope": "高中教材",
+      "edition": "普通高中课标新教材系列 · 译林出版社",
+      "count": 274,
+      "units": [
+        {
+          "name": "Unit 1 · Back to school",
+          "count": 66,
+          "lessons": 11
+        },
+        {
+          "name": "Unit 2 · Let's talk teens",
+          "count": 66,
+          "lessons": 11
+        },
+        {
+          "name": "Unit 3 · Getting along with others",
+          "count": 74,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 4 · Looking good, feeling good",
+          "count": 68,
+          "lessons": 11
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.yeyulingfeng.com/wendang/640434.html"
+    },
+    {
+      "id": "bnu-2019-hs-en-compulsory-2",
+      "title": "必修第二册",
+      "group": "北师大",
+      "scope": "高中教材",
+      "edition": "2019年审定系列 · 北京师范大学出版社",
+      "count": 310,
+      "units": [
+        {
+          "name": "Unit 4 · Information Technology",
+          "count": 103,
+          "lessons": 20
+        },
+        {
+          "name": "Unit 5 · Humans and Nature",
+          "count": 108,
+          "lessons": 19
+        },
+        {
+          "name": "Unit 6 · The Admirable",
+          "count": 99,
+          "lessons": 19
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.cpsenglish.com/index.php/article/734"
+    },
+    {
+      "id": "cqu-2019-hs-en-compulsory-2",
+      "title": "必修第二册",
+      "group": "重大",
+      "scope": "高中教材",
+      "edition": "2019年审定普通高中课标教材 · 重庆大学出版社",
+      "count": 698,
+      "units": [
+        {
+          "name": "Unit 1 · Favourite Teachers",
+          "count": 107,
+          "lessons": 18
+        },
+        {
+          "name": "Unit 2 · Helpful Schoolmates",
+          "count": 119,
+          "lessons": 20
+        },
+        {
+          "name": "Unit 3 · Friends and Friendship",
+          "count": 77,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 4 · Parents and Children",
+          "count": 105,
+          "lessons": 18
+        },
+        {
+          "name": "Unit 5 · Natural Disasters",
+          "count": 117,
+          "lessons": 20
+        },
+        {
+          "name": "Unit 6 · A Greener Earth",
+          "count": 173,
+          "lessons": 29
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://www.haoduoyun.cc/book/cdb/yingyu/rabx2.shtml"
+    },
+    {
+      "id": "fltrp-2019-hs-en-compulsory-2",
+      "title": "必修第二册",
+      "group": "外研",
+      "scope": "高中教材",
+      "edition": "新标准（2019 课标教材系列） · 外语教学与研究出版社",
+      "count": 363,
+      "units": [
+        {
+          "name": "Unit 1 · Food for thought",
+          "count": 88,
+          "lessons": 15
+        },
+        {
+          "name": "Unit 2 · Let's celebrate!",
+          "count": 62,
+          "lessons": 10
+        },
+        {
+          "name": "Unit 3 · On the move",
+          "count": 49,
+          "lessons": 8
+        },
+        {
+          "name": "Unit 4 · Stage and screen",
+          "count": 66,
+          "lessons": 11
+        },
+        {
+          "name": "Unit 5 · On the road",
+          "count": 37,
+          "lessons": 6
+        },
+        {
+          "name": "Unit 6 · Earth first",
+          "count": 61,
+          "lessons": 10
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.yeyulingfeng.com/wendang/91454495.html"
+    },
+    {
+      "id": "jj-hs-en-compulsory-2",
+      "title": "必修第二册",
+      "group": "冀教",
+      "scope": "高中教材",
+      "edition": "普通高中课标新教材系列 · 河北教育出版社",
+      "count": 254,
+      "units": [
+        {
+          "name": "Unit 1 · Family",
+          "count": 51,
+          "lessons": 9
+        },
+        {
+          "name": "Unit 2 · School Life",
+          "count": 55,
+          "lessons": 9
+        },
+        {
+          "name": "Unit 3 · Be Active and Healthy!",
+          "count": 44,
+          "lessons": 7
+        },
+        {
+          "name": "Unit 4 · Waves of Technology",
+          "count": 47,
+          "lessons": 8
+        },
+        {
+          "name": "Unit 5 · Save the Planet",
+          "count": 57,
+          "lessons": 10
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://www.yeyulingfeng.com/wendang/468743.html"
+    },
+    {
+      "id": "pep-2019-hs-en-compulsory-2",
+      "title": "必修第二册",
+      "group": "人教",
+      "scope": "高中教材",
+      "edition": "2019年审定 · 人民教育出版社",
+      "count": 386,
+      "units": [
+        {
+          "name": "Unit 1 · Cultural Heritage",
+          "count": 88,
+          "lessons": 15
+        },
+        {
+          "name": "Unit 2 · Wildlife Protection",
+          "count": 85,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 3 · The Internet",
+          "count": 62,
+          "lessons": 10
+        },
+        {
+          "name": "Unit 4 · History and Traditions",
+          "count": 75,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 5 · Music",
+          "count": 76,
+          "lessons": 13
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://r2-ndr.ykt.cbern.com.cn/edu_product/esp/assets_document/144425f4-87a0-4a3a-82b7-ea7be112856c.pkg/pdf.pdf"
+    },
+    {
+      "id": "sfl-2020-hs-en-compulsory-2",
+      "title": "必修第二册",
+      "group": "沪外教",
+      "scope": "高中教材",
+      "edition": "2020年审定系列 · 上海外语教育出版社",
+      "count": 307,
+      "units": [
+        {
+          "name": "Unit 1 · Nature",
+          "count": 82,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 2 · Animals",
+          "count": 67,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 3 · Food",
+          "count": 70,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 4 · Sports",
+          "count": 88,
+          "lessons": 15
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.scribd.com/document/1048891471/"
+    },
+    {
+      "id": "she-2020-hs-en-compulsory-2",
+      "title": "必修第二册",
+      "group": "沪教",
+      "scope": "高中教材",
+      "edition": "2020年审定系列 · 上海教育出版社",
+      "count": 281,
+      "units": [
+        {
+          "name": "Unit 1 · No limits",
+          "count": 77,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 2 · Roads to education",
+          "count": 68,
+          "lessons": 11
+        },
+        {
+          "name": "Unit 3 · Progress?",
+          "count": 81,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 4 · Achievements",
+          "count": 55,
+          "lessons": 9
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://v2.ykt.cbern.com.cn/65/document/ae5766b8c6c64c59a9e8744c26dc8ba0/pdf.pdf"
+    },
+    {
+      "id": "yl-2019-hs-en-compulsory-2",
+      "title": "必修第二册",
+      "group": "译林",
+      "scope": "高中教材",
+      "edition": "普通高中课标新教材系列 · 译林出版社",
+      "count": 295,
+      "units": [
+        {
+          "name": "Unit 1 · Lights, camera, action!",
+          "count": 75,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 2 · Be sporty, be healthy",
+          "count": 76,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 3 · Festivals and customs",
+          "count": 82,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 4 · Exploring literature",
+          "count": 62,
+          "lessons": 10
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://www.yeyulingfeng.com/wendang/640436.html"
+    },
+    {
+      "id": "bnu-2019-hs-en-compulsory-3",
+      "title": "必修第三册",
+      "group": "北师大",
+      "scope": "高中教材",
+      "edition": "2019年审定系列 · 北京师范大学出版社",
+      "count": 272,
+      "units": [
+        {
+          "name": "Unit 7 · Art",
+          "count": 101,
+          "lessons": 18
+        },
+        {
+          "name": "Unit 8 · Green Living",
+          "count": 93,
+          "lessons": 16
+        },
+        {
+          "name": "Unit 9 · Learning",
+          "count": 78,
+          "lessons": 15
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.cpsenglish.com/index.php/article/735"
+    },
+    {
+      "id": "cqu-2019-hs-en-compulsory-3",
+      "title": "必修第三册",
+      "group": "重大",
+      "scope": "高中教材",
+      "edition": "2019年审定普通高中课标教材 · 重庆大学出版社",
+      "count": 597,
+      "units": [
+        {
+          "name": "Unit 1 · Festivals and Celebrations",
+          "count": 94,
+          "lessons": 16
+        },
+        {
+          "name": "Unit 2 · Honesty and Care",
+          "count": 114,
+          "lessons": 19
+        },
+        {
+          "name": "Unit 3 · Special Clothes",
+          "count": 76,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 4 · Healthy Diet",
+          "count": 155,
+          "lessons": 26
+        },
+        {
+          "name": "Unit 5 · Art and Culture",
+          "count": 79,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 6 · Poems and Stories",
+          "count": 79,
+          "lessons": 13
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://www.haoduoyun.cc/book/cdb/yingyu/oebx3.shtml"
+    },
+    {
+      "id": "fltrp-2019-hs-en-compulsory-3",
+      "title": "必修第三册",
+      "group": "外研",
+      "scope": "高中教材",
+      "edition": "新标准（2019 课标教材系列） · 外语教学与研究出版社",
+      "count": 281,
+      "units": [
+        {
+          "name": "Unit 1 · Knowing me, knowing you",
+          "count": 42,
+          "lessons": 7
+        },
+        {
+          "name": "Unit 2 · Making a difference",
+          "count": 45,
+          "lessons": 8
+        },
+        {
+          "name": "Unit 3 · The world of science",
+          "count": 53,
+          "lessons": 9
+        },
+        {
+          "name": "Unit 4 · Amazing art",
+          "count": 41,
+          "lessons": 7
+        },
+        {
+          "name": "Unit 5 · What an adventure!",
+          "count": 59,
+          "lessons": 10
+        },
+        {
+          "name": "Unit 6 · Disaster and hope",
+          "count": 41,
+          "lessons": 7
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.yeyulingfeng.com/wendang/91454488.html"
+    },
+    {
+      "id": "jj-hs-en-compulsory-3",
+      "title": "必修第三册",
+      "group": "冀教",
+      "scope": "高中教材",
+      "edition": "普通高中课标新教材系列 · 河北教育出版社",
+      "count": 195,
+      "units": [
+        {
+          "name": "Unit 1 · Attitudes Towards Our Elders",
+          "count": 41,
+          "lessons": 7
+        },
+        {
+          "name": "Unit 2 · Managing Your Time",
+          "count": 40,
+          "lessons": 7
+        },
+        {
+          "name": "Unit 3 · The Story of Success",
+          "count": 39,
+          "lessons": 7
+        },
+        {
+          "name": "Unit 4 · Literature for Identity",
+          "count": 33,
+          "lessons": 6
+        },
+        {
+          "name": "Unit 5 · Animals Around Us",
+          "count": 42,
+          "lessons": 7
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://www.yeyulingfeng.com/wendang/641352.html"
+    },
+    {
+      "id": "pep-2019-hs-en-compulsory-3",
+      "title": "必修第三册",
+      "group": "人教",
+      "scope": "高中教材",
+      "edition": "2019年审定 · 人民教育出版社",
+      "count": 444,
+      "units": [
+        {
+          "name": "Unit 1 · Festivals and Celebrations",
+          "count": 101,
+          "lessons": 17
+        },
+        {
+          "name": "Unit 2 · Morals and Virtues",
+          "count": 94,
+          "lessons": 16
+        },
+        {
+          "name": "Unit 3 · Diverse Cultures",
+          "count": 81,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 4 · Space Exploration",
+          "count": 89,
+          "lessons": 15
+        },
+        {
+          "name": "Unit 5 · The Value of Money",
+          "count": 79,
+          "lessons": 13
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets_document/bf54b36f-4c75-4c91-8b9c-53ce15e4f903.pkg/pdf.pdf"
+    },
+    {
+      "id": "sfl-2020-hs-en-compulsory-3",
+      "title": "必修第三册",
+      "group": "沪外教",
+      "scope": "高中教材",
+      "edition": "2020年审定系列 · 上海外语教育出版社",
+      "count": 377,
+      "units": [
+        {
+          "name": "Unit 1 · Road to Success",
+          "count": 106,
+          "lessons": 18
+        },
+        {
+          "name": "Unit 2 · Art and Artists",
+          "count": 87,
+          "lessons": 15
+        },
+        {
+          "name": "Unit 3 · Healthy Lifestyle",
+          "count": 93,
+          "lessons": 16
+        },
+        {
+          "name": "Unit 4 · Life and Technology",
+          "count": 91,
+          "lessons": 15
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://www.jiaocaixiazai.com/book/9d185c8c-7411-4966-b02f-906b712d1c73.html"
+    },
+    {
+      "id": "she-2020-hs-en-compulsory-3",
+      "title": "必修第三册",
+      "group": "沪教",
+      "scope": "高中教材",
+      "edition": "2020年审定系列 · 上海教育出版社",
+      "count": 295,
+      "units": [
+        {
+          "name": "Unit 1 · The media",
+          "count": 72,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 2 · The things around us",
+          "count": 78,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 3 · The way we are",
+          "count": 62,
+          "lessons": 10
+        },
+        {
+          "name": "Unit 4 · Travellers’ tales",
+          "count": 83,
+          "lessons": 14
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://v2.ykt.cbern.com.cn/65/document/b2587243ca8f41adac4a18e8fcdb0b03/pdf.pdf"
+    },
+    {
+      "id": "yl-2019-hs-en-compulsory-3",
+      "title": "必修第三册",
+      "group": "译林",
+      "scope": "高中教材",
+      "edition": "普通高中课标新教材系列 · 译林出版社",
+      "count": 295,
+      "units": [
+        {
+          "name": "Unit 1 · Nature in the balance",
+          "count": 89,
+          "lessons": 15
+        },
+        {
+          "name": "Unit 2 · Natural disasters",
+          "count": 70,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 3 · The world online",
+          "count": 64,
+          "lessons": 11
+        },
+        {
+          "name": "Unit 4 · Scientists who changed the world",
+          "count": 72,
+          "lessons": 12
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.yeyulingfeng.com/wendang/640435.html"
+    },
+    {
+      "id": "bnu-2019-hs-en-selective-compulsory-1",
+      "title": "选择性必修第一册",
+      "group": "北师大",
+      "scope": "高中教材",
+      "edition": "2019年审定系列 · 北京师范大学出版社",
+      "count": 306,
+      "units": [
+        {
+          "name": "Unit 1 · Relationships",
+          "count": 108,
+          "lessons": 17
+        },
+        {
+          "name": "Unit 2 · Success",
+          "count": 97,
+          "lessons": 17
+        },
+        {
+          "name": "Unit 3 · Conservation",
+          "count": 101,
+          "lessons": 18
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.cpsenglish.com/index.php/article/736"
+    },
+    {
+      "id": "cqu-2019-hs-en-selective-compulsory-1",
+      "title": "选择性必修第一册",
+      "group": "重大",
+      "scope": "高中教材",
+      "edition": "2019年审定普通高中课标教材 · 重庆大学出版社",
+      "count": 664,
+      "units": [
+        {
+          "name": "Unit 1 · Hope and Love",
+          "count": 77,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 2 · Attitude to Life",
+          "count": 127,
+          "lessons": 21
+        },
+        {
+          "name": "Unit 3 · Festivals and Traditions",
+          "count": 102,
+          "lessons": 17
+        },
+        {
+          "name": "Unit 4 · Food and Culture",
+          "count": 124,
+          "lessons": 21
+        },
+        {
+          "name": "Unit 5 · Places of Interest",
+          "count": 105,
+          "lessons": 18
+        },
+        {
+          "name": "Unit 6 · Travelling Worldwide",
+          "count": 129,
+          "lessons": 22
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets_document/b5e7a127-e926-4527-8d36-aedf32e720bc.pkg/pdf.pdf"
+    },
+    {
+      "id": "fltrp-2019-hs-en-selective-compulsory-1",
+      "title": "选择性必修第一册",
+      "group": "外研",
+      "scope": "高中教材",
+      "edition": "新标准（2019 课标教材系列） · 外语教学与研究出版社",
+      "count": 262,
+      "units": [
+        {
+          "name": "Unit 1 · Laugh out loud!",
+          "count": 51,
+          "lessons": 9
+        },
+        {
+          "name": "Unit 2 · Onwards and upwards",
+          "count": 60,
+          "lessons": 10
+        },
+        {
+          "name": "Unit 3 · Faster, higher, stronger",
+          "count": 48,
+          "lessons": 8
+        },
+        {
+          "name": "Unit 4 · Meeting the muse",
+          "count": 28,
+          "lessons": 5
+        },
+        {
+          "name": "Unit 5 · Revealing nature",
+          "count": 40,
+          "lessons": 7
+        },
+        {
+          "name": "Unit 6 · Nurturing nature",
+          "count": 35,
+          "lessons": 6
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets_document/c3d289ec-97ba-40f4-b068-1bd6a2405b11.pkg/pdf.pdf"
+    },
+    {
+      "id": "jj-hs-en-selective-compulsory-1",
+      "title": "选择性必修第一册",
+      "group": "冀教",
+      "scope": "高中教材",
+      "edition": "普通高中课标新教材系列 · 河北教育出版社",
+      "count": 345,
+      "units": [
+        {
+          "name": "Unit 1 · What Kind of Learner Am I?",
+          "count": 58,
+          "lessons": 10
+        },
+        {
+          "name": "Unit 2 · Movie, Mirror of Life",
+          "count": 108,
+          "lessons": 18
+        },
+        {
+          "name": "Unit 3 · More Than a Meal",
+          "count": 59,
+          "lessons": 10
+        },
+        {
+          "name": "Unit 4 · Literature for Self-Understanding",
+          "count": 72,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 5 · Learning Through Travel",
+          "count": 48,
+          "lessons": 8
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://www.haoduoyun.cc/book/jjb/yingyu/tcxb1c.shtml"
+    },
+    {
+      "id": "pep-2019-hs-en-selective-compulsory-1",
+      "title": "选择性必修第一册",
+      "group": "人教",
+      "scope": "高中教材",
+      "edition": "2019年审定 · 人民教育出版社",
+      "count": 371,
+      "units": [
+        {
+          "name": "Unit 1 · People of Achievement",
+          "count": 81,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 2 · Looking into the Future",
+          "count": 77,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 3 · Fascinating Parks",
+          "count": 72,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 4 · Body Language",
+          "count": 72,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 5 · Working the Land",
+          "count": 69,
+          "lessons": 12
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://r2-ndr.ykt.cbern.com.cn/edu_product/esp/assets_document/ec1adf40-7bf0-48a4-9902-89162f59277d.pkg/pdf.pdf"
+    },
+    {
+      "id": "sfl-2020-hs-en-selective-compulsory-1",
+      "title": "选择性必修第一册",
+      "group": "沪外教",
+      "scope": "高中教材",
+      "edition": "2020年审定系列 · 上海外语教育出版社",
+      "count": 331,
+      "units": [
+        {
+          "name": "Unit 1 · Learning for Life",
+          "count": 90,
+          "lessons": 15
+        },
+        {
+          "name": "Unit 2 · Volunteering",
+          "count": 74,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 3 · Adventuring",
+          "count": 79,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 4 · Future Living",
+          "count": 88,
+          "lessons": 15
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.yeyulingfeng.com/wendang/638387.html"
+    },
+    {
+      "id": "she-2020-hs-en-selective-compulsory-1",
+      "title": "选择性必修第一册",
+      "group": "沪教",
+      "scope": "高中教材",
+      "edition": "2020年审定系列 · 上海教育出版社",
+      "count": 307,
+      "units": [
+        {
+          "name": "Unit 1 · Feeling good",
+          "count": 70,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 2 · Making a difference",
+          "count": 82,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 3 · Paying the price",
+          "count": 78,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 4 · The senses",
+          "count": 77,
+          "lessons": 13
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://file.mtxtf.com/textbook/HighSchool/英语/沪教版/普通高中教科书·英语选择性必修%20第一册.pdf"
+    },
+    {
+      "id": "yl-2019-hs-en-selective-compulsory-1",
+      "title": "选择性必修第一册",
+      "group": "译林",
+      "scope": "高中教材",
+      "edition": "普通高中课标新教材系列 · 译林出版社",
+      "count": 321,
+      "units": [
+        {
+          "name": "Unit 1 · Food matters",
+          "count": 91,
+          "lessons": 15
+        },
+        {
+          "name": "Unit 2 · The universal language",
+          "count": 82,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 3 · The art of painting",
+          "count": 74,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 4 · Exploring poetry",
+          "count": 74,
+          "lessons": 12
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.yeyulingfeng.com/wendang/640437.html"
+    },
+    {
+      "id": "bnu-2019-hs-en-selective-compulsory-2",
+      "title": "选择性必修第二册",
+      "group": "北师大",
+      "scope": "高中教材",
+      "edition": "2019年审定系列 · 北京师范大学出版社",
+      "count": 343,
+      "units": [
+        {
+          "name": "Unit 4 · Humour",
+          "count": 116,
+          "lessons": 21
+        },
+        {
+          "name": "Unit 5 · Education",
+          "count": 125,
+          "lessons": 22
+        },
+        {
+          "name": "Unit 6 · The Media",
+          "count": 102,
+          "lessons": 18
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.cpsenglish.com/index.php/article/737"
+    },
+    {
+      "id": "cqu-2019-hs-en-selective-compulsory-2",
+      "title": "选择性必修第二册",
+      "group": "重大",
+      "scope": "高中教材",
+      "edition": "2019年审定普通高中课标教材 · 重庆大学出版社",
+      "count": 620,
+      "units": [
+        {
+          "name": "Unit 1 · Plants",
+          "count": 72,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 2 · Animals",
+          "count": 106,
+          "lessons": 18
+        },
+        {
+          "name": "Unit 3 · Dreams and Dreamers",
+          "count": 79,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 4 · Perseverance and Success",
+          "count": 141,
+          "lessons": 24
+        },
+        {
+          "name": "Unit 5 · Olympic History",
+          "count": 101,
+          "lessons": 17
+        },
+        {
+          "name": "Unit 6 · The Spirit of Sports",
+          "count": 121,
+          "lessons": 20
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets_document/4e2589f7-d5c8-4c4f-a5e3-9f7c9c98dc2b.pkg/pdf.pdf"
+    },
+    {
+      "id": "fltrp-2019-hs-en-selective-compulsory-2",
+      "title": "选择性必修第二册",
+      "group": "外研",
+      "scope": "高中教材",
+      "edition": "新标准（2019 课标教材系列） · 外语教学与研究出版社",
+      "count": 344,
+      "units": [
+        {
+          "name": "Unit 1 · Growing up",
+          "count": 61,
+          "lessons": 10
+        },
+        {
+          "name": "Unit 2 · Improving yourself",
+          "count": 43,
+          "lessons": 7
+        },
+        {
+          "name": "Unit 3 · Times change!",
+          "count": 62,
+          "lessons": 10
+        },
+        {
+          "name": "Unit 4 · Breaking boundaries",
+          "count": 57,
+          "lessons": 10
+        },
+        {
+          "name": "Unit 5 · A delicate world",
+          "count": 57,
+          "lessons": 10
+        },
+        {
+          "name": "Unit 6 · Survival",
+          "count": 64,
+          "lessons": 11
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.yeyulingfeng.com/wendang/91454516.html"
+    },
+    {
+      "id": "jj-hs-en-selective-compulsory-2",
+      "title": "选择性必修第二册",
+      "group": "冀教",
+      "scope": "高中教材",
+      "edition": "普通高中课标新教材系列 · 河北教育出版社",
+      "count": 354,
+      "units": [
+        {
+          "name": "Unit 1 · Achieving My Best",
+          "count": 59,
+          "lessons": 10
+        },
+        {
+          "name": "Unit 2 · Let’s Talk Music!",
+          "count": 69,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 3 · Relieving Stress in Your Life",
+          "count": 71,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 4 · Family Festivals",
+          "count": 82,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 5 · Geography",
+          "count": 73,
+          "lessons": 12
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://www.jiaocaixiazai.com/book/bfb3f0ef-ef21-460a-81dc-aef708da1976.html"
+    },
+    {
+      "id": "pep-2019-hs-en-selective-compulsory-2",
+      "title": "选择性必修第二册",
+      "group": "人教",
+      "scope": "高中教材",
+      "edition": "2019年审定 · 人民教育出版社",
+      "count": 377,
+      "units": [
+        {
+          "name": "Unit 1 · Science and Scientists",
+          "count": 83,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 2 · Bridging Cultures",
+          "count": 77,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 3 · Food and Culture",
+          "count": 69,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 4 · Journey Across a Vast Land",
+          "count": 72,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 5 · First Aid",
+          "count": 76,
+          "lessons": 13
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://r1-ndr.ykt.cbern.com.cn/edu_product/esp/assets_document/0d537335-d02c-4774-85e2-7554c86fea7e.pkg/pdf.pdf"
+    },
+    {
+      "id": "sfl-2020-hs-en-selective-compulsory-2",
+      "title": "选择性必修第二册",
+      "group": "沪外教",
+      "scope": "高中教材",
+      "edition": "2020年审定系列 · 上海外语教育出版社",
+      "count": 285,
+      "units": [
+        {
+          "name": "Unit 1 · Scientists",
+          "count": 82,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 2 · Language and Mind",
+          "count": 43,
+          "lessons": 8
+        },
+        {
+          "name": "Unit 3 · Charity",
+          "count": 72,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 4 · Disaster Survival",
+          "count": 88,
+          "lessons": 15
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.yeyulingfeng.com/wendang/638409.html"
+    },
+    {
+      "id": "she-2020-hs-en-selective-compulsory-2",
+      "title": "选择性必修第二册",
+      "group": "沪教",
+      "scope": "高中教材",
+      "edition": "2020年审定系列 · 上海教育出版社",
+      "count": 335,
+      "units": [
+        {
+          "name": "Unit 1 · Decisions",
+          "count": 90,
+          "lessons": 15
+        },
+        {
+          "name": "Unit 2 · Digital humans",
+          "count": 72,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 3 · Creativity",
+          "count": 88,
+          "lessons": 15
+        },
+        {
+          "name": "Unit 4 · Inspiration",
+          "count": 85,
+          "lessons": 14
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://zxkeben.szxuexiao.com/html/10768.html"
+    },
+    {
+      "id": "yl-2019-hs-en-selective-compulsory-2",
+      "title": "选择性必修第二册",
+      "group": "译林",
+      "scope": "高中教材",
+      "edition": "普通高中课标新教材系列 · 译林出版社",
+      "count": 343,
+      "units": [
+        {
+          "name": "Unit 1 · The mass media",
+          "count": 87,
+          "lessons": 15
+        },
+        {
+          "name": "Unit 2 · Sports culture",
+          "count": 81,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 3 · Fit for life",
+          "count": 88,
+          "lessons": 15
+        },
+        {
+          "name": "Unit 4 · Living with technology",
+          "count": 87,
+          "lessons": 15
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.yeyulingfeng.com/wendang/640439.html"
+    },
+    {
+      "id": "bnu-2019-hs-en-selective-compulsory-3",
+      "title": "选择性必修第三册",
+      "group": "北师大",
+      "scope": "高中教材",
+      "edition": "2019年审定系列 · 北京师范大学出版社",
+      "count": 308,
+      "units": [
+        {
+          "name": "Unit 7 · Careers",
+          "count": 91,
+          "lessons": 16
+        },
+        {
+          "name": "Unit 8 · Literature",
+          "count": 120,
+          "lessons": 22
+        },
+        {
+          "name": "Unit 9 · Human Biology",
+          "count": 97,
+          "lessons": 17
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.cpsenglish.com/index.php/article/739"
+    },
+    {
+      "id": "cqu-2019-hs-en-selective-compulsory-3",
+      "title": "选择性必修第三册",
+      "group": "重大",
+      "scope": "高中教材",
+      "edition": "2019年审定普通高中课标教材 · 重庆大学出版社",
+      "count": 654,
+      "units": [
+        {
+          "name": "Unit 1 · Choice and Decision",
+          "count": 91,
+          "lessons": 15
+        },
+        {
+          "name": "Unit 2 · Dilemma and Solution",
+          "count": 114,
+          "lessons": 19
+        },
+        {
+          "name": "Unit 3 · Discovery and Innovation",
+          "count": 91,
+          "lessons": 15
+        },
+        {
+          "name": "Unit 4 · Invention and Civilisation",
+          "count": 131,
+          "lessons": 22
+        },
+        {
+          "name": "Unit 5 · VR and Our Life",
+          "count": 95,
+          "lessons": 16
+        },
+        {
+          "name": "Unit 6 · AI and Our Future",
+          "count": 132,
+          "lessons": 22
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://v1.ykt.cbern.com.cn/65/document/98d8b4929af849bebedbf0cd9ada60a4/pdf.pdf"
+    },
+    {
+      "id": "fltrp-2019-hs-en-selective-compulsory-3",
+      "title": "选择性必修第三册",
+      "group": "外研",
+      "scope": "高中教材",
+      "edition": "新标准（2019 课标教材系列） · 外语教学与研究出版社",
+      "count": 360,
+      "units": [
+        {
+          "name": "Unit 1 · Face values",
+          "count": 72,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 2 · A life's work",
+          "count": 61,
+          "lessons": 10
+        },
+        {
+          "name": "Unit 3 · War and peace",
+          "count": 67,
+          "lessons": 11
+        },
+        {
+          "name": "Unit 4 · A glimpse of the future",
+          "count": 43,
+          "lessons": 7
+        },
+        {
+          "name": "Unit 5 · Learning from nature",
+          "count": 54,
+          "lessons": 9
+        },
+        {
+          "name": "Unit 6 · Nature in words",
+          "count": 63,
+          "lessons": 11
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.yeyulingfeng.com/wendang/91454509.html"
+    },
+    {
+      "id": "jj-hs-en-selective-compulsory-3",
+      "title": "选择性必修第三册",
+      "group": "冀教",
+      "scope": "高中教材",
+      "edition": "普通高中课标新教材系列 · 河北教育出版社",
+      "count": 383,
+      "units": [
+        {
+          "name": "Unit 1 · What's Being Gifted",
+          "count": 82,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 2 · Science Fiction",
+          "count": 118,
+          "lessons": 20
+        },
+        {
+          "name": "Unit 3 · Confucius and Today's Society",
+          "count": 65,
+          "lessons": 11
+        },
+        {
+          "name": "Unit 4 · The Rise of Bioengineering",
+          "count": 68,
+          "lessons": 11
+        },
+        {
+          "name": "Unit 5 · Self-Control",
+          "count": 50,
+          "lessons": 8
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://www.scribd.com/document/1032694630/"
+    },
+    {
+      "id": "pep-2019-hs-en-selective-compulsory-3",
+      "title": "选择性必修第三册",
+      "group": "人教",
+      "scope": "高中教材",
+      "edition": "2019年审定 · 人民教育出版社",
+      "count": 351,
+      "units": [
+        {
+          "name": "Unit 1 · Art",
+          "count": 85,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 2 · Healthy Lifestyle",
+          "count": 56,
+          "lessons": 9
+        },
+        {
+          "name": "Unit 3 · Environmental Protection",
+          "count": 62,
+          "lessons": 10
+        },
+        {
+          "name": "Unit 4 · Adversity and Courage",
+          "count": 72,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 5 · Poems",
+          "count": 76,
+          "lessons": 13
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://r1-ndr.ykt.cbern.com.cn/edu_product/esp/assets_document/671e59b0-608f-49c6-8f23-e076decf27e2.pkg/pdf.pdf"
+    },
+    {
+      "id": "sfl-2020-hs-en-selective-compulsory-3",
+      "title": "选择性必修第三册",
+      "group": "沪外教",
+      "scope": "高中教材",
+      "edition": "2020年审定系列 · 上海外语教育出版社",
+      "count": 247,
+      "units": [
+        {
+          "name": "Unit 1 · Fighting Stress",
+          "count": 49,
+          "lessons": 9
+        },
+        {
+          "name": "Unit 2 · Cherishing Friendship",
+          "count": 41,
+          "lessons": 8
+        },
+        {
+          "name": "Unit 3 · Exploring the Unknown",
+          "count": 86,
+          "lessons": 15
+        },
+        {
+          "name": "Unit 4 · Protecting the Environment",
+          "count": 71,
+          "lessons": 12
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://v1.ykt.cbern.com.cn/65/document/db5797ff2d9a4bbb9532878e3ac143ba/pdf.pdf"
+    },
+    {
+      "id": "she-2020-hs-en-selective-compulsory-3",
+      "title": "选择性必修第三册",
+      "group": "沪教",
+      "scope": "高中教材",
+      "edition": "2020年审定系列 · 上海教育出版社",
+      "count": 308,
+      "units": [
+        {
+          "name": "Unit 1 · Across the globe",
+          "count": 79,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 2 · Things that matter",
+          "count": 83,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 3 · Mind and body",
+          "count": 67,
+          "lessons": 11
+        },
+        {
+          "name": "Unit 4 · Words",
+          "count": 79,
+          "lessons": 13
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets/601a9768-27ca-4630-9d33-ecb1abd7977e.pkg/pdf.pdf"
+    },
+    {
+      "id": "yl-2019-hs-en-selective-compulsory-3",
+      "title": "选择性必修第三册",
+      "group": "译林",
+      "scope": "高中教材",
+      "edition": "普通高中课标新教材系列 · 译林出版社",
+      "count": 295,
+      "units": [
+        {
+          "name": "Unit 1 · Wish you were here",
+          "count": 83,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 2 · Out of this world",
+          "count": 63,
+          "lessons": 11
+        },
+        {
+          "name": "Unit 3 · Back to the past",
+          "count": 78,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 4 · Protecting our heritage",
+          "count": 71,
+          "lessons": 12
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.yeyulingfeng.com/wendang/640525.html"
+    },
+    {
+      "id": "bnu-2019-hs-en-selective-compulsory-4",
+      "title": "选择性必修第四册",
+      "group": "北师大",
+      "scope": "高中教材",
+      "edition": "2019年审定系列 · 北京师范大学出版社",
+      "count": 237,
+      "units": [
+        {
+          "name": "Unit 10 · Connections",
+          "count": 69,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 11 · Conflict and Compromise",
+          "count": 96,
+          "lessons": 17
+        },
+        {
+          "name": "Unit 12 · Innovation",
+          "count": 72,
+          "lessons": 13
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.cpsenglish.com/index.php/article/740"
+    },
+    {
+      "id": "cqu-2019-hs-en-selective-compulsory-4",
+      "title": "选择性必修第四册",
+      "group": "重大",
+      "scope": "高中教材",
+      "edition": "2019年审定普通高中课标教材 · 重庆大学出版社",
+      "count": 514,
+      "units": [
+        {
+          "name": "Unit 1 · Culture in Names",
+          "count": 75,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 2 · Non-verbal Communication",
+          "count": 138,
+          "lessons": 23
+        },
+        {
+          "name": "Unit 3 · Earth Protection",
+          "count": 66,
+          "lessons": 11
+        },
+        {
+          "name": "Unit 4 · Space Exploration",
+          "count": 85,
+          "lessons": 14
+        },
+        {
+          "name": "Unit 5 · History and the World",
+          "count": 71,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 6 · China and the Future",
+          "count": 79,
+          "lessons": 13
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets_document/508e4bfd-eb17-4fd1-b558-d983701c85de.pkg/pdf.pdf"
+    },
+    {
+      "id": "fltrp-2019-hs-en-selective-compulsory-4",
+      "title": "选择性必修第四册",
+      "group": "外研",
+      "scope": "高中教材",
+      "edition": "新标准（2019 课标教材系列） · 外语教学与研究出版社",
+      "count": 235,
+      "units": [
+        {
+          "name": "Unit 1 · Looking forwards",
+          "count": 38,
+          "lessons": 6
+        },
+        {
+          "name": "Unit 2 · Lessons in life",
+          "count": 24,
+          "lessons": 4
+        },
+        {
+          "name": "Unit 3 · The world meets China",
+          "count": 38,
+          "lessons": 6
+        },
+        {
+          "name": "Unit 4 · Every coin has two sides",
+          "count": 51,
+          "lessons": 9
+        },
+        {
+          "name": "Unit 5 · Into the unknown",
+          "count": 48,
+          "lessons": 8
+        },
+        {
+          "name": "Unit 6 · Space and beyond",
+          "count": 36,
+          "lessons": 6
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://v2.ykt.cbern.com.cn/65/document/5c4e7506c0ad4acf908e05af906057a7/pdf.pdf"
+    },
+    {
+      "id": "jj-hs-en-selective-compulsory-4",
+      "title": "选择性必修第四册",
+      "group": "冀教",
+      "scope": "高中教材",
+      "edition": "普通高中课标新教材系列 · 河北教育出版社",
+      "count": 298,
+      "units": [
+        {
+          "name": "Unit 1 · Caring for Each Other",
+          "count": 89,
+          "lessons": 15
+        },
+        {
+          "name": "Unit 2 · Poetry — Calling Forth the Riches of Life",
+          "count": 48,
+          "lessons": 8
+        },
+        {
+          "name": "Unit 3 · Chinese Painting and Artists",
+          "count": 50,
+          "lessons": 8
+        },
+        {
+          "name": "Unit 4 · Rules Are Rules!",
+          "count": 47,
+          "lessons": 8
+        },
+        {
+          "name": "Unit 5 · Humankind and Nature",
+          "count": 64,
+          "lessons": 11
+        }
+      ],
+      "status": "内容待核",
+      "link": "https://www.yeyulingfeng.com/wendang/150756.html"
+    },
+    {
+      "id": "pep-2019-hs-en-selective-compulsory-4",
+      "title": "选择性必修第四册",
+      "group": "人教",
+      "scope": "高中教材",
+      "edition": "2019年审定 · 人民教育出版社",
+      "count": 327,
+      "units": [
+        {
+          "name": "Unit 1 · Science Fiction",
+          "count": 72,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 2 · Iconic Attractions",
+          "count": 74,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 3 · Sea Exploration",
+          "count": 49,
+          "lessons": 8
+        },
+        {
+          "name": "Unit 4 · Sharing",
+          "count": 66,
+          "lessons": 11
+        },
+        {
+          "name": "Unit 5 · Launching Your Career",
+          "count": 66,
+          "lessons": 11
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets_document/5f0829b2-fc05-479b-a51e-47f871598eba.pkg/pdf.pdf"
+    },
+    {
+      "id": "sfl-2020-hs-en-selective-compulsory-4",
+      "title": "选择性必修第四册",
+      "group": "沪外教",
+      "scope": "高中教材",
+      "edition": "2020年审定系列 · 上海外语教育出版社",
+      "count": 316,
+      "units": [
+        {
+          "name": "Unit 1 · Achieving Effective Communication",
+          "count": 73,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 2 · Learning about Trade and Economy",
+          "count": 73,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 3 · Delving into History",
+          "count": 119,
+          "lessons": 20
+        },
+        {
+          "name": "Unit 4 · Approaching Classics",
+          "count": 51,
+          "lessons": 10
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.yeyulingfeng.com/wendang/469672.html"
+    },
+    {
+      "id": "she-2020-hs-en-selective-compulsory-4",
+      "title": "选择性必修第四册",
+      "group": "沪教",
+      "scope": "高中教材",
+      "edition": "2020年审定系列 · 上海教育出版社",
+      "count": 275,
+      "units": [
+        {
+          "name": "Unit 1 · The media and the message",
+          "count": 62,
+          "lessons": 10
+        },
+        {
+          "name": "Unit 2 · Live longer, live better?",
+          "count": 74,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 3 · Food and ethics",
+          "count": 74,
+          "lessons": 12
+        },
+        {
+          "name": "Unit 4 · Technology",
+          "count": 65,
+          "lessons": 11
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.scribd.com/document/947150692/"
+    },
+    {
+      "id": "yl-2019-hs-en-selective-compulsory-4",
+      "title": "选择性必修第四册",
+      "group": "译林",
+      "scope": "高中教材",
+      "edition": "普通高中课标新教材系列 · 译林出版社",
+      "count": 295,
+      "units": [
+        {
+          "name": "Unit 1 · Honesty and responsibility",
+          "count": 76,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 2 · Understanding each other",
+          "count": 67,
+          "lessons": 11
+        },
+        {
+          "name": "Unit 3 · Careers and skills",
+          "count": 80,
+          "lessons": 13
+        },
+        {
+          "name": "Unit 4 · Never too old to learn",
+          "count": 72,
+          "lessons": 12
+        }
+      ],
+      "status": "词表已收录",
+      "link": "https://www.yeyulingfeng.com/wendang/640440.html"
+    },
+    {
+      "id": "PEPXiaoXue3_1",
+      "title": "人教版小学英语-三年级上册",
+      "group": "人教版",
+      "scope": "小学词书",
+      "edition": "历史导入词表",
+      "count": 64,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPXiaoXue3_2",
+      "title": "人教版小学英语-三年级下册",
+      "group": "人教版",
+      "scope": "小学词书",
+      "edition": "历史导入词表",
+      "count": 72,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPXiaoXue4_1",
+      "title": "人教版小学英语-四年级上册",
+      "group": "人教版",
+      "scope": "小学词书",
+      "edition": "历史导入词表",
+      "count": 84,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPXiaoXue4_2",
+      "title": "人教版小学英语-四年级下册",
+      "group": "人教版",
+      "scope": "小学词书",
+      "edition": "历史导入词表",
+      "count": 104,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPXiaoXue5_1",
+      "title": "人教版小学英语-五年级上册",
+      "group": "人教版",
+      "scope": "小学词书",
+      "edition": "历史导入词表",
+      "count": 131,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPXiaoXue5_2",
+      "title": "人教版小学英语-五年级下册",
+      "group": "人教版",
+      "scope": "小学词书",
+      "edition": "历史导入词表",
+      "count": 156,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPXiaoXue6_1",
+      "title": "人教版小学英语-六年级上册",
+      "group": "人教版",
+      "scope": "小学词书",
+      "edition": "历史导入词表",
+      "count": 130,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPXiaoXue6_2",
+      "title": "人教版小学英语-六年级下册",
+      "group": "人教版",
+      "scope": "小学词书",
+      "edition": "历史导入词表",
+      "count": 108,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPChuZhong7_1",
+      "title": "人教版初中英语-七年级上册",
+      "group": "人教版",
+      "scope": "初中词书",
+      "edition": "历史导入词表",
+      "count": 392,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPChuZhong7_2",
+      "title": "人教版初中英语-七年级下册",
+      "group": "人教版",
+      "scope": "初中词书",
+      "edition": "历史导入词表",
+      "count": 492,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPChuZhong8_1",
+      "title": "人教版初中英语-八年级上册",
+      "group": "人教版",
+      "scope": "初中词书",
+      "edition": "历史导入词表",
+      "count": 419,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPChuZhong8_2",
+      "title": "人教版初中英语-八年级下册",
+      "group": "人教版",
+      "scope": "初中词书",
+      "edition": "历史导入词表",
+      "count": 0,
+      "units": [],
+      "status": "词表未收录"
+    },
+    {
+      "id": "PEPChuZhong9_1",
+      "title": "人教版初中英语-九年级全册",
+      "group": "人教版",
+      "scope": "初中词书",
+      "edition": "历史导入词表",
+      "count": 551,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "WaiYanSheChuZhong_1",
+      "title": "外研社版初中英语-七年级上册",
+      "group": "外研社版",
+      "scope": "初中词书",
+      "edition": "历史导入词表",
+      "count": 629,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "WaiYanSheChuZhong_2",
+      "title": "外研社版初中英语-七年级下册",
+      "group": "外研社版",
+      "scope": "初中词书",
+      "edition": "历史导入词表",
+      "count": 438,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "WaiYanSheChuZhong_3",
+      "title": "外研社版初中英语-八年级上册",
+      "group": "外研社版",
+      "scope": "初中词书",
+      "edition": "历史导入词表",
+      "count": 320,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "WaiYanSheChuZhong_4",
+      "title": "外研社版初中英语-八年级下册",
+      "group": "外研社版",
+      "scope": "初中词书",
+      "edition": "历史导入词表",
+      "count": 266,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "WaiYanSheChuZhong_5",
+      "title": "外研社版初中英语-九年级上册",
+      "group": "外研社版",
+      "scope": "初中词书",
+      "edition": "历史导入词表",
+      "count": 381,
+      "units": [
+        {
+          "name": "Module 1 · 世界奇观",
+          "count": 31,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 2 · 公共假日",
+          "count": 34,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 3 · 英雄",
+          "count": 37,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 4 · 独自在家",
+          "count": 34,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 5 · 博物馆",
+          "count": 29,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 6 · 问题与建议",
+          "count": 33,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 7 · 名著",
+          "count": 27,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 8 · 体育生活",
+          "count": 31,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 9 · 伟大发明",
+          "count": 37,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 10 · 澳大利亚",
+          "count": 35,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 11 · 摄影",
+          "count": 25,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 12 · 保护地球",
+          "count": 28,
+          "lessons": null,
+          "kind": "module"
+        }
+      ],
+      "status": "旧版词表"
+    },
+    {
+      "id": "WaiYanSheChuZhong_6",
+      "title": "外研社版初中英语-九年级下册",
+      "group": "外研社版",
+      "scope": "初中词书",
+      "edition": "历史导入词表",
+      "count": 128,
+      "units": [
+        {
+          "name": "Module 1 · 旅行",
+          "count": 14,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 2 · 学校教育",
+          "count": 9,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 3 · 今昔生活",
+          "count": 21,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 4 · 规则与建议",
+          "count": 26,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 5 · 照顾好自己",
+          "count": 13,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 6 · 一起用餐",
+          "count": 20,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 7 · 你我的英语",
+          "count": 10,
+          "lessons": null,
+          "kind": "module"
+        },
+        {
+          "name": "Module 8 · 我的未来生活",
+          "count": 15,
+          "lessons": null,
+          "kind": "module"
+        }
+      ],
+      "status": "旧版词表"
+    },
+    {
+      "id": "ChuZhongluan_2",
+      "title": "中考必备词汇",
+      "group": "初中通用与中考",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 1420,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "ChuZhong_3",
+      "title": "新东方初中词汇",
+      "group": "初中通用与中考",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 1803,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "ChuZhong_2",
+      "title": "初中英语词汇（正序版）",
+      "group": "初中通用与中考",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 1420,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "PEPGaoZhong_1",
+      "title": "人教版高中英语-必修1",
+      "group": "人教版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 311,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPGaoZhong_2",
+      "title": "人教版高中英语-必修2",
+      "group": "人教版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 319,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPGaoZhong_3",
+      "title": "人教版高中英语-必修3",
+      "group": "人教版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 366,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPGaoZhong_4",
+      "title": "人教版高中英语-必修4",
+      "group": "人教版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 307,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPGaoZhong_5",
+      "title": "人教版高中英语-必修5",
+      "group": "人教版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 357,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPGaoZhong_6",
+      "title": "人教版高中英语-选修6",
+      "group": "人教版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 391,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPGaoZhong_7",
+      "title": "人教版高中英语-选修7",
+      "group": "人教版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 384,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPGaoZhong_8",
+      "title": "人教版高中英语-选修8",
+      "group": "人教版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 420,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPGaoZhong_9",
+      "title": "人教版高中英语-选修9",
+      "group": "人教版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 352,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPGaoZhong_10",
+      "title": "人教版高中英语-选修10",
+      "group": "人教版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 361,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "PEPGaoZhong_11",
+      "title": "人教版高中英语-选修11",
+      "group": "人教版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 309,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "BeiShiGaoZhong_1",
+      "title": "北师大版高中必修一",
+      "group": "北师大版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 226,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "BeiShiGaoZhong_2",
+      "title": "北师大版高中必修二",
+      "group": "北师大版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 244,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "BeiShiGaoZhong_3",
+      "title": "北师大版高中必修三",
+      "group": "北师大版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 295,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "BeiShiGaoZhong_4",
+      "title": "北师大版高中必修四",
+      "group": "北师大版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 336,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "BeiShiGaoZhong_5",
+      "title": "北师大版高中必修五",
+      "group": "北师大版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 327,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "BeiShiGaoZhong_6",
+      "title": "北师大版高中选修六",
+      "group": "北师大版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 271,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "BeiShiGaoZhong_7",
+      "title": "北师大版高中选修七",
+      "group": "北师大版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 334,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "BeiShiGaoZhong_8",
+      "title": "北师大版高中选修八",
+      "group": "北师大版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 364,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "BeiShiGaoZhong_9",
+      "title": "北师大版高中选修九",
+      "group": "北师大版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 299,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "BeiShiGaoZhong_10",
+      "title": "北师大版高中选修十",
+      "group": "北师大版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 267,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "BeiShiGaoZhong_11",
+      "title": "北师大版高中选修十一",
+      "group": "北师大版",
+      "scope": "高中旧版词书",
+      "edition": "历史导入词表",
+      "count": 330,
+      "units": [],
+      "status": "旧版词表"
+    },
+    {
+      "id": "GaoZhongluan_2",
+      "title": "高考必备词汇",
+      "group": "高中通用与高考",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 3668,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "GaoZhong_3",
+      "title": "新东方高中词汇",
+      "group": "高中通用与高考",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 2340,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "GaoZhong_2",
+      "title": "高中英语词汇（正序版）",
+      "group": "高中通用与高考",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 3668,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "CET4luan_1",
+      "title": "四级真题核心词",
+      "group": "大学公共英语",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 1162,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "CET4luan_2",
+      "title": "四级英语词汇",
+      "group": "大学公共英语",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 3739,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "CET4_3",
+      "title": "新东方四级词汇",
+      "group": "大学公共英语",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 2607,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "CET4_1",
+      "title": "四级真题核心词（正序版）",
+      "group": "大学公共英语",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 1162,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "CET4_2",
+      "title": "四级英语词汇（正序版）",
+      "group": "大学公共英语",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 3739,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "CET6luan_1",
+      "title": "六级真题核心词",
+      "group": "大学公共英语",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 1228,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "CET6_2",
+      "title": "六级英语词汇",
+      "group": "大学公共英语",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 2078,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "CET6_3",
+      "title": "新东方六级词汇",
+      "group": "大学公共英语",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 2345,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "CET6_1",
+      "title": "六级真题核心词（正序版）",
+      "group": "大学公共英语",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 1228,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "Level4luan_1",
+      "title": "专四真题高频词",
+      "group": "英语专业考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 595,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "Level4luan_2",
+      "title": "专四核心词汇",
+      "group": "英语专业考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 4025,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "Level4_1",
+      "title": "专四真题高频词（正序版）",
+      "group": "英语专业考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 595,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "Level4_2",
+      "title": "专四核心词汇（正序版）",
+      "group": "英语专业考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 4025,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "Level8_1",
+      "title": "专八真题高频词",
+      "group": "英语专业考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 684,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "Level8luan_2",
+      "title": "专八核心词汇",
+      "group": "英语专业考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 12197,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "Level8_2",
+      "title": "专八核心词汇（正序版）",
+      "group": "英语专业考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 12197,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "KaoYanluan_1",
+      "title": "考研必考词汇",
+      "group": "国内考研英语",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 1341,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "KaoYan_2",
+      "title": "考研英语词汇",
+      "group": "国内考研英语",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 4533,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "KaoYan_3",
+      "title": "新东方考研词汇",
+      "group": "国内考研英语",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 3728,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "KaoYan_1",
+      "title": "考研必考词汇（正序版）",
+      "group": "国内考研英语",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 1341,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "IELTSluan_2",
+      "title": "雅思词汇",
+      "group": "留学语言考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 3427,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "IELTS_3",
+      "title": "新东方雅思词汇",
+      "group": "留学语言考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 3575,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "IELTS_2",
+      "title": "雅思词汇（正序版）",
+      "group": "留学语言考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 3427,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "TOEFL_2",
+      "title": "TOEFL词汇",
+      "group": "留学语言考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 9213,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "TOEFL_3",
+      "title": "新东方TOEFL词汇",
+      "group": "留学语言考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 4264,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "GRE_2",
+      "title": "GRE词汇",
+      "group": "海外升学考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 7199,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "GRE_3",
+      "title": "新东方GRE词汇",
+      "group": "海外升学考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 6515,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "SAT_2",
+      "title": "SAT词汇",
+      "group": "海外升学考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 4423,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "SAT_3",
+      "title": "新东方SAT词汇",
+      "group": "海外升学考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 4464,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "GMATluan_2",
+      "title": "GMAT词汇",
+      "group": "海外升学考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 3254,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "GMAT_3",
+      "title": "新东方GMAT词汇",
+      "group": "海外升学考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 3047,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "GMAT_2",
+      "title": "GMAT词汇（正序版）",
+      "group": "海外升学考试",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 3254,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "BEC_2",
+      "title": "商务英语词汇",
+      "group": "商务英语",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 2753,
+      "units": [],
+      "status": "专项词表"
+    },
+    {
+      "id": "BEC_3",
+      "title": "新东方BEC词汇",
+      "group": "商务英语",
+      "scope": "考试与专项词书",
+      "edition": "非同步教材",
+      "count": 2825,
+      "units": [],
+      "status": "专项词表"
+    }
+  ]
+}

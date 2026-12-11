@@ -1,71 +1,90 @@
 const test=require('node:test'),assert=require('node:assert/strict')
-const {api,open,tap,navigate,dialogs}=require('./mini-pages.cjs')
+const {api,open,tap,navigate}=require('./mini-pages.cjs')
 const {games}=require('../app/lib/training')
-const levels=[
-  {id:'low',label:'低',word_tier:'basic',word_label:'基础词',difficulty:'easy',word_count:47},
-  {id:'medium',label:'中',word_tier:'core',word_label:'进阶词',difficulty:'normal',word_count:46},
-  {id:'high',label:'高',word_tier:'stretch',word_label:'拓展词',difficulty:'hard',word_count:46},
-]
+const unit=(...games)=>({book_id:'b',unit_id:'u',games,words:[],metrics:{},gates:{}})
+const entry=(id,count)=>({id,counts:{normal:99},level_counts:{high:99},practice:{count,pool:count,target:8}})
+const map=(unlocked=true)=>({units:[{unit_id:'u',title:'Unit 1',unlocked,published:true}]})
 
-test('returning from textbook selection does not launch for a locked or empty unit',async()=>{
+test('textbook selection does not launch a locked or empty game, but an available alternative opens in one tap',async()=>{
   const original={get:api.get,post:api.post,navigateTo:wx.navigateTo},writes=[]
   let locked=true,listener
-  api.get=async path=>path.endsWith('/map')?{units:[{unit_id:'u',title:'Unit 1',unlocked:!locked,published:true}]}:
-    path==='/training/reviews'?{units:[]}:{book_id:'b',unit_id:'u',games:[{id:'H04',level_counts:{low:0,medium:0,high:0}},{id:'R01',level_counts:{low:2}}],levels,words:[],metrics:{},gates:{}}
-  api.post=async(path,body)=>{writes.push({path,body});return {id:'new-round'}}
+  api.get=async path=>path.endsWith('/map')?map(!locked):path==='/training/reviews'?{units:[]}:unit(entry('H04',0),entry('R01',2))
+  api.post=async(path,body)=>{writes.push(body);return {id:'new-round'}}
   wx.navigateTo=options=>{listener=options.events?.materialSaved;original.navigateTo(options)}
   try{
     const p=await open('/pages/training/training?game=H04')
     p.settings();listener({book_id:'b',unit_id:'u'});await p.onShow()
-    assert.equal(p.data.view,'map');assert.match(p.data.notice,/前置单元/)
-    assert.equal(p.data.optionsOpen,true);assert.equal(writes.length,0)
+    assert.equal(p.data.view,'map');assert.match(p.data.notice,/前置单元/);assert.equal(writes.length,0)
     locked=false;p.settings();listener({book_id:'b',unit_id:'u'});await p.onShow()
-    assert.equal(p.data.view,'unit');assert.equal(p.data.notice,'')
-    assert.equal(p.data.game,'H04');assert.equal(p.data.available,0)
-    assert.deepEqual(p.data.alternatives.map(game=>game.id),['R01'])
-    assert.equal(writes.length,0);p.onUnload()
+    assert.equal(p.data.view,'unit');assert.equal(p.data.optionsOpen,true);assert.equal(p.data.game,'H04')
+    assert.deepEqual(p.data.alternatives.map(game=>game.id),['R01']);assert.equal(writes.length,0)
+    await p.trainingGame(tap({game:'R01'}));assert.equal(p.data.optionsOpen,false)
+    assert.deepEqual(writes,[{source:'unit',book_id:'b',unit_id:'u',game:'R01'}])
+    p.onUnload()
   }finally{api.get=original.get;api.post=original.post;wx.navigateTo=original.navigateTo}
 })
 
-test('all 24 games select a published difficulty and never enable an empty tier',async()=>{
-  const original=api.get
-  let unit
-  api.get=async path=>path.endsWith('/map')?{units:[{unit_id:'u',title:'Unit 1',unlocked:true,published:true}]}:unit
+test('all 24 games enter directly in free and unit mode and ignore stale difficulty query parameters',async()=>{
+  const original={get:api.get,post:api.post},writes=[]
+  let inventory
+  api.get=async path=>path.endsWith('/map')?map():inventory
+  api.post=async(path,body)=>{writes.push(body);return {id:'round'}}
   try{
-    for(const game of games)for(const only of ['low','medium','high']){
-      unit={games:[{id:game.id,level_counts:{low:0,medium:0,high:0,[only]:3}}],levels,words:[],metrics:{},gates:{}}
-      const p=await open('/pages/training/training?book=b&unit=u&game='+game.id)
-      assert.equal(p.data.level,only,game.id+' '+only)
-      assert.equal(p.data.actual,3)
-      assert.equal(p.data.levelOptions.filter(d=>d.count>0).length,1)
-      p.choose(tap({field:'count',value:'0'}));assert.equal(p.data.actual,3)
+    for(const game of games)for(const mode of ['unit','free']){
+      inventory=unit(entry(game.id,3))
+      const p=await open('/pages/training/training?book=b&unit=u&game='+game.id+'&level=high&difficulty=hard&word_tier=basic&mode='+mode)
+      assert.equal(p.data.optionsOpen,false)
+      const body=writes.at(-1)
+      assert.deepEqual(body,{source:mode,book_id:'b',unit_id:'u',game:game.id})
+      assert.equal(Object.hasOwn(body,'level'),false);assert.match(navigate(),/gameplay\/session/)
+      await p.onShow();assert.equal(writes.filter(row=>row.game===game.id&&row.source===mode).length,1)
       p.onUnload()
     }
-  }finally{api.get=original}
+  }finally{Object.assign(api,original)}
 })
 
-test('only easy or cold questions still lead to a valid round; empty games offer alternatives',async()=>{
+test('from the catalog, one word opens as one word, and cold-only games open directly',async()=>{
   const original={get:api.get,post:api.post},writes=[]
-  const unit={games:[{id:'H01',level_counts:{low:0,medium:0,high:0}},{id:'R01',level_counts:{low:4,medium:0,high:0}},{id:'W03',level_counts:{low:0,medium:0,high:0},cold_level_counts:{medium:3}}],levels,words:[],metrics:{},gates:{}}
-  api.get=async path=>path.endsWith('/map')?{units:[{unit_id:'u',title:'Unit 1',unlocked:true,published:true}]}:unit
-  api.post=async(path,body)=>{writes.push({path,body});return {id:'new-round'}}
+  api.get=async path=>path.endsWith('/map')?map():unit(entry('S04',1),{...entry('W03',4),practice:{count:4,pool:4,target:8,cold:true}},entry('R01',8))
+  api.post=async(path,body)=>{writes.push(body);return {id:'round'}}
+  try{
+    const p=await open('/pages/training/training?book=b&unit=u')
+    p.toggleCatalog();await p.trainingGame(tap({game:'S04'}));await p.trainingGame(tap({game:'W03'}));await p.trainingGame(tap({game:'R01'}))
+    assert.equal(p.data.optionsOpen,false)
+    assert.deepEqual(writes,['S04','W03','R01'].map(game=>({source:'unit',book_id:'b',unit_id:'u',game})))
+    p.onUnload()
+  }finally{Object.assign(api,original)}
+})
+
+test('an inventory race shows alternatives and does not create another round automatically',async()=>{
+  const original={get:api.get,post:api.post};let count=5,writes=0
+  api.get=async path=>path.endsWith('/map')?map():unit(entry('R01',count),entry('R02',3))
+  api.post=async()=>{writes++;count=0;throw Object.assign(new Error('题库变更'),{code:'EMPTY_POOL'})}
   try{
     const p=await open('/pages/training/training?book=b&unit=u&game=R01')
-    assert.equal(p.data.difficulty,'easy');assert.equal(p.data.available,4)
-    assert(p.data.selectionNote.includes('低难度'))
-    assert.deepEqual(p.data.levelOptions.map(o=>o.count),[4,0,0])
-    await p.launch(tap({}));assert(navigate().includes('/gameplay/session/session?id=new-round'))
-    assert.equal(writes[0].body.level,'low')
-    p.trainingGame(tap({game:'W03'}))
-    assert.equal(p.data.cold,true);assert.equal(p.data.difficulty,'normal');assert.equal(p.data.available,3)
-    await p.launch(tap({}));assert.equal(writes[1].body.cold,true)
-    p.trainingGame(tap({game:'H01'}));assert.equal(p.data.available,0)
-    assert.deepEqual(p.data.alternatives.map(g=>g.id),['R01','W03'])
-    await p.launch(tap({}));assert.equal(writes.length,2)
-    assert(dialogs.pop().includes('暂无可练题目'))
-    p.trainingGame(tap({game:'R01'}));assert.equal(p.data.available,4)
-    await p.launch(tap({}));assert.equal(writes.length,3)
+    assert.equal(writes,1);assert.equal(p.data.launching,false);assert.equal(p.data.optionsOpen,true)
+    assert.deepEqual(p.data.alternatives.map(row=>row.id),['R02']);p.onUnload()
   }finally{Object.assign(api,original)}
+})
+
+test('setup body uses natural height for a short form, and caps long content without moving the footer off-screen',async()=>{
+  const old={get:api.get,query:wx.createSelectorQuery,info:wx.getWindowInfo}
+  let pending, selectors=[]
+  wx.getWindowInfo=()=>({windowWidth:320,windowHeight:700,statusBarHeight:20})
+  wx.createSelectorQuery=()=>({select(s){selectors.push(s);return this},boundingClientRect(){return this},exec(fn){pending=fn}})
+  api.get=async()=>fail()
+  function fail(){throw new Error('A guest catalog does not need a network call')}
+  try{
+    const p=await open('/pages/training/training?game=S04')
+    assert.deepEqual(selectors,['#training-setup-heading','#training-setup-inner','#training-setup-footer'])
+    pending([{height:95},{height:104.3},{height:60}])
+    assert.equal(p.data.optionsBodyHeight,105)
+    p.measureOptions();pending([{height:95},{height:1000},{height:60}])
+    assert.equal(p.data.optionsBodyHeight,443)
+    p.measureOptions();const stale=pending;p.closeOptions();stale([{height:95},{height:99},{height:60}])
+    assert.equal(p.data.optionsBodyHeight,0)
+    p.onUnload()
+  }finally{api.get=old.get;wx.createSelectorQuery=old.query;wx.getWindowInfo=old.info}
 })
 
 test('refresh keeps mounted content and stale data on network failure; auth failure locks it',async()=>{

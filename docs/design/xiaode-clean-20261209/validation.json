@@ -1,0 +1,19 @@
+{
+  "scope": "Companion rename and non-game label reduction; font candidates not installed",
+  "previews": 46,
+  "fontOptions": 6,
+  "checks": {
+    "nativeCompilation": "passed",
+    "sourceImagesPackage": "passed",
+    "nodeTests": 33,
+    "isolatedIntegrationTests": 4,
+    "gameMechanics": {
+      "protectedFiles": 45,
+      "unexpectedChanges": []
+    }
+  },
+  "limitations": [
+    "Browser adapter with isolated sample data, not WeChat real-device acceptance.",
+    "System font preview reflects Windows; A follows the actual device when used."
+  ]
+}

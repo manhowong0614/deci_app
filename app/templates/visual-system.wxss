@@ -1,5 +1,5 @@
 /* Shared rhythm, touch feedback and semantic surfaces for native pages. */
-page{--bg:#f3f8f5;--paper:#ffffff;--ink:#203c35;--muted:#536c63;--line:#dce9e1;--tint:#e2f3e8;--accent:#177451;--on:#ffffff;--deep:#184f3c;--mid:#308563;--swatch:#8fd7b0;--warm:#ffe8ad;--cool:#e8e7fb;--radius-card:32rpx;--radius-control:22rpx;--surface-shadow:0 8rpx 0 rgba(25,62,45,.035);font-size:28rpx;line-height:1.55;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+page{--bg:#f5f5fb;--paper:#fff;--ink:#222641;--muted:#59617c;--line:#e6e7f1;--tint:#ebedff;--accent:#3f46aa;--on:#fff;--deep:#33398e;--mid:#5651c2;--swatch:#474dc9;--warm:#fff2d8;--cool:#eef1ff;--radius-card:28rpx;--radius-control:18rpx;--surface-shadow:0 8rpx 25rpx rgba(44,44,94,.055);font-size:28rpx;line-height:1.55;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 button{box-sizing:border-box;overflow-wrap:anywhere;transition:transform .12s ease,opacity .12s ease}
 button:not([disabled]):active{transform:translateY(3rpx);opacity:.88}button[disabled]{opacity:.48}
 .quiet button{transition:none}.quiet button:active{transform:none}

@@ -1,0 +1,20 @@
+.board-tabs {
+  position:fixed;z-index:90;bottom:0;left:0;right:0;box-sizing:border-box;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:4px;
+  height:calc(64px + env(safe-area-inset-bottom));padding:6px 10px calc(6px + env(safe-area-inset-bottom));
+  background:var(--tab-paper,#fff);border-top:1rpx solid var(--tab-line,#e6e7f1);
+  font-family:var(--tab-font,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei UI",sans-serif);
+}
+.board-tab {
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  box-sizing:border-box;width:100%;min-width:0;height:52px;min-height:44px;margin:0;padding:4px 0;
+  border:0;border-radius:var(--tab-shape,18rpx);background:transparent;color:var(--tab-ink,#59617c);
+  font-size:12px;font-weight:400;line-height:16px;text-align:center;
+}
+.board-tab::after {border:0}
+.board-tab.is-selected {background:transparent;color:var(--tab-on,#2d6848);font-weight:600;box-shadow:none}
+.board-tab.is-selected::before{content:'';position:absolute;top:3px;left:calc(50% - 18px);width:36px;height:28px;border-radius:9px;background:var(--tab-mark,#f4d969)}
+.board-tab-icon,.board-tab>text{position:relative;z-index:1}
+.board-tab-icon{display:block;width:22px;height:22px;flex:none}.board-tab:not(.is-selected) .board-tab-icon{opacity:.72}
+
+.board-tabs{border-top-width:2px}.board-tab-icon{width:29px;height:31px}.board-tab{gap:2px;font-weight:600}.board-tab.is-selected::before{top:1px;height:34px;width:42px;left:calc(50% - 21px);border-radius:11px;border:1px solid var(--tab-line);box-shadow:inset 0 2px 0 #fff8,0 2px 0 #6e93522b}.board-tab:not(.is-selected) .board-tab-icon{opacity:.9}

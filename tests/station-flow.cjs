@@ -25,20 +25,31 @@ async function solve(p,lose=false){
 }
 async function main(){
  await api.useDevelopmentToken(process.env.DECI_TEST_TOKEN)
- if(phase==='eligibility'){
+ if(['eligibility','free-eligibility'].includes(phase)){
   let p=await open(root);assert.equal(p.data.home.eligible,false)
   assert.equal(p.data.home.chapters.length,3);capture('welcome',p)
   p.learn();assert(navigate().includes('view=material'))
-  const r=await api.post('/training/rounds',{source:'unit',book_id:book,unit_id:unit,game:'R01',difficulty:'normal',count:2})
+  const free=phase==='free-eligibility'
+  const r=await api.post('/training/rounds',free?{source:'free',book_id:book,unit_id:unit,game:'R01'}:{source:'unit',book_id:book,unit_id:unit,game:'R01',difficulty:'normal',count:2})
   const game=await open('/gameplay/session/session?id='+r.id)
-  assert(game.data.guideOpen);game.beginGame()
+  assert.equal(game.data.guideOpen,false)
   const labels=new Map(game.data.cards.map(c=>[c.label,c.id]))
   for(const pair of [['book','书'],['map','地图']])for(const label of pair)await game.card(tap({id:labels.get(label)}))
   assert.equal(game.data.round.state,'settled')
+  if(free)assert.equal(game.data.round.free_practice,true)
   p=await open(root);assert.equal(p.data.home.eligible,true);assert.equal(p.data.home.adopted,false)
   await p.adopt();assert.equal(p.data.home.adopted,true)
   await p.startTrial();await p.tryChoice(tap({id:'roof'}));assert(p.data.trialPassed);await p.closeTrial()
-  assert.equal(p.data.home.days,0);return
+  assert.equal(p.data.home.days,0)
+  if(free){
+   assert.equal(p.data.home.story_status.state,'ready')
+   await p.openStory()
+   assert.equal(p.data.session.kind,'story')
+   assert(p.data.question)
+   assert(p.data.session.questions.every(q=>q.official==='practice'))
+   assert.deepEqual(dialogs,[])
+  }
+  return
  }
  let p=await open(root)
  if(phase==='story'){

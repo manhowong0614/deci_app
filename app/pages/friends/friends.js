@@ -29,8 +29,8 @@ register({
   material(){wx.navigateTo({url:'/pages/settings/settings?view=material'})},
   onShareAppMessage(){
     const round=this.data.duel
-    return round?{title:'来栗栗闯词关，和我一起挑战 5 词',path:'/pages/friends/friends?id='+round.id}:
-      {title:'栗栗闯词关 · 和我一起学单词',path:'/pages/home/home'}
+    return round?{title:'来得词 · 闯词关，和我一起挑战 5 词',path:'/pages/friends/friends?id='+round.id}:
+      {title:'得词 · 闯词关 · 和我一起学单词',path:'/pages/home/home'}
   }
 },['create','accept','answer'])
 

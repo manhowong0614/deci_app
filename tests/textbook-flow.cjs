@@ -32,7 +32,7 @@ async function review() {
 
 async function learn() {
   const settings = await open('/pages/settings/settings?view=material')
-  assert.equal(settings.data.goal,'')
+  assert.equal(settings.data.goal,'primary')
   settings.choose(tap({id:'senior'}))
   settings.group(tap({id:'地理词汇'}))
   const idx=settings.data.volumes.findIndex(b=>b.id===bookId)
@@ -106,14 +106,14 @@ async function learn() {
   assert(choice >= 0)
   await shop.answer(tap({i: choice}))
   await shop.close()
-  assert.equal(shop.data.balance, 2)
+  assert.equal(shop.data.balance, 5)
   assert(shop.data.goods.find(g => g.id === 'leaf').equipped)
   assert.equal((await api.post('/shop/leaf/redeem')).debit, 0)
   await home.reload()
   await home.dailyTap()
   const profile = await open('/pages/profile/profile')
   assert.equal(profile.data.growth.xp, 3)
-  assert.equal(profile.data.coins, 2)
+  assert.equal(profile.data.coins, 5)
   assert.equal(home.data.checkIn.state, 'claimed')
 
   home.group({detail: {value: '1'}})
@@ -122,7 +122,7 @@ async function learn() {
   assertDeck(tail, Object.keys(words).slice(8))
   for (let i = 0; i < 2; i++) await answer(tail, true)
   await tail.settle()
-  assert.equal(tail.data.receipt.balance_after, 6)
+  assert.equal(tail.data.receipt.balance_after, 9)
 }
 
 async function main() {
@@ -135,7 +135,9 @@ async function main() {
     assert.deepEqual(library.data.counts, [10, 1, 0])
     const home = await open('/pages/home/home')
     const profile = await open('/pages/profile/profile')
-    assert.equal(profile.data.coins, 6)
+    const bonus=reviewReceipt.check_in?.new?reviewReceipt.check_in.coins_awarded:0
+    assert.equal(bonus,3)
+    assert.equal(profile.data.coins, beforeReview.balance+bonus)
     const checkInXp=reviewReceipt.check_in?.new?reviewReceipt.check_in.xp_awarded:0
     assert.equal(profile.data.growth.xp, beforeReview.growth.xp+checkInXp)
     assert.equal(home.data.book.id, bookId)

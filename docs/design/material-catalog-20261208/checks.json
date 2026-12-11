@@ -1,0 +1,16 @@
+{
+  "source": "Current WXML/WXSS rendered against read-only live catalogue metadata",
+  "textbooks": 56,
+  "categories": 11,
+  "coverCount": 8,
+  "checks": [
+    "authentic local covers load without third-party TLS dependencies",
+    "stage tabs and version sidebar",
+    "independent book scroll",
+    "320px no horizontal overflow",
+    "stage change switches source kind",
+    "save and unit behavior covered by HTTP integration tests",
+    "concise sign-in preserves consent and login controls"
+  ],
+  "errors": []
+}

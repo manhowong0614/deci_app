@@ -1,34 +1,35 @@
 const {register,api}=require('../../lib/screen')
 const maps=require('../../lib/map')
 const personal=require('../../lib/personal')
+const courseBooks=require('../../lib/course-books')
 
-const common=[{id:'wrong',name:'错词本',art:'wrong'},{id:'saved',name:'生词本',art:'saved'},
-  {id:'material',name:'我的教材',art:'book'},{id:'learned',name:'已学词',art:'book'},
-  {id:'lottery',name:'每日抽奖',art:'coin'},
-  {id:'wallet',name:'金币小铺',art:'coin'},
-  {id:'notebook',name:'发现手册',art:'notebook'},{id:'station',name:'动物驿站',art:'home'}]
-const more=[{id:'friends',name:'好友对战',art:'duel'},{id:'rank',name:'挑战战绩',art:'trophy'},{id:'invite',name:'邀请好友',art:'share'}]
+const common=[{id:'wrong',name:'错词本'},{id:'saved',name:'收藏词'},{id:'spaced',name:'复习计划'},{id:'garden',name:'我的词田'},
+  {id:'notebook',name:'发现手册'},{id:'rank',name:'学习记录'}]
+const more=[{id:'friends',name:'好友对战'},{id:'invite',name:'邀请好友'},{id:'partner',name:'合伙人计划'},{id:'feedback',name:'意见反馈',art:'message'}]
 const empty={learned:0,mastered:0,today:0,streak:0,achievements:0,saved:0,wrong:0}
 register({
   data:{common,more,stats:empty,goal:10},
   async fetchView(){
     try{
-      const [me,stats,shop,lottery]=await Promise.all([api.get('/me'),api.get('/me/overview'),api.get('/shop'),api.get('/lottery').catch(()=>null)])
+      const [me,stats,shop,inbox,courseBook]=await Promise.all([api.get('/me'),api.get('/me/overview'),api.get('/shop'),
+        api.get('/inbox',{summary:1}).catch(()=>null),courseBooks.current().catch(()=>null)])
       const prefs=personal.remember(me.preferences)
       const days=Math.max(0,Math.ceil((me.member_until-me.server_time)/86400))
-      return {me,displayName:personal.displayName(me.nickname),stats,lottery,guest:false,days,member:days>0,used:me.trial_used,coins:me.balance,
+      return {me,courseBook,displayName:personal.displayName(me.nickname),stats,guest:false,days,member:days>0,used:me.trial_used,coins:me.balance,looks:me.shop_looks||{},unread:inbox?.unread||0,
         badge:shop.items.find(item=>item.equipped)?.title||'',
         growth:maps.growth(me.growth),goal:prefs.daily_goal,goalPercent:Math.min(100,Math.round((stats.today||0)/prefs.daily_goal*100)),
         goalReached:stats.today>=prefs.daily_goal,goalRemaining:Math.max(0,prefs.daily_goal-(stats.today||0)),avatar:personal.avatar(me.avatar)}
     }catch(e){
       if(e.code!=='LOGIN_REQUIRED')throw e
-      return {guest:true,me:null,lottery:null,member:false,used:false,days:0,stats:empty,goal:10,goalPercent:0,goalReached:false,goalRemaining:10,coins:0,badge:'',
-        growth:maps.growth({xp:0,level:1,rank_name:'栗栗旅人',to_next_level:100}),avatar:personal.avatar()}
+      return {guest:true,me:null,courseBook:null,member:false,used:false,days:0,stats:empty,goal:10,goalPercent:0,goalReached:false,goalRemaining:10,coins:0,badge:'',looks:{},unread:0,
+        growth:maps.growth({xp:0,level:1,rank_name:'小得旅人',to_next_level:100}),avatar:personal.avatar()}
     }
   },
   onShareAppMessage:personal.share,
   settings(){wx.navigateTo({url:'/pages/settings/settings'})},
-  shop(){if(this.data.guest){this.openSignin();return}wx.navigateTo({url:'/pages/shop/shop'})},
+  material(){wx.navigateTo({url:courseBooks.pickerPage})},
+  inbox(){if(this.data.guest){this.openSignin();return}wx.navigateTo({url:'/pages/inbox/inbox'})},
+  shop(){if(this.data.guest){this.openSignin();return}wx.switchTab({url:'/pages/mall/mall'})},
   member(){if(this.data.guest){this.openSignin();return}personal.account('member')},
   async activate(){await api.post('/me/trial');await this.reload()},
   use(e){
@@ -41,7 +42,7 @@ register({
     if(id==='rank'){wx.navigateTo({url:'/pages/rank/rank'});return}
     if(id==='station'){wx.switchTab({url:'/pages/station/station'});return}
     if(id==='wallet'){this.shop();return}
-    const pages={lottery:'/pages/lottery/lottery',friends:'/pages/friends/friends',notebook:'/pages/notebook/notebook',material:'/pages/settings/settings?view=material'}
+    const pages={spaced:'/pages/spaced-review/spaced-review',lottery:'/pages/lottery/lottery',friends:'/pages/friends/friends',notebook:'/pages/notebook/notebook',garden:'/pages/garden/garden'}
     if(pages[id])wx.navigateTo({url:pages[id]})
     else if(['partner','feedback'].includes(id))personal.account(id)
   }

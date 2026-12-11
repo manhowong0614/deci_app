@@ -2,9 +2,22 @@ const test=require('node:test'),assert=require('node:assert/strict')
 const {api,open,tap}=require('./mini-pages.cjs')
 const {create}=require('../app/lib/game-session')
 function fake(){return {...create(),data:{},setData(patch){Object.assign(this.data,patch)}}}
+test('using a spelling card requires confirmation and submits the dedicated action',async()=>{
+ const p=fake(),sent=[],original=wx.showModal
+ p.data={round:{spelling_card_count:3}}
+ p.action=action=>sent.push(action)
+ try{
+  wx.showModal=opts=>opts.success({confirm:false})
+  await p.useSpellingCard();assert.deepEqual(sent,[])
+  wx.showModal=opts=>opts.success({confirm:true})
+  await p.useSpellingCard();assert.deepEqual(sent,['tool_hint'])
+  p.data.round.spelling_card_count=0
+  await p.useSpellingCard();assert.deepEqual(sent,['tool_hint'])
+ }finally{wx.showModal=original}
+})
 test('switching from a dragged H04 interval to a preset submits the selected preset',()=>{
  const p=fake(),sent=[]
- p.data={round:{game:'H04'},item:{played:['prompt']},media:[{key:'prompt'}],choices:[{id:'b',bounds:[1200,1800]}],bounds:[300,600],rangeDirty:true,pendingChoice:'',fields:[]}
+ p.data={round:{game:'H04'},item:{played:['prompt']},face:{duration_ms:3000},media:[{key:'prompt'}],choices:[{id:'b',bounds:[1200,1800]}],bounds:[300,600],rangeDirty:true,pendingChoice:'',fields:[]}
  p.choose=e=>sent.push(e.currentTarget.dataset.id)
  p.selectChoice(tap({id:'b'}));assert.equal(p.data.rangeDirty,false);assert.deepEqual(p.data.bounds,[1200,1800]);p.primary();assert.deepEqual(sent,['b'])
  p.data.waveWidth=320;p.data.face={duration_ms:3000}
@@ -37,9 +50,25 @@ test('saved voice metadata can be synchronized after returning to an interrupted
 })
 test('unheard audio never submits an answer and opening guidance stops recording',()=>{
  const p=fake();let sent=0,stopped=0
- p.data={round:{game:'H02'},item:{played:[]},media:[{key:'prompt'}],fields:[],pendingChoice:'a'};p.choose=()=>sent++
+ p.data={round:{game:'H02'},item:{played:[]},media:[{key:'prompt'}],mediaPending:true,fields:[],pendingChoice:'a'};p.choose=()=>sent++
  p.primary();assert.equal(sent,0)
  p.data.recording=true;p.recorder={stop(){stopped++}};p.showGuide();assert.equal(stopped,1);assert.equal(p.data.guideOpen,true)
+})
+test('the active audio track clears on stop without completing, and cannot play into the mic',async()=>{
+ const p=fake(),previous=wx.createInnerAudioContext
+ let started=0,reported=0
+ wx.createInnerAudioContext=()=>({onEnded(){},onError(){},destroy(){},play(){started++}})
+ p.setData({item:{form_id:'x',played:[]},face:{media:{first:'/deci/static/first.wav'}},clipList:[{id:'one',path:'/local/one.wav'}]})
+ p.action=()=>{reported++}
+ try{
+  const audio=p.listen(tap({key:'first'}))
+  assert.equal(p.data.playingTrack,'media:first');assert.equal(started,1)
+  p.stopAudio();await audio
+  assert.equal(p.data.playingTrack,'');assert.equal(reported,0)
+  p.setData({recording:true})
+  await p.listen(tap({key:'first'}));await p.playback(tap({id:'one'}))
+  assert.equal(started,1)
+ }finally{wx.createInnerAudioContext=previous}
 })
 test('cold W03 instructions and saved guidance are distinct from the choice-and-rewrite mode',()=>{
  const {guideFor,guideKey}=require('../app/lib/game-guide')

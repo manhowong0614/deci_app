@@ -1,0 +1,2 @@
+.skin .arena .choices{gap:16rpx}.skin .arena .choices .option{background:var(--tint);border:2rpx solid var(--line);border-bottom-width:6rpx;border-radius:24rpx;padding:20rpx;color:var(--ink);font-weight:750}.skin .arena .choices .option:nth-child(3n+2){background:var(--warm)}.skin .arena .choices .option:nth-child(3n){background:var(--cool)}
+.skin .arena .option.good{background:var(--good-bg);color:var(--good-ink);border-color:var(--good-line)}.skin .arena .option.bad{background:var(--bad-bg);color:var(--bad-ink);border-color:var(--bad-line);border-style:dashed}

@@ -1,53 +1,62 @@
+const {image}=require('./image-assets')
 const studentNav=require('./student-nav')
-const themes = [
-  {
-    id:'green', name:'林间奶油', place:'温暖森林 · 轻柔陪伴', countryCode:'gb', swatch:'#E6B756', deep:'#1e4d37', mid:'#65976e',
-    day:{bg:'#F6F2E8',ink:'#203A30',muted:'#5e6d5e',line:'#E4DECF',tint:'#E8EEDC',accent:'#28664A',warm:'#F5E7BE',cool:'#DEEBDF',paper:'#FFFCF5'},
-    night:{bg:'#182A24',ink:'#F3F4E8',muted:'#BED0BF',line:'#3B5447',tint:'#2B483A',accent:'#A4D8B3',warm:'#4D4127',cool:'#2B4941',paper:'#243B31'}
-  },
-  {
-    id:'blue', name:'晴空海盐', place:'清新海岸 · 一起探索', countryCode:'au', swatch:'#F0BF84', deep:'#215674', mid:'#5791ac',
-    day:{bg:'#F0F5F9',ink:'#233C54',muted:'#597182',line:'#D7E4EC',tint:'#E1EFF7',accent:'#276B9B',warm:'#F8E4C9',cool:'#DDEFE7',paper:'#FAFDFF'},
-    night:{bg:'#172736',ink:'#EDF3F7',muted:'#B9CCD8',line:'#385466',tint:'#2B485C',accent:'#9DCDEE',warm:'#4F4436',cool:'#2F514C',paper:'#223B4D'}
-  },
-  {
-    id:'pink', name:'莓果星夜', place:'柔和暮光 · 收藏小进步', countryCode:'sg', swatch:'#E5C68C', deep:'#624369', mid:'#a683aa',
-    day:{bg:'#F5F1F8',ink:'#413448',muted:'#75677D',line:'#E6DDEB',tint:'#EEE5F3',accent:'#795780',warm:'#F6E6C9',cool:'#F2DFE7',paper:'#FEFBFF'},
-    night:{bg:'#261F30',ink:'#F8F0FA',muted:'#CDBDD5',line:'#51435D',tint:'#493951',accent:'#D0B9E0',warm:'#51432F',cool:'#523B4C',paper:'#372D43'}
-  }
-].map(t=>({...t,scene:'/assets/themes/'+t.id+'-day.jpg',nightScene:'/assets/themes/'+t.id+'-night.jpg'}))
-const tabNames=['home','library','station','profile']
-function paintTabs(page,country,night){
-  const signature=country+(night?'-night':'')
-  if(!wx.setTabBarItem||page.tabCountry===signature||!tabNames.some(name=>page.route==='pages/'+name+'/'+name))return
-  page.tabCountry=signature
-  tabNames.forEach((name,index)=>{
-    const path='assets/skins/'+country+'/'+name+(night?'-night':'')
-    wx.setTabBarItem({index,iconPath:path+'-idle.png',selectedIconPath:path+'.png',
-      fail(){if(page.tabCountry===signature)page.tabCountry=null}})
-  })
+const design=require('./design-system')
+const {collections,shopSkins}=require('./theme-palettes')
+const themes=collections.map(({id,name,motto,symbol,day,night})=>({
+    id,name,motto,symbol,place:'得词 · 闯词关',countryCode:'gb',swatch:day.key,
+    deep:design.day.hero,mid:design.day.heroMid,shape:design.shape,control:design.control,lift:design.lift,
+    day,night
+  })).map(t=>({...t,
+  scene:image('/assets/themes/green-day.jpg'),nightScene:image('/assets/themes/green-night.jpg'),
+  shopArt:image('/assets/themes/green-shop.jpg'),shelfArt:image('/assets/themes/green-shelf.jpg'),
+  counterArt:image('/assets/themes/green-counter.jpg'),resultArt:image('/gameplay/assets/themes/green-result-stage.jpg')
+}))
+const tabNames=['home','library','station','mall','profile']
+function tabPresentation(theme,night){
+  const p=night?theme.night:theme.day
+  const tabPalette=Object.entries({paper:p.paper,line:p.line,ink:p.muted,active:p.tint,on:p.accent,mark:p.sun,shape:p['radius-control'],font:p['font-ui'],edge:p.edge})
+    .map(([name,value])=>'--tab-'+name+':'+value).join(';')
+  return {tabTheme:theme.id,tabNight:night,tabPalette}
+}
+function paintTabs(page,theme,night){
+  if(!tabNames.some(name=>page.route==='pages/'+name+'/'+name))return false
+  const custom=page.getTabBar?.()
+  if(custom?.syncAppearance){custom.syncAppearance(theme,night,page.route);require('./page-overlay').sync(page);return true}
+  return false
+}
+function activeTheme(prefs={}) {
+  const base=themes.find(t=>t.id===(prefs.themeId||prefs.theme))||themes[0]
+  const shopTheme=prefs.shopTheme==='nightfall'&&!(prefs.shopThemeUntil>Date.now()/1000)?'':prefs.shopTheme
+  const skin=Object.prototype.hasOwnProperty.call(shopSkins,shopTheme)?shopSkins[shopTheme]:null
+  return skin?{...base,shopTheme,name:skin.name,swatch:skin.day.key,day:{...base.day,...skin.day},night:{...base.night,...skin.night}}:base
 }
 function paint(page,prefs={}) {
-  const t=themes.find(x=>x.id===prefs.themeId)||themes[0]
+  const t=activeTheme(prefs)
   const night=prefs.light==='night'
   const palette=night?t.night:t.day
   const {bg,accent}=palette
   const paper=palette.paper||'#ffffff'
   const nav=studentNav.state(page)
-  const vars={...palette,paper,on:night?bg:'#ffffff',deep:t.deep,mid:t.mid,swatch:t.swatch,...(nav?{'student-nav-height':nav.height+'px'}:{})}
+  const vars={...palette,...require('./student-typography').typography(page.route),paper,on:palette.keyInk,deep:palette.hero,mid:palette.heroMid,swatch:t.swatch,'surface-shadow':palette.shadow,
+    'card-shape':t.shape,'control-shape':t.control,'control-lift':t.lift,...(nav?{'student-nav-height':nav.height+'px'}:{})}
   const colors=Object.keys(vars).map(k=>'--'+k+':'+vars[k]).join(';')
-  page.setData({themeId:t.id,skinScene:night?t.nightScene:t.scene,skinPlace:t.place,skinCountry:t.countryCode,skinIcons:'/assets/skins/'+t.countryCode+'/',uiIcons:'/assets/ui/'+t.id+'/',light:night?'night':'day',palette:colors,canvas:bg,accent,night,motion:prefs.motion||'full',themeName:t.name})
-  paintTabs(page,t.countryCode,night)
+  page.setData({gameCovers:require('./club-art').covers})
+  page.setData({themeId:t.id,shopTheme:t.shopTheme||'',themeMotto:t.motto,themeSymbol:t.symbol,themeArtId:'green',skinScene:night?t.nightScene:t.scene,skinPlace:t.place,skinCountry:t.countryCode,uiIcons:'/assets/ui/green/',themeShopArt:t.shopArt,themeShelfArt:t.shelfArt,themeCounterArt:t.counterArt,themeResultArt:t.resultArt,light:night?'night':'day',palette:colors,canvas:bg,accent,night,motion:prefs.motion||'full',themeName:t.name})
+  const customTab=paintTabs(page,t,night)
   if(wx.setNavigationBarColor)wx.setNavigationBarColor({frontColor:night?'#ffffff':'#000000',backgroundColor:bg,fail(){}})
   if(wx.setBackgroundColor)wx.setBackgroundColor({backgroundColor:bg})
-  if(wx.setTabBarStyle)wx.setTabBarStyle({backgroundColor:paper,color:vars.muted,selectedColor:accent,borderStyle:night?'white':'black',fail(){}})
+  if(!customTab&&wx.setTabBarStyle)wx.setTabBarStyle({backgroundColor:paper,color:vars.muted,selectedColor:accent,borderStyle:night?'white':'black',fail(){}})
 }
-function remember(page,prefs){
-  const appearance={themeId:prefs.theme,light:prefs.light,motion:prefs.motion}
+function remember(page,prefs,me){
+  const previous=wx.getStorageSync('deci.ui.appearance')||{}
+  const appearance={themeId:(themes.find(t=>t.id===(prefs.theme||prefs.themeId))||themes[0]).id,light:prefs.light,motion:prefs.motion,
+    shopTheme:me?me.shop_looks?.theme||'':previous.shopTheme||'',
+    shopThemeUntil:me?me.member_until||0:previous.shopThemeUntil||0}
   wx.setStorageSync('deci.ui.appearance',appearance)
   paint(page,appearance)
 }
 async function setPreference(page,field,value){
+  if(page.data.themeSaving)return
   if(!['themeId','light','motion'].includes(field))throw new Error('请选择有效的外观设置')
   if(field==='themeId'&&!themes.some(t=>t.id===value)||field==='light'&&!['day','night'].includes(value)||field==='motion'&&!['full','quiet'].includes(value))throw new Error('请选择有效的外观设置')
   const change={theme:page.data.themeId,light:page.data.light,motion:page.data.motion}
@@ -63,11 +72,12 @@ async function setPreference(page,field,value){
   }finally{if(!page.disposed)page.setData({themeSaving:false})}
 }
 function register(config){
+  require('./auth-sheet').attach(config)
   const load=config.onLoad,show=config.onShow,hide=config.onHide
   config.studentBack=function(){return studentNav.back(this)}
   config.onLoad=function(q){this.studentNavLayout=studentNav.readGeometry();paint(this,wx.getStorageSync('deci.ui.appearance')||{});if(load)load.call(this,q||{});studentNav.refresh(this)}
-  config.onShow=function(){this.appearanceVisible=true;this.tabCountry=null;this.studentBackBusy=false;this.studentNavLayout=studentNav.readGeometry();paint(this,wx.getStorageSync('deci.ui.appearance')||{});studentNav.refresh(this);if(show)return show.call(this)}
+  config.onShow=function(){this.appearanceVisible=true;this.tabCountry=null;this.studentBackBusy=false;this.studentNavLayout=studentNav.readGeometry();paint(this,wx.getStorageSync('deci.ui.appearance')||{});studentNav.refresh(this);if(this.route==='pages/home/home'&&getApp()?.globalData?.authRequested){delete getApp().globalData.authRequested;this.openSignin()}if(show)return show.call(this)}
   config.onHide=function(){this.appearanceVisible=false;if(hide)return hide.call(this)}
   Page(config)
 }
-module.exports={themes,paint,remember,setPreference,register}
+module.exports={themes,activeTheme,paint,remember,setPreference,register,tabPresentation}

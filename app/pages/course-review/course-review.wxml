@@ -1,0 +1,63 @@
+<import src="../../templates/pet-scene.wxml"/>
+<page-meta page-style="background:#f6f4e6;"/>
+<wxs src="../../lib/course-unit-label.wxs" module="courseUnit"/>
+<view class="skin course-route course-review pet-scene-page deci-surface" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'study',night:night}}"/>
+  <include src="../../templates/student-nav.wxml"/>
+  <view wx:if="{{loading}}" class="cr-box">正在准备复习…</view>
+  <view wx:elif="{{pageError}}" class="cr-box cr-status deci-card" role="status">
+    <view class="cr-title">{{guestLocked?'登录后查看复习':'复习暂未打开'}}</view>
+    <text>{{guestLocked?'复习进度会保存在你的账号下。':pageError}}</text>
+    <button wx:if="{{guestLocked}}" class="cr-main deci-action" bindtap="openSignin">微信登录</button>
+    <button wx:else class="cr-main deci-action" bindtap="reload">再试一次</button>
+  </view>
+  <block wx:else>
+    <block wx:if="{{!round}}">
+      <view class="cr-box cr-continue">
+        <view class="cr-title">复习巩固</view><text>{{book.title}}</text>
+        <view class="cr-rule">只复习已通关的内容。可以先去下一关，复习不影响解锁。</view>
+      </view>
+      <view wx:for="{{cards}}" wx:key="id" class="cr-box cr-review-group">
+        <view class="cr-review-head"><view class="cr-title">{{item.name}}</view><text class="cr-label">待练 {{item.count}} 项</text></view>
+        <text>{{item.text}}</text>
+        <text wx:if="{{item.id==='due'}}" class="cr-kicker">复测间隔 1 → 3 → 7 天</text>
+        <text wx:if="{{item.id==='due' && !item.count && plan.next_date}}" class="cr-rule">下次复测 {{plan.next_date}}</text>
+        <button class="cr-secondary deci-utility" data-mode="{{item.id}}" bindtap="start" disabled="{{busy || refreshing || (!item.count && !item.active)}}">{{item.active?'继续这组':item.count?'开始练习':'暂时没有待练内容'}}</button>
+      </view>
+      <button class="cr-link cr-other" bindtap="learn" disabled="{{busy}}">返回教材闯关</button>
+    </block>
+    <block wx:else>
+      <view class="cr-round-bar"><button class="cr-link" bindtap="dashboard" disabled="{{busy}}">‹ 复习清单</button><text>已练 {{round.answered}} / {{round.total}}</text></view>
+      <view wx:if="{{round.state==='completed'}}" class="cr-box cr-result passed deci-result">
+        <view class="cr-result-icon" aria-hidden="true">🌱</view><view class="cr-title">这一组复习完成</view>
+        <text>答对 {{round.correct}} / {{round.total}} 项。</text>
+        <view wx:if="{{round.companion_award}}" class="cr-companion-award"><text>小得学会了新动作 · 欢呼</text><button class="cr-link" bindtap="openCompanion">去树屋试试</button></view>
+        <view class="cr-rule">复习结果已保存，教材进度、金币与经验不变。</view>
+        <button class="cr-main deci-action" bindtap="dashboard" disabled="{{busy}}">返回复习清单</button>
+        <button class="cr-link" bindtap="learn" disabled="{{busy}}">继续闯关</button>
+      </view>
+      <view wx:elif="{{round.feedback}}" class="cr-box cr-result {{round.feedback.correct?'passed':''}} deci-result">
+        <view class="cr-title">{{round.feedback.correct?'答对了':'一起看一下'}}</view>
+        <text>{{round.feedback.en}}</text><text>{{round.feedback.zh}}</text>
+        <view class="cr-rule">{{!round.feedback.correct?'这项已放入错题补练。':round.feedback.cycle_done?'这一项的跨日复测已完成。':'下次复测 '+round.feedback.next_date}}</view>
+        <button class="cr-main deci-action" bindtap="next" disabled="{{busy || pending}}">{{round.answered===round.total?'完成这组':'下一项'}}</button>
+      </view>
+      <view wx:elif="{{round.item}}" class="cr-box cr-board cr-{{round.item.kind}} deci-card">
+        <view class="cr-label">{{courseUnit.label(book,round.item.unit_no)}} · 第 {{round.item.lesson_no}} {{book.label}} · {{kindLabel}}</view>
+        <view class="cr-title">{{round.item.prompt}}</view>
+        <text class="cr-rule">{{round.item.kind==='match'?'选对应的中文意思。':round.item.kind==='spell'?'写出 '+round.item.slots+' 个字母的英文单词。':round.item.kind==='phrase'?'选对应的英文词组。':'按顺序接好词块。'}}</text>
+        <block wx:if="{{round.item.kind==='spell'}}">
+          <input class="cr-input" aria-label="输入完整英文单词" value="{{typed}}" maxlength="{{round.item.slots}}" bindinput="type" bindconfirm="spell" confirm-type="done" disabled="{{busy || pending}}" placeholder="点这里输入英文"/>
+          <button class="cr-main deci-action" bindtap="spell" disabled="{{busy || pending || typed.length!==round.item.slots}}">确认答案</button>
+        </block>
+        <block wx:else>
+          <view wx:if="{{round.item.kind==='sentence'}}" class="cr-film"><text wx:for="{{round.item.placed}}" wx:key="id">{{item.label}}</text><text class="cr-blank">{{round.item.placed.length+1}}</text></view>
+          <view class="cr-options"><button wx:for="{{round.item.options}}" wx:key="id" data-id="{{item.id}}" class="cr-tile" bindtap="choose" disabled="{{busy || pending}}">{{item.label}}</button></view>
+        </block>
+      </view>
+    </block>
+    <view wx:if="{{notice || refreshError}}" class="cr-message" role="status">{{notice || refreshError}}</view>
+    <button wx:if="{{pending}}" class="cr-secondary cr-retry deci-utility" bindtap="send" disabled="{{busy}}">重试这一步</button>
+  </block>
+  <include src="../../templates/auth-sheet.wxml"/>
+</view>

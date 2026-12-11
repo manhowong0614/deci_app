@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-11",
+  "nativeCompilation": "passed",
+  "sourceAssetsAndPackage": "passed",
+  "behaviorTests": 19,
+  "browserStates": 46,
+  "geometry": "No clickable entry overlaps or viewport overflow at tested sizes",
+  "source": "Actual WXML/WXSS, actual page handlers. Lobby uses isolated user fixtures; matching game calls the real local course-preview service at port 9004. Browser adapter, not WeChat native renderer.",
+  "video": "Automated browser capture using actual WXML/WXSS and actual page handlers; not WeChat device recording.",
+  "limits": [
+    "Local layout persistence, not cloud sync.",
+    "WeChat real-device acceptance pending."
+  ]
+}

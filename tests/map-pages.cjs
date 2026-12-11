@@ -11,7 +11,7 @@ async function main(){
   assert(map.data.gapPanel);assert.equal(map.data.gapPanel.gateRows.find(g=>g.key==='contrast').missing,1)
   assert.equal(map.data.gapPanel.gateRows.find(g=>g.key==='unit').passed,true)
   await map.trainGap();const game=await open(navigate());assert.equal(game.data.round.game,'R06')
-  assert(game.data.guideOpen);game.beginGame()
+  assert.equal(game.data.guideOpen,false)
   for(const [key,value] of Object.entries(answers.fields))game.field(tap({key,value}))
   await game.sendFields();assert.equal(game.data.round.state,'settled')
   assert.equal(game.data.receipt.next_unit,'unit-2');assert.equal(game.data.receipt.first_coins,20)
@@ -31,7 +31,8 @@ async function main(){
   assert.equal(g.data.receipt.stars.stars,3);assert.equal(g.data.receipt.coins,0);assert.equal(g.data.receipt.xp,0)
   const checkInXp=g.data.receipt.check_in?.new?g.data.receipt.check_in.xp_awarded:0
   const after=await api.get('/me')
-  assert.deepEqual({...after,growth:before.growth,server_time:before.server_time},before)
+  const checkInCoins=g.data.receipt.check_in?.new?g.data.receipt.check_in.coins_awarded:0
+  assert.deepEqual({...after,growth:before.growth,server_time:before.server_time,balance:after.balance-checkInCoins},before)
   assert.equal(after.growth.xp,before.growth.xp+checkInXp)
   assert.equal(after.growth.to_next_level,100-after.growth.xp%100)
  }

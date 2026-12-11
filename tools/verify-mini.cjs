@@ -15,7 +15,7 @@ for(const file of all.filter(f=>/\.(js|json|wxml|wxss)$/.test(f))){
 }
 const config=JSON.parse(fs.readFileSync(path.join(root,'app.json')))
 for(const route of [...config.pages,...(config.subPackages||[]).flatMap(p=>p.pages.map(r=>p.root+'/'+r))])for(const ext of ['js','json','wxml'])assert(fs.existsSync(path.join(root,route+'.'+ext)),'Missing page: '+route+'.'+ext)
-assert(fs.readFileSync(path.join(root,'pages/session/session.js'),'utf8').includes("wx.redirectTo({url:'/gameplay/session/session?'"),'Legacy scene entry must redirect to the gameplay package')
+assert(fs.readFileSync(path.join(root,'pages/session/session.js'),'utf8').includes("wx.redirectTo({url:'/gameplay/word-match/word-match'"),'Legacy scene entry must redirect to the gameplay package')
 const size=group=>group.reduce((s,f)=>s+fs.statSync(f).size,0),game=all.filter(f=>f.startsWith(path.join(root,'gameplay')+path.sep)),main=all.filter(f=>!game.includes(f))
 assert(size(main)<2*1024*1024,'Main package over 2 MiB');assert(size(game)<2*1024*1024,'Game package over 2 MiB')
 console.log('PASS source syntax, JSON, UTF-8, routes, local resources and legacy scene forwarding')

@@ -1,3 +1,4 @@
+const isOssImage=value=>/^https:\/\/[^/]+\/deci\/images\/[a-f0-9]{64}\.(?:png|jpg|svg|webp)$/.test(value)
 const test=require('node:test'),assert=require('node:assert/strict')
 const {api,open,tap,navigate}=require('./mini-pages.cjs')
 const {homeBanners}=require('../app/lib/home-banners')
@@ -8,7 +9,7 @@ test('banners show live learning, reward, companion and contest states without i
     lottery:{can_draw:false,receipt:{coins:30}},stationHome:{adopted:true,days:4,day_counted:true,story:'C01',plans:[{code:'C01',title:'树屋第一盏灯'}]},dailyHome:{state:'completed'}})
   assert.deepEqual(banners.map(item=>item.id),['learning','lottery','station','contest'])
   assert.equal(new Set(banners.map(item=>item.image)).size,4)
-  assert(banners.every(item=>fs.existsSync('app'+item.image)))
+  assert(banners.every(item=>isOssImage(item.image)))
   assert(banners[0].status.includes('6 / 10'));assert(banners[0].detail.includes('Unit 1'))
   assert(banners[1].detail.includes('30 金币'));assert.equal(banners[1].cta,'查看今日奖励')
   assert.equal(banners[2].title,'树屋第一盏灯');assert(banners[2].detail.includes('4 个成长日'))
@@ -34,12 +35,12 @@ test('carousel controls, lifecycle and links use the existing real pages',async(
     if(path==='/me/overview')return {today:6}
     if(path==='/lottery')return {can_draw:true}
     if(path==='/daily')return {state:'ready'}
-    if(path==='/station')return {adopted:false,preview:{title:'栗栗的第一份故事'}}
+    if(path==='/station')return {adopted:false,preview:{title:'小得的第一份故事'}}
     throw new Error(path)
   }
   try{
     const page=await open('/pages/home/home')
-    assert.equal(page.data.showWelcome,true)
+    assert(!page.data.showWelcome)
     assert.equal(page.data.banners.length,4)
     page.bannerChange({detail:{current:2}});assert.equal(page.data.bannerIndex,2)
     page.selectBanner(tap({index:3}));assert.equal(page.data.bannerIndex,3)
@@ -47,7 +48,7 @@ test('carousel controls, lifecycle and links use the existing real pages',async(
     page.toggleBanner();assert.equal(page.data.bannerPaused,true)
     page.bannerTouchStart();assert.equal(page.data.bannerTouching,true)
     page.bannerTouchEnd();assert.equal(page.data.bannerTouching,false)
-    page.onHide();assert.equal(page.data.bannerVisible,false);assert.equal(page.data.showWelcome,false)
+    page.onHide();assert.equal(page.data.bannerVisible,false);assert(!page.data.showWelcome)
     await page.onShow();assert.equal(page.data.bannerVisible,true);assert.equal(page.data.bannerPaused,true)
     page.openBanner(tap({id:'learning'}));assert(navigate().includes('unit=unit-a'))
     page.chooseUnit({detail:{value:1}});assert(page.data.banners[0].detail.includes('Unit 2'))
@@ -59,7 +60,13 @@ test('carousel controls, lifecycle and links use the existing real pages',async(
     guest=true;await page.reload()
     assert.equal(page.data.stationHome,null)
     assert.equal(page.data.banners[0].cta,'登录并开始')
-    page.openBanner(tap({id:'contest'}));assert.equal(navigate(),'/pages/signin/signin')
+    assert.equal(page.data.learning.action,'signin')
+    assert.equal(page.data.learning.progress,undefined)
+    assert.equal(page.data.bannerIndex,0)
+    const beforeSignin=navigate()
+    for(const action of [()=>page.startLearning(),()=>page.wallet(),()=>page.reviewShortcut(),()=>page.openBanner(tap({id:'contest'}))]){
+      page.closeAuth();action();assert.equal(page.data.authOpen,true);assert.equal(navigate(),beforeSignin)
+    }
     const newHome=await open('/pages/home/home');assert(!newHome.data.showWelcome);newHome.onUnload()
     page.onUnload()
   }finally{Object.assign(api,original)}

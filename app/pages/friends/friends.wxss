@@ -2,3 +2,7 @@
 .friends-page .question{display:flex;flex-direction:column;gap:16rpx;border-top:1rpx solid var(--line);padding-top:18rpx}
 .word{font-size:48rpx;font-weight:780;color:var(--ink);overflow-wrap:anywhere}
 
+
+@import "../../templates/club-detail-pages.wxss";
+@import "../../templates/deci-system.wxss";
+@import "../../templates/student-experience.wxss";

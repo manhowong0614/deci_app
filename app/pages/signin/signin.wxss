@@ -9,3 +9,8 @@
 @media(max-height:700px){.brand{padding:16rpx 0 32rpx}.mark{width:140rpx;height:140rpx}.name{font-size:48rpx}}
 .signin .close{min-width:44px;min-height:44px}.terms{font-size:13px}.terms .tick{min-width:44px;min-height:44px}.signin .login-button{font-size:17px;min-height:48px}.signin .text-btn{font-size:14px;min-height:44px}
 .signin .login-button,.signin .text-btn{display:flex;align-items:center;justify-content:center;text-align:center}.signin .login-button{border-radius:36rpx;border-bottom-width:3rpx}.signin .signin-world-copy{padding:18rpx 22rpx;background:linear-gradient(transparent 24%,rgba(18,31,29,.86))}.signin .terms>view{min-width:0;overflow-wrap:anywhere}.signin .error{width:100%;box-sizing:border-box}.signin .name{text-align:center}.signin .brand .mark{object-fit:cover}.night .signin-world>image{opacity:1}
+.signin .brand{padding:10rpx 0 24rpx;gap:18rpx}.signin .name{font-size:40rpx}.signin .mark{width:124rpx;height:124rpx}.signin .signin-world{max-height:420rpx;min-height:240rpx}.signin .login-card{gap:18rpx;padding:26rpx 24rpx}
+
+.signin .login-button {border:0;border-radius:var(--control-shape);background:var(--key);color:var(--keyInk);box-shadow:none}
+@import "../../templates/deci-system.wxss";
+@import "../../templates/student-experience.wxss";

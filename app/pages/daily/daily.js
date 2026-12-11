@@ -8,16 +8,25 @@ function roundData(round){
   return {round,question:q,kindName:daily.kindNames[q?.kind]||'',stateName:daily.states[round.state],letters:[],slots:q?.kind==='spelling'?Array(q.length).fill(''):[],usedKeys:{},
     elapsed:daily.seconds(round.server_now_ms-round.started_ms),questionElapsed:daily.seconds(round.server_now_ms-round.question_opened_ms),
     review:(round.review||[]).map(r=>({...r,kindName:daily.kindNames[r.question.kind],seconds:daily.seconds(r.elapsed_ms)})),
+    progress:Array.from({length:round.total},(_,index)=>({index,state:index<round.answered?'done':index===round.answered?'current':''})),
     resultSeconds:daily.seconds(round.result?.elapsed_ms),rankReason:daily.reasons[round.ranking?.reason]||'',rankState:daily.boardStates[round.ranking?.state]||''}
 }
 register({
   data:{panel:'home',grades:daily.gradeNames,gradeIndex:0,boardGradeIndex:0,upgradeIndex:0,scopes,scope:'day',shareScore:false,shareTime:false,shareText:'',pending:false,preloading:false,wrongOnly:false,history:[],review:[],boardCalendar:[],upgrades:[],round:null,question:null,board:null},
+  onLoad(q){
+    if(q.view==='board'&&/^\d{4}-\d{2}-\d{2}$/.test(q.day||'')&&/^[1-9]$/.test(q.grade||'')){
+      this.directBoard=true
+      this.setData({panel:'boards',boardDay:q.day,boardGradeIndex:Number(q.grade)-1,boardGradeSet:true})
+    }
+  },
+  onShow(){if(this.directBoard){this.directBoard=false;return this.loadBoard()}},
   async fetchView(){
     this.visible=true
     const home=await api.get('/daily')
     const baseGrade=home.grade_change?.grade||home.grade||0
     const upgrades=Array.from({length:9-baseGrade},(_,i)=>({grade:baseGrade+i+1,label:daily.gradeNames[baseGrade+i]}))
-    const patch={home,stateName:daily.states[home.state],phaseName:home.phase==='final'?'决赛周':'资格期',finalName:daily.finals[home.final_status],gradeName:daily.gradeNames[home.grade-1]||'未选择',upgrades,
+    const [month,day]=home.day.slice(5).split('-')
+    const patch={home,dateTitle:Number(month)+'月'+Number(day)+'日',recent:(home.recent||[]).map(row=>({...row,label:Number(row.day.slice(-2))})),stateName:daily.states[home.state],phaseName:home.phase==='final'?'决赛周':'资格期',finalName:daily.finals[home.final_status],gradeName:daily.gradeNames[home.grade-1]||'未选择',upgrades,
       boardDay:this.data.boardDay||home.day,historyMonth:this.data.historyMonth||home.month,boardGradeIndex:this.data.boardGradeSet?this.data.boardGradeIndex:(home.grade||1)-1}
     if(this.query.id){
       const round=await api.get(daily.roundPath(this.query.id),this.data.wrongOnly?{filter:'wrong'}:{})
@@ -78,20 +87,30 @@ register({
   rewardShop(e){const id=e.currentTarget.dataset.id;wx.navigateTo({url:'/pages/shop/shop'+(id?'?offer='+encodeURIComponent(id):'')})},
   retry(){const p=this.pendingWrite;if(p)return this.write(p.path,p.body,p.kind)},
   selectGrade(e){this.setData({gradeIndex:Number(e.detail.value)})},
+  pickGrade(e){this.setData({gradeIndex:Number(e.currentTarget.dataset.index)})},
+  openGrade(){this.setData({sheet:'grade'})},
+  openRules(){this.setData({sheet:'rules',startAfterRules:false})},
+  requestStart(){this.setData({sheet:'rules',startAfterRules:true})},
+  closeSheet(){this.setData({sheet:'',startAfterRules:false})},
+  holdSheet(){},
+  async acceptRules(){const start=this.data.startAfterRules;this.closeSheet();if(start)return this.start(true)},
+  toggleDetails(){this.setData({detailsOpen:!this.data.detailsOpen})},
+  async toggleReminder(){const value=await api.post('/inbox/reminder',{enabled:!this.data.home.inbox_reminder});this.setData({'home.inbox_reminder':value.daily_reminder})},
   selectUpgrade(e){this.setData({upgradeIndex:Number(e.detail.value)})},
   async enroll(){
     const h=this.data.home,grade=this.data.gradeIndex+1
     if(!await confirm('确认报名每日挑战赛',h.fee?'报名 '+daily.gradeNames[grade-1]+'，本月扣除 '+h.fee+' 金币；本月完成 '+h.refund_days+' 天返还报名费。'+(!h.refund_possible?'本月剩余可参赛天数不足，无法达成返还条件。':''):'报名 '+daily.gradeNames[grade-1]+'，本赛季免费参加。','确认报名'))return
     await this.write('/daily/enroll',{month:h.month,grade,confirm:true},'home')
+    if(!this.disposed)this.closeSheet()
   },
   async upgrade(){
     const h=this.data.home,choice=this.data.upgrades[this.data.upgradeIndex||0];if(!choice)return
     if(!await confirm('确认上调年级','上调至 '+choice.label+'，次日生效，只能升不能降。'+(h.next_grade_change_forfeits?'原决赛席位将放弃且不递补。':''),'确认上调'))return
     await this.write('/daily/grade',{month:h.month,grade:choice.grade,confirm:true,accept_forfeit:!!h.next_grade_change_forfeits},'home')
   },
-  async start(){
+  async start(acknowledged){
     if(this.pendingWrite)throw new Error('请先重试尚未确认的操作')
-    if(!await confirm('开始今日挑战？','共 10 题，正式开局开始计时。退出或到期会用掉今日机会。先加载并检查全部音频，加载失败不消耗机会。','开始加载'))return
+    if(acknowledged!==true&&!await confirm('开始今日挑战？','共 10 题，正式开局开始计时。退出或到期会用掉今日机会。先加载并检查全部音频，加载失败不消耗机会。','开始加载'))return
     let pack
     try{pack=await api.get('/daily/preflight')}catch(e){
       if(e.code==='DAILY_ALREADY_STARTED'){const h=await api.get('/daily');if(h.round_id)return this.acceptRound(await api.get(daily.roundPath(h.round_id)))}
@@ -154,7 +173,7 @@ register({
   },
   share(){return this.write(daily.roundPath(this.data.round.id,'/share'),{score:this.data.shareScore,time:this.data.shareTime},'share')},
   copyShare(){if(this.data.shareText)wx.setClipboardData({data:this.data.shareText})},
-  onShareAppMessage(){return {title:this.data.shareText||'栗栗闯词关每日挑战赛',path:'/pages/daily/daily'}},
+  onShareAppMessage(){return {title:this.data.shareText||'得词 · 闯词关每日挑战赛',path:'/pages/daily/daily'}},
   async tab(e){
     if(this.pendingWrite)throw new Error('请先重试尚未确认的操作')
     this.stopAudio();delete this.query.id
@@ -178,4 +197,4 @@ register({
   loadHistory(){return this.loadHistoryData()},
   onHide(){this.visible=false;audioSettings.leave(this);clearInterval(this.timer);this.stopAudio()},
   onUnload(){this.visible=false;audioSettings.leave(this);clearInterval(this.timer);this.stopAudio()}
-},['enroll','upgrade','start','retry','loadRound','next','choose','key','listen','abandon','filterReview','share','tab','loadBoard','loadHistory'])
+},['enroll','upgrade','start','toggleReminder','retry','loadRound','next','choose','key','listen','abandon','filterReview','share','tab','loadBoard','loadHistory'])

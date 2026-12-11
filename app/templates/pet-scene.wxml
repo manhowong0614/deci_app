@@ -1,0 +1,3 @@
+<template name="forest-scene">
+  <image class="pet-page-world {{night?'world-night':''}}" src="/assets/scenes/{{name}}.svg" mode="aspectFill" aria-hidden="true"/>
+</template>

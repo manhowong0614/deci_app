@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-10",
+  "nativeCompilation": "passed",
+  "syntaxAssetsPackages": "passed",
+  "behaviorTests": 37,
+  "browserStates": 63,
+  "alignment": {
+    "measured": 173,
+    "tolerancePixels": 4,
+    "offCenter": []
+  },
+  "mapOriginalRatioPreserved": true,
+  "limitations": [
+    "Actual WXML/WXSS and page handlers with isolated sample API data. Browser geometry does not replace WeChat real-device acceptance."
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "pages": [
+    {
+      "route": "pages/home/home",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/library/library",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/spaced-review/spaced-review",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/rank/rank",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/profile/profile",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/play/play",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/settings/settings",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/shop/shop",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/mall/mall",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/mall/detail",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/clinic/clinic",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/route/route",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/notebook/notebook",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/training/training",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/session/session",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/dictionary/dictionary",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/operations/operations",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/daily/daily",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/station/station",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/signin/signin",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/account/account",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/friends/friends",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "pages/lottery/lottery",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    },
+    {
+      "route": "gameplay/session/session",
+      "shell": "deci-ui",
+      "system": "templates/deci-system.wxss"
+    }
+  ],
+  "components": [
+    "pronounce",
+    "word-preview"
+  ],
+  "gameCovers": {
+    "H01": "/assets/club-games/H01.jpg",
+    "H02": "/assets/club-games/H02.jpg",
+    "H03": "/assets/club-games/H03.jpg",
+    "H04": "/assets/club-games/H04.jpg",
+    "H05": "/assets/club-games/H05.jpg",
+    "S01": "/assets/club-games/S01.jpg",
+    "S02": "/assets/club-games/S02.jpg",
+    "S03": "/assets/club-games/S03.jpg",
+    "S04": "/assets/club-games/S04.jpg",
+    "R01": "/assets/club-games/R01.jpg",
+    "R02": "/assets/club-games/R02.jpg",
+    "R03": "/assets/club-games/R03.jpg",
+    "R04": "/assets/club-games/R04.jpg",
+    "R05": "/assets/club-games/R05.jpg",
+    "R06": "/assets/club-games/R06.jpg",
+    "R07": "/assets/club-games/R07.jpg",
+    "R08": "/assets/club-games/R08.jpg",
+    "R09": "/assets/club-games/R09.jpg",
+    "W01": "/assets/club-games/W01.jpg",
+    "W02": "/assets/club-games/W02.jpg",
+    "W03": "/assets/club-games/W03.jpg",
+    "W04": "/assets/club-games/W04.jpg",
+    "W05": "/assets/club-games/W05.jpg",
+    "W06": "/assets/club-games/W06.jpg"
+  },
+  "states": [
+    "day",
+    "night",
+    "loading",
+    "offline",
+    "empty",
+    "selected",
+    "disabled",
+    "correct",
+    "incorrect",
+    "dialog"
+  ]
+}

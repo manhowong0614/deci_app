@@ -3,6 +3,9 @@ const appearance=require('../../lib/appearance')
 const personal=require('../../lib/personal')
 const playback=require('../../lib/game-audio')
 const training=require('../../lib/training')
+const contentPreview=require('../../lib/content-preview')
+const studentNav=require('../../lib/student-nav')
+const courseBooks=require('../../lib/course-books')
 const soundOptions=[
   {id:'game_sound',title:'游戏音效',description:'答对、答错与通关音效'},
   {id:'background_music',title:'背景音乐',description:'游戏中轻柔播放，离开游戏自动停止'},
@@ -12,12 +15,10 @@ const goals=[5,10,15,20,30,50]
 function selected(options){return new Promise(resolve=>wx.showActionSheet({
   itemList:options,success:r=>resolve(r.tapIndex),fail:()=>resolve(-1)}))}
 function message(title,content){wx.showModal({title,content,showCancel:false})}
-const {catalogGoals,catalogMaterials,school,sourceMaterial,textbookMaterial,selection}=require('../../lib/materials')
-const schoolIcons={primary:'book',junior:'notebook',senior:'map'}
-const schoolExams=['junior_exam','senior_exam']
+const {catalogGoals,catalogMaterials,school,sourceMaterial,textbookMaterial,selection,selectionView,materialScroll,coverError}=require('../../lib/materials')
 register({
-  data:{themes:appearance.themes,soundOptions},
-  onLoad(q){const view=['material','appearance'].includes(q.view)?q.view:'';this.setData({view,appearanceOpen:view==='appearance',trainingMaterial:view==='material'&&q.training==='1',trainingGame:training.games.find(g=>g.id===q.game)||null})
+  data:{themes:appearance.themes,soundOptions,moreSettingsOpen:false,materialPreviewOpen:false,contentRows:[],contentLoading:false,contentError:'',contentCursor:null},
+  onLoad(q){const view=['material','appearance'].includes(q.view)?q.view:'';this.setData({view,appearanceOpen:view==='appearance',trainingMaterial:view==='material'&&q.training==='1',trainingGame:training.games.find(g=>g.id===q.game)||null,trainingFree:q.mode==='free'})
     if(view)wx.setNavigationBarTitle?.({title:view==='appearance'?'外观与动效':'当前教材'})
   },
   async fetchView(){
@@ -25,35 +26,40 @@ register({
     if(this.data.view==='appearance')return {me:await api.get('/me')}
     let sourceError=''
     const [me,books,dictionary]=await Promise.all([api.get('/me'),api.get('/books',{scope:'all'}),
-      this.data.trainingMaterial?{items:[]}:api.get('/dictionary/categories').catch(e=>{sourceError=e.message;return {items:[]}})])
+      api.get('/dictionary/categories').catch(e=>{sourceError=e.message;return {items:[]}})])
     this.catalog=[...books.items.map(textbookMaterial),...catalogMaterials(dictionary)]
-    const saved=me.source_book&&!this.data.trainingMaterial?sourceMaterial(me.source_book):this.catalog.find(r=>r.kind==='textbook'&&r.id===me.book_id)
-    const goal=saved?.goal||me.stage||''
-    const goals=catalogGoals(this.catalog,true)
-    const schoolGoals=goals.filter(g=>school.includes(g.id)).map(g=>({...g,icon:schoolIcons[g.id]}))
-    const examGoals=goals.filter(g=>schoolExams.includes(g.id))
-    const moreGoals=goals.filter(g=>!school.includes(g.id)&&!schoolExams.includes(g.id))
-    const savedTitle=saved?.kind==='textbook'?[saved.group,saved.title].join(' · '):saved?.title
-    return {me,schoolGoals,examGoals,moreGoals,savedTitle:savedTitle||'',
-      moreOpen:moreGoals.some(g=>g.id===goal),sourceError,...selection(this.catalog,goal,{...saved,unit:me.unit_id})}
+    const pending=this.data.materialPreviewOpen&&this.data.material
+    if(pending&&!this.catalog.some(r=>r.id===pending.id&&r.kind===pending.kind))this.catalog.push(pending)
+    const current=me.source_book?sourceMaterial(me.source_book):this.catalog.find(r=>r.kind==='textbook'&&r.id===me.book_id)
+    const draft=this.data.materialPreviewOpen&&this.catalog.find(r=>r.id===this.data.material?.id&&r.kind===this.data.material?.kind)
+    const requested=!this.materialAutoPreviewOpened&&this.query.preview==='1'?this.catalog.find(r=>r.id===this.query.book&&r.kind==='textbook'):null
+    const saved=draft||requested||current
+    const goal=saved?.goal||me.stage||'primary'
+    const materialGoals=catalogGoals(this.catalog,true).map(g=>({...g,label:{primary:'小学',junior:'初中',senior:'高中'}[g.id]||g.name}))
+    const savedTitle=current?.kind==='textbook'?[current.group,current.title].join(' · '):current?.title
+    return {me,materialGoals,savedTitle:savedTitle||'',sourceError,...selection(this.catalog,goal,{...saved,unit:draft?this.data.unit?.id:requested?.id!==current?.id&&requested?requested.units[0]?.id:me.unit_id})}
   },
+  onShow(){if(this.data.view==='material'&&this.query.preview==='1'&&!this.materialAutoPreviewOpened&&this.data.material){this.materialAutoPreviewOpened=true;return this.openMaterialPreview()}},
   async accountSettings(){
     let me
     try{me=await api.get('/me')}catch(e){if(e.code!=='LOGIN_REQUIRED')throw e}
     const prefs=me?personal.remember(me.preferences):personal.cache()
-    let savedTitle='',reminder={available:false}
+    let savedTitle='',courseBook=null,reminder={available:false}
     if(me){
-      const [books,config]=await Promise.all([me.book_id?api.get('/books').catch(()=>({items:[]})):null,
-        api.get('/me/reminder').catch(e=>({available:false,error:e.message}))])
+      const [books,config,current]=await Promise.all([me.book_id?api.get('/books').catch(()=>({items:[]})):null,
+        api.get('/me/reminder').catch(e=>({available:false,error:e.message})),courseBooks.current().catch(()=>null)])
       const book=books?.items.find(b=>b.id===me.book_id)
       savedTitle=me.source_book?.title_zh||(book?book.edition+' · '+book.volume:'')
       reminder=config
+      courseBook=current
     }
-    return {me:me||null,displayName:personal.displayName(me?.nickname),avatar:personal.avatar(me?.avatar),prefs,reminder,savedTitle,version:personal.version(),
+    return {me:me||null,displayName:personal.displayName(me?.nickname),avatar:personal.avatar(me?.avatar),prefs,reminder,savedTitle,courseBook,version:personal.version(),
       voiceStyle:personal.voiceName(prefs.voice_style),voiceMode:personal.voiceName(personal.voiceMode(prefs.voice_style,me?.stage))}
   },
+  toggleMoreSettings(){this.setData({moreSettingsOpen:!this.data.moreSettingsOpen})},
   requireAccount(){if(this.data.me)return true;this.openSignin();return false},
-  material(){if(this.requireAccount())wx.navigateTo({url:'/pages/settings/settings?view=material'})},
+  material(){wx.navigateTo({url:courseBooks.pickerPage})},
+  legacyMaterial(){if(this.requireAccount())wx.navigateTo({url:'/pages/settings/settings?view=material'})},
   appearanceSettings(){if(this.requireAccount())wx.navigateTo({url:'/pages/settings/settings?view=appearance'})},
   operations(){if(this.requireAccount())wx.navigateTo({url:'/pages/operations/operations'})},
   async nickname(){
@@ -125,22 +131,44 @@ register({
     if(!await confirm('退出登录？','学习进度会保留，可以随时重新登录。','退出'))return
     try{await api.signOut()}finally{wx.switchTab({url:'/pages/profile/profile'})}
   },
-  toggleGoals(){this.setData({moreOpen:!this.data.moreOpen})},
   toggleAppearance(){this.setData({appearanceOpen:!this.data.appearanceOpen})},
-  choose(e){this.setData(selection(this.catalog,e.currentTarget.dataset.id))},
-  kind(e){this.setData(selection(this.catalog,this.data.goal,{kind:e.currentTarget.dataset.id}))},
-  group(e){this.setData(selection(this.catalog,this.data.goal,{kind:this.data.kind,group:e.currentTarget.dataset.id}))},
+  materialScroll,coverError,
+  choose(e){selectionView(this,selection(this.catalog,e.currentTarget.dataset.id))},
+  kind(e){selectionView(this,selection(this.catalog,this.data.goal,{kind:e.currentTarget.dataset.id}))},
+  group(e){selectionView(this,selection(this.catalog,this.data.goal,{kind:this.data.kind,group:e.currentTarget.dataset.id}))},
   book(e){
     const book=this.data.volumes[Number(e.currentTarget.dataset.i)]
-    if(book && book.wordCount!==0)this.setData(selection(this.catalog,this.data.goal,{...book,unit:book.units[0]?.id}))
+    if(!book)return
+    const previous=book.id===this.data.material?.id?this.data.unit?.id:null
+    const unit=previous||(book.units.find(item=>item.word_count>0)||book.units[0])?.id
+    this.setData(selection(this.catalog,this.data.goal,{...book,unit}))
+    return this.openMaterialPreview()
+  },
+  ...contentPreview.methods,
+  onUnload(){contentPreview.cancel(this)},
+  openMaterialPreview(){
+    const material=this.data.material
+    if(!material)return
+    this.setData({materialPreviewOpen:true,materialPreviewStage:this.data.materialGoals?.find(g=>g.id===material.goal)?.label||material.goalName||'',contentScrollTop:0})
+    studentNav.refresh(this)
+    return contentPreview.load(this,{kind:material.kind,book:material.id,unit:this.data.unit?.id})
+  },
+  closeMaterialPreview(){contentPreview.cancel(this);this.setData({materialPreviewOpen:false,contentLoading:false});studentNav.refresh(this)},
+  previewCoverError(){this.setData({'material.cover':''})},
+  previewMaterialUnit(e){
+    const i=Number(e.currentTarget.dataset.i),unit=this.data.units[i]
+    if(!unit)return
+    this.setData({unitIndex:i,unit,contentScrollTop:0})
+    return contentPreview.load(this,{kind:this.data.material.kind,book:this.data.material.id,unit:unit.id})
   },
   unit(e){const unitIndex=Number(e.detail.value);this.setData({unitIndex,unit:this.data.units[unitIndex]})},
   async confirm(e){
     const {goal,material,me,unit}=this.data
     const onlyStage=e?.currentTarget?.dataset?.action==='stage'
-    if(this.data.trainingMaterial&&(onlyStage||material?.kind!=='textbook'))throw new Error('请先选择用于闯关的教材和单元')
+    if(this.data.trainingMaterial&&onlyStage)throw new Error('请先选择教材或词书')
     if(!material && !onlyStage)throw new Error('请先选择学习方向和具体册次')
     if(!onlyStage && material.wordCount===0)throw new Error('本册暂无词条，请选择其他册次')
+    if(!onlyStage && material.kind==='textbook' && (!unit||unit.word_count===0))throw new Error('请选择有词条的单元')
     if(onlyStage && !school.includes(goal))return
     if(school.includes(goal) && goal!==me.stage){
       try{await api.put('/me/stage',{stage:goal})}
@@ -161,10 +189,13 @@ register({
     let saved
     try{saved=await api.put('/me/book',payload)}finally{if(!this.disposed)this.setData({materialSaving:false})}
     if(this.disposed)return
+    if(this.data.trainingMaterial&&material.kind==='dictionary'){
+      wx.redirectTo({url:training.url('route',{view:'material'})});return
+    }
     if(this.data.trainingMaterial){
       const selection={book_id:saved?.book_id||payload.book_id,unit_id:saved?.unit_id??payload.unit_id}
       const game=this.data.trainingGame?.id
-      const fallback=()=>wx.redirectTo({url:training.url('training',{book:selection.book_id,unit:selection.unit_id,game,start:game?1:null})})
+      const fallback=()=>wx.redirectTo({url:training.url('training',{book:selection.book_id,unit:selection.unit_id,game,start:game?1:null,mode:this.data.trainingFree?'free':null})})
       const channel=this.getOpenerEventChannel?.()
       if(!channel?.emit||!wx.navigateBack){fallback();return}
       channel.emit('materialSaved',selection)
@@ -172,5 +203,14 @@ register({
     }
     wx.switchTab({url:'/pages/home/home'})
   },
-  async look(e){const {field,value}=e.currentTarget.dataset;await appearance.setPreference(this,field,value)}
+  themeStore(){getApp().globalData.mallCategory='theme';wx.switchTab({url:'/pages/mall/mall'})},
+  async look(e){
+    const {field,value}=e.currentTarget.dataset
+    if(field==='themeId'&&value===appearance.themes[0].id&&this.data.shopTheme){
+      await api.post('/shop/goods/'+encodeURIComponent(this.data.shopTheme)+'/remove')
+      await this.reload()
+      return
+    }
+    await appearance.setPreference(this,field,value)
+  }
 },['confirm','look','nickname','chooseAvatar','sound','voice','goal','reminder','clearCache','guide','logout'])

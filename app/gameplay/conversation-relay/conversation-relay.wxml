@@ -1,0 +1,66 @@
+<import src="../../templates/game-hud.wxml"/>
+<page-meta page-style="background:{{deciCanvas}};"/>
+<import src="../../templates/pet-scene.wxml"/>
+<view class="relay-page {{quiet ? 'quiet' : ''}} pet-scene-page deci-play {{deciNight?'night':''}}" style="{{deciPalette}}">
+  <template is="forest-scene" data="{{name:'station',night:deciNight}}"/>
+  <view wx:if="{{loading || error || !run}}" class="relay-card deci-card" role="status">
+    <text>{{loading ? '小得正在准备话筒…' : (error || '接力小屋没有打开。')}}</text>
+    <button wx:if="{{!loading}}" class="relay-main deci-action" bindtap="retry">再试一次</button>
+  </view>
+  <block wx:else>
+    <template is="deci-game-hud" data="{{ability:deciAbility,icon:deciIcon,done:run.done,total:run.total}}"/>
+    <view class="relay-stage {{run.heard && !reply ? 'turn-self' : ''}}">
+      <view class="relay-star star-a"></view><view class="relay-star star-b"></view>
+      <view class="relay-actor actor-lili">
+        <image src="/assets/themes/xiaode-reading.png" class="relay-lili" mode="aspectFit" aria-label="小得"/>
+        <text>小得</text>
+      </view>
+      <view class="relay-baton" aria-hidden="true"><view></view><text>♪</text></view>
+      <view class="relay-actor actor-me"><view class="relay-portrait">🎙</view><text>我</text></view>
+    </view>
+    <view wx:if="{{reply}}" class="relay-card relay-reply deci-card deci-choice" role="status">
+      <text class="relay-note">接力成功 · 小得接话</text>
+      <text class="relay-line">{{reply.response}}</text><text>{{reply.response_zh}}</text>
+      <button class="relay-main deci-action" bindtap="next">{{run.complete ? '看看接力记录' : '接下一轮'}}</button>
+    </view>
+    <view wx:elif="{{run.complete}}" class="relay-card relay-result deci-card deci-result">
+      <text class="relay-line">接力完成！</text>
+      <text class="relay-note">你练过这 {{run.total}} 个场景</text>
+      <view wx:for="{{run.topics}}" wx:key="*this" class="relay-topic deci-card"><text>✓</text><text>{{item}}</text></view>
+      <button class="relay-main deci-action" bindtap="restart">再接一轮</button>
+    </view>
+    <block wx:else>
+      <view class="relay-card deci-card">
+        <text class="relay-note">{{run.item.title}} · 小得先说</text>
+        <text class="relay-line">{{run.item.opener}}</text>
+        <text class="relay-meaning">{{run.item.opener_zh}}</text>
+        <button class="relay-secondary relay-wide deci-utility" bindtap="hear" disabled="{{!!playing || busy || recording || micStarting || pending || limit}}">
+          {{playing === 'partner' ? '小得正在说…' : (run.heard ? '再听小得说' : '听小得说')}}
+        </button>
+        <text class="relay-meta">合成示范音</text>
+      </view>
+      <view class="relay-card reply-card deci-card">
+        <text class="relay-turn">{{run.heard ? '轮到你说' : '先听小得说完'}}</text>
+        <text class="relay-note">{{run.item.situation}}</text>
+        <block wx:if="{{run.heard}}">
+          <view class="relay-model"><text>可以这样回</text><text>{{run.item.model}}</text></view>
+          <text class="relay-note">{{run.item.tip}}</text>
+          <view wx:if="{{!pending && !limit}}" class="relay-actions">
+            <button class="relay-main deci-action" bindtap="record" disabled="{{micStarting || busy || !!playing}}">
+              {{micStarting ? '正在打开麦克风…' : (recording ? '说完了，停止录音' : (hasClip ? '重录一句' : '录一句回答'))}}
+            </button>
+            <button wx:if="{{hasClip && !recording && !micStarting}}" class="relay-secondary deci-utility" bindtap="hearSelf" disabled="{{busy || !!playing}}">
+              {{playing === 'self' ? '正在回听…' : '听听自己说的'}}
+            </button>
+          </view>
+          <button wx:if="{{reviewed && !pending && !limit && !recording && !micStarting}}" class="relay-main pass-main deci-action" bindtap="handOff" disabled="{{busy || !!playing}}">这句可以，交棒</button>
+          <button wx:if="{{micHelp}}" class="relay-secondary relay-wide deci-utility" bindtap="settings">打开麦克风设置</button>
+        </block>
+        <view wx:if="{{notice}}" class="relay-notice" role="status">{{notice}}</view>
+        <button wx:if="{{pending}}" class="relay-main deci-action" bindtap="send" disabled="{{busy}}">重试刚才的操作</button>
+        <button wx:elif="{{limit}}" class="relay-main deci-action" bindtap="restart">重新开一轮</button>
+        <text class="relay-meta">录音仅本机回听，不上传，不做自动判分</text>
+      </view>
+    </block>
+  </block>
+</view>

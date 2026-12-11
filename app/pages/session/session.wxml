@@ -1,2 +1,1 @@
-<page-meta page-style="background:{{canvas}};"/>
-<view class="skin" style="{{palette}}"><include src="../../templates/student-nav.wxml"/><view class="wrap"><view class="block"><view class="heading">动物伙伴正在准备场景</view><view class="sub">{{redirectError || '马上就好，带上学过的词，一起出发。'}}</view><button wx:if="{{redirectError}}" class="cta" loading="{{transferring}}" disabled="{{transferring}}" bindtap="transfer">重新进入场景</button></view></view></view>
+<view class="deci-ui skin"><view class="wrap">正在打开单词消消乐…</view></view>

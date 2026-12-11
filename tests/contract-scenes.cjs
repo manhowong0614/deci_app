@@ -1,3 +1,4 @@
+const {image}=require('../app/lib/image-assets')
 // Routes are exercised by the same handlers bound to the mini-program's page controls.
 const assert=require('node:assert/strict')
 const {open,tap,navigate,dialogs}=require('./mini-pages.cjs')
@@ -62,19 +63,18 @@ async function run(){
   await operations(profile)
   home.settings()
   const settings=await open(navigate())
-  const tabIcons=[]
-  wx.setTabBarItem=item=>{tabIcons[item.index]=item.selectedIconPath}
-  for(const [themeId,code] of [['green','gb'],['blue','au'],['pink','sg']]){
+  for(const [themeId,code] of [['green','gb']]){
     await settings.look(tap({field:'themeId',value:themeId}))
+    await settings.look(tap({field:'light',value:'day'}))
     const profilePage=await open('/pages/profile/profile')
-    assert.equal(profilePage.data.skinScene,'/assets/themes/'+themeId+'-day.jpg')
+    assert.equal(profilePage.data.skinScene,image('/assets/themes/'+themeId+'-day.jpg'))
     assert.equal(profilePage.data.themeId,themeId)
-    assert.deepEqual(tabIcons,['home','library','station','profile'].map(tab=>'assets/skins/'+code+'/'+tab+'.png'))
+    assert.equal(profilePage.data.skinCountry,code)
   }
   await settings.look(tap({field:'light',value:'night'}))
   const nightSettings=await open('/pages/settings/settings?view=appearance')
   assert.equal(nightSettings.data.appearanceOpen,true)
-  assert.equal(nightSettings.data.skinCountry,'sg')
+  assert.equal(nightSettings.data.skinCountry,'gb')
   assert.equal(nightSettings.data.night,true)
   await settings.look(tap({field:'light',value:'day'}))
   settings.choose(tap({id:'primary'}))

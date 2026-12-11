@@ -1,0 +1,30 @@
+/* Core action and card geometry shared by learning, account and reward screens. */
+.skin.skin button.cta,.skin.skin button.primary,.skin.skin button.primary-action,
+.skin.skin button.claim,.skin.skin button.save-book,.skin.skin button.route-link,
+.skin.skin button.soft,.skin.skin button.secondary-action,
+.skin.skin button.board-key,.skin.skin button.board-soft,
+.skin.skin button.service-primary,.skin.skin button.map-cta,.skin.skin button.dict-action,
+.skin.skin button.options-start,.skin.skin button.gap-action {
+  display:flex;align-items:center;justify-content:center;text-align:center;gap:6rpx;
+  min-height:44px;border-radius:var(--control-shape,18rpx);padding:9rpx 16rpx;
+  font-size:15px;font-weight:750;line-height:1.25;white-space:normal;overflow-wrap:anywhere;
+  box-shadow:none;
+}
+.skin.skin button.cta,.skin.skin button.primary,.skin.skin button.primary-action,
+.skin.skin button.claim,.skin.skin button.save-book,.skin.skin button.route-link,
+.skin.skin button.board-key,.skin.skin button.service-primary,.skin.skin button.map-cta,
+.skin.skin button.options-start,.skin.skin button.dict-action,.skin.skin button.gap-action {
+  background:var(--key);color:var(--keyInk);border:0;
+}
+.skin.skin button.soft,.skin.skin button.secondary-action,.skin.skin button.board-soft {
+  background:var(--tint);color:var(--accent);border:1rpx solid var(--line);
+}
+.skin.skin button.board-key.soft {background:var(--key);color:var(--keyInk);border:0}
+.skin .student-nav {background:var(--bg);color:var(--ink);border-bottom:1rpx solid var(--line)}
+.skin .student-nav .student-nav-back {color:var(--accent);background:var(--paper)}
+.skin .block,.skin .journal-card,.skin .study-card,.skin .settings-card {border-radius:var(--card-shape,28rpx)}
+.skin .app-hero {
+  border-radius:var(--card-shape,28rpx);
+  background:linear-gradient(132deg,var(--hero),var(--heroMid) 62%,var(--heroEdge));
+  color:var(--heroInk);box-shadow:var(--shadow);
+}

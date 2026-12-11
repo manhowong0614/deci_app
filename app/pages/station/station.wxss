@@ -8,3 +8,29 @@
 /* Concept themes: the illustration is separate from every live control. */
 .station.skin{padding-top:22rpx}.station-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12rpx;margin-bottom:18rpx}.station-heading>view{flex:1;min-width:0}.station-heading .hero-title{font-size:38rpx;line-height:1.35;font-weight:800}.station-heading .small{display:block;margin-top:8rpx;color:var(--muted)}.station-heading>button{font-size:23rpx;color:var(--accent);padding:12rpx 6rpx;min-height:72rpx;flex:none}.station.skin .treehouse{height:360rpx;min-height:0;border-radius:26rpx}.station.skin .station-hero-shade{background:transparent}.station.skin .companion-note{position:relative;z-index:5;margin:-186rpx 0 24rpx 16rpx;width:48%;padding:20rpx 18rpx;border:1rpx solid var(--line);border-radius:8rpx 22rpx 14rpx 18rpx;display:flex;flex-direction:column;gap:10rpx;background:var(--paper);color:var(--ink);text-align:left;box-shadow:0 5rpx 14rpx rgba(20,40,20,.08);font-size:24rpx;line-height:1.6;min-height:152rpx;transform:rotate(-2deg)}.station.skin .companion-note .eyebrow{color:var(--accent);font-size:22rpx}.station.skin .station-overview{margin:16rpx 0 20rpx;background:var(--paper);border:1rpx solid var(--line);border-radius:24rpx;padding:18rpx 0;gap:0}.station-overview>button{background:transparent;border:0;border-radius:0}.station-overview>button+button{border-left:1rpx solid var(--line)}.station.skin .station-overview>button>text:first-child{color:var(--accent);font-size:34rpx}.station.skin .today-invitation{display:grid;grid-template-columns:32% minmax(0,1fr);gap:12rpx 18rpx;padding:20rpx}.today-invitation .section-line{grid-column:1/-1;margin-bottom:8rpx}.today-invitation .invitation-art{grid-column:1;grid-row:2/5;width:100%;height:100%;min-height:190rpx;border-radius:18rpx}.station.skin .today-invitation>.heading{grid-column:2;font-size:32rpx;margin:0}.today-invitation>.small,.today-invitation>.primary{grid-column:2}.station.skin .today-invitation>.primary{border-radius:36rpx;font-size:25rpx;min-height:72rpx;padding:14rpx 16rpx;align-self:end}.today-invitation>.recent-action{grid-column:1/-1}.station.skin .station-destinations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6rpx;border-radius:40rpx;background:var(--tint);padding:6rpx;margin:20rpx 0}.station.skin .destination{display:block;min-height:72rpx;padding:12rpx 2rpx;border:0;border-radius:36rpx;background:transparent;text-align:center}.station.skin .destination>image,.station.skin .destination>text,.station.skin .destination>view>text:last-child{display:none}.station.skin .destination>view>text:first-child{font-size:24rpx;font-weight:750;color:var(--ink)}.station.skin .destination-selected{background:var(--accent)}.station.skin .destination-selected>view>text:first-child{color:var(--on)}.station.skin .station-section-title{font-size:25rpx;line-height:1.5}.station.skin .station-section-title>text:last-child{font-size:22rpx}.station.skin .habitat-card{background:var(--paper)}
 @media(max-width:350px){.station-heading .hero-title{font-size:34rpx}.station-heading>button{font-size:21rpx}.station.skin .companion-note{font-size:22rpx;padding:16rpx 12rpx}.station.skin .destination>view>text:first-child{font-size:22rpx}.station.skin .today-invitation{gap:10rpx;padding:16rpx}.station.skin .today-invitation>.heading{font-size:28rpx}}
+
+.station-heading button {display:flex;align-items:center;justify-content:center;text-align:center;min-width:86rpx;min-height:44px;border:1rpx solid var(--line);border-radius:var(--control-shape);background:var(--paper);color:var(--accent)}
+@import "../../templates/deci-system.wxss";
+@import "../../templates/student-experience.wxss";
+
+.station .station-treehouse-art{top:-5%;height:260%}
+.xiaode-growth-card{background:linear-gradient(135deg,var(--tint),var(--paper) 70%);border-color:var(--line)}
+.xiaode-growth-head{display:flex;gap:16rpx;align-items:center;justify-content:space-between;margin-bottom:12rpx}
+.xiaode-growth-head .small{display:block;margin-top:8rpx}
+.xiaode-growth-mascot{flex:none;width:100rpx;height:100rpx}
+.xiaode-cheering{animation:xiaode-cheer .7s ease-out 2;transform-origin:bottom center}
+@keyframes xiaode-cheer{28%{transform:translateY(-14rpx) rotate(-8deg)}59%{transform:translateY(-6rpx) rotate(7deg)}}
+.quiet .xiaode-cheering{animation:none}
+@media(prefers-reduced-motion:reduce){.xiaode-cheering{animation:none}}
+.xiaode-cheer-note{display:block;font-weight:750;color:var(--accent);margin-bottom:10rpx}
+.xiaode-milestone{display:flex;align-items:center;justify-content:space-between;gap:12rpx;padding:18rpx 0;border-top:2rpx solid var(--line)}
+.xiaode-milestone>view,.xiaode-badges{min-width:0;font-weight:750}
+.xiaode-milestone>view>text{display:block;margin-top:6rpx;color:var(--muted);font-size:23rpx;font-weight:500}
+.xiaode-milestone-action,.xiaode-earned{flex:none;border-radius:24rpx;padding:10rpx 14rpx;color:var(--accent);background:var(--tint);font-size:22rpx;font-weight:750}
+.xiaode-milestone-action{min-height:44px;margin:0;border:2rpx solid var(--line)}
+.xiaode-badges{border-top:2rpx solid var(--line);padding-top:16rpx}
+.xiaode-badges .small{display:block;margin-top:8rpx}
+.xiaode-badge{display:flex;align-items:center;gap:12rpx;margin-top:12rpx;padding:12rpx;background:var(--paper);border:2rpx solid var(--line);border-radius:20rpx}
+.xiaode-badge image{flex:none;width:40rpx;height:40rpx}
+.xiaode-leaf-lamp{position:absolute;right:22rpx;bottom:16rpx;z-index:5;display:flex;align-items:center;gap:8rpx;background:#254637;color:#fff4be;padding:9rpx 14rpx;border-radius:20rpx;box-shadow:0 0 28rpx #ffcf7080;font-size:22rpx;font-weight:750}
+.xiaode-leaf-lamp text{color:#ffda75;font-size:26rpx;text-shadow:0 0 12rpx #ffda75}

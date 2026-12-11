@@ -1,5 +1,5 @@
 Component({
-  properties: {words: {type: Array, value: []}, title: String, label: String},
+  properties: {words: {type: Array, value: []}, title: String, label: String, variant: String},
   data: {open: false, meanings: true},
   pageLifetimes: {hide() { this.close() }},
   methods: {

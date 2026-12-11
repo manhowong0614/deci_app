@@ -8,7 +8,7 @@ $outputRoot=Join-Path $projectRoot '.tmp'
 New-Item -ItemType Directory -Force $outputRoot | Out-Null
 Push-Location $appRoot
 try {
-  $templates=@(Get-ChildItem -Recurse -File -Filter '*.wxml' | ForEach-Object { $_.FullName.Substring($appRoot.Length+1).Replace('\','/') })
+  $templates=@(Get-ChildItem -Recurse -File | Where-Object { $_.Extension -in '.wxml','.wxs' } | ForEach-Object { $_.FullName.Substring($appRoot.Length+1).Replace('\','/') })
   & (Join-Path $CompilerRoot 'wcc.exe') -o (Join-Path $outputRoot 'delivery-wxml.js') @templates
   if($LASTEXITCODE -ne 0){throw 'WXML native compilation failed'}
   $config=Get-Content -Raw -Encoding UTF8 app.json | ConvertFrom-Json

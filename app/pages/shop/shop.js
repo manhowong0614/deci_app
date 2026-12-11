@@ -1,14 +1,17 @@
 const {register,api,confirm}=require('../../lib/screen')
 function dateOf(at){return at?new Date((at+28800)*1000).toISOString().slice(0,10):''}
 function ledgerRows(entries){
-  return entries.map(e=>({...e,label:e.label||(e.reason.startsWith('lottery:')?'每日抽奖 · '+e.reason.slice(8):e.reason),date:dateOf(e.at)}))
+  const goods={mint:'薄荷光环',sun_cap:'晴空棒球帽',bunny_ears:'粉芽兔耳',dawn:'晨曦手帐',sky:'晴空漫游',recall:'回想卡',spell_lens:'拼写提示卡',ball:'绒球（历史兑换）'}
+  return entries.map(e=>({...e,label:goods[e.reason.slice(5)]&&e.reason.startsWith('shop/')?'商城兑换 · '+goods[e.reason.slice(5)]:e.reason.startsWith('checkin/')?'每日打卡':e.reason.startsWith('plus/training:')?'PLUS 学习金币加成':e.label||(e.reason.startsWith('lottery:')?'每日抽奖 · '+e.reason.slice(8):e.reason),date:dateOf(e.at)}))
 }
 function purchases(entries){
   return entries.filter(e=>e.amount<0&&e.reason.startsWith('clinic/')).map(e=>({id:e.reason.slice(7),date:dateOf(e.at)}))
 }
 register({
   data:{exchanging:'',reading:false,collectibles:[],goods:[],entries:[]},
+  onLoad(q){if(q.view==='ledger')this.setData({ledgerOnly:true})},
   async fetchView(){
+    if(this.data.ledgerOnly){const w=await api.get('/wallet');return {balance:w.balance,entries:ledgerRows(w.entries),plans:purchases(w.entries),cursor:w.next_cursor}}
     const [wallet,shop,clinic]=await Promise.all([api.get('/wallet'),api.get('/shop'),api.get('/clinic/preview')])
     const offer=clinic.offer
     return {balance:wallet.balance,entries:ledgerRows(wallet.entries),plans:purchases(wallet.entries),cursor:wallet.next_cursor,goods:shop.items,summary:wallet.summary||null,collectibles:(shop.exchange||[]).map(item=>({...item,room:item.slot==='treehouse',missing:Math.max(0,item.price-wallet.balance)})),
@@ -57,6 +60,8 @@ register({
   },
   showCollection(e){wx.switchTab({url:e.currentTarget.dataset.room==='true'?'/pages/station/station':'/pages/profile/profile'})},
   suggestedOffer(){const id=this.data.suggested?.id;if(!id)return;this.setData({focused:id});wx.pageScrollTo?.({selector:'#offer-'+id,duration:this.data.motion==='quiet'?0:250})},
+  viewLedger(){wx.pageScrollTo?.({selector:'#coin-ledger',duration:this.data.motion==='quiet'?0:250})},
+  ledger(){if(!this.data.exchanging)wx.navigateTo({url:'/pages/shop/shop?view=ledger'})},
   earn(){wx.switchTab({url:'/pages/home/home'})},
   lottery(){wx.navigateTo({url:'/pages/lottery/lottery'})},
   review(){getApp().globalData.libraryTab=2;wx.switchTab({url:'/pages/library/library'})}

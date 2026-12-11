@@ -1,15 +1,20 @@
+<import src="../../templates/pet-scene.wxml"/>
+<import src="../../templates/cartoon-world.wxml"/>
 <page-meta page-style="background:{{canvas}};"/>
-<view class="skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}}" style="{{palette}}">
+<wxs src="../../lib/image-assets.wxs" module="asset"/>
+<view class="deci-ui skin forest-club-game skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}} pet-scene-page deci-surface" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'challenge',night:night}}"/>
 <include src="../../templates/network.wxml"/>
 <view wx:if="{{!loading && !pageError && round}}" class="wrap arena">
-  <view class="arena-head illustrated"><include src="../../templates/skin-scene.wxml"/><view class="spread"><view class="arena-title"><image class="arena-icon travel-icon" src="{{skinIcons}}{{modeIcon}}.png" mode="aspectFit" aria-hidden="true"/><text>{{title}}</text></view><word-preview words="{{previewWords}}" title="本局词汇" label="预览词表" bind:open="stopAudio"/></view>
-  <view class="round-count">已完成 {{round.done}} / {{round.total}}<text wx:if="{{round.module_id}}"> · {{round.module_title}}</text><text wx:elif="{{round.dictionary_slug}}"> · 全册 {{round.pool_completed_before + round.done}} / {{round.pool_word_count}} 词</text></view>
-  <view class="bar"><view style="width:{{round.done/round.total*100}}%"/></view></view>
+  <view class="mission-board"><view class="mission-topline"><text>DECI / 词语闯关局</text><text class="mission-mode">{{title}}</text></view><view class="mission-headline">{{receipt?'任务完成，':'单词归位，'}}<view>{{receipt?'带上奖励出发！':'脑洞开场！'}}<text>✦</text></view></view><view class="mission-mascot" aria-hidden="true"><image src="/assets/themes/xiaode-reading.png" mode="aspectFit"/></view><text class="mission-scribble">YOUR TURN ↙</text></view><view class="arena-head board-card"><view class="arena-progress-row">
+    <view class="round-copy"><text class="round-count">已完成 {{round.done}} / {{round.total}}</text><text wx:if="{{round.module_id}}">{{round.module_title}}</text><text wx:elif="{{round.dictionary_slug}}">全册 {{round.pool_completed_before + round.done}} / {{round.pool_word_count}} 词</text></view>
+    <word-preview words="{{previewWords}}" title="本局词汇" label="预览词表" bind:open="stopAudio"/>
+  </view><view class="bar"><view style="width:{{round.total?round.done/round.total*100:0}}%"/></view></view>
   <block wx:if="{{round.status==='active' || round.status==='ready'}}">
     <include src="../../templates/mode-guide.wxml"/>
     <view wx:if="{{round.hypotheses && !round.prediction_closed}}" class="block"><view class="strong">{{round.mystery_prompt}}</view><view class="small">选一个猜想，也可以直接答题。</view>
       <button wx:for="{{round.hypotheses}}" wx:key="id" class="chip {{round.forecast===item.id?'on':''}}" data-id="{{item.id}}" bindtap="prediction">{{item.label}}</button></view>
-    <view wx:if="{{feedback && round.mode!=='clear'}}" class="banner note"><view class="strong">{{correct?'答对了':'学习反馈'}}</view>{{feedback}}
+    <view wx:if="{{feedback && round.mode!=='clear'}}" class="banner note {{correct?'feedback-success':'feedback-retry'}}" role="status"><view class="strong">{{correct?'答对了':'学习反馈'}}</view>{{feedback}}
       <pronounce wx:if="{{lastWord.audio_url}}" src="{{lastWord.audio_url}}" term="{{lastWord.en}}"/><button wx:if="{{lastWord}}" class="muted-btn" bindtap="bookmark">收藏此词</button></view>
     <button wx:if="{{round.status==='ready'}}" class="cta" bindtap="settle">查看结算</button>
     <button wx:elif="{{awaitNext}}" class="cta" bindtap="next">下一词</button>
@@ -21,26 +26,25 @@
         {{item.label}}<text wx:if="{{matchEffect && (matchIds[0]===item.id||matchIds[1]===item.id)}}" class="match-mark">{{matchEffect==='match-win'?'✦':'×'}}</text></button></view>
       <button wx:if="{{round.mode==='pair' && round.hint_left}}" bindtap="hint" class="soft">词卡提示 · 剩余 {{round.hint_left}} 次</button>
     </block>
-    <view wx:else class="block question question-{{kind}}">
+    <view wx:else class="block question question-{{kind}}"><view class="forest-question-label"><text>WORD MISSION / 词语任务</text><text>第 {{round.done+1}} 题</text></view>
       <view class="{{kind==='context'||kind==='order'?'sentence':'prompt'}}">{{current.prompt}}</view><view wx:if="{{current.gloss && kind!=='spell'}}" class="sub">{{current.gloss}}</view>
       <block wx:if="{{kind==='spell'}}"><view class="word">{{current.mask}}</view><input class="input" value="{{input}}" bindinput="type" bindconfirm="spell" placeholder="输入缺少的字母或完整单词"/><button class="cta" bindtap="spell">核对答案</button></block>
       <block wx:elif="{{kind==='order'}}"><view class="assembled"><text wx:for="{{order}}" wx:key="id">{{item.label}} </text></view><view class="chunks"><button class="chip" wx:for="{{remaining}}" wx:key="id" bindtap="piece" data-id="{{item.id}}">{{item.label}}</button></view><button class="soft" bindtap="undo">撤回上一块</button><button class="cta" disabled="{{remaining.length>0}}" bindtap="checkOrder">核对句序</button></block>
       <block wx:elif="{{kind==='flash'}}"><pronounce wx:if="{{flashAudio}}" src="{{flashAudio}}" term="{{current.prompt}}"/><button wx:if="{{!flipped}}" class="soft" bindtap="flip">翻看释义</button><block wx:else><view class="meaning">{{current.flipped_gloss}}</view><view class="recall-actions"><button class="soft" data-known="no" bindtap="selfRate">还不熟</button><button class="cta" data-known="yes" bindtap="selfRate">记住了</button></view></block></block>
-      <block wx:else><button wx:if="{{kind==='listen'}}" class="sound-key" bindtap="listen">▶　播放发音</button><view class="choices"><button class="option" wx:for="{{current.choices}}" wx:key="id" data-id="{{item.id}}" bindtap="choose">{{item.label}}</button></view></block>
+      <block wx:else><button wx:if="{{kind==='listen'}}" class="sound-key" bindtap="listen">▶　播放发音</button><view class="choices"><button class="option" wx:for="{{current.choices}}" wx:key="id" data-id="{{item.id}}" bindtap="choose"><text class="answer-index">{{['A','B','C','D','E','F'][index]||index+1}}</text><text class="answer-copy">{{item.label}}</text><text class="answer-arrow ui-arrow ui-arrow-diagonal" aria-hidden="true" aria-hidden="true"></text></button></view></block>
     </view>
-    <button class="muted-btn" bindtap="abandon">结束本局</button>
   </block>
-  <view wx:elif="{{receipt}}" class="block"><view class="heading">挑战完成</view><view class="section">独立答对 {{receipt.independent}} / {{receipt.total}}</view><view>{{receipt.stars}} 星 · +{{receipt.gain_xp}} 经验值 · +{{receipt.coin_delta}} 金币</view><view class="sub">{{receipt.growth.rank_name}} · Lv.{{receipt.growth.level}} · 余额 {{receipt.balance_after}} 金币</view>
+  <view wx:elif="{{receipt}}" class="block club-result-ticket"><view class="club-result-medallion" aria-hidden="true">✓</view><view class="club-result-stars" aria-label="{{receipt.stars}} 星">{{receipt.stars>=1?'★':'☆'}} {{receipt.stars>=2?'★':'☆'}} {{receipt.stars>=3?'★':'☆'}}</view><view class="heading">挑战完成</view><view class="section">独立答对 {{receipt.independent}} / {{receipt.total}}</view><view>{{receipt.stars}} 星 · +{{receipt.gain_xp}} 经验值 · +{{receipt.coin_delta}} 金币</view><view class="sub">{{receipt.growth.rank_name}} · Lv.{{receipt.growth.level}} · 余额 {{receipt.balance_after}} 金币</view>
     <view wx:if="{{receipt.wallet}}" class="learning-reward">
       <view>本局金币 +{{receipt.wallet.earned}} · 余额 {{receipt.wallet.balance}}</view>
       <view wx:if="{{receipt.check_in.new}}">已自动打卡 · +{{receipt.check_in.xp_awarded}} 经验</view>
-      <button wx:if="{{receipt.wallet.next}}" class="learning-reward-btn" data-id="{{receipt.wallet.next.id}}" bindtap="rewardShop">{{receipt.wallet.next.affordable?'可兑换':'再赚 '+receipt.wallet.next.missing+' 金币可兑换'}} · {{receipt.wallet.next.title}} ›</button>
-      <button wx:else class="learning-reward-btn" bindtap="rewardShop">打开金币小铺 ›</button>
+      <button wx:if="{{receipt.wallet.next}}" class="learning-reward-btn" data-id="{{receipt.wallet.next.id}}" bindtap="rewardShop">{{receipt.wallet.next.affordable?'可兑换':'再赚 '+receipt.wallet.next.missing+' 金币可兑换'}} · {{receipt.wallet.next.title}}<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+      <button wx:else class="learning-reward-btn" bindtap="rewardShop">打开金币小铺<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
     </view>
     <button wx:if="{{receipt.next_chapter}}" class="cta" bindtap="nextChapter">前往下一关</button>
     <view class="entry" wx:for="{{history}}" wx:key="sense_id"><view>{{item.en}} · {{item.zh}}</view><pronounce wx:if="{{item.audio_url}}" src="{{item.audio_url}}" term="{{item.en}}"/><button class="muted-btn" bindtap="bookmark" data-id="{{item.sense_id}}">收藏</button></view></view>
   <view wx:else class="empty">本局已结束，可以返回主页继续挑战。</view>
   <view wx:if="{{round.clues.length}}" class="block"><view class="section">发现线索</view><view wx:for="{{round.clues}}" wx:key="id" class="entry">{{item.text}}</view></view>
   <view wx:if="{{receipt && round.hypotheses}}" class="block"><view class="section">记录你的发现</view><view>{{round.mystery_prompt}}</view><button wx:for="{{round.hypotheses}}" wx:key="id" class="chip {{conclusion===item.id?'on':''}}" bindtap="conclusion" data-id="{{item.id}}">{{item.label}}</button><view class="small">选择支持结论的线索</view><checkbox-group bindchange="evidence"><label class="entry" wx:for="{{round.clues}}" wx:key="id"><checkbox value="{{item.id}}"/>{{item.text}}</label></checkbox-group><button wx:if="{{!noteSaved}}" class="cta" disabled="{{!conclusion}}" bindtap="discover">核对结论</button><view>{{discoveryFeedback}}</view></view>
-  <button class="soft" bindtap="home">返回主页</button>
+  <view wx:if="{{round.status==='active'}}" class="forest-buddy-note"><image src="/assets/themes/xiaode-reading.png" mode="aspectFit"/><view><text>小得悄悄话</text><view>慢慢想，每一次尝试都在进步。</view></view></view><view class="arena-exit-actions"><button class="board-soft" bindtap="home">返回首页</button><button wx:if="{{round.status==='active'||round.status==='ready'}}" class="board-soft arena-end" bindtap="abandon">结束本局</button></view>
 </view><view class="support">—— 深圳市泽帆宸科技提供技术支持 ——</view></view>

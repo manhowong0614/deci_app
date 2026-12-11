@@ -1,8 +1,9 @@
+const {image}=require('./image-assets')
 const api=require('./api')
 const stages=['primary','junior','senior']
 const stageNames=['小学','初中','高中']
 const worldNames=['风车原野','云帆空港','星轨天文台']
-function growth(g){return {...g,rank:g.rank_name?.replace(/得词/g,'栗栗')||'',need:g.to_next_level,within:100-g.to_next_level}}
+function growth(g){return {...g,rank:require('./companion-copy').text(g.rank_name?.replace(/得词/g,'小得'))||'',need:g.to_next_level,within:100-g.to_next_level}}
 async function load(){
   const [map,release]=await Promise.all([api.get('/map'),api.get('/rules/current')])
   const stage=stages.indexOf(map.stage)
@@ -20,7 +21,7 @@ async function load(){
   let level=stops.findIndex(s=>s.id===selected&&!s.locked)
   if(level<0)level=Math.max(0,stops.findIndex(s=>!s.locked&&!s.passed))
   return {stage,level,stops,identity:map.guest?'体验航线':stageNames[stage]+'生',growth:growth(map.growth),
-    world:{name:worldNames[stage],image:'/assets/atlas/world-'+stage+'.png'},
+    world:{name:worldNames[stage],image:image('/assets/atlas/world-'+stage+'.png')},
     totalStars:stops.reduce((v,s)=>v+s.earned,0),
     maxStars:stops.reduce((v,s)=>v+Math.max(s.earned,s.rule.tiers[s.rule.tiers.length-1].stars),0)}
 }

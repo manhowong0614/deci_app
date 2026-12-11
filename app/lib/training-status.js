@@ -12,6 +12,11 @@ function coverageNotice(coverage){
   return parts.length?parts.join('，')+'。可继续练习，补题后再完成二星。':''
 }
 function studyStatus(rec,review,book,unit){
+  if(rec?.route_step){
+    const step=rec.route_step
+    const actionLabel=step.phase==='challenge'?'开始过关挑战':step.phase==='review'?'先补练错词':'练本关词'
+    return {kind:step.phase,title:'第 '+step.index+' 关 · '+step.title,detail:step.available?`${actionLabel} · ${step.count} 词`:'本关暂无可用题面。',canPractice:step.available,actionLabel,source:'map'}
+  }
   const group=review?.units?.find(row=>row.book_id===book&&row.unit_id===unit)
   const correction=group?.correction||0
   const absent=Object.entries(rec?.unavailable||{}).filter(([,n])=>n>0).map(([key])=>ability[key]||key).join('、')

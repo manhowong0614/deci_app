@@ -1,0 +1,24 @@
+<view class="free-unit">
+  <view class="free-overview">
+    <view class="free-unit-heading">
+      <text class="free-unit-title">{{node.title}}</text>
+      <button wx:if="{{map.units.length>1}}" class="free-picker free-unit-link" bindtap="openUnitPicker" aria-label="选择并预览教材单元">切换单元<view class="free-chevron down" aria-hidden="true"/></button>
+    </view>
+    <view class="free-unit-meta">
+      <text>共 {{unit.metrics.total}} 词</text>
+      <button class="free-unit-link" bindtap="toggleUnitMeanings">{{unitMeaningsHidden?'显示释义':'遮住释义'}}</button>
+    </view>
+    <view wx:if="{{notice}}" class="free-empty-note" role="status">{{notice}}</view>
+    <view class="free-empty-note">首课游戏使用北京版三年级上册首课词汇，与当前单元词表分开。</view><button class="free-primary" bindtap="openCourseMatch">首课试练 · 单词消消乐</button>
+  </view>
+
+  <view class="free-unit-vocabulary">
+    <view class="free-vocabulary-head"><text>单元词表</text><text>{{preview.length}} 词</text></view>
+    <view class="free-word-list"><view wx:for="{{preview}}" wx:key="index" class="free-word-row"><text class="free-word-index">{{index+1}}</text><view class="free-word-copy"><button wx:if="{{item.source_word_id}}" class="free-word-en" data-id="{{item.source_word_id}}" bindtap="unitWordDetail" aria-label="查看{{item.en}}详情">{{item.en}} <text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button><text wx:else class="free-word-en">{{item.en}}</text><text wx:if="{{item.phonetic}}" class="free-word-phonetic">/{{item.phonetic}}/</text><text wx:if="{{!unitMeaningsHidden}}" class="free-word-meaning">{{item.zh}}</text></view><pronounce wx:if="{{item.audio_url}}" src="{{item.audio_url}}" term="{{item.spoken_text||item.en}}"/></view><view wx:if="{{!preview.length}}" class="free-empty-note">本单元暂未收录单词，可切换单元查看。</view></view>
+  </view>
+
+  <view class="free-footer">
+    <button class="free-unit-link" bindtap="map">教材地图</button>
+    <button class="free-unit-link" bindtap="settings">更换教材</button>
+  </view>
+</view>
