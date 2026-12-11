@@ -1,0 +1,131 @@
+{
+  "visibility": "private",
+  "objects": {
+    "rec-01": {
+      "oss_key": "deci/course-materials/v1/bjpress-en-grade3a-2024-ed1/unit-01/lesson-01/audio/words/en-US/hello-natural-3009a576cddd.wav",
+      "sha256": "3009a576cdddaa9068282a9f41e73ed6331e13930ae432b9c98f72d0cee5e5d4",
+      "byte_length": 40046,
+      "mime": "audio/wav"
+    },
+    "rec-02": {
+      "oss_key": "deci/course-materials/v1/bjpress-en-grade3a-2024-ed1/unit-01/lesson-01/audio/words/en-US/hi-natural-3cbef234af13.wav",
+      "sha256": "3cbef234af1339e65c0d6eb990d726b6b2c9c538101efb2f0e7790b771531179",
+      "byte_length": 37486,
+      "mime": "audio/wav"
+    },
+    "rec-03": {
+      "oss_key": "deci/course-materials/v1/bjpress-en-grade3a-2024-ed1/unit-01/lesson-01/audio/words/en-US/what-natural-bff1f46baead.wav",
+      "sha256": "bff1f46baead151c72361cb01375f3180f4f3d3e1afa963235c95c905bb4a968",
+      "byte_length": 40366,
+      "mime": "audio/wav"
+    },
+    "rec-04": {
+      "oss_key": "deci/course-materials/v1/bjpress-en-grade3a-2024-ed1/unit-01/lesson-01/audio/words/en-US/your-natural-a91dbd2e5922.wav",
+      "sha256": "a91dbd2e59229a64a21b1ae6871e8eba3da67e2f36658c01879baa230d90b483",
+      "byte_length": 40366,
+      "mime": "audio/wav"
+    },
+    "rec-05": {
+      "oss_key": "deci/course-materials/v1/bjpress-en-grade3a-2024-ed1/unit-01/lesson-01/audio/words/en-US/name-natural-b0704eb0c3a0.wav",
+      "sha256": "b0704eb0c3a0076aa40c6180026cfa43fb986bf60785eff7a197c369848cc54c",
+      "byte_length": 41806,
+      "mime": "audio/wav"
+    },
+    "rec-06": {
+      "oss_key": "deci/course-materials/v1/bjpress-en-grade3a-2024-ed1/unit-01/lesson-01/audio/words/en-US/nice-natural-60d15b451872.wav",
+      "sha256": "60d15b4518724a6055ba08e165c834c66213f55ed214642a83df55e7287d6268",
+      "byte_length": 42766,
+      "mime": "audio/wav"
+    },
+    "rec-07": {
+      "oss_key": "deci/course-materials/v1/bjpress-en-grade3a-2024-ed1/unit-01/lesson-01/audio/words/en-US/meet-natural-c7ae1d08ab23.wav",
+      "sha256": "c7ae1d08ab23fd71327a12e536df66955c35c2b4e9df452d29e5c406844f5ca1",
+      "byte_length": 40366,
+      "mime": "audio/wav"
+    },
+    "rec-08": {
+      "oss_key": "deci/course-materials/v1/bjpress-en-grade3a-2024-ed1/unit-01/lesson-01/audio/words/en-US/my-natural-2ab6380aef6c.wav",
+      "sha256": "2ab6380aef6c49656d4e73c62f5e9bbed274ef44a194832a46e37f6c8cb35c59",
+      "byte_length": 36526,
+      "mime": "audio/wav"
+    },
+    "rec-09": {
+      "oss_key": "deci/course-materials/v1/bjpress-en-grade3a-2024-ed1/unit-01/lesson-01/audio/phrases/en-US/my-name-natural-cd2675918ad2.wav",
+      "sha256": "cd2675918ad2c4d83d8f685d862274d6dbe3177a1e38e7c96cd26a2d562f61ee",
+      "byte_length": 45646,
+      "mime": "audio/wav"
+    },
+    "rec-10": {
+      "oss_key": "deci/course-materials/v1/bjpress-en-grade3a-2024-ed1/unit-01/lesson-01/audio/sentences/en-US/ex-ask-name-natural-44d8671ef80b.wav",
+      "sha256": "44d8671ef80ba864284a9fa04d1a68ecfa0291e411fd38561b6e3415e134b82f",
+      "byte_length": 53806,
+      "mime": "audio/wav"
+    },
+    "rec-11": {
+      "oss_key": "deci/course-materials/v1/bjpress-en-grade3a-2024-ed1/unit-01/lesson-01/audio/sentences/en-US/ex-say-name-natural-6a53a65648fb.wav",
+      "sha256": "6a53a65648fb4d6f9d2b947b05d6d63260a3284d3802fcf4c0cbfafd5fec6b51",
+      "byte_length": 57326,
+      "mime": "audio/wav"
+    },
+    "rec-12": {
+      "oss_key": "deci/course-materials/v1/bjpress-en-grade3a-2024-ed1/unit-01/lesson-01/audio/sentences/en-US/ex-meet-greeting-natural-35c7a3889282.wav",
+      "sha256": "35c7a3889282925552ebba0d27113b6346bdfbc96fd2e88eda07995c32314bbf",
+      "byte_length": 56046,
+      "mime": "audio/wav"
+    },
+    "rec-13": {
+      "oss_key": "deci/course-materials/v1/bjpress-en-grade3a-2024-ed1/unit-01/lesson-01/audio/words/en-US/your-slow-4ae329a202b0.wav",
+      "sha256": "4ae329a202b0b0d0d05df1d0d5e12ee8de2c46327057da639694a833cd0c8be2",
+      "byte_length": 55726,
+      "mime": "audio/wav"
+    },
+    "rec-14": {
+      "oss_key": "deci/course-materials/v1/bjpress-en-grade3a-2024-ed1/unit-01/lesson-01/audio/words/en-US/name-slow-8a72a0862e37.wav",
+      "sha256": "8a72a0862e377e91232e66402a5cad247918031979ac2dffd047d2b54e23d926",
+      "byte_length": 57646,
+      "mime": "audio/wav"
+    },
+    "rec-15": {
+      "oss_key": "deci/course-materials/v1/bjpress-en-grade3a-2024-ed1/unit-01/lesson-01/audio/sentences/en-US/ex-ask-name-slow-8a324b9b484e.wav",
+      "sha256": "8a324b9b484ea6709bba9879b73220080aa6d7c322de70132bc0e9cdc826cf46",
+      "byte_length": 73646,
+      "mime": "audio/wav"
+    },
+    "cover-unit-01": {
+      "oss_key": "deci/course-materials/v1/bjpress-en-grade3a-2024-ed1/unit-01/covers/unit/cover-aad5b8254870.jpg",
+      "sha256": "aad5b82548707b8141ac74e7fdfb5beced736a52f8a441307bd102e92b4b6611",
+      "byte_length": 41737,
+      "mime": "image/jpeg"
+    },
+    "cover-unit-01-lesson-01": {
+      "oss_key": "deci/course-materials/v1/bjpress-en-grade3a-2024-ed1/unit-01/covers/lesson-01/cover-edf90f60c905.jpg",
+      "sha256": "edf90f60c905d8d65a3c3ac9ff3b02d211cb8785ce37de591590effed50336df",
+      "byte_length": 35579,
+      "mime": "image/jpeg"
+    },
+    "fx-music": {
+      "oss_key": "deci/game-assets/v1/word-match/audio/happy-forest-loop-d47782d56935.wav",
+      "sha256": "d47782d569355d1ef53edfa78dbdfe2f725f5704e9a113424f12f5b35f9cc2a0",
+      "byte_length": 352844,
+      "mime": "audio/wav"
+    },
+    "fx-correct": {
+      "oss_key": "deci/game-assets/v1/word-match/audio/pair-correct-2561002a0d6b.wav",
+      "sha256": "2561002a0d6bf9a56ac8e47f98a39aab2ce01b6f8d7ab1667cf955e9b72bb14d",
+      "byte_length": 16802,
+      "mime": "audio/wav"
+    },
+    "fx-incorrect": {
+      "oss_key": "deci/game-assets/v1/word-match/audio/pair-try-again-24ab4bac1134.wav",
+      "sha256": "24ab4bac113496a98da52f51c72143e12e61aa6c3218afb56a62028a4071171f",
+      "byte_length": 23416,
+      "mime": "audio/wav"
+    },
+    "fx-clear": {
+      "oss_key": "deci/game-assets/v1/word-match/audio/round-clear-b2a03823388e.wav",
+      "sha256": "b2a03823388e014ea080c747c188336213e1f7d17f1fac7cefc30b06626f8589",
+      "byte_length": 46348,
+      "mime": "audio/wav"
+    }
+  }
+}

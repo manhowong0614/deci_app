@@ -1,7 +1,0 @@
-{
-  "navigationBarTitleText": "教材闯关",
-  "usingComponents": {
-    "word-preview": "/components/word-preview/index",
-    "pronounce": "/components/pronounce/index"
-  }
-}

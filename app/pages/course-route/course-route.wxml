@@ -1,0 +1,126 @@
+<page-meta page-style="background:{{canvas}};"/>
+<wxs src="../../lib/course-unit-label.wxs" module="courseUnit"/>
+<view class="skin course-route {{night?'night':''}} {{motion==='quiet'?'quiet':''}} deci-surface" style="{{palette}}">
+  <include src="../../templates/student-nav.wxml"/>
+  <view wx:if="{{loading}}" class="cr-box cr-status deci-card" role="status">正在加载教材地图…</view>
+  <view wx:elif="{{pageError}}" class="cr-box cr-status deci-card" role="status">
+    <view class="cr-title">{{guestLocked?'登录后继续闯关':'路线暂未打开'}}</view>
+    <text>{{guestLocked?'正式关卡进度和首通奖励会记在你的账号。':pageError}}</text>
+    <button wx:if="{{guestLocked}}" class="cr-main deci-action" bindtap="openSignin">微信登录</button>
+    <button wx:else class="cr-main deci-action" bindtap="reload">再试一次</button>
+    <button wx:if="{{!guestLocked}}" class="cr-link" bindtap="openOldMap">其他教材地图</button>
+  </view>
+  <block wx:elif="{{course || books.length}}">
+    <view wx:if="{{refreshError}}" class="cr-message" role="status">{{refreshError}}<button class="cr-link" bindtap="reload">重新同步</button></view>
+    <block wx:if="{{!playing || !round}}">
+      <view wx:if="{{bookMenu}}" class="cr-book-picker">
+        <view wx:if="{{course}}" class="book-progress"><text class="cr-label">{{guestMap?'正在浏览':'当前闯关教材'}}</text><view>{{course.book.title}}</view></view>
+        <scroll-view class="material-goal-scroll" scroll-x="true" show-scrollbar="false" aria-label="教材学段">
+          <view class="material-stage-tabs"><button wx:for="{{stages}}" wx:key="*this" data-id="{{item}}" class="{{goal===item?'selected':''}}" aria-pressed="{{goal===item}}" bindtap="choose">{{item}}</button></view>
+        </scroll-view>
+        <view wx:if="{{notice}}" class="cr-message" role="status">{{notice}}</view>
+        <block wx:if="{{volumeCards.length}}"><include src="../../templates/material-volumes.wxml"/></block>
+        <view wx:else class="cr-box cr-status deci-card">{{goal}}暂无接入正式闯关的新版教材。</view>
+      </view>
+      <view wx:else class="journey-map">
+        <view class="book-progress">
+          <view class="book-progress-name"><view><text wx:if="{{course}}" class="cr-label">{{guestMap?'正在浏览':'当前闯关教材'}}</text><view>{{course ? course.book.title : '教材路线'}}</view></view><button bindtap="toggleBooks" disabled="{{busy || refreshing}}">切换教材</button></view>
+          <block wx:if="{{course && !guestMap}}"><view class="book-count"><text>已通过 {{course.done}} / {{course.total}} 关</text><text>★ {{totalStars}}</text></view><view class="map-progress-track"><view style="width:{{mapPercent}}%"/></view></block>
+          <view wx:elif="{{guestMap}}" class="map-fine cr-guest-note">可先查看课次，登录后记录进度和星星。</view>
+        </view>
+        <view wx:if="{{mapError}}" class="cr-box cr-status deci-card" role="status"><text>{{mapError}}</text><button class="cr-secondary deci-utility" bindtap="reload" disabled="{{refreshing}}">重试地图</button></view>
+        <block wx:if="{{course}}">
+          <view class="map-sticky-footer cr-map-actions">
+            <button wx:if="{{course.next}}" class="map-primary deci-action" bindtap="startNext" disabled="{{busy || refreshing}}">{{guestMap?'登录开始闯关':round && round.status==='active'?'继续上次闯关':'挑战 '+courseUnit.label(course.book,course.next.unit_no)+' · 第 '+course.next.lesson_no+course.book.label}}</button>
+            <view wx:else class="cr-title">全册通关啦！</view>
+            <button class="map-text-button" bindtap="ruleHelp">地图图例 · 怎么拿星</button>
+            <button wx:if="{{!guestMap}}" class="map-text-button" bindtap="openReview" disabled="{{busy}}">复习巩固</button>
+          </view>
+          <view wx:if="{{notice}}" class="cr-message" role="status">{{notice}}</view>
+          <view wx:for="{{sections}}" wx:for-item="chapter" wx:key="id" class="journey-chapter">
+            <include src="../../templates/journey-section.wxml"/>
+            <view wx:if="{{expandedChapter===chapter.id && selectedUnit}}" class="cr-box cr-unit-detail" id="checkpoint-detail">
+              <view class="cr-title">{{selectedUnit.label===selectedUnit.title?selectedUnit.label:selectedUnit.label+' · '+selectedUnit.title}}</view>
+              <view wx:if="{{!guestMap && selectedUnit.status==='locked'}}" class="cr-rule">通过上一 Unit 的全部正式关卡后开放。</view>
+              <view class="cr-lessons">
+                <button wx:for="{{selectedUnit.lessons}}" wx:key="id" data-id="{{item.id}}" bindtap="chooseLesson" disabled="{{guestMap || item.status!=='current' || busy || refreshing}}" class="cr-lesson {{guestMap?'preview':item.status}}">
+                  <view><view>第 {{item.number}} {{course.book.label}}</view><text>{{item.title}}</text></view><text wx:if="{{!guestMap}}">{{item.statusText}}</text>
+                </button>
+              </view>
+            </view>
+          </view>
+          <button wx:if="{{round && round.result}}" class="cr-link cr-other" bindtap="openReceipt" disabled="{{busy}}">查看上次结算</button>
+        </block>
+        <button class="cr-link cr-other" bindtap="openOldMap">其他教材地图</button>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="cr-round-bar"><button class="cr-link" bindtap="showMap" disabled="{{busy}}">‹ 教材地图</button><text>{{courseUnit.label(course.book,round.lesson.unit_no)}} · 第 {{round.lesson.lesson_no}} {{course.book.label}} · {{round.done}} / {{round.total}}</text><button class="cr-link" bindtap="openBooks" disabled="{{busy}}">换教材</button></view>
+      <view class="cr-track" aria-hidden="true"><view style="width:{{percent}}%"/></view>
+      <view wx:if="{{round.status==='active' && round.selection}}" class="cr-selection">
+        <text wx:if="{{round.selection.new}}">新练 {{round.selection.new}} 项</text>
+        <text wx:if="{{round.selection.remedial}}">补错 {{round.selection.remedial}} 项</text>
+        <text wx:if="{{round.selection.revisit}}">巩固 {{round.selection.revisit}} 项</text>
+      </view>
+      <view wx:if="{{round.status!=='active'}}" class="cr-box cr-result {{round.result.passed?'passed':''}} deci-result">
+        <view class="cr-result-icon" aria-hidden="true">{{round.result.passed?'🏅':'🌱'}}</view>
+        <view class="cr-title">{{round.result.book_complete?'全册通关！':round.result.unit_complete?courseUnit.label(course.book,round.lesson.unit_no)+' 通关！':round.result.passed?'这一关通过啦！':'这一关还差一点'}}</view>
+        <text>首次答对 {{round.result.correct}} / {{round.result.total}} 项 · 达标需要 {{round.result.needed}} 项</text>
+        <view wx:if="{{round.result.coverage}}" class="cr-rule cr-coverage">
+          <text>本关已练 {{round.result.coverage.seen}} / {{round.result.coverage.total}} 项</text>
+          <view>
+            <text>认词 {{round.result.coverage.skills.match.seen}}/{{round.result.coverage.skills.match.total}}</text>
+            <text>拼写 {{round.result.coverage.skills.spell.seen}}/{{round.result.coverage.skills.spell.total}}</text>
+            <text>词组 {{round.result.coverage.skills.phrase.seen}}/{{round.result.coverage.skills.phrase.total}}</text>
+            <text>句子 {{round.result.coverage.skills.sentence.seen}}/{{round.result.coverage.skills.sentence.total}}</text>
+          </view>
+        </view>
+        <view wx:if="{{round.result.passed}}" class="cr-reward">首通奖励　+{{round.result.coins}} 金币　+{{round.result.xp}} 经验</view>
+        <view wx:for="{{round.result.companion_awards}}" wx:key="id" class="cr-companion-award"><text>小得的新纪念 · {{item.title}}</text><button class="cr-link" bindtap="openCompanion">去树屋看看</button></view>
+        <view wx:if="{{round.result.growth}}" class="deci-growth {{round.result.growth.level>round.result.growth.before_level?'is-level-up':''}}">
+          <view class="deci-growth-row"><image src="/assets/lobby/profile.svg" mode="aspectFit" aria-hidden="true"/><text>学习成长</text><text>{{round.result.growth.level>round.result.growth.before_level?'升级啦！ ':''}}Lv.{{round.result.growth.level}}</text></view>
+          <view class="deci-growth-rail" role="progressbar" aria-valuenow="{{100-round.result.growth.to_next_level}}" aria-valuemin="0" aria-valuemax="100"><view style="width:{{100-round.result.growth.to_next_level}}%"/></view>
+          <text class="deci-growth-note">距下一级还差 {{round.result.growth.to_next_level}} 经验</text>
+        </view>
+        <text wx:if="{{round.result.unit_complete && round.result.next}}">已解锁 {{courseUnit.label(course.book,round.result.next.unit_no)}}</text>
+        <view wx:if="{{!round.result.passed}}" class="cr-rule">{{round.result.reason==='limit'?'这一轮尝试次数已用完，可以重新练。':'修正后的答题不加首次正确数，重试会优先补练答错的项目。'}}</view>
+        <view class="cr-pair">
+          <button wx:if="{{round.result.next || !round.result.passed}}" class="cr-main deci-action" bindtap="startNext" disabled="{{busy}}">{{round.result.passed?'下一关':'再挑战一次'}}</button>
+          <button class="cr-secondary deci-utility" bindtap="showMap" disabled="{{busy}}">返回教材路线</button>
+        </view>
+        <button wx:if="{{round.result.passed}}" class="cr-link" bindtap="openReview" disabled="{{busy}}">复习巩固</button>
+        <button wx:if="{{round.result.growth}}" class="cr-link" bindtap="openGrowth" disabled="{{busy}}">查看成长</button>
+        <view wx:if="{{notice && busy===false}}" class="cr-message" role="status">{{notice}}</view>
+      </view>
+      <view wx:elif="{{round.item}}" class="cr-box cr-board cr-{{round.item.kind}} deci-card">
+        <view class="cr-label">{{round.game}}</view>
+        <block wx:if="{{round.item.kind==='match'}}">
+          <view class="cr-title">为单词找中文搭档</view>
+          <view class="cr-rule">先选英文，再点对应的中文卡。</view>
+          <view class="cr-card-columns">
+            <view><button wx:for="{{english}}" wx:key="id" data-id="{{item.id}}" bindtap="pickEnglish" disabled="{{busy || pending}}" class="cr-tile {{selected===item.id?'selected':''}}">{{item.label}}</button></view>
+            <view><button wx:for="{{chinese}}" wx:key="id" data-id="{{item.id}}" bindtap="pickChinese" disabled="{{busy || pending}}" class="cr-tile zh">{{item.label}}</button></view>
+          </view>
+        </block>
+        <block wx:elif="{{round.item.kind==='spell'}}">
+          <view class="cr-title">{{round.item.clue}}</view>
+          <view class="cr-rule">拼出 {{round.item.slots}} 个字母的单词来开门。</view>
+          <input class="cr-input" aria-label="输入完整英文单词" value="{{typed}}" maxlength="{{round.item.slots}}" bindinput="type" bindconfirm="spell" confirm-type="done" disabled="{{busy || pending}}" placeholder="点这里输入英文"/>
+          <button class="cr-main deci-action" bindtap="spell" disabled="{{busy || pending || typed.length!==round.item.slots}}">验证密码</button>
+        </block>
+        <block wx:elif="{{round.item.kind==='phrase'}}">
+          <view class="cr-title">{{round.item.clue}}</view><view class="cr-rule">点对应的英文词组，把扭蛋抓出来。</view>
+          <view class="cr-options"><button wx:for="{{round.item.options}}" wx:key="id" data-id="{{item.id}}" class="cr-tile cr-capsule" bindtap="pick" disabled="{{busy || pending}}">{{item.label}}</button></view>
+        </block>
+        <block wx:else>
+          <view class="cr-title">{{round.item.clue}}</view><view class="cr-rule">按顺序接好 {{round.item.slots}} 个词块。</view>
+          <view class="cr-film"><text wx:for="{{round.item.placed}}" wx:key="id">{{item.label}}</text><text class="cr-blank">{{round.item.placed.length+1}}</text></view>
+          <view class="cr-options"><button wx:for="{{round.item.options}}" wx:key="id" data-id="{{item.id}}" class="cr-tile" bindtap="pick" disabled="{{busy || pending}}">{{item.label}}</button></view>
+        </block>
+        <view wx:if="{{notice}}" class="cr-message" role="status">{{notice}}</view>
+        <button wx:if="{{pending}}" class="cr-secondary deci-utility" bindtap="send" disabled="{{busy}}">重试这一步</button>
+      </view>
+    </block>
+  </block>
+  <include src="../../templates/auth-sheet.wxml"/>
+</view>

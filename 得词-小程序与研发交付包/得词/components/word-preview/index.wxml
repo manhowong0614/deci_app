@@ -1,9 +1,0 @@
-<button wx:if="{{words.length}}" class="trigger" bindtap="show">{{label}}</button>
-<block wx:if="{{open}}">
-  <view class="shade" catchtouchmove="blockScroll" bindtap="close"></view>
-  <view class="panel" role="dialog" aria-label="词汇预览">
-    <view class="head"><view class="name">{{title}}</view><button class="close" bindtap="close">收起</button></view>
-    <view class="tools"><text>共 {{words.length}} 词</text><button bindtap="flip">{{meanings?'遮住释义':'显示释义'}}</button></view>
-    <scroll-view scroll-y class="list"><view class="row" wx:for="{{words}}" wx:key="index"><view class="term"><button class="word-link" wx:if="{{item.source_word_id}}" data-id="{{item.source_word_id}}" bindtap="detail" aria-label="查看 {{item.en}} 词条">{{item.en}} ›</button><text wx:else>{{item.en}}</text><view wx:if="{{meanings}}" class="meaning">{{item.zh}}</view></view><pronounce wx:if="{{item.audio_url}}" src="{{item.audio_url}}" term="{{item.en}}"/></view></scroll-view>
-  </view>
-</block>

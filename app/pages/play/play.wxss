@@ -20,3 +20,15 @@
 .recall-actions{display:grid;grid-template-columns:1fr 1fr;gap:12rpx}
 
 .arena .tiles .cleared{visibility:hidden;pointer-events:none}
+.skin .arena .arena-head{padding:18rpx;margin-top:0}
+.arena-progress-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8rpx 16rpx}
+.round-copy{min-width:0;display:flex;flex-direction:column;gap:6rpx;font-size:24rpx;color:var(--muted);overflow-wrap:anywhere}
+.arena .round-copy .round-count{margin:0;padding:0;color:var(--ink);font-size:30rpx;font-weight:850;background:transparent}
+.arena .arena-head .bar{margin:14rpx 0 0}
+.skin .arena .cta,.skin .arena .sound-key{min-height:44px;display:flex;align-items:center;justify-content:center;background:var(--key);color:var(--keyInk);border-bottom:var(--control-lift) solid var(--base);border-radius:var(--control-shape);font-weight:800;text-align:center;line-height:1.35}
+.skin .arena .option,.skin .arena .tile,.skin .arena .soft,.skin .arena .chip,.skin .arena .learning-reward-btn{min-height:44px;border-radius:var(--control-shape);line-height:1.4}
+.arena-exit-actions{display:flex;flex-wrap:wrap;gap:12rpx;margin:18rpx 0}
+.arena-exit-actions button{flex:1 1 44%;min-width:0;margin:0}
+.skin .arena .arena-end{background:var(--paper);color:var(--muted)}
+@import "../../templates/forest-club-v3.wxss";
+@import "../../templates/deci-system.wxss";

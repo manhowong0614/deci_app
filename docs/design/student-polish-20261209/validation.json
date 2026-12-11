@@ -1,0 +1,36 @@
+{
+  "scope": "20 non-game routes",
+  "previewStates": 44,
+  "nativeCompile": "passed",
+  "nodeUiTests": 25,
+  "isolatedIntegrationTests": 9,
+  "sourceAndImages": "passed",
+  "packageBytes": 1839637,
+  "protectedGameFiles": {
+    "count": 45,
+    "changed": []
+  },
+  "font": {
+    "family": "DeciRounded",
+    "original": "Resource Han Rounded SC Regular 0.990",
+    "original_source": "https://github.com/CyanoHao/Resource-Han-Rounded",
+    "distribution_source": "https://fonts.zeoseven.com/items/989/",
+    "license": "SIL OFL 1.1",
+    "glyphs": 293,
+    "woff_bytes": 60112,
+    "css_bytes": 80391,
+    "scope": "Static Chinese titles on .student-ui only; body, English, IPA and games retain system fonts.",
+    "characters": "一七上下不与专个么义乐也习了事享人今从以们伙伴位作你保信修做儿先免入全关具内册再冒写决几凭分划列则到前力功动努励协单卡去友反发取口可号合同吧周和品哪商喜回图在地场处复外天奖好始存学完家容对小屋工己已币布年广库店度开式引张当录征得循微徽忆怎总情惊意戏成我战户手找把护报抽择持指挑换据探播支收改政故效教新方旅日时明星昵景暂更最月有朋期未本材来析林果查标树栗样案森榜模橡次欢正此步段每没法注清温游点照版牢独玩现用由留登的看社私称程立站章第等筋答策系级练细给绩缓置美者联背脑腾自花营藏补表袋装见观规解计让议记设词详语说请调账费赚赛起路过运近还这进迹选邀部都里重金鉴销锁错长闯除险陪隐音领题馆馈鼓"
+  },
+  "browserChecks": [
+    "All normal pages at 414px day and 320px night: no horizontal overflow",
+    "Embedded rounded title font loaded successfully",
+    "Home common tools appear before 810px",
+    "Saved empty-state action opens learned words",
+    "Clear dictionary query restores the word list",
+    "Guest lookup and advanced settings expansion work"
+  ],
+  "limitations": [
+    "Browser adapter and isolated sample API; not real WeChat device acceptance."
+  ]
+}

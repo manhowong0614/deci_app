@@ -1,0 +1,39 @@
+{
+  "source": "Current WXML/WXSS and page handlers; isolated read-only profile fixture plus live published catalogue snapshot",
+  "checks": [
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 414,
+      "above": true,
+      "overflow": false,
+      "count": 4,
+      "background": "linear-gradient(rgb(255, 249, 233), rgb(222, 237, 208))",
+      "font": "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", Arial, sans-serif",
+      "images": []
+    },
+    {
+      "theme": "green",
+      "light": "night",
+      "width": 414,
+      "above": true,
+      "overflow": false,
+      "count": 4,
+      "background": "linear-gradient(rgb(58, 43, 34), rgb(40, 74, 64))",
+      "font": "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", Arial, sans-serif",
+      "images": []
+    },
+    {
+      "theme": "green",
+      "light": "day",
+      "width": 320,
+      "above": true,
+      "overflow": false,
+      "count": 4,
+      "background": "linear-gradient(rgb(255, 249, 233), rgb(222, 237, 208))",
+      "font": "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", Arial, sans-serif",
+      "images": []
+    }
+  ],
+  "errors": []
+}

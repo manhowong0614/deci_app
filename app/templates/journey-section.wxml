@@ -1,0 +1,17 @@
+<view wx:if="{{expandedChapter===chapter.id}}" class="chapter-landscape">
+  <image class="chapter-art" src="{{chapter.art}}" mode="aspectFill" aria-hidden="true"/>
+  <view class="chapter-caption"><text>第 {{chapter.number}} 章</text><view>{{chapter.title}}</view></view>
+  <view wx:for="{{chapter.nodes}}" wx:key="id" id="material-{{item.id}}" class="journey-node side-{{item.side}} {{item.unlocked?'node-open':'node-locked'}} {{current===item.id?'node-current':''}}" style="top:{{item.top}}%">
+    <button class="journey-pin" data-i="{{item.nodeIndex}}" bindtap="selectModule" aria-label="{{item.title+(formalMap?'，查看课次':item.unlocked?'，已开放':'，查看解锁条件')}}">{{item.unlocked?item.nodeIndex+1:'▣'}}</button>
+    <button class="journey-node-card {{formalMap&&selectedUnit.id===item.id?'node-selected':''}}" data-i="{{item.nodeIndex}}" bindtap="selectModule" aria-expanded="{{formalMap&&selectedUnit.id===item.id}}">
+      <view class="node-title-line"><text>{{item.title}}</text><text wx:if="{{!formalMap || !guestMap}}" class="node-stars">{{item.starsText}}</text></view>
+      <view class="node-caption">{{formalMap?item.nodeCaption:kind==='textbook'&&!item.published?'题库待发布 · 可查看词表':!item.unlocked?(kind==='textbook'?'上一单元二星后解锁':'上一关达标后解锁'):item.chapter_route?(item.chapter_route.passed+' / '+item.chapter_route.total+' 关'):item.mastered+' / '+item.total+' 词'}}</view>
+      <text wx:if="{{item.needs_consolidation}}" class="node-consolidate">待巩固 · 已开放关卡保持开放</text>
+    </button>
+  </view>
+  <view class="map-firefly fly-one"/><view class="map-firefly fly-two"/>
+</view>
+<button wx:else class="chapter-preview" data-id="{{chapter.id}}" bindtap="toggleChapter">
+  <image src="{{chapter.art}}" mode="aspectFill"/>
+  <view><text>第 {{chapter.number}} 章　{{chapter.title}}</text><text>{{chapter.subtitle}} 起 · {{formalMap&&guestMap?'查看课次':chapter.open?'继续探索':'等待前置关卡达标'}}<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></text></view>
+</button>

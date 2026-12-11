@@ -1,8 +1,0 @@
-<view wx:if="{{loading && !pageError}}" class="boot {{motion==='quiet'?'quiet':''}}" aria-label="正在同步学习数据...">
-  <view class="boot-mark" aria-hidden="true">
-    <view class="boot-ring"></view>
-    <image class="boot-logo" src="/assets/brand/kingfisher.png" mode="aspectFit"/>
-  </view>
-  <text class="boot-greeting">正在同步学习数据...</text>
-</view>
-<view wx:if="{{pageError}}" class="wrap"><view class="block"><view class="section">暂时无法加载</view><view class="sub">{{pageError}}</view><button class="soft" bindtap="reload">重新连接</button><view wx:if="{{allowDevLogin}}" class="group"><view class="small">开发者工具联调</view><input class="input" password placeholder="后端签发的联调令牌" bindinput="enterCredential"/><button class="soft" bindtap="connectLocal">连接本地测试账号</button></view></view></view>

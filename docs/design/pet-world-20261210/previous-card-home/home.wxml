@@ -1,0 +1,61 @@
+<import src="../../templates/cartoon-world.wxml"/>
+<page-meta page-style="background:{{canvas}};"/>
+<wxs src="../../lib/image-assets.wxs" module="asset"/>
+<view class="deci-ui student-ui skin tab-shell concept-home forest-club-home look-{{themeId}} skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}}" style="{{palette}}">
+  <include src="../../templates/network.wxml"/>
+  <view wx:if="{{!loading && !pageError}}" class="wrap hub">
+    <view class="pet-opening"><image src="/assets/themes/pet-meadow.jpg" mode="aspectFill" aria-hidden="true"/><view class="pet-opening-copy"><text>得词 · 小得的单词森林</text><view>认识新单词，<view>每天都开心。</view></view></view></view>
+    <view class="section-head"><view class="section">小得的游戏屋</view><text class="pet-new-badge">2 款可玩</text></view>
+    <button class="pet-first-game" bindtap="openCourseMatch"><image class="pet-game-art" src="/assets/themes/forest-club-lili-v3.png" mode="aspectFit" aria-hidden="true"/><view><text class="pet-game-kicker">首课试练</text><view>单词消消乐</view><text>找到英文和中文，一起消除词卡</text></view><text class="pet-game-play" aria-hidden="true">开始</text></button>
+    <button class="pet-first-game pet-courier-game" bindtap="openSoundCourier"><text class="courier-home-icon" aria-hidden="true">♫</text><view><text class="pet-game-kicker">听力 · 新游戏</text><view>栗栗声音快递</view><text>听清英文，把包裹投进正确的邮筒</text></view><text class="pet-game-play" aria-hidden="true">投递</text></button>
+    <button class="home-material-trigger" bindtap="openQuickMaterials" aria-label="快速切换教材"><image src="/assets/tiles/spaced.svg" mode="aspectFit" aria-hidden="true"/><text>{{guestPreview?'选择你的教材':source?source.title_zh:bookTitle||'选择你的教材'}}</text><text class="material-trigger-arrow ui-arrow ui-arrow-down" aria-hidden="true" aria-hidden="true"></text></button>
+    <view class="home-study-entries"><button bindtap="showRoute"><text aria-hidden="true">✦</text> 教材地图 <text class="entry-arrow ui-arrow ui-arrow-right" aria-hidden="true"></text></button><button bindtap="freeTraining"><text aria-hidden="true">▶</text> 自由练习 <text class="entry-arrow ui-arrow ui-arrow-right" aria-hidden="true"></text></button></view>
+    <view class="home-journey">
+      <button class="field-map-toggle" bindtap="toggleMap" aria-expanded="{{mapExpanded}}"><image src="/assets/themes/forest-club-map-v3.jpg" mode="aspectFill" aria-hidden="true"/><view>去森林转一圈<text>教材地图 · 复测 · 小得树屋</text></view><text class="ui-arrow {{mapExpanded?'ui-arrow-up':'ui-arrow-down'}}" aria-hidden="true"/></button>
+<view wx:if="{{mapExpanded}}" class="expedition-map"><image class="expedition-map-art" src="/assets/themes/forest-club-map-v3.jpg" mode="widthFix" aria-hidden="true"/><view class="map-headline"><view>今天，去哪儿冒险？</view></view>
+ <button class="map-hotspot map-library" bindtap="showRoute" aria-label="教材地图"><text>01</text><view>蘑菇图书馆 <text>教材地图<text class="ui-arrow ui-arrow-diagonal" aria-hidden="true"></text></text></view></button>
+ <button class="map-hotspot map-review" bindtap="reviewShortcut" aria-label="补练与复测"><text>02</text><view>记忆小桥 <text>补练复测<text class="ui-arrow ui-arrow-diagonal" aria-hidden="true"></text></text></view></button>
+ <button class="map-hotspot map-treehouse" bindtap="station" aria-label="小得成长驿站"><text>03</text><view>小得树屋 <text>成长驿站<text class="ui-arrow ui-arrow-diagonal" aria-hidden="true"></text></text></view></button>
+ 
+ </view>
+      <view class="journey-current study-focus app-hero">
+        <view class="journey-current-copy"><text class="journey-book-name">{{guestPreview?'从这里，开启你的探索':learning.action==='training'||learning.action==='round'?'接着上次，继续出发':bookTitle||'当前学习'}}</text><view class="study-focus-title">{{guestPreview?'今天，认识一点新世界':learning.detail}}</view><view wx:if="{{learning.progress}}" class="journey-progress"><view class="study-focus-track" role="progressbar" aria-label="学习进度" aria-valuemin="0" aria-valuemax="{{learning.progress.total}}" aria-valuenow="{{learning.progress.done}}"><view style="width:{{learning.progress.percent}}%"/></view><text>{{learning.progress.done}} / {{learning.progress.total}} {{learning.progress.label}}</text></view></view>
+        <button class="study-focus-button" bindtap="startLearning">{{guestPreview?'微信登录':learning.action==='training'||learning.action==='round'?'继续练习':learning.action==='textbook'?'去学习':learning.label}}</button>
+      </view>
+    </view>
+    <view class="forest-supply">
+      <view class="supply-heading"><view class="supply-title"><text class="supply-mark" aria-hidden="true">✦</text><text>探险补给站</text></view></view>
+      <view wx:if="{{guestPreview}}" class="supply-welcome"><view><view>把今天的小进步记下来</view><text>登录后同步练习、签到和金币</text></view><button bindtap="openSignin">去登录<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button></view>
+      <view wx:else class="supply-stats">
+        <view class="supply-stat"><text class="supply-stat-label">今日练习</text><view>{{overview?overview.today:'—'}}<text> / {{goal}} 词</text></view></view>
+        <view class="supply-stat"><text class="supply-stat-label">连续签到</text><view>{{overview?overview.streak:'—'}}<text> 天</text></view></view>
+        <button class="supply-stat" bindtap="wallet" aria-label="查看我的金币"><text class="supply-stat-label">我的金币<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></text><view>{{me?me.balance:'—'}}<text> 枚</text></view></button>
+      </view>
+      <view class="supply-tools">
+        <button class="supply-tool supply-search" bindtap="dictionary"><image src="/assets/tiles/search.svg" mode="aspectFit" aria-hidden="true"/><text>查单词</text></button>
+        <button class="supply-tool supply-plan" bindtap="memoryPlan"><image src="/assets/tiles/spaced.svg" mode="aspectFit" aria-hidden="true"/><text>复习计划</text></button>
+        <button class="supply-tool supply-words" bindtap="wrongWords"><image src="/assets/tiles/wrong.svg" mode="aspectFit" aria-hidden="true"/><text>我的错词</text></button>
+      </view>
+      <view class="supply-activities">
+        <button class="supply-activity" bindtap="contest"><image src="/assets/tiles/rank.svg" mode="aspectFit" aria-hidden="true"/><view><view>每日挑战 <text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></view><text>{{dailyHome?dailyStatus:'每日 10 题'}}</text></view></button>
+        <button class="supply-activity supply-surprise" bindtap="lottery"><image src="/assets/tiles/gift.svg" mode="aspectFit" aria-hidden="true"/><view><view>每日惊喜 <text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></view><text>{{!guestPreview&&lottery&&!lottery.can_draw?'今日已领取':'每天免费 1 次'}}</text></view></button>
+      </view>
+      <button wx:if="{{!guestPreview}}" class="supply-checkin {{checkIn.state==='claimed'?'is-claimed':''}}" bindtap="{{checkIn.state==='ready'?'dailyTap':'startLearning'}}" disabled="{{checkIn.state==='claimed'}}"><view><text class="supply-check-mark" aria-hidden="true">{{checkIn.state==='claimed'?'✓':'✦'}}</text><text>{{checkIn.state==='claimed'?'今天的进步，已打卡':checkIn.state==='ready'?'今日练习完成，领打卡奖励':'完成今日练习，点亮打卡'}}</text></view><text>{{checkIn.state==='ready'?'领取 '+checkIn.reward+' 经验 ':checkIn.state==='claimed'?'明天见':'去练习 '}}<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></text></button>
+    </view>
+    <view wx:if="{{recommendedBooks.length}}" class="home-book-recommendations">
+      <view class="section-head"><view class="section">热门教材推荐</view><button class="text-action" bindtap="moreBooks">更多<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button></view>
+      <scroll-view class="home-book-scroll" scroll-x="true" show-scrollbar="false"><view class="home-book-row"><button wx:for="{{recommendedBooks}}" wx:key="id" class="home-book" data-id="{{item.id}}" bindtap="recommendedBook" aria-label="预览{{item.title}}，{{item.wordCount}}词"><view class="home-book-cover book-tone-{{item.tone}}"><image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFit"/><view wx:else class="home-book-fallback"><text>{{item.badge}}</text><view>{{item.shortTitle||item.title}}</view><text class="book-leaf" aria-hidden="true">✦</text></view></view><text class="home-book-name">{{item.group}} · {{item.title}}</text><text class="home-book-count">{{item.wordCount}} 词</text></button></view></scroll-view>
+    </view>
+<view class="club-news"><view class="home-opening">
+      <view class="home-carousel" aria-label="首页推荐活动轮播">
+        <swiper class="home-swiper" current="{{bannerIndex}}" autoplay="{{!guestPreview && bannerVisible && !bannerPaused && !bannerTouching && motion!=='quiet' && !loading}}" interval="7500" duration="{{motion==='quiet'?0:350}}" circular bindchange="bannerChange" bindtouchstart="bannerTouchStart" bindtouchend="bannerTouchEnd" bindtouchcancel="bannerTouchEnd">
+          <swiper-item class="banner-slide" wx:for="{{banners}}" wx:key="id"><button class="home-banner banner-{{item.id}}" data-id="{{item.id}}" bindtap="openBanner" aria-label="{{item.label}}，{{item.status}}，{{item.cta}}"><block wx:if="{{item.id==='learning'}}"><image class="forest-illustration" src="/assets/themes/forest-club-map-v3.jpg" mode="aspectFill" aria-hidden="true"/><view class="forest-art-shade"/><view class="home-world-copy"><view>今天的好奇心，<view>准备好出发了吗？</view></view><text class="world-entry">跟小得出发<text class="ui-arrow ui-arrow-diagonal" aria-hidden="true"></text></text></view></block><view wx:else class="news-poster poster-{{item.id}}"><view class="news-poster-copy"><view>{{item.label}}</view><text>{{item.status}}</text><text class="news-poster-action">{{item.cta}}<text class="ui-arrow ui-arrow-diagonal" aria-hidden="true"></text></text></view><image class="news-poster-buddy" src="/assets/themes/forest-club-lili-v3.png" mode="aspectFit" aria-hidden="true"/></view></button></swiper-item>
+        </swiper>
+        <view class="banner-controls"><view class="banner-dots"><button wx:for="{{banners}}" wx:key="id" class="banner-dot" data-index="{{index}}" bindtap="selectBanner" aria-label="查看{{item.label}}" aria-pressed="{{bannerIndex===index}}"><view class="banner-dot-mark {{bannerIndex===index?'is-current':''}}"/></button></view></view>
+      </view>
+    </view>
+    </view>
+  </view>
+  <view class="support tab-support">深圳市泽帆宸科技提供技术支持</view>
+  <block wx:if="{{quickMaterialsOpen}}"><view class="auth-mask" bindtap="closeQuickMaterials" catchtouchmove="authHold"/><view class="auth-sheet home-quick-sheet" role="dialog" aria-modal="true" aria-label="快速切换教材"><view class="auth-sheet-head"><view>快速切换教材</view><button bindtap="closeQuickMaterials" aria-label="关闭教材切换">×</button></view><view class="quick-edition">{{book?book.edition:'当前词书'}}<text>点选后预览内容，再确认使用</text></view><scroll-view scroll-y="true" class="quick-books-scroll" style="height:{{quickBooksHeight}}px"><view class="quick-book-grid"><button wx:for="{{quickBooks}}" wx:key="id" class="quick-book {{item.selected?'is-selected':''}}" data-id="{{item.id}}" bindtap="quickMaterial"><text>{{item.title}}</text><text wx:if="{{item.selected}}" class="quick-current">使用中</text></button></view></scroll-view><button class="quick-all-books" bindtap="allMaterials">选择其他版本 / 按年级查找 <text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button></view></block>
+</view>

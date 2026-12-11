@@ -1,0 +1,60 @@
+<import src="../../templates/game-hud.wxml"/>
+<page-meta page-style="background:{{deciCanvas}};"/>
+<import src="../../templates/pet-scene.wxml"/>
+<view class="claw-game {{quiet ? 'quiet' : ''}} pet-scene-page deci-play {{deciNight?'night':''}}" style="{{deciPalette}}">
+  <template is="forest-scene" data="{{name:'market',night:deciNight}}"/>
+  <view wx:if="{{loading}}" class="claw-message deci-card" role="status">抓抓机正在上电…</view>
+  <view wx:elif="{{error || !run}}" class="claw-message deci-card">
+    <text>{{error || '抓抓机暂时打不开。'}}</text>
+    <button class="claw-button deci-action" bindtap="retry">再试一次</button>
+  </view>
+  <block wx:else>
+    <template is="deci-game-hud" data="{{ability:deciAbility,icon:deciIcon,done:run.done,total:run.total}}"/>
+    <block wx:if="{{item}}">
+      <view class="claw-target">
+        <image src="/assets/themes/xiaode-reading.png" class="claw-lili" mode="aspectFit" />
+        <view><text class="claw-hint">抓哪个？点对应的英文扭蛋</text><text class="claw-word">{{item.clue}}</text></view>
+      </view>
+      <view class="claw-machine">
+        <view class="claw-glass">
+          <view class="claw-rail"></view>
+          <view class="claw-arm arm-{{result}}" style="left:{{arm}};">
+            <view class="claw-cord"></view><view class="claw-head"><view class="claw-jaw jaw-l"></view><view class="claw-jaw jaw-r"></view></view>
+          </view>
+          <view class="claw-capsules">
+            <button wx:for="{{item.options}}" wx:key="id" data-choice="{{item.id}}" bindtap="choose"
+              class="capsule capsule-{{index}} {{target === item.id ? 'capsule-' + result : ''}} deci-choice"
+              disabled="{{busy || pending || limit || result === 'caught'}}" hover-class="capsule-hover">
+              <view class="capsule-top"></view><text>{{item.label}}</text>
+            </button>
+          </view>
+        </view>
+        <view class="claw-base">
+          <view class="claw-lights"><text></text><text></text><text></text></view>
+          <view class="claw-slot"><text>{{result === 'caught' ? '★' : '出奖口'}}</text></view>
+          <view class="claw-joystick"></view>
+        </view>
+      </view>
+      <view wx:if="{{prize}}" class="claw-feedback feedback-{{result}}" role="status">
+        <text class="claw-feedback-title">{{result === 'caught' ? '抓到啦！' : '扭蛋滑走了，再抓一次'}}</text>
+        <text>{{prize.word}} · {{prize.clue}}</text>
+      </view>
+      <button wx:if="{{result === 'caught'}}" class="claw-button deci-action" bindtap="next">{{run.complete ? '看我的奖品' : '抓下一个'}}</button>
+      <view wx:if="{{notice}}" class="claw-message deci-card" role="status">
+        <text>{{notice}}</text>
+        <button wx:if="{{pending}}" class="claw-button deci-action" bindtap="send">再试一次</button>
+        <button wx:elif="{{limit}}" class="claw-button deci-action" bindtap="restart">重新开局</button>
+      </view>
+    </block>
+    <view class="claw-shelf deci-card {{item ? '' : 'shelf-finish deci-result'}}">
+      <view class="shelf-title">{{item ? '我的贴纸' : '全部抓到了！'}}</view>
+      <view wx:if="{{item}}" class="shelf-dots">
+        <text wx:for="{{run.total}}" wx:key="*this" class="{{index < run.done ? 'earned' : ''}}">{{index < run.done ? '★' : '☆'}}</text>
+      </view>
+      <view wx:else class="shelf-words">
+        <view wx:for="{{run.stash}}" wx:key="word" class="shelf-word"><text>★ {{item.word}}</text><text>{{item.clue}}</text></view>
+      </view>
+      <button wx:if="{{!item}}" class="claw-button deci-action" bindtap="restart">再抓一轮</button>
+    </view>
+  </block>
+</view>

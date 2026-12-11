@@ -1,0 +1,41 @@
+{
+  "edition": "bjpress-en-grade3a-2024-ed1",
+  "state": "local_review_preview",
+  "columns": ["lesson", "file_page", "phrase_en", "phrase_zh", "sentence_en", "sentence_zh"],
+  "examples": [
+    [1,9,"your name","你的名字","What’s your name?","你叫什么名字？"],
+    [2,11,"from Canada","来自加拿大","He’s from Canada.","他来自加拿大。"],
+    [3,13,"good afternoon","下午好","Good afternoon, Mr Li.","李先生，下午好。"],
+    [4,15,"my friend","我的朋友","Hello, my friend!","你好，我的朋友！"],
+    [5,19,"six classes","六节课","I have six classes today.","我今天有六节课。"],
+    [6,21,"sit down","坐下","Sit down, please.","请坐。"],
+    [7,23,"twelve basketballs","十二个篮球","There are twelve basketballs.","有十二个篮球。"],
+    [8,25,"fifteen pandas","十五只熊猫","There are fifteen pandas in my family.","我家有十五只熊猫。"],
+    [9,29,"days old","……天大","It’s three days old.","它三天大。"],
+    [10,31,"a big cat","一只大猫","It’s a big cat.","它是一只大猫。"],
+    [11,33,"take care of","照顾","I take care of the bird.","我照顾这只鸟。"],
+    [12,35,"a long neck","一条长脖子","I have a long neck.","我有一条长脖子。"],
+    [13,40,"an old rabbit","一只老兔子","It’s an old rabbit.","它是一只老兔子。"],
+    [14,41,"good friend","好朋友","This dog is his good friend.","这只狗是他的好朋友。"],
+    [15,45,"play the piano","弹钢琴","I can play the piano.","我会弹钢琴。"],
+    [16,47,"jump rope","跳绳","Can you jump rope?","你会跳绳吗？"],
+    [17,50,"sweep the floor","扫地","I can sweep the floor.","我会扫地。"],
+    [18,51,"clean my room","打扫我的房间","I can clean my room.","我会打扫自己的房间。"],
+    [19,55,"a bee","一只蜜蜂","I see a bee.","我看见一只蜜蜂。"],
+    [20,57,"mix red and yellow","把红色和黄色混合","Let’s mix red and yellow.","我们把红色和黄色混合吧。"],
+    [21,59,"many colours","许多颜色","I like many colours.","我喜欢许多颜色。"],
+    [22,61,"a rainbow","一道彩虹","I see a rainbow.","我看见一道彩虹。"],
+    [23,65,"this boy","这个男孩","Who is this boy?","这个男孩是谁？"],
+    [24,67,"short hair","短发","She has short hair.","她留着短发。"],
+    [25,69,"delicious food","美味的食物","She cooks delicious food for us.","她为我们做美味的食物。"],
+    [26,71,"my family","我的家人","I love my family!","我爱我的家人！"],
+    [27,76,"sing a song","唱一首歌","I can sing a song.","我会唱一首歌。"],
+    [28,77,"many songs","许多首歌","My little brother can sing many songs.","我的弟弟会唱很多首歌。"]
+  ],
+  "revision_words": {
+    "13":["one","two","seven","eight","twelve","duck"],
+    "14":["friend","help","old","sheep","cat"],
+    "27":["dance","sing","red","yellow","colour"],
+    "28":["dance","piano","cook","red","yellow","family"]
+  }
+}

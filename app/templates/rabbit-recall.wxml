@@ -1,0 +1,38 @@
+<view class="rabbit-recall">
+  <view class="rabbit-hero">
+    <image class="rabbit-art" src="{{gameCovers[round.game] || scene.asset}}" mode="widthFix" aria-hidden="true"/>
+    <view class="rabbit-hero-wash" aria-hidden="true"/>
+    <view class="rabbit-hero-copy"><text class="rabbit-hero-tag">读 · 故事森林</text><text class="rabbit-hero-title">跟兔子回想词义</text></view>
+  </view>
+  <view class="rabbit-answer">
+    <view class="rabbit-step">
+      <text>第 <text class="rabbit-step-n">{{recall.position}}</text> / {{experience.total}} 题</text>
+      <view class="rabbit-pips progress-dashes" role="progressbar" aria-label="本局完成进度" aria-valuemin="0" aria-valuemax="{{experience.total}}" aria-valuenow="{{experience.done}}">
+        <view wx:for="{{experience.trail}}" wx:key="id" class="{{item.done?'done':''}} {{item.justDone?'just-done':''}}"/>
+      </view>
+    </view>
+    <view class="rabbit-question">
+      <text wx:if="{{recall.word}}" class="rabbit-word">{{recall.word}}</text>
+      <text class="rabbit-instruction {{recall.word?'':'full-prompt'}}">{{recall.instruction}}</text>
+      <text wx:if="{{face.context}}" class="rabbit-source-copy">{{face.context}}</text>
+      <text wx:if="{{face.clue}}" class="rabbit-source-copy">线索 · {{face.clue}}</text>
+      <text wx:if="{{round.has_support}}" class="rabbit-source-copy">本局有辅助词，只考核当前单元的主考词。</text>
+      <image wx:if="{{image}}" class="rabbit-question-art" src="{{image}}" mode="aspectFit"/>
+    </view>
+    <view class="rabbit-response">
+      <label class="rabbit-label" for="rabbit-answer-input">中文答案</label>
+      <textarea id="rabbit-answer-input" class="rabbit-input writing-paper" value="{{text}}" maxlength="2000" placeholder-class="game-placeholder" placeholder="输入你想起的词义" bindinput="type" disabled="{{retryPending||sending}}" aria-label="中文答案"/>
+    </view>
+    <button class="scene-primary rabbit-submit" disabled="{{!text||retryPending||sending}}" loading="{{sending}}" bindtap="primary">{{sending?'正在核对…':'掀篮核对'}}</button>
+    <view wx:if="{{feedback||experience.milestone||explanation}}" class="rabbit-feedback tone-{{experience.tone}}" role="status">
+      <text wx:if="{{feedback||experience.milestone}}" class="rabbit-feedback-title">{{feedback||experience.milestone}}</text>
+      <text wx:if="{{explanation}}" class="rabbit-feedback-copy">{{explanation}}</text>
+      <text wx:elif="{{experience.tone==='retry'||experience.remaining===1}}" class="rabbit-feedback-copy">{{experience.detail}}</text>
+    </view>
+  </view>
+  <view class="rabbit-tools">
+    <button class="rabbit-tool" bindtap="showGuide">怎么玩</button>
+    <button wx:if="{{round.source!=='mastery'&&round.route_step.phase!=='challenge'}}" class="rabbit-tool" bindtap="reveal">看解析并跳过</button>
+    <button class="rabbit-tool rabbit-exit" bindtap="abandon">放弃本局</button>
+  </view>
+</view>

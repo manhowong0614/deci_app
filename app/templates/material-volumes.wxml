@@ -1,12 +1,18 @@
-<view class="filters">
-  <button wx:for="{{groupOptions}}" wx:key="name" class="chip {{group===item.name?'on':''}}" data-id="{{item.name}}" bindtap="group">{{item.name}} · {{item.count}} 本</button>
-</view>
-<view wx:for="{{volumeSections}}" wx:key="name" wx:for-item="section" class="volume-section">
-  <view class="strong">{{section.name}}</view>
-  <view class="volume-grid">
-    <button wx:for="{{section.books}}" wx:key="id" class="volume {{material.id===item.id?'picked':''}}" data-i="{{item.index}}" bindtap="book" disabled="{{item.empty}}">
-      <text class="volume-name">{{item.title}}</text>
-      <text class="volume-count">{{item.count}} 词{{item.empty?' · 暂无词条':''}}</text>
-    </button>
-  </view>
+<view class="material-browser">
+  <scroll-view class="material-versions" scroll-y="true" show-scrollbar="false">
+    <button wx:for="{{groupOptions}}" wx:key="name" class="material-version {{group===item.name?'selected':''}}" data-id="{{item.name}}" bindtap="group" aria-pressed="{{group===item.name}}" aria-label="{{item.name+'，'+item.count+'本'}}">{{item.name}}</button>
+  </scroll-view>
+  <scroll-view class="material-books" scroll-y="true" show-scrollbar="false" scroll-top="{{materialScrollTop}}" bindscroll="materialScroll">
+    <view class="material-book-grid">
+      <button wx:for="{{volumeCards}}" wx:key="id" class="material-book {{material.id===item.id?'picked':''}}" data-i="{{item.index}}" bindtap="book" aria-label="{{item.edition+' '+item.caption+(item.statusText?'，'+item.statusText:'')+(material.id===item.id?'，已选':'')}}" aria-pressed="{{material.id===item.id}}">
+        <view class="material-cover">
+          <image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFit" data-i="{{item.index}}" data-id="{{item.id}}" binderror="coverError"/>
+          <view wx:if="{{!item.cover}}" class="material-cover-missing"><text>封面待补充</text></view>
+          <view wx:if="{{material.id===item.id}}" class="material-book-check">✓</view>
+        </view>
+        <text class="material-book-caption">{{item.caption}}</text>
+        <text wx:if="{{item.statusText}}" class="material-book-empty">{{item.statusText}}</text>
+      </button>
+    </view>
+  </scroll-view>
 </view>

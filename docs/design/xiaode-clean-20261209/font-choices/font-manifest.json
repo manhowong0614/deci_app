@@ -1,0 +1,67 @@
+{
+  "fonts": [
+    {
+      "id": "A",
+      "name": "系统黑体",
+      "note": "清晰、熟悉",
+      "family": "\"Microsoft YaHei UI\",\"Microsoft YaHei\",sans-serif",
+      "source": null
+    },
+    {
+      "id": "B",
+      "name": "思源黑体",
+      "note": "端正、清楚",
+      "fontId": 69,
+      "source": "https://github.com/adobe-fonts/source-han-sans",
+      "copyright": "© 2014-2025 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.",
+      "family": "\"ChoiceB\",sans-serif",
+      "chunks": 13
+    },
+    {
+      "id": "C",
+      "name": "霞鹜 975 圆体",
+      "note": "圆润、饱满",
+      "fontId": 184,
+      "source": "https://github.com/lxgw/975Yuan",
+      "copyright": "Copyright 2020-2026 LXGW (https://github.com/lxgw/975Yuan), with Reserved Font Name '霞鹜', '霞鶩', '落霞孤鹜', '落霞孤鶩' and 'LXGW'.",
+      "family": "\"ChoiceC\",sans-serif",
+      "chunks": 10
+    },
+    {
+      "id": "D",
+      "name": "资源圆体",
+      "note": "柔和、轻盈",
+      "fontId": 989,
+      "source": "https://github.com/CyanoHao/Resource-Han-Rounded",
+      "copyright": "Copyright © 2018—2019 Cyano Hao. Portions © 2014, 2015, 2018 Adobe (http://www.adobe.com/).",
+      "family": "\"ChoiceD\",sans-serif",
+      "chunks": 10
+    },
+    {
+      "id": "E",
+      "name": "霞鹜文楷",
+      "note": "温和的手写感",
+      "fontId": 292,
+      "source": "https://github.com/lxgw/LxgwWenkai",
+      "copyright": "Copyright 2021-2026 LXGW (https://github.com/lxgw/LxgwWenKai), with Reserved Font Name '霞鹜', '霞鶩', '落霞孤鹜', '落霞孤鶩' and 'LXGW'.",
+      "family": "\"ChoiceE\",sans-serif",
+      "chunks": 10
+    },
+    {
+      "id": "F",
+      "name": "得意黑",
+      "note": "活泼、有个性",
+      "fontId": 92,
+      "source": "https://github.com/atelier-anchor/smiley-sans",
+      "copyright": "",
+      "family": "\"ChoiceF\",sans-serif",
+      "chunks": 6
+    }
+  ],
+  "sample": "小得陪你，学好每个单词学习10个单词，今天又进步一点。开始学习复习计划我的错词",
+  "sizes": {
+    "title": 24,
+    "body": 16
+  },
+  "note": "Offline original WOFF2 chunks. System font preview reflects the machine that opens this file."
+}

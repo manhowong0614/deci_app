@@ -1,0 +1,25 @@
+/* Lightweight, resolution-independent scenery. All colors follow the active palette. */
+.cartoon-world{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--sky);border-radius:inherit}
+.world-sun{position:absolute;right:13%;top:14%;width:76rpx;height:76rpx;border-radius:50%;background:var(--pop);box-shadow:0 0 0 12rpx #ffd76e33;display:flex;justify-content:center;align-items:center;gap:13rpx}
+.sun-eye{width:5rpx;height:8rpx;background:#674b30;border-radius:50%;margin-top:-6rpx}.sun-smile{position:absolute;width:16rpx;height:8rpx;border-bottom:3rpx solid #674b30;border-radius:50%;top:42rpx}
+.world-cloud{position:absolute;width:86rpx;height:23rpx;background:#fffefa;border-radius:30rpx;opacity:.9}.world-cloud::before,.world-cloud::after{content:"";position:absolute;background:inherit;border-radius:50%;width:36rpx;height:36rpx;bottom:4rpx;left:13rpx}.world-cloud::after{width:26rpx;height:26rpx;left:43rpx}.cloud-a{left:39%;top:21%;transform:scale(.8)}.cloud-b{right:-20rpx;top:49%;transform:scale(1.2)}
+.world-hill{position:absolute;width:80%;height:67%;border-radius:50% 50% 0 0;bottom:-33%;right:-12%;background:var(--hill)}.hill-back{right:22%;bottom:-42%;width:100%;height:83%;background:var(--hillBack);transform:rotate(-12deg)}
+.world-buddy{position:absolute;right:9%;bottom:6%;width:160rpx;height:160rpx;transform:rotate(8deg);border-radius:45%;background:var(--paper);border:6rpx solid var(--paper);box-shadow:0 7rpx 0 #203c3520;overflow:hidden}.world-buddy image{width:100%;height:100%}.world-spark{position:absolute;color:var(--gold);font-size:30rpx}.spark-a{right:39%;top:49%}.spark-b{right:7%;top:63%;font-size:23rpx}.world-flower{position:absolute;bottom:7%;right:42%;color:var(--hero);font-size:44rpx}
+.skin.skin,.storybook{background-color:var(--bg);color:var(--ink)}
+.skin.skin .cta,.skin.skin .primary,.skin.skin .primary-action,.storybook .scene-primary{background:var(--key);color:var(--keyInk);border:2rpx solid var(--base);border-bottom-width:7rpx;border-radius:var(--control-shape);font-weight:800}
+.skin button:active,.storybook button:active{transform:translateY(2rpx)}
+.skin button[disabled],.storybook button[disabled]{transform:none}
+.skin .bar,.skin .goal-track,.skin .progress-track{border-radius:99rpx;overflow:hidden}
+.skin .bar view{background:linear-gradient(90deg,var(--key),var(--hill));border-radius:99rpx}
+.skin .option,.skin .tile{border-bottom-width:6rpx;border-radius:24rpx}
+.skin .option.good,.skin .tile.good{border-width:3rpx;border-bottom-width:6rpx}.skin .option.bad,.skin .tile.bad{border-width:3rpx;border-style:dashed}
+.skin .question{box-shadow:var(--shadow);border-radius:var(--card-shape)}
+.storybook .play-panel,.storybook .result-panel,.storybook .howto-panel{border-radius:var(--card-shape);border:2rpx solid var(--line);box-shadow:var(--shadow)}
+.storybook .result-panel{background:var(--paper);color:var(--ink)}
+.storybook .result-reward{background:var(--warm);color:var(--ink);border:2rpx dashed var(--gold);border-radius:24rpx;padding:18rpx}
+.storybook .result-metrics>view:nth-child(1){background:var(--tint);color:var(--ink)}.storybook .result-metrics>view:nth-child(2){background:var(--warm);color:var(--ink)}.storybook .result-metrics>view:nth-child(3){background:var(--cool);color:var(--ink)}
+.storybook .replay-ticket{background:var(--tint);color:var(--ink);border-color:var(--line)}
+.storybook .scene-heading .task-help,.storybook .task-help{background:var(--paper);color:var(--accent);border:2rpx solid var(--line);border-radius:99rpx}
+.theme-banner{position:relative;overflow:hidden;min-height:125rpx;border-radius:var(--card-shape);background:var(--sky);padding:26rpx 30rpx;margin-bottom:20rpx;box-sizing:border-box}
+.theme-banner-copy{position:relative;width:65%;z-index:1}.theme-banner-title{font-size:32rpx;font-weight:850;line-height:1.4}.theme-banner-sub{font-size:23rpx;line-height:1.6;color:var(--muted);margin-top:5rpx}.theme-banner .world-buddy{width:100rpx;height:100rpx;right:8%;bottom:10%}.theme-banner .world-sun{width:42rpx;height:42rpx;top:8%;right:29%}.theme-banner .sun-eye{width:3rpx;height:5rpx}.theme-banner .sun-smile{top:24rpx;width:10rpx}.theme-banner .world-flower{font-size:27rpx;right:34%;bottom:5%}
+.night .world-cloud{opacity:.3}.night .world-sun{box-shadow:none}

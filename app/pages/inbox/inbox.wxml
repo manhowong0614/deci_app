@@ -1,0 +1,18 @@
+<import src="../../templates/pet-scene.wxml"/>
+<page-meta page-style="background:{{canvas}};"/>
+<view class="deci-ui student-ui skin inbox-page {{night?'night':''}} pet-scene-page deci-surface" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'studio',night:night}}"/>
+  <include src="../../templates/network.wxml"/>
+  <view wx:if="{{!loading&&!pageError}}" class="inbox-wrap">
+    <view class="inbox-head"><text>{{unread?'未读 '+unread+' 条':'全部消息'}}</text><button wx:if="{{unread}}" bindtap="readAll">全部已读</button></view>
+    <view wx:if="{{!items.length}}" class="inbox-row deci-card">暂无消息。学习进度和活动更新会在这里提醒你。</view>
+    <view wx:for="{{items}}" wx:key="id" class="inbox-row {{item.unread?'is-unread':''}} deci-card">
+      <button class="inbox-message" data-id="{{item.id}}" bindtap="read" aria-expanded="{{openId===item.id}}">
+        <view><text wx:if="{{item.unread}}" class="inbox-dot"/><text>{{item.title}}</text></view>
+        <text class="inbox-time">{{item.date}}</text>
+      </button>
+      <view wx:if="{{openId===item.id}}" class="inbox-detail"><text>{{item.detail}}</text><button wx:if="{{item.target}}" data-target="{{item.target}}" bindtap="follow">去查看<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button></view>
+    </view>
+    <button wx:if="{{next_cursor}}" bindtap="more">加载更多</button>
+  </view>
+</view>

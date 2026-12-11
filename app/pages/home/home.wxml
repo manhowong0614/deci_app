@@ -1,57 +1,48 @@
-<page-meta page-style="background:{{canvas}};"/>
-<view class="skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}}" style="{{palette}}">
-  <include src="../../templates/network.wxml"/>
-  <view wx:if="{{!loading && !pageError}}" class="wrap hub">
-    <button class="journey illustrated" bindtap="showRoute" aria-label="查看所选词库的闯关地图">
-      <include src="../../templates/skin-scene.wxml"/>
-      <view class="vista-copy">
-        <view class="destination"><text>{{themeName}}</text><text class="place-name">{{skinPlace}}</text></view>
-        <view class="world-name">闯关地图</view>
-        <view class="chapter-name">{{source?source.title_zh:book?book.edition+' · '+book.volume:'从书包里的词库出发'}}</view>
-        <view class="route-link"><image class="route-mark" src="{{skinIcons}}mark.png" mode="aspectFit" aria-hidden="true"/>查看路线 <text>→</text></view>
-      </view>
-    </button>
-
-    <view wx:if="{{active || hub.active}}" class="resume-list">
-      <button wx:if="{{active}}" class="resume-link" bindtap="resume"><text>继续{{activeName}}</text><text>{{active.done}} / {{active.total}} ›</text></button>
-      <button wx:if="{{hub.active}}" class="resume-link" bindtap="resumeTraining"><text>继续教材挑战</text><text>{{hub.active.resolved}} / {{hub.active.actual_count}} ›</text></button>
-    </view>
-
-    <view class="section-head"><button class="theme-route" bindtap="themeRoute"><text class="section">{{boss?'主题守关':'主题挑战'}}</text><text class="small">{{stops[level].name}} ›</text></button></view>
-    <view class="activity-lane lane-{{lane.id}}" wx:for="{{lanes}}" wx:for-item="lane" wx:key="id">
-      <view class="lane-title">{{lane.name}}</view>
-      <view class="activity-grid">
-        <button wx:for="{{lane.items}}" wx:key="id" data-i="{{item.index}}" bindtap="modeTap" class="activity-key" hover-class="pressed">
-          <image class="activity-icon travel-icon" src="{{skinIcons}}{{item.id}}.png" mode="aspectFit" aria-hidden="true"/><text>{{item.name}}</text>
-        </button>
-      </view>
-    </view>
-
-    <view class="study-card">
-      <view class="card-head"><text class="section">我的书包</text>
-        <button class="text-action" bindtap="settings">{{source||book?'更换':'选择教材或词书'}} ›</button>
-      </view>
-      <block wx:if="{{source}}">
-        <view class="book-name">{{source.title_zh}}</view>
-        <view class="book-actions"><button class="primary-action" disabled="{{source.word_count===0}}" bindtap="sourcePractice">{{source.word_count===0?'暂无词条':'练习词卡'}}</button><button class="secondary-action" bindtap="material">本书词表</button></view>
-      </block>
-      <block wx:elif="{{book}}">
-        <view class="book-name">{{book.edition}} · {{book.grade}} · {{book.volume}}</view>
-        <picker wx:if="{{unit}}" range="{{book.units}}" range-key="name" value="{{unitIndex}}" bindchange="chooseUnit"><view class="unit-choice"><text>{{unit.name}}</text><text>▾</text></view></picker>
-        <view class="book-actions"><button class="primary-action" bindtap="textbook" data-view="unit">单元闯关</button><button wx:if="{{unit}}" class="secondary-action" bindtap="selectedWords">单元词表</button></view>
-        <view wx:if="{{groups.length}}" class="quiz-row"><picker range="{{groups}}" value="{{part}}" bindchange="group"><view class="group-choice">{{groups[part]}} ▾</view></picker><button class="text-action" bindtap="bookPlay">分组词义小测 ›</button></view>
-      </block>
-    </view>
-
-    <view class="study-card tasks">
-      <view class="task-row">
-        <view><view class="task-name">每日打卡</view><view class="small">{{checkIn.state==='claimed'?'已打卡':checkIn.state==='ready'?'今日练习已完成':'完成一局练习，得 '+checkIn.reward+' 经验值和 '+checkIn.coin_reward+' 金币'}}</view></view>
-        <button wx:if="{{checkIn.state==='ready'}}" class="claim" bindtap="dailyTap">领取 {{checkIn.reward}} 经验值</button>
-        <text wx:elif="{{checkIn.state==='claimed'}}" class="done">✓</text>
-      </view>
-      <button class="task-row" bindtap="textbook" data-view="reviews"><text class="task-name">今日复测</text><text class="task-count">{{hub.review.available}} 项 ›</text></button>
-      <button wx:if="{{wrong}}" class="task-row" bindtap="review"><text class="task-name">错词回练</text><text class="task-count">{{wrong}} 个 ›</text></button>
-    </view>
+<page-meta page-style="background:#accd88;overflow:hidden;"/>
+<view class="pet-lobby skin {{lobbyCompact?'lobby-compact':''}} {{layoutEditing?'layout-editing':''}} {{motion==='quiet'?'quiet':''}} {{night?'lobby-night':''}}" style="{{palette}}">
+  <image class="lobby-world" src="/assets/themes/pet-lobby.jpg" mode="aspectFill" aria-hidden="true"/>
+  <view class="lobby-top" style="top:{{studentNav.status+8}}px;right:{{studentNav.reserve}}px">
+    <button class="lobby-gear" bindtap="settings" aria-label="设置"><image src="/assets/lobby/settings.svg" mode="aspectFit"/></button>
+    <button class="lobby-balance" bindtap="wallet" aria-label="{{me?'我的金币':'登录得词'}}"><image src="/assets/lobby/coin.svg" mode="aspectFit"/><text>{{me?balance:'登录'}}</text><view class="lobby-plus" aria-hidden="true"/></button>
+    <button class="lobby-edit-trigger" bindtap="beginLayoutEdit" aria-label="编辑首页布局" disabled="{{layoutEditing}}"><image src="/assets/lobby/layout.svg" mode="aspectFit"/></button>
   </view>
-  <view class="support tab-support">—— 深圳市泽帆宸科技提供技术支持 ——</view>
+  <button class="lobby-mascot {{mascotGreeting?'is-greeting':''}}" style="{{mascotStyle}}" bindtap="greetMascot" aria-label="和小得打招呼" disabled="{{layoutEditing}}"><view class="mascot-shadow"/><view class="mascot-viewport"><image class="mascot-sheet mascot-frame-{{mascotFrame}}" src="/assets/themes/xiaode-alive.png" mode="scaleToFill" aria-hidden="true"/></view></button><view wx:if="{{mascotSpeech}}" class="mascot-speech" role="status">{{mascotSpeech}}</view>
+  <view class="lobby-brand" style="{{brandStyle}}">小得的单词森林</view>
+  <view wx:if="{{pageError}}" class="lobby-retry"><text>学习数据暂未同步</text><button bindtap="reload">重试</button></view>
+  <button wx:for="{{lobbyEntries}}" wx:key="id" class="lobby-entry movable-entry {{item.bottom?'lobby-entry-bottom':''}} {{selectedEntry===item.id?'entry-selected':''}} {{dragId===item.id?'entry-dragging':''}}" style="{{item.style}}" data-id="{{item.id}}" bindtap="tapLobbyEntry" bindlongpress="beginLayoutEdit" bindtouchstart="beginLobbyDrag" catchtouchmove="moveLobbyIcon" bindtouchend="endLobbyDrag" bindtouchcancel="cancelLobbyDrag" open-type="{{item.id==='share'&&!layoutEditing?'share':''}}" aria-label="{{layoutEditing?'移动'+item.title:item.title}}"><view wx:if="{{item.id==='gift'&&lottery.can_draw}}" class="lobby-badge">可领</view><image src="/assets/lobby/{{item.icon}}.svg" mode="aspectFit"/><text>{{item.title}}</text></button>
+  <view wx:if="{{dragId}}" class="lobby-entry drag-ghost {{dragOverlap?'drag-overlap':''}}" style="{{dragStyle}}"><image src="/assets/lobby/{{dragIcon}}.svg" mode="aspectFit"/><text>{{dragTitle}}</text></view>
+  <view wx:if="{{openingGame}}" class="lobby-game-opening" role="status" aria-live="polite">正在打开{{openingGame}}</view>
+  <view class="lobby-quick-actions" style="{{dailyStyle}}">
+    <button class="lobby-map-entry" bindtap="openCourseMap" disabled="{{layoutEditing}}">教材地图</button>
+    <button class="lobby-daily" bindtap="contest" disabled="{{layoutEditing}}">每日挑战</button>
+  </view>
+  <view class="lobby-course-actions" style="{{playStyle}}">
+    <button class="lobby-play" bindtap="continueCourse" disabled="{{layoutEditing}}"><view>继续闯关</view><text>教材 Unit 路线</text></button>
+    <button class="lobby-free-entry" bindtap="freeCourse" disabled="{{layoutEditing}}"><view>自由选练</view><text>18 款游戏</text></button>
+  </view>
+  <view wx:if="{{layoutEditing}}" class="lobby-hint" style="{{hintStyle}}">{{layoutMessage}}</view>
+  <button wx:else class="lobby-course-book" style="{{hintStyle}}" bindtap="openCoursePicker" aria-label="{{courseBook?'当前闯关教材，'+courseBook.title+'，切换教材':'选择闯关教材'}}">
+    <image src="/assets/lobby/books.svg" mode="aspectFit" aria-hidden="true"/><text class="lobby-course-name">{{courseBook.title || '闯关教材'}}</text><text class="lobby-course-change">{{courseBook?'切换 ›':'选择 ›'}}</text>
+  </button>
+  <view wx:if="{{layoutEditing}}" class="lobby-editor" style="top:{{studentNav.height+2}}px"><text>自由排列</text><button bindtap="cancelLayoutEdit">取消</button><button bindtap="restoreLobbyLayout">恢复</button><button class="editor-done" bindtap="finishLayoutEdit">完成</button></view>
+  <block wx:if="{{moduleOpen}}">
+    <view class="lobby-shade" bindtap="closeModules" catchtouchmove="holdLobby"/>
+    <view class="lobby-modules" role="dialog" aria-modal="true" aria-label="{{practiceOnly?'自由选练':'学习工具'}}">
+      <view class="lobby-module-head"><view>{{practiceOnly?'自由选练':'学习工具'}}</view><button bindtap="closeModules" aria-label="关闭">×</button></view>
+      <text class="lobby-book">教材游戏 · 北京版英语三年级上册</text>
+      <scroll-view scroll-y="true" class="lobby-module-scroll">
+        <view wx:for="{{gameGroups}}" wx:for-item="group" wx:key="id" class="lobby-game-group lobby-game-{{group.id}}">
+          <view class="lobby-group-title">{{group.label}} <text>{{group.games.length}} 款</text></view>
+          <view class="lobby-module-grid">
+            <button wx:for="{{group.games}}" wx:key="id" data-id="{{item.id}}" bindtap="useTool"><image src="/assets/lobby/{{item.icon}}.svg" mode="aspectFit"/><text>{{item.name}}</text></button>
+          </view>
+        </view>
+        <view wx:if="{{!practiceOnly}}" class="lobby-game-group">
+          <view class="lobby-group-title">学习服务</view>
+          <view class="lobby-module-grid"><button wx:for="{{services}}" wx:key="id" data-id="{{item.id}}" bindtap="useTool"><image src="/assets/lobby/{{item.icon}}.svg" mode="aspectFit"/><text>{{item.name}}</text></button></view>
+        </view>
+      </scroll-view>
+    </view>
+  </block>
+  <include src="../../templates/auth-sheet.wxml"/>
 </view>

@@ -1,0 +1,4 @@
+<template name="avatar-outfit">
+  <view wx:if="{{outfit==='sun_cap'}}" class="outfit-decal outfit-cap" aria-hidden="true"><view/></view>
+  <view wx:elif="{{outfit==='bunny_ears'}}" class="outfit-decal outfit-ears" aria-hidden="true"><view/><view/></view>
+</template>

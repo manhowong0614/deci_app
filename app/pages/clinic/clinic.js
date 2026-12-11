@@ -11,5 +11,6 @@ register({
     const report=await api.post('/clinic/'+encodeURIComponent(this.query.id)+'/attempts',{answers})
     this.setData({report})
   },
-  back(){wx.navigateBack()}
+  rewardShop(e){const id=e.currentTarget.dataset.id;wx.navigateTo({url:'/pages/shop/shop'+(id?'?offer='+encodeURIComponent(id):'')})},
+  back(){return this.studentBack()}
 },["submit"])

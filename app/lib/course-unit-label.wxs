@@ -1,0 +1,5 @@
+function label(book,number){
+  var labels=book&&book.unit_labels
+  return labels&&labels[number]||('Unit '+number)
+}
+module.exports={label:label}

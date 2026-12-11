@@ -1,0 +1,68 @@
+<view class="course-page">
+  <view wx:if="{{loading}}" class="course-panel">栗栗正在准备教材…</view>
+  <view wx:elif="{{error}}" class="course-panel"><view>{{error}}</view><button class="course-primary" bindtap="reloadCatalog">重试</button></view>
+  <block wx:elif="{{!mode}}">
+    <view class="course-hero"><text class="course-kicker">北京出版社 · 课程试练</text><view class="course-title">英语 三年级上册</view><text>选一课，看看今天可以练什么</text></view>
+    <view class="course-unit-grid" aria-label="单元">
+      <button wx:for="{{units}}" wx:key="*this" class="{{unit===item?'active-unit':''}}" data-unit="{{item}}" bindtap="pickUnit">Unit {{item}}</button>
+    </view>
+    <view class="course-panel">
+      <view class="course-lesson-grid" aria-label="课次">
+        <button wx:for="{{lessons}}" wx:key="lesson_no" class="{{lessonNo===item.lesson_no?'active-unit':''}}" data-lesson="{{item.lesson_no}}" bindtap="pickLesson">第 {{item.lesson_no}} 课</button>
+      </view>
+      <view class="course-lesson-title">{{lessonTitle}}</view>
+      <view class="course-small">{{wordCount ? wordCount + ' 条教材词表' : '复习前面学过的词'}} · 听说使用合成示范</view>
+      <view class="course-mode-grid">
+        <button wx:for="{{modeCards}}" wx:key="id" class="course-mode mode-{{item.id}}" data-mode="{{item.id}}" disabled="{{!item.count||saving}}" bindtap="openMode">
+          <text class="mode-icon" aria-hidden="true">{{item.icon}}</text><text class="mode-title">{{item.title}} {{item.count || ''}}</text><text class="mode-description">{{item.count ? item.description : '暂无可练题'}}</text>
+        </button>
+      </view>
+      <view wx:if="{{notice}}" class="course-notice" role="status">{{notice}}</view>
+    </view>
+  </block>
+  <block wx:elif="{{run}}">
+    <view class="course-run-head"><button bindtap="backToCourse" disabled="{{saving}}">‹ 选玩法</button><text>{{modeTitle}} · 第 {{lessonNo}} 课</text><text>{{run.complete ? run.total : run.done + 1}} / {{run.total}}</text></view>
+    <view wx:if="{{run.complete}}" class="course-panel course-summary">
+      <text class="course-kicker">栗栗完成了这轮练习</text><view class="course-title">{{modeTitle}}练完了</view>
+      <view>{{mode==='speak' ? '已完成 ' + run.done + ' 次跟读回听' : '答对 ' + run.correct + ' / ' + run.total + ' 题'}}</view>
+      <view class="course-small" wx:if="{{mode==='speak'}}">这是自我对照，不是自动发音评分。</view>
+      <button class="course-primary" bindtap="replay" disabled="{{saving}}">再练一遍</button>
+    </view>
+    <view wx:else class="course-panel">
+      <view class="course-kicker">{{modeTitle}}</view><view class="course-question">{{run.item.prompt}}</view>
+      <view wx:if="{{run.item.clue}}" class="course-clue">{{run.item.clue}}</view>
+      <view wx:if="{{run.item.text}}" class="course-clue">{{run.item.text}}</view>
+      <block wx:if="{{mode==='listen'||mode==='speak'}}">
+        <button class="course-audio" bindtap="hear" disabled="{{playing||saving||recording||feedback}}">{{playing?'正在播放…':run.heard?'♫ 再听一次':'♫ 播放示范'}}</button>
+        <text class="course-small">合成示范，非教材原声</text>
+      </block>
+      <block wx:if="{{mode==='spell'}}">
+        <input class="course-input" value="{{answer}}" placeholder="输入英文" bindinput="typeAnswer" bindconfirm="spell" disabled="{{saving||feedback}}" confirm-type="done"/>
+        <button class="course-primary" bindtap="spell" disabled="{{!answer||saving||feedback}}">核对单词</button>
+      </block>
+      <block wx:elif="{{mode==='listen'||mode==='phrase'}}">
+        <button wx:for="{{run.item.options}}" wx:key="id" class="course-option" data-id="{{item.id}}" bindtap="choose" disabled="{{saving||feedback||(mode==='listen'&&!run.heard)}}">{{item.label}}</button>
+      </block>
+      <block wx:elif="{{mode==='sentence'}}">
+        <view class="course-slot-line">
+          <button wx:for="{{selected}}" wx:key="id" class="course-chunk chosen" data-id="{{item.id}}" bindtap="removeChunk">{{item.label}}</button>
+          <text wx:if="{{selected.length<run.item.slots}}" class="course-small">还差 {{run.item.slots-selected.length}} 个词块</text>
+        </view>
+        <view class="course-chip-bank"><button wx:for="{{run.item.options}}" wx:key="id" class="course-chunk" data-id="{{item.id}}" bindtap="addChunk" disabled="{{picked[item.id]||saving||feedback}}">{{item.label}}</button></view>
+        <button class="course-primary" bindtap="sentence" disabled="{{selected.length!==run.item.slots||saving||feedback}}">检查句子</button>
+      </block>
+      <block wx:elif="{{mode==='speak'}}">
+        <button class="course-option" bindtap="record" disabled="{{!run.heard||saving||feedback}}">{{recording?'结束跟读':'开始跟读'}}</button>
+        <button wx:if="{{clipReady}}" class="course-option" bindtap="hearClip" disabled="{{playing||recording||saving||feedback}}">回听我的录音</button>
+        <button class="course-primary" bindtap="finishSpeaking" disabled="{{!clipChecked||saving||feedback}}">确认完成</button>
+        <view class="course-small">录音只用于本机回听，不上传，也不打分。</view>
+      </block>
+      <view wx:if="{{feedback}}" class="course-feedback {{feedback.verdict==='incorrect'?'course-correction':''}}" role="status">
+        <view>{{feedback.verdict==='incorrect'?'看一眼正确写法':feedback.verdict==='completed'?'跟读已完成':'答对了！'}}</view>
+        <text wx:if="{{feedback.expected}}">{{feedback.expected}}</text>
+        <button class="course-primary" bindtap="next">{{run.done+1===run.total?'查看结果':'下一题'}}</button>
+      </view>
+      <view wx:if="{{notice}}" class="course-notice" role="status">{{notice}}</view>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,43 @@
+<wxs src="../lib/image-assets.wxs" module="asset"/>
+<view class="pref-heading">学习安排</view>
+<view class="pref-card">
+  <button class="pref-row" bindtap="material"><view class="pref-copy"><text>当前闯关教材</text><text class="pref-help">{{courseBook.title || '查看或选择闯关教材'}}</text></view><text class="pref-value blue">切换教材 ›</text></button>
+  <button class="pref-row" bindtap="legacyMaterial"><view class="pref-copy"><text>旧版教材与词书</text><text class="pref-help">{{savedTitle || '管理旧地图和词库使用的学习素材'}}</text></view><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+  <button class="pref-row" bindtap="goal"><view class="pref-copy"><text>每日目标</text><text class="pref-help">选一个能坚持的小目标</text></view><text class="pref-value blue">{{prefs.daily_goal}} 词/天 <text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></text></button>
+</view>
+<view class="pref-heading">外观与提醒</view>
+<view class="pref-card">
+  <button class="pref-row" bindtap="appearanceSettings"><view class="pref-copy"><text>外观与动效</text><text class="pref-help">白天与夜晚、轻快或减少动效</text></view><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+  <view class="pref-row"><view class="pref-copy"><text>明日学习提醒</text><text class="pref-help">签到后，可订阅一次微信学习提醒</text></view><button class="reminder-pill" bindtap="reminder">{{reminder.scheduled?'已设置':'设置提醒'}}</button></view>
+</view>
+<view class="pref-heading">声音与陪伴</view>
+<view class="pref-card">
+  <view wx:for="{{soundOptions}}" wx:key="id" class="pref-row"><view class="pref-copy"><text>{{item.title}}</text><text class="pref-help">{{item.description}}</text></view><switch color="{{accent}}" checked="{{prefs[item.id]}}" data-id="{{item.id}}" bindchange="sound" aria-label="{{item.title}}"/></view>
+  <button class="pref-row" bindtap="voice"><view class="pref-copy"><text>鼓励语音风格</text><text class="pref-help">当前播放风格 · {{voiceMode}}</text></view><text class="pref-value blue">{{voiceStyle}} <text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></text></button>
+</view>
+<view class="pref-heading">个人资料</view>
+<view class="pref-card">
+  <button class="pref-row" bindtap="chooseAvatar"><text>头像</text><view class="pref-value"><image wx:if="{{avatar.id==='kingfisher'}}" class="avatar-icon" src="/assets/brand/xiaode-avatar.png" mode="aspectFit"/><text wx:else class="avatar-icon">{{avatar.icon}}</text><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></view></button>
+  <button class="pref-row" bindtap="nickname"><text>昵称</text><view class="pref-value">{{me?displayName:'未登录'}}<text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></view></button>
+</view>
+<view class="pref-heading">帮助与隐私</view>
+<view class="pref-card">
+  <button class="pref-row" open-type="contact"><view class="pref-copy"><text>在线客服</text><text class="pref-help">在微信里直接联系我们</text></view><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+  <button class="pref-row" data-view="feedback" bindtap="support"><view class="pref-copy"><text>问题反馈</text><text class="pref-help">遇到问题，或有想告诉我们的建议</text></view><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+  <button class="pref-row" open-type="share"><text>分享给同学</text><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+  <button class="pref-row" data-view="terms" bindtap="legal"><text>用户协议</text><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+  <button class="pref-row" data-view="privacy" bindtap="legal"><text>隐私政策</text><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+</view>
+<button class="student-more-toggle" bindtap="toggleMoreSettings" aria-expanded="{{moreSettingsOpen}}"><text>更多设置与版本</text><text>{{moreSettingsOpen?'收起 −':'展开 +'}}</text></button>
+<block wx:if="{{moreSettingsOpen}}">
+  <view class="pref-card">
+    <button class="pref-row" bindtap="clearCache"><view class="pref-copy"><text>清除缓存</text><text class="pref-help">不影响已同步的学习进度</text></view><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+    <button class="pref-row" bindtap="guide"><view class="pref-copy"><text>重看玩法图解</text><text class="pref-help">下次打开游戏时重新显示说明</text></view><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+    <button class="pref-row" data-view="partner" bindtap="support"><text>合伙人计划</text><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+    <button class="pref-row" data-view="author" bindtap="support"><text>联系作者 / 合作</text><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+    <button class="pref-row" bindtap="operations"><view class="pref-copy"><text>内容运营</text><text class="pref-help">运营人员入口</text></view><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+    <view class="pref-row"><text>版本</text><text class="pref-help">{{version}}</text></view>
+  </view>
+</block>
+<view wx:if="{{me}}" class="account-actions"><button class="logout-button" bindtap="logout">退出登录</button><button class="close-link" data-view="close_account" bindtap="support">注销账号</button></view>
+<view wx:else class="account-actions"><button class="logout-button blue" bindtap="openSignin">登录得词</button></view>

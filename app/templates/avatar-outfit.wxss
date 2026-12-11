@@ -1,0 +1,6 @@
+.outfit-decal{position:absolute;z-index:2;box-sizing:border-box;pointer-events:none}
+.outfit-cap{top:0;left:27%;width:46%;height:24%;transform:rotate(-13deg);border-radius:70% 65% 25% 30%;border:2rpx solid #d0edff;background:linear-gradient(120deg,#6cc7ff,#337aca);box-shadow:0 2rpx 4rpx #17497555}
+.outfit-cap>view{position:absolute;left:44%;top:71%;width:79%;height:37%;border-radius:50%;background:#2258a7}
+.outfit-ears{top:-24%;left:22%;width:56%;height:45%;display:flex;justify-content:space-between}
+.outfit-ears>view{width:38%;height:100%;border:3rpx solid #fff4f8;border-radius:60% 60% 48% 48%;background:linear-gradient(#ffe3ec,#e783a6);box-shadow:0 2rpx 3rpx #8a3f6955;transform:rotate(-22deg);box-sizing:border-box}
+.outfit-ears>view+view{transform:rotate(19deg)}

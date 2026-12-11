@@ -7,3 +7,8 @@ button{padding:0;margin:0;border:0;background:transparent;color:var(--accent);fo
 .name{font-size:36rpx;font-weight:750}.tools{margin:12rpx 0;color:var(--muted);font-size:24rpx}.tools button{padding:12rpx 0}
 .list{height:50vh}.row{padding:14rpx 0;border-top:2rpx solid var(--line)}.term{font-size:32rpx;font-weight:650;overflow-wrap:anywhere}.meaning{font-size:26rpx;color:var(--muted);font-weight:400}.row pronounce{flex-shrink:0}.word-link{font-size:inherit;text-align:left;font-weight:inherit}
 .trigger,.close{border-radius:var(--key-shape,16rpx)}
+.phonetic{font-size:25rpx;font-weight:400;color:var(--muted);margin-top:4rpx}
+
+.trigger.trigger-link{display:flex;align-items:center;min-height:44px;margin:0;padding:0 3rpx;background:transparent;color:var(--muted);border-radius:0;font-size:25rpx;line-height:1.4;font-weight:400;white-space:nowrap}
+
+@import "../../templates/deci-components.wxss";

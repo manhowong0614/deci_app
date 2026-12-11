@@ -1,64 +1,83 @@
-const themes = [
-  {
-    id:'green', name:'英国 · 伦敦', place:'London', countryCode:'gb', swatch:'#78cfa3', deep:'#256548', mid:'#4d8a64',
-    day:{bg:'#f7faf3',ink:'#202f2a',muted:'#516459',line:'#dfe9dd',tint:'#def5d9',accent:'#216a4d',warm:'#ffe2a0',cool:'#e7e3ff',paper:'#ffffff'},
-    night:{bg:'#172520',ink:'#f3f6ef',muted:'#bfccc2',line:'#394d42',tint:'#2a4939',accent:'#94dfb1',warm:'#58482b',cool:'#39374e',paper:'#22332b'}
-  },
-  {
-    id:'blue', name:'澳大利亚 · 悉尼', place:'Sydney', countryCode:'au', swatch:'#82bafa', deep:'#354c84', mid:'#4e78aa',
-    day:{bg:'#f3f6ff',ink:'#273047',muted:'#56637b',line:'#dde4f2',tint:'#dbeaff',accent:'#355eab',warm:'#ffe3b6',cool:'#d9f2ef',paper:'#ffffff'},
-    night:{bg:'#192131',ink:'#edf2ff',muted:'#b8c6df',line:'#37455d',tint:'#2e4260',accent:'#a6c8ff',warm:'#544530',cool:'#26484a',paper:'#252e40'}
-  },
-  {
-    id:'orange', name:'美国 · 大峡谷', place:'Grand Canyon', countryCode:'us', swatch:'#ffb36a', deep:'#855233', mid:'#ba7544',
-    day:{bg:'#fff8f0',ink:'#3c3029',muted:'#735f51',line:'#f0e3d6',tint:'#ffdfb9',accent:'#954925',warm:'#fbd4d7',cool:'#e1ebd1',paper:'#ffffff'},
-    night:{bg:'#2c221d',ink:'#fff4e9',muted:'#d8c3b4',line:'#544339',tint:'#593d2d',accent:'#ffc195',warm:'#55363e',cool:'#354535',paper:'#392d26'}
-  },
-  {
-    id:'pink', name:'新加坡 · 滨海湾', place:'Marina Bay', countryCode:'sg', swatch:'#f8a5be', deep:'#87425e', mid:'#b16688',
-    day:{bg:'#fff5f8',ink:'#3b2932',muted:'#755968',line:'#f0dfe6',tint:'#ffdfeb',accent:'#993b64',warm:'#ffe5ac',cool:'#e7dfff',paper:'#ffffff'},
-    night:{bg:'#2b202a',ink:'#fff1f7',muted:'#d9bdcd',line:'#53424d',tint:'#543247',accent:'#ffb2ce',warm:'#52482f',cool:'#40374f',paper:'#392b37'}
-  }
-].map(t=>({...t,scene:'/assets/skins/'+t.countryCode+'.jpg'}))
-const tabNames=['home','library','rank','profile']
-function paintTabs(page,country){
-  if(!wx.setTabBarItem||page.tabCountry===country||!tabNames.some(name=>page.route==='pages/'+name+'/'+name))return
-  page.tabCountry=country
-  tabNames.forEach((name,index)=>{
-    const path='assets/skins/'+country+'/'+name
-    wx.setTabBarItem({index,iconPath:path+'-idle.png',selectedIconPath:path+'.png',
-      fail(){if(page.tabCountry===country)page.tabCountry=null}})
-  })
+const {image}=require('./image-assets')
+const studentNav=require('./student-nav')
+const design=require('./design-system')
+const {collections,shopSkins}=require('./theme-palettes')
+const themes=collections.map(({id,name,motto,symbol,day,night})=>({
+    id,name,motto,symbol,place:'得词 · 闯词关',countryCode:'gb',swatch:day.key,
+    deep:design.day.hero,mid:design.day.heroMid,shape:design.shape,control:design.control,lift:design.lift,
+    day,night
+  })).map(t=>({...t,
+  scene:image('/assets/themes/green-day.jpg'),nightScene:image('/assets/themes/green-night.jpg'),
+  shopArt:image('/assets/themes/green-shop.jpg'),shelfArt:image('/assets/themes/green-shelf.jpg'),
+  counterArt:image('/assets/themes/green-counter.jpg'),resultArt:image('/gameplay/assets/themes/green-result-stage.jpg')
+}))
+const tabNames=['home','library','station','mall','profile']
+function tabPresentation(theme,night){
+  const p=night?theme.night:theme.day
+  const tabPalette=Object.entries({paper:p.paper,line:p.line,ink:p.muted,active:p.tint,on:p.accent,mark:p.sun,shape:p['radius-control'],font:p['font-ui'],edge:p.edge})
+    .map(([name,value])=>'--tab-'+name+':'+value).join(';')
+  return {tabTheme:theme.id,tabNight:night,tabPalette}
+}
+function paintTabs(page,theme,night){
+  if(!tabNames.some(name=>page.route==='pages/'+name+'/'+name))return false
+  const custom=page.getTabBar?.()
+  if(custom?.syncAppearance){custom.syncAppearance(theme,night,page.route);require('./page-overlay').sync(page);return true}
+  return false
+}
+function activeTheme(prefs={}) {
+  const base=themes.find(t=>t.id===(prefs.themeId||prefs.theme))||themes[0]
+  const shopTheme=prefs.shopTheme==='nightfall'&&!(prefs.shopThemeUntil>Date.now()/1000)?'':prefs.shopTheme
+  const skin=Object.prototype.hasOwnProperty.call(shopSkins,shopTheme)?shopSkins[shopTheme]:null
+  return skin?{...base,shopTheme,name:skin.name,swatch:skin.day.key,day:{...base.day,...skin.day},night:{...base.night,...skin.night}}:base
 }
 function paint(page,prefs={}) {
-  const t=themes.find(x=>x.id===prefs.themeId)||themes[0]
+  const t=activeTheme(prefs)
   const night=prefs.light==='night'
   const palette=night?t.night:t.day
   const {bg,accent}=palette
   const paper=palette.paper||'#ffffff'
-  const vars={...palette,paper,on:night?bg:'#ffffff',deep:t.deep,mid:t.mid,swatch:t.swatch}
+  const nav=studentNav.state(page)
+  const vars={...palette,...require('./student-typography').typography(page.route),paper,on:palette.keyInk,deep:palette.hero,mid:palette.heroMid,swatch:t.swatch,'surface-shadow':palette.shadow,
+    'card-shape':t.shape,'control-shape':t.control,'control-lift':t.lift,...(nav?{'student-nav-height':nav.height+'px'}:{})}
   const colors=Object.keys(vars).map(k=>'--'+k+':'+vars[k]).join(';')
-  page.setData({themeId:t.id,skinScene:t.scene,skinPlace:t.place,skinCountry:t.countryCode,skinIcons:'/assets/skins/'+t.countryCode+'/',light:night?'night':'day',palette:colors,canvas:bg,accent,night,motion:prefs.motion||'full',themeName:t.name})
-  paintTabs(page,t.countryCode)
-  if(wx.setNavigationBarColor)wx.setNavigationBarColor({frontColor:night?'#ffffff':'#000000',backgroundColor:bg})
+  page.setData({gameCovers:require('./club-art').covers})
+  page.setData({themeId:t.id,shopTheme:t.shopTheme||'',themeMotto:t.motto,themeSymbol:t.symbol,themeArtId:'green',skinScene:night?t.nightScene:t.scene,skinPlace:t.place,skinCountry:t.countryCode,uiIcons:'/assets/ui/green/',themeShopArt:t.shopArt,themeShelfArt:t.shelfArt,themeCounterArt:t.counterArt,themeResultArt:t.resultArt,light:night?'night':'day',palette:colors,canvas:bg,accent,night,motion:prefs.motion||'full',themeName:t.name})
+  const customTab=paintTabs(page,t,night)
+  if(wx.setNavigationBarColor)wx.setNavigationBarColor({frontColor:night?'#ffffff':'#000000',backgroundColor:bg,fail(){}})
   if(wx.setBackgroundColor)wx.setBackgroundColor({backgroundColor:bg})
-  if(wx.setTabBarStyle)wx.setTabBarStyle({backgroundColor:paper,color:vars.muted,selectedColor:accent,borderStyle:night?'white':'black',fail(){}})
+  if(!customTab&&wx.setTabBarStyle)wx.setTabBarStyle({backgroundColor:paper,color:vars.muted,selectedColor:accent,borderStyle:night?'white':'black',fail(){}})
 }
-function remember(page,prefs){
-  const appearance={themeId:prefs.theme,light:prefs.light,motion:prefs.motion}
+function remember(page,prefs,me){
+  const previous=wx.getStorageSync('deci.ui.appearance')||{}
+  const appearance={themeId:(themes.find(t=>t.id===(prefs.theme||prefs.themeId))||themes[0]).id,light:prefs.light,motion:prefs.motion,
+    shopTheme:me?me.shop_looks?.theme||'':previous.shopTheme||'',
+    shopThemeUntil:me?me.member_until||0:previous.shopThemeUntil||0}
   wx.setStorageSync('deci.ui.appearance',appearance)
   paint(page,appearance)
 }
 async function setPreference(page,field,value){
+  if(page.data.themeSaving)return
+  if(!['themeId','light','motion'].includes(field))throw new Error('请选择有效的外观设置')
+  if(field==='themeId'&&!themes.some(t=>t.id===value)||field==='light'&&!['day','night'].includes(value)||field==='motion'&&!['full','quiet'].includes(value))throw new Error('请选择有效的外观设置')
   const change={theme:page.data.themeId,light:page.data.light,motion:page.data.motion}
   change[field==='themeId'?'theme':field]=value
-  const prefs=await require('./api').put('/me/preferences',change)
-  remember(page,prefs)
+  page.setData({themeSaving:true})
+  try{
+    const target=themes.find(t=>t.id===change.theme)||themes[0]
+    const src=change.light==='night'?target.nightScene:target.scene
+    if(wx.getImageInfo)await new Promise((resolve,reject)=>wx.getImageInfo({src,success:resolve,fail:()=>reject(new Error('主题图片暂未准备好，请重试'))}))
+    if(page.disposed||page.appearanceVisible===false)return
+    const prefs=await require('./api').put('/me/preferences',change)
+    if(!page.disposed)remember(page,prefs)
+  }finally{if(!page.disposed)page.setData({themeSaving:false})}
 }
 function register(config){
-  const load=config.onLoad,show=config.onShow
-  config.onLoad=function(q){paint(this,wx.getStorageSync('deci.ui.appearance')||{});if(load)load.call(this,q||{})}
-  config.onShow=function(){this.tabCountry=null;paint(this,wx.getStorageSync('deci.ui.appearance')||{});if(show)return show.call(this)}
+  require('./auth-sheet').attach(config)
+  const load=config.onLoad,show=config.onShow,hide=config.onHide
+  config.studentBack=function(){return studentNav.back(this)}
+  config.onLoad=function(q){this.studentNavLayout=studentNav.readGeometry();paint(this,wx.getStorageSync('deci.ui.appearance')||{});if(load)load.call(this,q||{});studentNav.refresh(this)}
+  config.onShow=function(){this.appearanceVisible=true;this.tabCountry=null;this.studentBackBusy=false;this.studentNavLayout=studentNav.readGeometry();paint(this,wx.getStorageSync('deci.ui.appearance')||{});studentNav.refresh(this);if(this.route==='pages/home/home'&&getApp()?.globalData?.authRequested){delete getApp().globalData.authRequested;this.openSignin()}if(show)return show.call(this)}
+  config.onHide=function(){this.appearanceVisible=false;if(hide)return hide.call(this)}
   Page(config)
 }
-module.exports={themes,paint,remember,setPreference,register}
+module.exports={themes,activeTheme,paint,remember,setPreference,register,tabPresentation}

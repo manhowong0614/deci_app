@@ -1,0 +1,17 @@
+/* The same tactile control shapes across illustrated game scenes. */
+.courier-page,.bakery-page{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.courier-page .courier-primary,.courier-page .courier-secondary,.bakery-page .bake-primary,.bakery-page .bake-secondary{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:10px 16px;box-sizing:border-box;border:2px solid #8a9d61;border-bottom-width:4px;border-radius:16px;background:#ffdf7b;color:#435632;box-shadow:inset 0 2px 0 #fff7c970;font-size:15px;font-weight:700;line-height:1.5}
+.courier-page .courier-secondary,.bakery-page .bake-secondary{background:#edf3d8;color:#4d683b;border-color:#adbf88}
+.courier-page .courier-panel,.bakery-page .bakery-card{border-radius:20px;border:2px solid #b3c894;border-bottom-width:4px;box-shadow:inset 0 2px 0 #fff8;background:#fffbed}
+.courier-page .courier-select,.courier-page .courier-sound,.bakery-page .bakery-top>button{display:flex;align-items:center;justify-content:center;min-height:36px;padding:7px 11px;border:1px solid #b3c894;border-bottom-width:3px;border-radius:12px;background:#fffbed;color:#4c663b;line-height:1.5}
+.radio-page,.theatre{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6fbe9;color:#294b36}
+.courier-page,.bakery-page{background:#f6fbe9;color:#294b36}
+.radio-page .radio-card,.radio-page .station-sheet,.theatre .lobby{background:#fffef7;border:1px solid #b7ce90;border-bottom-width:3px;border-radius:20px;box-shadow:none}
+.radio-page .radio-primary,.radio-page .radio-secondary,.theatre .main-button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:46px;padding:10px 15px;border:2px solid #729452;border-bottom-width:4px;border-radius:16px;background:#ffdd58;color:#354b29;box-shadow:inset 0 2px 0 #fff8;font-size:15px;font-weight:700;line-height:1.5}
+.radio-page .radio-secondary{background:#e7f4cf;color:#294b36;border-color:#b7ce90}
+.radio-page .station-select{display:flex;align-items:center;justify-content:center;min-height:40px;padding:7px 11px;border:1px solid #b7ce90;border-bottom-width:3px;border-radius:12px;background:#fffef7;color:#294b36;line-height:1.5}
+.radio-page .record-button.is-recording{background:#b95256;color:#fffef7;border-color:#843a53}
+.courier-page .courier-panel,.bakery-page .bakery-card{background:#fffef7;border-color:#b7ce90}
+.courier-page .courier-primary,.bakery-page .bake-primary{background:#ffdd58;border-color:#729452}
+.claw-game{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#294b36}
+.claw-game .claw-button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:46px;padding:10px 15px;background:#ffdd68;border:2px solid #729452;border-bottom-width:5px;border-radius:17px;color:#354b29;box-shadow:inset 0 2px 0 #fff8;font-size:15px;font-weight:700;line-height:1.5}

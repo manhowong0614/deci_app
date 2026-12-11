@@ -1,0 +1,116 @@
+<import src="../../templates/game-hud.wxml"/>
+<page-meta page-style="background:{{deciCanvas}};"/>
+<import src="../../templates/pet-scene.wxml"/>
+<view class="pg {{cfg.theme}} {{quiet ? 'quiet' : ''}} pet-scene-page deci-play {{deciNight?'night':''}}" style="{{deciPalette}}">
+  <template is="forest-scene" data="{{name:deciScene||'study',night:deciNight}}"/>
+  <view wx:if="{{loading || error || !run}}" class="pg-panel pg-status deci-card" role="status">
+    <text>{{loading ? '小得正在准备这一轮…' : (error || '游戏还没有打开。')}}</text>
+    <button wx:if="{{!loading && (cfg || guideRetry)}}" bindtap="retry" class="pg-main deci-action">再试一次</button>
+  </view>
+  <block wx:else>
+    <template is="deci-game-hud" data="{{ability:deciAbility,icon:deciIcon,done:run.done,total:run.total}}"/>
+    <view class="pg-head">
+      <image src="/assets/themes/xiaode-reading.png" mode="aspectFit" aria-label="小得"/>
+      <text>{{win ? win.title : (run.complete ? '这一轮完成啦！' : cfg.brief)}}</text>
+    </view>
+    <view wx:if="{{win}}" class="pg-panel pg-scene pg-outcome deci-card" role="status">
+      <view wx:if="{{cfg.theme === 'vault'}}" class="pg-open-door" aria-hidden="true"><text>✨</text><view></view><view></view></view>
+      <view wx:elif="{{cfg.theme === 'scout'}}" class="pg-signal">✓ {{win.station}}</view>
+      <view wx:elif="{{cfg.theme === 'report'}}" class="pg-signal">✓ 已播报</view>
+      <view wx:elif="{{cfg.theme === 'spotlight'}}" class="pg-tokens pg-line">
+        <text wx:for="{{win.words}}" wx:key="id" class="{{item.lit ? 'pg-lit' : ''}}">{{item.label}}</text>
+      </view>
+      <view wx:else class="pg-art {{win.size}}">
+        <view class="pg-stamps"><text wx:for="{{win.stamps}}" wx:key="id">{{item.icon}}</text></view>
+        <view class="pg-helper">{{win.detail}}</view>
+      </view>
+      <view wx:if="{{cfg.theme !== 'spotlight'}}" class="pg-question">{{win.line}}</view>
+      <view class="pg-helper">{{win.meaning}}</view>
+      <button class="pg-main deci-action" bindtap="next">{{run.complete ? '查看本轮回顾' : '继续'}}</button>
+    </view>
+    <view wx:elif="{{run.complete}}" class="pg-panel pg-results deci-card deci-result">
+      <view wx:if="{{cfg.theme === 'report'}}" class="pg-help">完成了看图播报。这里只记录练习完成，不给发音打分。</view>
+      <view wx:else class="pg-result-title">本轮回顾</view>
+      <view wx:for="{{run.review}}" wx:key="line" class="pg-result deci-result">
+        <text>{{item.line}}</text><text>{{item.meaning}}</text>
+        <view wx:if="{{item.picture}}" class="pg-art {{item.picture.size}}">
+          <view class="pg-stamps"><text wx:for="{{item.picture.count}}" wx:for-item="stampIndex" wx:key="*this">{{item.picture.icon}}</text></view>
+          <view class="pg-helper">{{item.picture.label}}</view>
+        </view>
+      </view>
+      <button class="pg-main deci-action" bindtap="restart" disabled="{{busy}}">再玩一轮</button>
+    </view>
+    <block wx:else>
+      <view wx:if="{{cfg.theme === 'scout'}}" class="pg-panel pg-scene pg-scanner deci-card">
+        <view class="pg-helper">每个台都听一遍，再选落单的声音</view>
+        <view class="pg-stations">
+          <button wx:for="{{stations}}" wx:key="*this" data-i="{{index}}" bindtap="hearStation"
+            disabled="{{busy || pending || limit || !!playing}}" class="pg-station {{playing === item ? 'pg-wave' : ''}}">▶ {{item}}</button>
+        </view>
+        <view wx:if="{{run.item.played.length < 3}}" class="pg-helper">已完整听过 {{run.item.played.length}} / 3 个</view>
+        <view wx:else class="pg-stations">
+          <button wx:for="{{stations}}" wx:key="*this" class="pg-chip deci-utility" data-i="{{index}}" bindtap="vote" disabled="{{busy || pending || limit || !!playing}}">选 {{item}}</button>
+        </view>
+        <view class="pg-help">练习音频为合成示范</view>
+      </view>
+      <view wx:elif="{{cfg.theme === 'vault'}}" class="pg-panel pg-scene pg-vault deci-card">
+        <view class="pg-lock" aria-hidden="true">🔐</view>
+        <view class="pg-question">{{run.item.clue}}</view>
+        <view class="pg-slots" aria-hidden="true"><text wx:for="{{run.item.slots}}" wx:key="*this">{{letters[index] || '·'}}</text></view>
+        <input class="pg-input" aria-label="输入完整英文单词" type="text" value="{{typed}}" maxlength="{{run.item.slots}}"
+          placeholder="点这里输入英文" confirm-type="done" bindinput="type" bindconfirm="unlock" disabled="{{busy || pending || limit}}"/>
+        <button class="pg-main deci-action" bindtap="unlock" disabled="{{busy || pending || limit || typed.length !== run.item.slots}}">验证密码</button>
+        <button wx:if="{{!run.item.initial}}" class="pg-chip pg-hint deci-utility" bindtap="reveal" disabled="{{busy || pending || limit}}">提示首字母</button>
+        <view wx:else class="pg-helper">首字母是 {{run.item.initial}}</view>
+      </view>
+      <view wx:elif="{{cfg.theme === 'report'}}" class="pg-panel pg-scene pg-news deci-card">
+        <view class="pg-live">播报现场 · {{run.item.scene}}</view>
+        <view class="pg-report-art" aria-hidden="true">{{run.item.icon}}</view>
+        <view class="pg-question">{{run.item.clue}}</view>
+        <button class="pg-main deci-action" bindtap="record" disabled="{{busy || pending || limit || !!playing || micStarting}}">
+          {{recording ? '结束录音' : (micStarting ? '正在打开麦克风' : (hasClip ? '重新播报' : '开始播报'))}}
+        </button>
+        <button wx:if="{{micHelp}}" class="pg-chip deci-utility" bindtap="settings">打开麦克风设置</button>
+        <block wx:if="{{hasClip && run.item.audio_url}}">
+          <view class="pg-model"><text>{{run.item.line}}</text><text>{{run.item.meaning}}</text></view>
+          <view class="pg-pair">
+            <button class="pg-chip deci-utility" bindtap="hearModel" disabled="{{busy || pending || limit || !!playing || recording || micStarting}}">{{playing === 'model' ? '播放中…' : '听参考播报'}}</button>
+            <button class="pg-chip deci-utility" bindtap="hearOwn" disabled="{{busy || pending || limit || !!playing || recording || micStarting || !modelReady}}">{{playing === 'self' ? '播放中…' : '回听我的播报'}}</button>
+          </view>
+          <button class="pg-main deci-action" bindtap="seal" disabled="{{busy || pending || limit || !!playing || recording || micStarting || !compared}}">完成这一站</button>
+        </block>
+        <view class="pg-help">录音仅在本机回听，不上传、不评分。参考播报为合成示范。</view>
+      </view>
+      <view wx:elif="{{cfg.theme === 'spotlight'}}" class="pg-panel pg-scene pg-theatre deci-card">
+        <view class="pg-question">{{run.item.clue}}</view>
+        <view class="pg-helper">点词组的第一个词，再点最后一个词</view>
+        <view class="pg-tokens">
+          <button wx:for="{{run.item.tokens}}" wx:key="id" class="pg-chip {{mark[item.id] ? 'pg-picked' : ''}} deci-utility"
+            data-i="{{item.id}}" bindtap="markWord" disabled="{{busy || pending || limit}}">{{item.label}}</button>
+        </view>
+        <button class="pg-main deci-action" bindtap="spot" disabled="{{busy || pending || limit || end < 0}}">照亮词组</button>
+      </view>
+      <view wx:else class="pg-panel pg-scene pg-paint deci-card">
+        <view class="pg-question">{{run.item.line}}</view>
+        <view class="pg-art {{size}}" role="img" aria-label="画板预览">
+          <view class="pg-helper">{{run.item.scene}}{{detail ? ' · ' + detail : ''}}</view>
+          <view wx:if="{{stamp}}" class="pg-stamps">
+            <text wx:for="{{stamps}}" wx:key="id">{{item.icon}}</text>
+          </view>
+          <view class="pg-helper" wx:else>从下面选一件东西放进画板</view>
+        </view>
+        <view wx:for="{{run.item.groups}}" wx:for-index="g" wx:for-item="group" wx:key="label" class="pg-paint-group">
+          <view class="pg-helper">{{group.label}}</view>
+          <view class="pg-pair">
+            <button wx:for="{{group.options}}" wx:key="id" class="pg-chip {{picks[g] === item.id ? 'pg-picked' : ''}} deci-utility"
+              data-group="{{g}}" data-id="{{item.id}}" bindtap="setPaint" disabled="{{busy || pending || limit}}">{{item.icon}} {{item.label}}</button>
+          </view>
+        </view>
+        <button class="pg-main deci-action" bindtap="paint" disabled="{{busy || pending || limit || !picks[0] || !picks[1]}}">对照句子</button>
+      </view>
+      <view wx:if="{{notice}}" class="pg-notice {{run.last && run.last.verdict === 'done' && !pending ? 'pg-win' : ''}}" role="status">{{notice}}</view>
+      <button wx:if="{{pending}}" class="pg-main deci-action" bindtap="send" disabled="{{busy}}">重试这一步</button>
+      <button wx:if="{{limit}}" class="pg-main deci-action" bindtap="restart">重新开一轮</button>
+    </block>
+  </block>
+</view>

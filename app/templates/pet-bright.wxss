@@ -1,0 +1,11 @@
+/* Final shared rhythm for the pet world; colors follow the active day/night palette. */
+.deci-ui.student-ui.skin{font-family:var(--font-ui);color:var(--ink);background-color:var(--bg)}
+.deci-ui.student-ui.skin .garden-block,.deci-ui.student-ui.skin .inbox-row{background:var(--paper);border:1px solid var(--line);border-bottom-width:3px;border-radius:18px;box-shadow:none}
+.deci-ui.student-ui.skin .garden-main,.deci-ui.student-ui.skin .garden-alt{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:46px;padding:10px 14px;border:1px solid var(--base);border-bottom-width:4px;border-radius:16px;background:var(--key);color:var(--keyInk);font-size:15px;font-weight:700;line-height:1.5}
+.deci-ui.student-ui.skin .garden-alt{background:var(--tint);color:var(--ink);border-color:var(--line)}
+.deci-ui.student-ui.skin .garden-tabs>button{display:flex;align-items:center;justify-content:center;min-height:44px;line-height:1.4}
+.deci-ui.student-ui.skin .inbox-message{display:flex;align-items:center;min-height:48px;gap:12px;line-height:1.5}
+.deci-ui.student-ui.skin .auth-later{display:flex;align-items:center;justify-content:center;min-height:44px;line-height:1.5}
+.deci-ui.student-ui.skin .student-empty-portrait>image{border-radius:50%;background:var(--paper)}
+/* Navigation chevron is a rounded stroke, independent of the user's system font. */
+.game-chevron{display:inline-block;flex:none;width:7px;height:7px;margin:0 3px 3px 7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;border-radius:1px;transform:rotate(45deg);vertical-align:middle;box-sizing:border-box}

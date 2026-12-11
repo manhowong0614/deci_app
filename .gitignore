@@ -1,0 +1,8 @@
+.tmp/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+node_modules/
+coverage/
+project.private.config.json
+app/project.private.config.json

@@ -1,0 +1,31 @@
+{
+	"appid": "wx30896b440cec2203",
+	"compileType": "miniprogram",
+	"libVersion": "3.18.2",
+	"packOptions": {
+		"ignore": [],
+		"include": []
+	},
+	"setting": {
+		"coverView": true,
+		"es6": true,
+		"postcss": true,
+		"minified": true,
+		"ignoreDevUnusedFiles": false,
+		"enhance": true,
+		"showShadowRootInWxmlPanel": true,
+		"packNpmRelationList": [],
+		"babelSetting": {
+			"ignore": [],
+			"disablePlugins": [],
+			"outputPath": ""
+		}
+	},
+	"condition": {},
+	"editorSetting": {
+		"tabIndent": "tab",
+		"tabSize": 4
+	},
+	"miniprogramRoot": "app/",
+	"srcMiniprogramRoot": "app/"
+}

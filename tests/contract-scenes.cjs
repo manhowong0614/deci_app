@@ -1,3 +1,4 @@
+const {image}=require('../app/lib/image-assets')
 // Routes are exercised by the same handlers bound to the mini-program's page controls.
 const assert=require('node:assert/strict')
 const {open,tap,navigate,dialogs}=require('./mini-pages.cjs')
@@ -8,7 +9,9 @@ const field=(name,value)=>({currentTarget:{dataset:{name}},detail:{value}})
 const mystery=JSON.parse(process.env.DECI_TEST_MYSTERY)
 
 async function operations(profile){
-  profile.operations()
+  profile.settings()
+  const settingsPanel=await open(navigate())
+  settingsPanel.operations()
   const page=await open(navigate())
   page.credential(input(process.env.DECI_TEST_EDITOR));await page.connect()
   for(const [key,value] of Object.entries({bookId:'field-guide',grade:'五年级',edition:'校本',volume:'上册',
@@ -60,19 +63,18 @@ async function run(){
   await operations(profile)
   home.settings()
   const settings=await open(navigate())
-  const tabIcons=[]
-  wx.setTabBarItem=item=>{tabIcons[item.index]=item.selectedIconPath}
-  for(const [themeId,code] of [['green','gb'],['blue','au'],['orange','us'],['pink','sg']]){
+  for(const [themeId,code] of [['green','gb']]){
     await settings.look(tap({field:'themeId',value:themeId}))
+    await settings.look(tap({field:'light',value:'day'}))
     const profilePage=await open('/pages/profile/profile')
-    assert.equal(profilePage.data.skinScene,'/assets/skins/'+code+'.jpg')
+    assert.equal(profilePage.data.skinScene,image('/assets/themes/'+themeId+'-day.jpg'))
     assert.equal(profilePage.data.themeId,themeId)
-    assert.deepEqual(tabIcons,['home','library','rank','profile'].map(tab=>'assets/skins/'+code+'/'+tab+'.png'))
+    assert.equal(profilePage.data.skinCountry,code)
   }
   await settings.look(tap({field:'light',value:'night'}))
   const nightSettings=await open('/pages/settings/settings?view=appearance')
   assert.equal(nightSettings.data.appearanceOpen,true)
-  assert.equal(nightSettings.data.skinCountry,'sg')
+  assert.equal(nightSettings.data.skinCountry,'gb')
   assert.equal(nightSettings.data.night,true)
   await settings.look(tap({field:'light',value:'day'}))
   settings.choose(tap({id:'primary'}))
@@ -183,13 +185,13 @@ async function run(){
   await shop.getPlan();const clinic=await open(navigate())
   for(const item of clinic.data.items)clinic.type({currentTarget:{dataset:{id:item.item_id}},detail:{value:'answer'}})
   await clinic.submit();assert.equal(clinic.data.report.total,clinic.data.items.length)
-  const materials=await open('/pages/settings/settings')
+  const materials=await open('/pages/settings/settings?view=material')
   materials.choose(tap({id:'junior'}))
   materials.kind(tap({id:'dictionary'}))
   materials.group(tap({id:'人教版'}))
   materials.book(tap({i:1}));assert.equal(materials.data.material,null)
   materials.book(tap({i:2}));await materials.confirm()
-  const savedGrade=await open('/pages/settings/settings')
+  const savedGrade=await open('/pages/settings/settings?view=material')
   assert.equal(savedGrade.data.material.id,'PEPChuZhong9_1')
   assert.equal(savedGrade.data.material.grade,'九年级')
   materials.choose(tap({id:'university'}))
@@ -223,7 +225,7 @@ async function run(){
   assert.equal(cards.data.flashAudio,recording)
   cards.flip();await cards.selfRate(tap({known:'yes'}));await cards.settle()
   assert.equal(cards.data.receipt.coin_delta,0)
-  const restored=await open('/pages/settings/settings')
+  const restored=await open('/pages/settings/settings?view=material')
   assert.equal(restored.data.goal,'university')
   assert.equal(restored.data.material.id,'CET4_1')
   await home.reload();await home.dailyTap();assert.equal(home.data.checkIn.state,'claimed')

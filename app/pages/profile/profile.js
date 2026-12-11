@@ -1,26 +1,49 @@
 const {register,api}=require('../../lib/screen')
 const maps=require('../../lib/map')
-const appearance=require('../../lib/appearance')
+const personal=require('../../lib/personal')
+const courseBooks=require('../../lib/course-books')
+
+const common=[{id:'wrong',name:'错词本'},{id:'saved',name:'收藏词'},{id:'spaced',name:'复习计划'},{id:'garden',name:'我的词田'},
+  {id:'notebook',name:'发现手册'},{id:'rank',name:'学习记录'}]
+const more=[{id:'friends',name:'好友对战'},{id:'invite',name:'邀请好友'},{id:'partner',name:'合伙人计划'},{id:'feedback',name:'意见反馈',art:'message'}]
+const empty={learned:0,mastered:0,today:0,streak:0,achievements:0,saved:0,wrong:0}
 register({
+  data:{common,more,stats:empty,goal:10},
   async fetchView(){
-    const [me,books,seen,wrong,rounds,shop,market]=await Promise.all([api.get('/me'),api.get('/books'),api.all('/words',{filter:'seen'}),api.all('/words',{filter:'wrong'}),api.all('/leaderboard/personal',{period:'all'}),api.get('/shop'),api.get('/shop/goods')])
-    const book=books.items.find(b=>b.id===me.book_id)
-    const remaining=me.member_until-me.server_time
-    const member=remaining>0
-    const report=member?await api.get('/me/report'):null
-    return {looks:market.looks,me,member,days:Math.max(0,Math.ceil(remaining/86400)),used:me.trial_used,coins:me.balance,
-      badge:shop.items.find(item=>item.equipped)?.title||'',
-      identity:me.source_book?me.source_book.category_name:me.stage?maps.stageNames[maps.stages.indexOf(me.stage)]+'生':'待选择',bookName:me.source_book?.title_zh||(book?book.edition+' · '+book.volume:'去设置'),
-      growth:maps.growth(me.growth),learned:seen.length,wrong:wrong.length,rounds:rounds.length,recent:report?.rounds??null,weak:!!report?.weak_count,
-      rate:report?.total?Math.round(100*report.correct/report.total)+'%':'—'}
+    try{
+      const [me,stats,shop,inbox,courseBook]=await Promise.all([api.get('/me'),api.get('/me/overview'),api.get('/shop'),
+        api.get('/inbox',{summary:1}).catch(()=>null),courseBooks.current().catch(()=>null)])
+      const prefs=personal.remember(me.preferences)
+      const days=Math.max(0,Math.ceil((me.member_until-me.server_time)/86400))
+      return {me,courseBook,displayName:personal.displayName(me.nickname),stats,guest:false,days,member:days>0,used:me.trial_used,coins:me.balance,looks:me.shop_looks||{},unread:inbox?.unread||0,
+        badge:shop.items.find(item=>item.equipped)?.title||'',
+        growth:maps.growth(me.growth),goal:prefs.daily_goal,goalPercent:Math.min(100,Math.round((stats.today||0)/prefs.daily_goal*100)),
+        goalReached:stats.today>=prefs.daily_goal,goalRemaining:Math.max(0,prefs.daily_goal-(stats.today||0)),avatar:personal.avatar(me.avatar)}
+    }catch(e){
+      if(e.code!=='LOGIN_REQUIRED')throw e
+      return {guest:true,me:null,courseBook:null,member:false,used:false,days:0,stats:empty,goal:10,goalPercent:0,goalReached:false,goalRemaining:10,coins:0,badge:'',looks:{},unread:0,
+        growth:maps.growth({xp:0,level:1,rank_name:'小得旅人',to_next_level:100}),avatar:personal.avatar()}
+    }
   },
-  async setLight(e){await appearance.setPreference(this,'light',e.currentTarget.dataset.value)},
-  operations(){wx.navigateTo({url:'/pages/operations/operations'})},
-  appearance(){wx.navigateTo({url:'/pages/settings/settings?view=appearance'})},
+  onShareAppMessage:personal.share,
   settings(){wx.navigateTo({url:'/pages/settings/settings'})},
-  shop(){wx.navigateTo({url:'/pages/shop/shop'})},
-  library(){wx.switchTab({url:'/pages/library/library'})},
-  notebook(){wx.navigateTo({url:'/pages/notebook/notebook'})},
+  material(){wx.navigateTo({url:courseBooks.pickerPage})},
+  inbox(){if(this.data.guest){this.openSignin();return}wx.navigateTo({url:'/pages/inbox/inbox'})},
+  shop(){if(this.data.guest){this.openSignin();return}wx.switchTab({url:'/pages/mall/mall'})},
+  member(){if(this.data.guest){this.openSignin();return}personal.account('member')},
   async activate(){await api.post('/me/trial');await this.reload()},
-  weak(){wx.navigateTo({url:api.roundUrl({source:'weak',mode:'review'})})}
-},["activate", "setLight"])
+  use(e){
+    const id=e.currentTarget.dataset.id
+    if(this.data.guest){this.openSignin();return}
+    if(['wrong','saved','learned'].includes(id)){
+      getApp().globalData.libraryTab={learned:0,saved:1,wrong:2}[id]
+      wx.switchTab({url:'/pages/library/library'});return
+    }
+    if(id==='rank'){wx.navigateTo({url:'/pages/rank/rank'});return}
+    if(id==='station'){wx.switchTab({url:'/pages/station/station'});return}
+    if(id==='wallet'){this.shop();return}
+    const pages={spaced:'/pages/spaced-review/spaced-review',lottery:'/pages/lottery/lottery',friends:'/pages/friends/friends',notebook:'/pages/notebook/notebook',garden:'/pages/garden/garden'}
+    if(pages[id])wx.navigateTo({url:pages[id]})
+    else if(['partner','feedback'].includes(id))personal.account(id)
+  }
+},['activate'])

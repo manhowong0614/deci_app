@@ -1,0 +1,1 @@
+Built-in imagegen. User reference used for a full-screen forest game-lobby composition only. Original orange red panda reading in a grassy meadow, tree and daisies framing edges, open lower third, no UI or text. Native interactive controls are rendered separately. Original PNG archived; runtime JPEG resized for package budget.

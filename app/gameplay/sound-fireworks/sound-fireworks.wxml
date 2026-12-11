@@ -1,0 +1,60 @@
+<import src="../../templates/game-hud.wxml"/>
+<page-meta page-style="background:{{deciCanvas}};"/>
+<import src="../../templates/pet-scene.wxml"/>
+<view class="spark-page {{quiet ? 'quiet' : ''}} pet-scene-page deci-play {{deciNight?'night':''}}" style="{{deciPalette}}">
+  <template is="forest-scene" data="{{name:'challenge',night:deciNight}}"/>
+  <view wx:if="{{loading || error || !run}}" class="spark-info deci-card" role="status">
+    <text>{{loading ? '烟花小岛正在亮灯…' : (error || '烟花小岛没有打开。')}}</text>
+    <button wx:if="{{!loading}}" class="spark-main deci-action" bindtap="retry">再试一次</button>
+  </view>
+  <block wx:else>
+    <template is="deci-game-hud" data="{{ability:deciAbility,icon:deciIcon,done:run.done,total:run.total}}"/>
+    <view wx:if="{{run.complete && !show}}" class="spark-summary deci-result">
+      <text class="spark-title">今晚的烟花都亮啦！</text>
+      <text class="spark-label">按刚才听到的顺序回看</text>
+      <view wx:for="{{history}}" wx:for-item="group" wx:key="id" class="review-row">
+        <text class="review-no">{{group.id}}</text>
+        <view wx:for="{{group.words}}" wx:key="en" class="review-word"><text>{{item.en}}</text><text>{{item.zh}}</text></view>
+      </view>
+      <button class="spark-main deci-action" bindtap="restart">再放一轮</button>
+    </view>
+    <block wx:else>
+      <view class="spark-sky">
+        <view class="spark-moon"></view>
+        <view class="spark-hills"></view>
+        <image class="spark-lili" src="/assets/themes/xiaode-reading.png" mode="aspectFit" aria-label="小得" />
+        <view class="spark-rows {{show ? 'full-show' : ''}}">
+          <view wx:for="{{channels}}" wx:for-item="rocket" wx:key="id" class="launch launch-{{rocket.pos}} {{rocket.label ? 'launch-lit' : ''}} {{playing && clip === rocket.pos ? 'launch-sounding' : ''}}">
+            <view class="rocket-fire" aria-hidden="true">
+              <view wx:for="{{rocket.rays}}" wx:for-item="ray" wx:key="*this" class="spark-ray" style="transform:rotate({{ray * 45}}deg);"><text></text><text></text></view>
+            </view>
+            <view class="launch-mark">{{rocket.pos}}</view>
+            <text class="launch-label">{{rocket.label || (playing && clip === rocket.pos ? '正在听' : (rocket.pos === 1 ? '先听到的' : '后听到的'))}}</text>
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{show}}" class="spark-controls deci-card">
+        <text class="spark-title">两朵都亮了！</text>
+        <view wx:for="{{show}}" wx:key="en" class="spark-result deci-result"><text>{{index + 1}}. {{item.en}}</text><text>{{item.zh}}</text></view>
+        <view class="spark-actions">
+          <button class="spark-secondary deci-utility" bindtap="replayBurst">再看一次</button>
+          <button class="spark-main deci-action" bindtap="next">{{run.complete ? '看本轮词汇' : '听下一组'}}</button>
+        </view>
+      </view>
+      <view wx:else class="spark-controls deci-card">
+        <button class="spark-main audio-main deci-action" bindtap="listen" disabled="{{playing || busy || pending || limit}}">
+          {{playing ? (clip ? '正在播放第 ' + clip + ' 段' : '准备播放第 2 段') : (run.heard ? '重听两段' : '听这两段')}}
+        </button>
+        <view class="spark-instruction">{{playing ? '听清顺序，再来点烟花。' : (run.heard ? '现在点第 ' + step + ' 个词的中文' : '听完两个英文词，再按顺序点中文。')}}</view>
+        <view class="spark-options">
+          <button wx:for="{{choices}}" wx:key="id" data-choice="{{item.id}}" bindtap="choose" hover-class="spark-press" class="spark-choice spark-choice-{{index}} {{item.lit ? 'spark-picked' : ''}} {{item.missed ? 'spark-miss' : ''}} deci-choice"
+            disabled="{{!run.heard || item.lit || busy || pending || limit || playing}}">{{item.label}}</button>
+        </view>
+        <view class="spark-voice">合成示范音</view>
+        <view wx:if="{{notice}}" class="spark-notice" role="status">{{notice}}</view>
+        <button wx:if="{{pending}}" class="spark-secondary wide deci-utility" bindtap="send">重试刚才的操作</button>
+        <button wx:elif="{{limit}}" class="spark-secondary wide deci-utility" bindtap="restart">重新开一轮</button>
+      </view>
+    </block>
+  </block>
+</view>

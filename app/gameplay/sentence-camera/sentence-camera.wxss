@@ -1,0 +1,76 @@
+page{color:#352755;background:#fff4df}
+.camera-page{padding:20rpx 24rpx calc(24rpx + env(safe-area-inset-bottom));min-height:100vh;box-sizing:border-box;background:radial-gradient(ellipse at 95% 3%,#ffe2a7,transparent 40%),linear-gradient(#fff4df,#fff9ed 56%,#f2e8ff);color:#352755}
+.camera-top,.camera-machine,.sentence-slots,.sentence-words,.photo-actions{display:flex;align-items:center;gap:12rpx}
+.camera-top{justify-content:space-between;margin:0 2rpx 17rpx;font-size:24rpx;font-weight:750;min-height:55rpx}
+.camera-page button::after{border:0}
+.camera-small,.shutter-button,.word-block{margin:0;box-sizing:border-box;font-weight:800;border:0;text-align:center;line-height:1.25}
+.camera-small{border-radius:24rpx;color:#593a79;background:#edddff;padding:12rpx 20rpx;font-size:24rpx}
+.camera-small[disabled]{opacity:.6}
+.camera-machine{position:relative;border-radius:31rpx;overflow:hidden;border:4rpx solid #654088;background:linear-gradient(135deg,#7650a9,#3b2b67);box-shadow:0 8rpx 0 #3f2c65;padding:20rpx 18rpx;gap:18rpx;min-height:196rpx}
+.camera-body{position:relative;flex:none;width:132rpx;height:126rpx;border:4rpx solid #f9deb3;background:#e4a5f3;border-radius:25rpx;box-shadow:0 6rpx 0 #4e2c68}
+.camera-body::before{content:"";position:absolute;top:-17rpx;left:13rpx;width:39rpx;height:20rpx;border-radius:8rpx 8rpx 0 0;background:#f8ce77}
+.camera-lili{position:absolute;left:7rpx;bottom:9rpx;width:62rpx;height:63rpx}
+.camera-led{position:absolute;left:12rpx;top:12rpx;width:16rpx;height:16rpx;border-radius:50%;background:#c5f4ae}
+.camera-lens{position:absolute;right:9rpx;top:26rpx;width:63rpx;height:63rpx;display:flex;justify-content:center;align-items:center;border:5rpx solid #523776;background:#376299;border-radius:50%;box-shadow:inset 0 0 0 7rpx #282e63}
+.camera-shine{height:21rpx;width:27rpx;border-radius:50%;background:#b2f2f4;transform:rotate(-33deg);margin:0 8rpx 9rpx 0}
+.camera-prompt{flex:1;min-width:0;border-radius:21rpx;background:#fff5db;padding:16rpx 18rpx;font-size:23rpx;color:#63476d;font-weight:750}
+.camera-prompt view{color:#412958;font-size:37rpx;font-weight:900;line-height:1.2;margin-top:8rpx}
+.camera-builder,.camera-album,.camera-info{background:#fffdf9;margin-top:20rpx;padding:20rpx;border:2rpx solid #ead9f4;border-radius:25rpx}
+.sentence-slots,.sentence-words{flex-wrap:wrap;justify-content:center}
+.sentence-slots{padding:13rpx 10rpx;background:#f2e9fa;border-radius:17rpx;margin-bottom:21rpx}
+.sentence-slot{min-width:64rpx;padding:0 12rpx;line-height:63rpx;min-height:63rpx;box-sizing:border-box;border:2rpx dashed #ac90c9;border-radius:14rpx;text-align:center;color:#6d5289;font-size:26rpx;font-weight:780;white-space:nowrap}
+.slot-active{border:3rpx solid #8054ae;background:#fff}
+.slot-placed{background:#e1f1db;color:#285b43;border:2rpx solid #acd3ab}
+.word-block{flex:none;max-width:100%;padding:17rpx 21rpx;background:#ffdb92;color:#412a60;border-radius:17rpx;font-size:29rpx;box-shadow:0 6rpx 0 #c19049}
+.word-block:nth-child(2n){background:#d6c3ff;box-shadow:0 6rpx 0 #9c79d0}
+.word-block.word-used{opacity:.42;box-shadow:none}
+.word-block.word-miss{border:3rpx solid #be4a5a}
+.word-block.word-hint{outline:4rpx solid #237259;outline-offset:4rpx;background:#dcf1c8;box-shadow:0 6rpx 0 #7cac76}
+.word-press{transform:translateY(3rpx)}
+.focus-button{display:block;margin:23rpx auto 0}
+.camera-notice{margin:16rpx 0 0;text-align:center;color:#8a3049;font-size:24rpx}
+.shutter-button{background:#7952a3;color:#fff;padding:18rpx 14rpx;border-radius:20rpx;box-shadow:0 6rpx 0 #553772;font-size:28rpx}
+.camera-builder .shutter-button,.camera-album .shutter-button,.camera-info .shutter-button{margin-top:18rpx;width:100%}
+.magic-photo{overflow:hidden;border-radius:23rpx;border:9rpx solid #fff;box-shadow:0 7rpx 0 #d6c4e8;background:#fff}
+.photo-scene{height:362rpx;position:relative;overflow:hidden;background:linear-gradient(#bbdefa,#f5e7ff 70%,#cdecb9 70%)}
+.photo-scene.scene-canada{background:linear-gradient(#9ed7ef,#edf7ff 66%,#eec69f 66%)}
+.photo-scene.scene-afternoon{background:linear-gradient(#ffdc96,#fff1cf 68%,#c4de9d 68%)}
+.photo-scene.scene-friend{background:linear-gradient(#c2edf4,#dff8e8 70%,#b6dbab 70%)}
+.photo-sun{position:absolute;right:15%;top:34rpx;width:67rpx;height:67rpx;border-radius:50%;background:#ffd875;box-shadow:0 0 0 10rpx #ffe5a47e}
+.scene-afternoon .photo-sun{animation:sun-glow 1.9s ease-out}
+.photo-hill{position:absolute;width:62%;height:160rpx;background:#a5d7ac;border-radius:70% 70% 0 0;bottom:-28rpx}
+.hill-left{left:-15%}.hill-right{right:-12%;background:#8fc6a7}
+.scene-canada .photo-hill{background:#d28b65}
+.photo-lili{position:absolute;bottom:23rpx;left:9%;width:172rpx;height:172rpx;animation:photo-hop .95s .12s ease-out both}
+.photo-person{position:absolute;bottom:34rpx;right:13%;width:129rpx;height:141rpx;border-radius:62rpx 62rpx 25rpx 25rpx;box-sizing:border-box;border:5rpx solid #6783a1;background:#bddcf9;text-align:center;padding-top:12rpx;font-size:25rpx;color:#304f72;font-weight:800;box-shadow:0 6rpx 0 #739b8d}
+.scene-afternoon .photo-person{background:#ffe3a4;border-color:#b77f48;color:#5c3d3a}
+.scene-friend .photo-person{background:#edc7ef;border-color:#9d72ac}
+.wave{display:block;font-size:56rpx;transform-origin:50% 83%;animation:photo-wave .82s .35s ease-out 2}
+.photo-bubble{position:absolute;bottom:216rpx;right:19%;padding:10rpx 29rpx;background:white;color:#62428b;border:4rpx solid #a385ce;border-radius:29rpx;font-size:33rpx;font-weight:900;box-shadow:0 6rpx 0 #997eb368;animation:photo-pop .6s .24s ease-out both}
+.photo-bubble.heart{color:#c64270}
+.scene-friend .photo-lili{animation:friend-hop 1.15s .18s ease-out both}
+.passport{position:absolute;left:50%;top:62rpx;width:33%;height:181rpx;text-align:center;padding:21rpx 5rpx;box-sizing:border-box;background:#fff;border-left:24rpx solid #d84d55;border-right:24rpx solid #d84d55;border-radius:15rpx;box-shadow:0 7rpx 0 #a43e4f55;color:#903642;font-size:22rpx;font-weight:900;animation:photo-pop .73s .12s ease-out both}
+.passport text{display:block}
+.passport text+text{font-size:61rpx}
+.maple{position:absolute;font-size:43rpx;animation:leaf-float 2s .15s ease-out both}
+.maple-a{left:14%;top:20rpx}.maple-b{left:39%;top:68rpx;animation-delay:.48s}
+.photo-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:camera-flash .37s ease-out}
+.photo-caption{text-align:center;padding:15rpx 10rpx;color:#594073;font-size:26rpx;line-height:1.45}
+.photo-caption text{display:block}
+.photo-caption text:first-child{font-size:34rpx;font-weight:880;color:#302344}
+.photo-actions{margin-top:20rpx;justify-content:space-between;flex-wrap:wrap}
+.photo-actions button{flex:1;min-width:235rpx}
+.album-title{display:block;font-size:34rpx;font-weight:900;margin-bottom:14rpx}
+.album-photo{margin:0 0 12rpx;border-radius:15rpx;background:#f1e8fa;color:#493064;padding:14rpx;display:flex;align-items:center;gap:19rpx;text-align:left;font-size:27rpx;line-height:1.35}
+.album-photo text{display:block}
+.album-symbol{font-size:34rpx;color:#674b8e}
+.album-photo view text+text{font-size:23rpx;color:#604779}
+@keyframes camera-flash{0%{opacity:.78}100%{opacity:0}}
+@keyframes photo-hop{26%{transform:translateY(-14rpx) rotate(-8deg)}62%{transform:translateY(3rpx) rotate(5deg)}}
+@keyframes photo-pop{0%{opacity:0;transform:scale(.55) translateY(20rpx)}72%{transform:scale(1.07)}100%{opacity:1;transform:scale(1)}}
+@keyframes photo-wave{28%{transform:rotate(20deg)}65%{transform:rotate(-14deg)}}
+@keyframes leaf-float{0%{opacity:0;transform:translateY(-52rpx) rotate(-25deg)}32%{opacity:1}100%{transform:translate(23rpx,99rpx) rotate(21deg)}}
+@keyframes sun-glow{50%{box-shadow:0 0 0 21rpx #fff0aebd}}
+@keyframes friend-hop{42%{transform:translate(17rpx,-24rpx) rotate(10deg)}76%{transform:translate(7rpx,2rpx)}}
+.quiet .photo-lili,.quiet .photo-person .wave,.quiet .photo-bubble,.quiet .photo-flash,.quiet .photo-sun,.quiet .passport,.quiet .maple{animation:none}
+@media (prefers-reduced-motion:reduce){.photo-lili,.photo-person .wave,.photo-bubble,.photo-flash,.photo-sun,.passport,.maple{animation:none}}

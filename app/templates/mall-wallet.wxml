@@ -1,0 +1,9 @@
+<template name="boutique-wallet">
+  <view class="boutique-wallet">
+    <view class="boutique-wallet-value" aria-label="金币余额 {{balance}}">
+      <image class="deci-coin-icon boutique-balance-icon" src="/assets/lobby/coin.svg" mode="aspectFit" aria-hidden="true"/>
+      <text>金币余额</text><text class="boutique-wallet-number">{{balance}}</text>
+    </view>
+    <button wx:if="{{showLedger}}" class="boutique-button is-secondary" bindtap="ledger" disabled="{{busy}}" aria-label="查看金币明细">明细</button>
+  </view>
+</template>

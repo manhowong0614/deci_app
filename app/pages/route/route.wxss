@@ -1,3 +1,4 @@
+@import "../../templates/journey-map.wxss";
 .route-hero{height:222rpx;position:relative;border-radius:24rpx;overflow:hidden;color:white;background:var(--deep)}
 .scene,.scene-shade{position:absolute;width:100%;height:100%}.scene-shade{background:linear-gradient(90deg,var(--deep) 12%,transparent)}
 .scene-title{position:relative;padding:28rpx;font-size:25rpx;line-height:1.5}.world-title{font-size:46rpx;font-weight:800;margin:4rpx 0 12rpx}
@@ -21,3 +22,16 @@
 .node-status.open{background:var(--tint);color:var(--accent);font-weight:650}
 .map-heading{display:flex;align-items:center;gap:10rpx}.map-heading image{width:60rpx;height:60rpx}
 .mode-symbol{font-size:31rpx;line-height:1.25}
+
+.map-jump{margin:18rpx 0}.map-chapter{margin:24rpx 0 14rpx;font-size:28rpx;font-weight:750;color:var(--accent,#29644a)}
+.current-station .stop-card{outline:3rpx solid var(--accent,#29644a);outline-offset:2rpx}
+.map-stars{font-size:23rpx;margin-top:6rpx;color:var(--accent,#29644a)}
+.map-sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end}
+.map-scrim{position:absolute;inset:0;background:rgba(13,24,20,.55)}
+.map-sheet-card{position:relative;width:100%;padding:24rpx 28rpx calc(30rpx + env(safe-area-inset-bottom));border-radius:32rpx 32rpx 0 0;background:var(--paper,#fff);color:var(--ink,#203329);max-height:75vh;overflow:auto}
+.map-gate{margin:12rpx 0;padding:12rpx;border-radius:12rpx;background:var(--canvas,#edf4ed)}
+
+
+@import "../../templates/club-detail-pages.wxss";
+@import "../../templates/deci-system.wxss";
+@import "../../templates/student-experience.wxss";

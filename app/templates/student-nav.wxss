@@ -1,0 +1,7 @@
+.student-nav{position:fixed;box-sizing:border-box;z-index:95;top:0;left:0;right:0;background:var(--bg,#F6F2E8);color:var(--ink,#203A30);border-bottom:1rpx solid var(--line,#E4DECF)}
+.student-nav-row{display:flex;position:relative;align-items:center;justify-content:center}
+.student-nav-title{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit;font-size:16px;font-weight:750;line-height:1.3}
+.student-nav .student-nav-back{display:flex;align-items:center;justify-content:center;position:absolute;left:8px;top:50%;width:44px;height:44px;margin:-22px 0 0;padding:0;background:transparent;border:0;border-radius:22px;color:var(--accent,#28664A);box-sizing:border-box}
+.student-nav-chevron{width:11px;height:11px;box-sizing:border-box;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-left:4px}
+.student-nav-spacer{flex:none;width:100%;box-sizing:border-box;pointer-events:none}
+.storybook .student-nav{z-index:160}

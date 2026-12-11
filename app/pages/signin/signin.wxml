@@ -1,0 +1,2 @@
+<page-meta page-style="background:{{canvas}};"/>
+<view class="deci-ui student-ui skin" style="{{palette}}"><include src="../../templates/network.wxml"/></view>

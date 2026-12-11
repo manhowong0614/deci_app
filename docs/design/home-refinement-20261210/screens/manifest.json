@@ -1,0 +1,128 @@
+{
+  "source": "Actual WXML/WXSS and page handlers with isolated sample API data; browser adapter, not WeChat real-device rendering.",
+  "screens": [
+    {
+      "id": "01-home",
+      "title": "首页头像、教材切换与两个明确入口",
+      "url": "pages/home/home",
+      "width": 414,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "id": "02-quick-materials",
+      "title": "同版本教材快速切换",
+      "url": "pages/home/home",
+      "width": 414,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "id": "03-quick-preview",
+      "title": "点册次直接预览目录与词表",
+      "url": "pages/settings/settings",
+      "width": 414,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "id": "04-book-recommendations",
+      "title": "首页热门单词书推荐",
+      "url": "pages/home/home",
+      "width": 414,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "id": "05-book-content",
+      "title": "推荐词书真实词表",
+      "url": "pages/dictionary/dictionary",
+      "width": 414,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "id": "06-textbook-map",
+      "title": "教材地图入口",
+      "url": "pages/route/route",
+      "width": 414,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "id": "07-unit-vocabulary",
+      "title": "自由练习改为单元词表",
+      "url": "pages/training/training",
+      "width": 414,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "id": "08-word-recall",
+      "title": "遮住释义后自测",
+      "url": "pages/training/training",
+      "width": 414,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "id": "09-unit-preview",
+      "title": "切换前预览单元词表",
+      "url": "pages/training/training",
+      "width": 414,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "id": "10-profile-tools",
+      "title": "移除抽奖横条后的学习工具",
+      "url": "pages/profile/profile",
+      "width": 414,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "id": "11-profile-avatar",
+      "title": "更换指定小得头像",
+      "url": "pages/profile/profile",
+      "width": 414,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "id": "12-login-uncovered",
+      "title": "登录弹窗完整显示，不被底栏遮挡",
+      "url": "pages/home/home",
+      "width": 414,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "id": "13-home-small-night",
+      "title": "小屏夜间首页",
+      "url": "pages/home/home",
+      "width": 320,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "id": "14-login-small-night",
+      "title": "小屏夜间登录弹窗",
+      "url": "pages/home/home",
+      "width": 320,
+      "overflow": false,
+      "broken": []
+    }
+  ],
+  "behavior": [
+    "Quick volumes open a read-only book preview",
+    "Map and free practice have explicit home entrances",
+    "Recommended books open their actual catalogue slug",
+    "Free practice displays the current unit words",
+    "Meanings can be hidden for recall",
+    "Auth and quick-material sheets hide the custom tab bar",
+    "Closing or finishing login restores the bar",
+    "Login stays on the current page"
+  ],
+  "errors": []
+}

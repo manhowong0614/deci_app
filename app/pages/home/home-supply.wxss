@@ -1,0 +1,38 @@
+/* The map and its supplies belong to the same paper-cut forest. */
+.student-ui.forest-club-home .forest-supply{margin:24rpx 0 28rpx;padding:22rpx;border:2rpx solid var(--edge);border-bottom-width:5rpx;border-radius:26rpx;background:var(--paper);color:var(--ink);box-shadow:none}
+.student-ui.forest-club-home .supply-heading{display:flex;align-items:center;justify-content:space-between;gap:12rpx;margin-bottom:18rpx}
+.student-ui.forest-club-home .supply-title{display:flex;align-items:center;gap:10rpx;font-size:max(30rpx,17px);font-weight:800;line-height:1.4}
+.student-ui.forest-club-home .supply-mark{display:flex;align-items:center;justify-content:center;width:42rpx;height:42rpx;flex:none;background:var(--sun);border:2rpx solid var(--edge);border-radius:50% 50% 20% 50%;font-size:28rpx;transform:rotate(-10deg)}
+.student-ui.forest-club-home .supply-caption{font-size:11px;color:var(--muted)}
+.student-ui.forest-club-home .supply-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:17rpx 0;margin-bottom:20rpx;background:var(--tint);border-radius:16rpx}
+.student-ui.forest-club-home .supply-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:48px;padding:0 6rpx;color:var(--ink);background:transparent;border:0;border-right:1rpx solid var(--line);border-radius:0;line-height:1.5}
+.student-ui.forest-club-home .supply-stat:last-child{border-right:0}
+.student-ui.forest-club-home .supply-stat-label{font-size:12px;color:var(--muted);font-weight:500}
+.student-ui.forest-club-home .supply-stat>view{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:3rpx}
+.student-ui.forest-club-home .supply-stat>view>text{font-size:11px;font-weight:500;color:var(--muted)}
+.student-ui.forest-club-home .supply-welcome{display:flex;align-items:center;justify-content:space-between;gap:12rpx;padding:13rpx 17rpx;margin-bottom:20rpx;background:var(--tint);border-radius:16rpx}
+.student-ui.forest-club-home .supply-welcome>view{min-width:0;font-size:13px;font-weight:700;line-height:1.6}
+.student-ui.forest-club-home .supply-welcome>view>text{font-size:11px;color:var(--muted);font-weight:400}
+.student-ui.forest-club-home .supply-welcome>button{flex:none;min-height:44px;min-width:62px;padding:6rpx 10rpx;color:var(--accent);font-size:13px;font-weight:700;background:transparent;border:0;border-radius:14rpx}
+.student-ui.forest-club-home .supply-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14rpx}
+.student-ui.forest-club-home .supply-tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8rpx;min-width:0;min-height:140rpx;padding:15rpx 4rpx;border:2rpx solid var(--edge);border-bottom-width:4rpx;border-radius:18rpx;color:var(--ink);font-size:14px;font-weight:800;line-height:1.5;box-shadow:none}
+.student-ui.forest-club-home .supply-tool image{width:64rpx;height:64rpx;flex:none}
+.student-ui.forest-club-home .supply-search{background:var(--mint)}
+.student-ui.forest-club-home .supply-plan{background:var(--aqua)}
+.student-ui.forest-club-home .supply-words{background:var(--sun)}
+.student-ui.forest-club-home .supply-activities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14rpx;margin-top:18rpx}
+.student-ui.forest-club-home .supply-activity{display:flex;align-items:center;gap:10rpx;min-width:0;min-height:122rpx;padding:14rpx 12rpx;border:2rpx solid var(--line);border-radius:18rpx;background:var(--warm);color:var(--ink);text-align:left;line-height:1.5;box-shadow:none}
+.student-ui.forest-club-home .supply-surprise{background:var(--berry)}
+.student-ui.forest-club-home .supply-activity>image{flex:none;width:66rpx;height:72rpx}
+.student-ui.forest-club-home .supply-activity>view{flex:1;min-width:0}
+.student-ui.forest-club-home .supply-activity>view>view{display:flex;align-items:center;justify-content:space-between;gap:4rpx;font-size:14px;font-weight:800;white-space:nowrap}
+.student-ui.forest-club-home .supply-activity>view>view>text{font-weight:500;color:var(--accent)}
+.student-ui.forest-club-home .supply-activity>view>text{display:block;margin-top:5rpx;color:var(--muted);font-size:11px;line-height:1.5}
+.student-ui.forest-club-home .supply-checkin{display:flex;align-items:center;justify-content:space-between;gap:12rpx;width:100%;min-height:44px;margin-top:16rpx;padding:12rpx 0 0;background:transparent;color:var(--ink);border:0;border-top:1rpx dashed var(--line);border-radius:0;text-align:left;font-size:12px;line-height:1.5}
+.student-ui.forest-club-home .supply-checkin>view{display:flex;align-items:center;gap:7rpx;min-width:0}
+.student-ui.forest-club-home .supply-check-mark{color:var(--accent);font-size:16px;font-weight:800}
+.student-ui.forest-club-home .supply-checkin>text{flex:none;font-size:11px;color:var(--accent);font-weight:700}
+.student-ui.forest-club-home .supply-checkin.is-claimed{opacity:1;color:var(--muted)}
+.student-ui.forest-club-home .forest-supply+ .other-progress{margin-top:0}
+.student-ui.forest-club-home .section-head{border-top:0;padding-top:4rpx}
+@media(max-width:350px){.student-ui.forest-club-home .forest-supply{padding:18rpx}.student-ui.forest-club-home .supply-caption{font-size:10px}.student-ui.forest-club-home .supply-title{font-size:16px}.student-ui.forest-club-home .supply-tools,.student-ui.forest-club-home .supply-activities{gap:10rpx}.student-ui.forest-club-home .supply-tool{font-size:13px;min-height:152rpx}.student-ui.forest-club-home .supply-activity{padding:13rpx 9rpx;gap:6rpx}.student-ui.forest-club-home .supply-activity>image{width:55rpx;height:62rpx}.student-ui.forest-club-home .supply-activity>view>view{font-size:13px}.student-ui.forest-club-home .supply-checkin{font-size:11px}}

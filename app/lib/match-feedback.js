@@ -38,10 +38,11 @@ function soundFor(page, correct, recording) {
 }
 
 // Keep the two original cards on screen until their feedback finishes, even at a batch boundary.
-async function show(page, correct, ids, recording) {
+async function show(page, correct, ids, recording, enabled = true) {
   const quiet = page.data.motion === 'quiet'
   page.setData({matchIds: ids, matchEffect: correct ? 'match-win' : 'match-miss'})
-  soundFor(page, correct, recording)
+  if (enabled) soundFor(page, correct, recording)
+  else page.stopAudio()
   await new Promise(resolve => setTimeout(resolve, quiet ? 170 : 340))
 }
 

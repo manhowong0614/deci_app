@@ -1,0 +1,69 @@
+/* A single editorial identity: warm paper, ink green and a sun-yellow index. */
+.deci-ui.student-ui.skin{--field-yellow:var(--sun);--field-ink:var(--ink);--field-stroke:var(--line)}
+.deci-ui.student-ui.skin .section-head{border-top:1px solid var(--line);padding-top:16px;margin-top:28px;margin-bottom:16px;min-height:48px}
+.deci-ui.student-ui.skin .section-head>.section{font-size:21px;font-weight:700;letter-spacing:-.4px;line-height:1.4}
+.deci-ui.student-ui.skin .section-head>.section::before{content:'';display:inline-block;width:7px;height:19px;margin-right:9px;border-radius:2px;background:var(--field-yellow);vertical-align:-2px}
+.deci-ui.student-ui.skin .deci-page-heading{position:relative;padding:24px 18px 20px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.deci-ui.student-ui.skin .deci-page-title{font-size:27px;font-weight:700;letter-spacing:-.6px;line-height:1.3}.deci-ui.student-ui.skin .deci-page-description{margin-top:9px;line-height:1.7;font-size:13px}
+.deci-ui.student-ui.skin .deci-page-eyebrow{display:none}
+.deci-ui.student-ui.skin .club-detail-heading{box-sizing:border-box;max-width:100%;padding:24px 18px 20px;min-height:0;margin:0 0 16px;border-bottom:1px solid var(--line);overflow:hidden}
+.deci-ui.student-ui.skin .club-detail-heading .detail-headline{font-size:27px;font-weight:700;letter-spacing:-.6px;line-height:1.3;max-width:82%}
+.deci-ui.student-ui.skin .club-detail-heading .detail-caption{font-size:13px;line-height:1.7;margin-top:10px;max-width:85%}
+.deci-ui.student-ui.skin .club-detail-heading .detail-glyph{background:var(--field-yellow);color:var(--ink);border:1px solid var(--ink);border-radius:9px;box-shadow:none;transform:rotate(-5deg)}
+.deci-ui.student-ui.skin .club-detail-heading::after,.deci-ui.student-ui.skin .deci-page-heading::after{right:18px;top:24px;width:34px;height:34px;font-size:21px;border:1px solid var(--ink);border-radius:9px;background:var(--field-yellow);color:var(--ink);transform:rotate(-5deg);pointer-events:none}
+.deci-ui.student-ui.skin .block,.deci-ui.student-ui.skin .panel,.deci-ui.student-ui.skin .free-word-list,.deci-ui.student-ui.skin .boutique-panel,.deci-ui.student-ui.skin .contest-card{border-radius:12px;border-color:var(--line)}
+.deci-ui.student-ui.skin .cta,.deci-ui.student-ui.skin .auth-submit,.deci-ui.student-ui.skin .free-primary,.deci-ui.student-ui.skin .support-primary,.deci-ui.student-ui.skin .contest-primary{border-radius:9px;font-weight:600;min-height:48px}
+.deci-ui.student-ui.skin .student-nav{background:var(--bg);border-bottom-color:var(--line)}
+.deci-ui.student-ui.skin .student-nav-title{font-size:16px;font-weight:600;letter-spacing:.5px}
+.deci-ui.student-ui.forest-club-home .hub{padding-left:18px;padding-right:18px}
+.deci-ui.student-ui.forest-club-home .field-opening{position:relative;isolation:isolate;padding:16px 0 26px;min-height:188px;box-sizing:border-box;margin:4px 0 4px;overflow:hidden}
+.field-edition{display:block;font-size:12px;font-weight:600;letter-spacing:1px;line-height:1.6;color:var(--muted);margin-bottom:16px}
+.field-headline{position:relative;z-index:2;font-size:34px;font-weight:800;line-height:1.25;letter-spacing:-1px;color:var(--ink);max-width:260px}
+.field-headline>view{margin-top:5px}.field-headline>view>text{background:linear-gradient(transparent 65%,var(--field-yellow) 65%);padding-bottom:2px}
+.field-sun{position:absolute;z-index:0;width:110px;height:110px;right:-5px;top:51px;background:var(--field-yellow);border-radius:50%}
+.field-sun::after{content:'';position:absolute;inset:10px;border:1px dashed var(--ink);border-radius:50%;opacity:.3}
+.field-buddy{position:absolute;z-index:1;width:105px;height:144px;right:1px;bottom:9px;transform:rotate(7deg)}
+.deci-ui.student-ui.forest-club-home .home-material-trigger{background:transparent;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;margin:0 0 14px;padding:12px 0;min-height:48px}
+.deci-ui.student-ui.forest-club-home .home-study-entries{margin-bottom:18px;gap:12px}
+.deci-ui.student-ui.forest-club-home .home-study-entries>button{border:1px solid var(--ink);border-radius:9px;min-height:46px;background:var(--paper);font-weight:600;padding-left:14px;padding-right:14px}
+.deci-ui.student-ui.forest-club-home .home-journey{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--ink);border-radius:14px;margin:0 0 24px;background:var(--paper)}
+.deci-ui.student-ui.forest-club-home.skin .home-journey>.journey-current{order:0;background:var(--field-yellow);padding:21px 18px;gap:16px;min-height:132px;border-bottom:1px solid var(--ink)}
+.deci-ui.student-ui.forest-club-home .journey-book-name{font-size:12px;color:var(--ink);opacity:.8;line-height:1.5;margin-bottom:9px}
+.deci-ui.student-ui.forest-club-home.skin .journey-current .study-focus-title{font-size:22px;line-height:1.3;font-weight:700;letter-spacing:-.4px;color:var(--ink)}
+.deci-ui.student-ui.forest-club-home.skin .journey-current .study-focus-button{border-radius:9px;background:var(--key);color:var(--keyInk);padding:12px 15px;min-height:48px;max-width:34%;white-space:normal}
+.deci-ui.student-ui.forest-club-home .journey-progress{margin-top:14px}.deci-ui.student-ui.forest-club-home .journey-progress>text{color:var(--ink);font-size:11px}
+.deci-ui.student-ui.forest-club-home .journey-progress .study-focus-track{background:rgba(23,63,56,.16);height:4px}
+.deci-ui.student-ui.forest-club-home .field-map-toggle{order:1;display:flex;align-items:center;gap:12px;min-height:78px;padding:14px 16px;margin:0;background:var(--paper);color:var(--ink);border:0;border-radius:0;text-align:left;width:100%;box-sizing:border-box}
+.field-map-toggle>image{width:48px;height:48px;border:1px solid var(--line);border-radius:8px;flex:none}.field-map-toggle>view{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.5}.field-map-toggle>view>text{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:4px}.field-map-toggle>.ui-arrow{margin-left:auto}
+.deci-ui.student-ui.forest-club-home .home-journey .expedition-map{order:2;border-top:1px solid var(--line)}
+.deci-ui.student-ui.forest-club-home .forest-supply{padding:0;border:0;background:transparent;margin:24px 0;box-shadow:none}
+.deci-ui.student-ui.forest-club-home .supply-heading{padding:0 0 14px;border-bottom:1px solid var(--line);margin-bottom:16px}.deci-ui.student-ui.forest-club-home .supply-title{font-size:20px;font-weight:700;letter-spacing:-.5px}.deci-ui.student-ui.forest-club-home .supply-mark{background:var(--field-yellow);color:var(--ink);border-radius:8px;width:28px;height:28px}
+.deci-ui.student-ui.forest-club-home .supply-stats{background:var(--ink);color:var(--paper);border-radius:12px;padding:17px 4px;margin-bottom:14px}
+.deci-ui.student-ui.forest-club-home .supply-stat,.deci-ui.student-ui.forest-club-home .supply-stat-label,.deci-ui.student-ui.forest-club-home .supply-stat>view,.deci-ui.student-ui.forest-club-home .supply-stat>view>text{color:var(--paper)}
+.deci-ui.student-ui.forest-club-home .supply-stat-label{font-size:11px;opacity:.8}.deci-ui.student-ui.forest-club-home .supply-stat>view{font-size:27px;font-weight:600}
+.deci-ui.student-ui.forest-club-home .supply-tools{gap:10px}.deci-ui.student-ui.forest-club-home .supply-tool{background:var(--paper);border:1px solid var(--line);border-radius:10px;min-height:94px;gap:9px}
+.deci-ui.student-ui.forest-club-home .supply-activity{border-radius:10px;background:var(--tint);min-height:74px}.deci-ui.student-ui.forest-club-home .supply-surprise{background:var(--warm)}
+.deci-ui.student-ui.forest-club-home .home-book-recommendations{margin-top:30px}.deci-ui.student-ui.forest-club-home .home-book-cover{border:1px solid var(--ink);border-radius:6px;background:var(--paper)}
+.deci-ui.student-ui.forest-club-home .featured-games .catalog-game{border:1px solid var(--ink);border-radius:12px}.deci-ui.student-ui.forest-club-home .featured-games .catalog-copy{background:var(--paper);border-top:1px solid var(--ink)}
+.deci-ui.student-ui.forest-club-profile .personal-title{font-size:27px;line-height:1.3;letter-spacing:-.7px}
+.deci-ui.student-ui.forest-club-profile .profile-card{position:relative;background:var(--ink);border:1px solid var(--ink);border-radius:14px;padding:22px 18px;overflow:hidden}
+.deci-ui.student-ui.forest-club-profile .account-name{font-size:23px;font-weight:700;letter-spacing:-.5px}.deci-ui.student-ui.forest-club-profile .portrait{border-radius:12px;border-color:var(--field-yellow);width:62px;height:62px}
+.deci-ui.student-ui.forest-club-profile .passport-study{background:var(--paper);color:var(--ink);border-radius:10px;padding:16px;margin-top:20px;border:0}
+.deci-ui.student-ui.forest-club-profile .feature-title,.deci-ui.student-ui.forest-club-profile .collection-heading{font-size:21px;font-weight:700;line-height:1.4;border-top:1px solid var(--line);padding-top:18px;margin-top:26px;margin-bottom:14px}
+.deci-ui.student-ui.forest-club-profile .stats{gap:9px}.deci-ui.student-ui.forest-club-profile .stats>button,.deci-ui.student-ui.forest-club-profile .stats>view{background:var(--paper);border:1px solid var(--line);border-radius:9px;min-height:100px}
+.deci-ui.student-ui.skin .free-vocabulary-head{border-top:1px solid var(--line);padding-top:19px;margin-top:8px;font-size:21px;font-weight:700}.deci-ui.student-ui.skin .free-word-list{border-color:var(--ink)}
+.deci-ui.student-ui.skin .free-overview{background:var(--warm);border:1px solid var(--ink);padding:22px 18px;border-radius:12px}.deci-ui.student-ui.skin .free-unit-title{font-size:27px;letter-spacing:-.5px;font-weight:700}
+.deci-ui.student-ui.skin .content-units{background:var(--tint)}.deci-ui.student-ui.skin .content-unit.is-selected{background:var(--warm);border-left-color:var(--ink);color:var(--ink)}
+.deci-ui.student-ui.skin .content-browser{border-color:var(--ink);border-radius:10px}.deci-ui.student-ui.skin .content-panel-title{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.deci-ui.student-ui.skin .free-word-list{position:relative}.deci-ui.student-ui.skin .free-word-index{display:flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--warm);color:var(--ink);margin-top:4px;font-weight:600}
+.deci-ui.student-ui.skin .material-preview-heading,.deci-ui.student-ui.skin .unit-preview-heading{border-bottom:1px solid var(--line);padding-top:20px;padding-bottom:18px;margin-bottom:16px}
+.deci-ui.student-ui.skin .contest-hero{position:relative;overflow:hidden}.deci-ui.student-ui.skin .contest-date{font-size:27px;font-weight:700;letter-spacing:-.6px;line-height:1.3}
+.deci-ui.student-ui.skin .support-hero{background:var(--ink);border-radius:14px}.deci-ui.student-ui.skin .support-tabs .on{background:var(--warm);color:var(--ink);border-color:var(--line)}
+.deci-ui.student-ui.skin .auth-sheet-head>view{font-size:24px;letter-spacing:-.5px;font-weight:700}.deci-ui.student-ui.skin .auth-sheet{border:1px solid var(--ink);border-radius:20px}
+.deci-ui.student-ui.skin .auth-welcome>image{border:1px solid var(--line);border-radius:12px}.deci-ui.student-ui.skin .auth-submit{background:var(--key);color:var(--keyInk)}
+.deci-ui.student-ui.night .field-headline>view>text{background:linear-gradient(transparent 65%,var(--warm) 65%)}
+.deci-ui.student-ui.night.forest-club-home .home-journey>.journey-current{--field-yellow:var(--warm)}
+.deci-ui.student-ui.night.forest-club-home .supply-stats{background:var(--tint)}
+.deci-ui.student-ui.night.forest-club-home .supply-stat,.deci-ui.student-ui.night.forest-club-home .supply-stat-label,.deci-ui.student-ui.night.forest-club-home .supply-stat>view,.deci-ui.student-ui.night.forest-club-home .supply-stat>view>text{color:var(--ink)}
+.deci-ui.student-ui.night.forest-club-profile .profile-card{background:var(--key);border-color:var(--line)}
+@media(max-width:350px){.deci-ui.student-ui.forest-club-home .field-opening{min-height:180px;padding-bottom:22px}.field-headline{font-size:29px;max-width:205px}.field-edition{font-size:11px;letter-spacing:.5px}.field-buddy{width:85px;height:125px;right:-3px}.field-sun{width:88px;height:88px;top:66px;right:-5px}.deci-ui.student-ui.forest-club-home.skin .journey-current .study-focus-title{font-size:19px}.deci-ui.student-ui.forest-club-home .hub{padding-left:14px;padding-right:14px}.deci-ui.student-ui.forest-club-home .home-journey>.journey-current{padding:18px 14px;gap:12px}.field-map-toggle>view>text{font-size:10px}.deci-ui.student-ui.skin .free-unit-title{font-size:23px}}

@@ -1,0 +1,8 @@
+<view wx:if="{{unitPickerOpen}}" class="unit-preview-page" role="dialog" aria-modal="true" aria-label="选择并预览单元">
+  <view class="unit-preview-heading"><view><view>{{unitPickerBookTitle}}</view><text>选一个单元，先预览词表</text></view><button class="preview-close" bindtap="closeUnitPicker" aria-label="关闭单元选择">×</button></view>
+  <view class="content-browser">
+    <scroll-view class="content-units" scroll-y="true"><button wx:for="{{map.units}}" wx:key="unit_id" class="content-unit {{previewUnit.unit_id===item.unit_id?'is-selected':''}}" data-i="{{index}}" bindtap="previewTrainingUnit" aria-pressed="{{previewUnit.unit_id===item.unit_id}}"><view>{{item.title}}</view><text>{{item.total>=0?item.total+' 词':'查看词表'}}{{!item.published?' · 题库待发布':!item.unlocked&&!free?' · 待解锁':''}}</text></button></scroll-view>
+    <view class="content-word-panel"><view class="content-panel-title">{{previewUnit.title}}</view><scroll-view class="content-word-scroll" scroll-y="true" scroll-top="{{contentScrollTop}}"><include src="./content-preview-list.wxml"/></scroll-view></view>
+  </view>
+  <view class="content-preview-footer"><view>{{previewUnit.published?(!previewUnit.unlocked&&!free?'完成前置单元后可进入':'选择前只预览，不会开始练习'):'当前题库待发布，可先预习词表'}}</view><view><button class="preview-secondary" bindtap="closeUnitPicker">取消</button><button class="preview-primary" bindtap="confirmUnitPreview" loading="{{unitChoosing}}" disabled="{{!previewUnit||!previewUnit.published||unitChoosing}}">{{!previewUnit.unlocked&&!free?'查看解锁条件':previewUnit.unit_id===node.unit_id?'继续当前单元':'使用这个单元'}}</button></view></view>
+</view>
