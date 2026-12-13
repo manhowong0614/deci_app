@@ -34,6 +34,18 @@
       </view>
     </view>
   </view>
+  <block wx:if="{{resultView.canContinueGame}}">
+    <view class="course-result-actions">
+      <button class="course-result-primary" bindtap="nextCourseRound" disabled="{{openingRound}}" loading="{{openingRound}}">{{openingRound?'正在开局…':'下一局'}}</button>
+    </view>
+    <text wx:if="{{roundNotice}}" class="course-result-note" role="status">{{roundNotice}}</text>
+    <text wx:elif="{{passed&&missionRound.mode==='formal'&&!resultView.lesson_passed}}" class="course-result-note">下一局继续练习本游戏。要解锁下一关，请点「继续本课」完成另一项必练。</text>
+  </block>
+  <view class="course-result-actions">
+    <button wx:if="{{missionRound.mode==='unit-match'}}" class="course-result-primary" bindtap="replayUnitMatch">再玩一次</button>
+    <button class="{{missionRound.mode==='unit-match'||resultView.canContinueGame?'course-result-secondary':'course-result-primary'}}" bindtap="courseResultNext" disabled="{{openingRound}}">{{resultView.primary}}</button>
+    <button wx:if="{{missionRound.mode!=='unit-match'&&resultView.primary!=='返回选择玩法'}}" class="course-result-secondary" bindtap="courseResultGames" disabled="{{openingRound}}">换个游戏</button>
+  </view>
   <button wx:if="{{resultView.certificate}}" class="course-result-banner" bindtap="openCertificate">
     <text>学习奖状</text><text>查看 ›</text>
   </button>
@@ -46,11 +58,6 @@
   <button wx:elif="{{canDesk&&missionRound.mode!=='unit-match'}}" class="course-result-banner course-result-pk" bindtap="inviteDesk">
     <text>发起同桌挑战</text><text>同桌 PK ›</text>
   </button>
-  <view class="course-result-actions">
-    <button wx:if="{{missionRound.mode==='unit-match'}}" class="course-result-primary" bindtap="replayUnitMatch">再玩一次</button>
-    <button class="{{missionRound.mode==='unit-match'?'course-result-secondary':'course-result-primary'}}" bindtap="courseResultNext">{{resultView.primary}}</button>
-    <button wx:if="{{missionRound.mode!=='unit-match'&&resultView.primary!=='返回选择玩法'}}" class="course-result-secondary" bindtap="courseResultGames">换个游戏</button>
-  </view>
 </view>
 <view wx:if="{{certificateOpen}}" class="course-award-overlay" role="dialog" aria-label="学习奖状">
   <view class="course-award-shade" bindtap="closeCertificate"/>

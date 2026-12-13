@@ -61,6 +61,7 @@
 .course-result-banner { gap: 8px; padding: 9px 11px; border-radius: 12px; background: var(--tint, #e8f4d5); }
 .course-result-pk { background: var(--keyWash, #fff0c4); }
 .course-result-actions { display: flex; gap: 8px; margin-top: 12px; }
+.course-result-note { display: block; margin: 8px 4px 0; font-size: 13px; line-height: 1.5; color: var(--muted, #52664b); }
 .course-result-actions button { flex: 1; min-height: 44px; margin: 0; padding: 6px 8px; border-radius: 12px; font-size: 14px; font-weight: 750; }
 .course-result-primary { background: var(--key, #ffdd62); color: var(--keyInk, #364727); border-bottom: 3px solid var(--base, #829851); }
 .course-result-secondary { background: var(--tint, #e8f4d5); color: var(--ink, #294b36); }

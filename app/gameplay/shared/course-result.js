@@ -23,6 +23,7 @@ function presentResult(run){
     caption:run.mode==='unit-match'?'整单元复习':`Unit ${lesson.unit_no} · 第 ${lesson.lesson_no} 关`,
     unitPercent:unit?.total?Math.round(unit.done*100/unit.total):0,
     hasWords:!!result.words?.length,
+    canContinueGame:['formal','practice','repair'].includes(run.mode),
     primary:result.next?'挑战下一关':result.book_complete?'返回教材地图':
       run.mode==='unit-match'?'返回教材地图':passed?'继续本课':'返回选择玩法'
   }
@@ -73,6 +74,39 @@ function paintAward(canvas,view,{name,book}){
 }
 
 const methods={
+  async nextCourseRound(){
+    const {resultView,missionRound,openingRound,busy}=this.data
+    if(this.closed||!resultView?.canContinueGame||openingRound||busy)return
+    this.setData({openingRound:true,roundNotice:''})
+    try{
+      // Completing a skill can change both the current lesson and the allowed mode.
+      const root=books.root(this.mission.book)+'/mission'
+      const menu=await api.get(root,{context:'catalogue'})
+      if(this.closed||this.matchHidden)return
+      const game=missionRound.game
+      const skill=menu.groups.find(group=>group.games.some(item=>item.id===game))
+      const option=books.gameOption(menu,skill,skill?.games.find(item=>item.id===game),game)
+      if(menu.legacy_active||menu.run?.status==='active'&&!option.active){
+        this.setData({roundNotice:'已有其他游戏进行中，请回到游戏列表继续。'})
+        return
+      }
+      if(!option.allowed||option.quotaBlocked){
+        this.setData({roundNotice:option.label})
+        return
+      }
+      const body={lesson_id:menu.lesson.id,game,mode:option.mode,replace:false}
+      const {run}=await api.post(root+'/rounds',body)
+      if(this.closed)return
+      this.mission={...this.mission,...body}
+      this.stopMatchSound()
+      this.applyMission(run)
+      wx.pageScrollTo?.({scrollTop:0,duration:0})
+    }catch(error){
+      if(!this.closed)this.setData({roundNotice:error.message||'暂时无法开始下一局，请重试。'})
+    }finally{
+      if(!this.closed)this.setData({openingRound:false})
+    }
+  },
   toggleResultWords(){this.setData({resultWordsOpen:!this.data.resultWordsOpen})},
   openBattleReport(){
     const report=this.data.resultView?.report_id

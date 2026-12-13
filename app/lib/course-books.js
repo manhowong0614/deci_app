@@ -47,6 +47,18 @@ function missionQuota(mission,skill,game,mode,active){
     &&(mode!=='repair'||game.repair_available)&&(mode!=='formal'||mission.ready)
   return {remaining,quotaBlocked,memberOffer:quotaBlocked&&!mission.plus}
 }
+function gameOption(mission,skill,game,id){
+  const required=skill?.required&&!skill.passed&&!mission.completed&&!game.comparison&&!game.book_practice
+  const active=mission?.run?.status==='active'&&mission.run.game===id
+  const mode=active?mission.run.mode:required?(skill.needs_repair?'repair':'formal'):'practice'
+  const allowed=!!game&&(mode==='practice'?game.practice_left:mode==='repair'?skill.repair_remaining&&game.repair_available:mission.ready&&skill.remaining)
+  const {remaining,quotaBlocked,memberOffer}=missionQuota(mission,skill,game,mode,active)
+  const label=active?'继续上次':!game?'本册暂无可用题目':mode==='repair'&&!game.repair_available?'请选有错题的玩法':
+    mode==='formal'&&!mission.ready?'本课题源待补':quotaBlocked?'今日机会已用完':
+    mode==='repair'?'补错复测':mode==='formal'?'本课必练':game.book_practice?'全册练习':'拓展练习'
+  return {mode,active,allowed:active||!!allowed,label,memberOffer,quotaBlocked,
+    quotaText:!active&&allowed&&Number.isInteger(remaining)?'今日剩 '+remaining+' 次':''}
+}
 module.exports={root,gamesPage,mapPage,pickerPage,unitMatchPage,shelf,resolved,current,lessonFromQuery,preview,picker,bookCover,content,contentPage,openPracticePicker,
-  missionQuota,
+  missionQuota,gameOption,
   choose:id=>api.post(path+'/selection',{book_id:id})}
