@@ -1,3 +1,4 @@
+<wxs src="../lib/image-assets.wxs" module="ossAssets"/>
 <wxs src="../lib/image-assets.wxs" module="asset"/>
 <view class="pref-heading">学习安排</view>
 <view class="pref-card">
@@ -17,7 +18,7 @@
 </view>
 <view class="pref-heading">个人资料</view>
 <view class="pref-card">
-  <button class="pref-row" bindtap="chooseAvatar"><text>头像</text><view class="pref-value"><image wx:if="{{avatar.id==='kingfisher'}}" class="avatar-icon" src="/assets/brand/xiaode-avatar.png" mode="aspectFit"/><text wx:else class="avatar-icon">{{avatar.icon}}</text><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></view></button>
+  <button class="pref-row" bindtap="chooseAvatar"><view class="pref-copy"><text>头像</text><text wx:if="{{me.avatar_title}}" class="pref-help">已佩戴 · {{me.avatar_title}}</text></view><view class="pref-value"><image wx:if="{{avatarArt}}" class="avatar-icon" src="{{avatarArt}}" mode="aspectFit"/><image wx:elif="{{avatar.id==='kingfisher'}}" class="avatar-icon" src="{{ossAssets.image('/assets/brand/xiaode-avatar.png')}}" mode="aspectFit"/><text wx:else class="avatar-icon">{{avatar.icon}}</text><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></view></button>
   <button class="pref-row" bindtap="nickname"><text>昵称</text><view class="pref-value">{{me?displayName:'未登录'}}<text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></view></button>
 </view>
 <view class="pref-heading">帮助与隐私</view>
@@ -32,7 +33,7 @@
 <block wx:if="{{moreSettingsOpen}}">
   <view class="pref-card">
     <button class="pref-row" bindtap="clearCache"><view class="pref-copy"><text>清除缓存</text><text class="pref-help">不影响已同步的学习进度</text></view><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
-    <button class="pref-row" bindtap="guide"><view class="pref-copy"><text>重看玩法图解</text><text class="pref-help">下次打开游戏时重新显示说明</text></view><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+    <button class="pref-row" bindtap="guide"><view class="pref-copy"><text>重看玩法说明</text><text class="pref-help">下次打开游戏时重新显示说明</text></view><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
     <button class="pref-row" data-view="partner" bindtap="support"><text>合伙人计划</text><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
     <button class="pref-row" data-view="author" bindtap="support"><text>联系作者 / 合作</text><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
     <button class="pref-row" bindtap="operations"><view class="pref-copy"><text>内容运营</text><text class="pref-help">运营人员入口</text></view><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>

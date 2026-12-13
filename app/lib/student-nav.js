@@ -8,31 +8,31 @@ const pages={
   'pages/spaced-review/spaced-review':['复习计划',library],
   'pages/profile/profile':['我的',home],
   'pages/station/station':['伙伴',home],
-  'pages/garden/garden':['我的词田','/pages/station/station'],
+  'pages/garden/garden':['小得农场','/pages/station/station'],
   'pages/inbox/inbox':['站内消息',profile],
   'pages/settings/settings':['设置',profile],
   'pages/operations/operations':['内容运营',profile],
   'pages/account/account':['账户与服务',profile],
-  'pages/signin/signin':['微信登录',home],
   'pages/rank/rank':['学习记录',profile],
-  'pages/friends/friends':['好友对战',profile],
+  'pages/desk-pk/desk-pk':['同桌 PK',home],
+  'pages/referral/referral':['邀请伙伴',home],
   'pages/dictionary/dictionary':['词典',library],
   'pages/notebook/notebook':['发现手册',profile],
   'pages/clinic/clinic':['错词处方','/pages/shop/shop'],
   'pages/route/route':['闯关地图',home],
   'pages/course-route/course-route':['教材闯关',home],
+  'pages/course-games/course-games':['闯关任务',home],
+  'pages/course-content/course-content':['教材内容','/pages/course-route/course-route?view=map'],
   'pages/course-review/course-review':['复习巩固','/pages/course-route/course-route'],
   'pages/training/training':['教材闯关',home],
   'pages/shop/shop':['金币小铺',mall],
-  'pages/mall/mall':['奖励',home],
+  'pages/mall/mall':['探险补给商店',home],
   'pages/mall/detail':['商城详情',mall],
   'pages/daily/daily':['每日挑战赛',home],
-  'pages/lottery/lottery':['每日抽奖',home],
+  'pages/lottery/lottery':['今日福利',home],
   'pages/play/play':['单词挑战',home],
-  'pages/session/session':['动物挑战',home],
-  'gameplay/session/session':['动物挑战',home]
 }
-const bottomTabs=new Set([home,profile,library,mall,'/pages/station/station'])
+const bottomTabs=new Set([home,library,'/pages/station/station'])
 
 function geometry(info={},menu){
   const status=Number.isFinite(info.statusBarHeight)&&info.statusBarHeight>=0&&info.statusBarHeight<=80?info.statusBarHeight:20
@@ -52,22 +52,24 @@ function currentTitle(page,defaultTitle){
   const d=page.data||{},q=page.query||{}
   switch(page.route){
     case 'pages/settings/settings':return d.materialPreviewOpen?'教材预览':q.view==='appearance'?'外观与动效':q.view==='material'?'当前教材':defaultTitle
-    case 'pages/course-route/course-route':return d.bookMenu?'选择教材':q.view==='map'&&!d.playing?'教材地图':defaultTitle
+    case 'pages/course-route/course-route':return d.bookMenu?'选择教材':d.missionOpen?(d.task==='trial'?'游戏体验':'选择玩法'):q.view==='map'&&!d.playing?'教材地图':defaultTitle
     case 'pages/training/training':return d.unitPickerOpen?'选择单元':q.view==='reviews'?'错词补练与复测':q.mode==='free'?'自由训练':defaultTitle
     case 'pages/shop/shop':return q.view==='ledger'?'金币收支明细':defaultTitle
+    case 'pages/daily/daily':return q.view==='leaderboard'&&d.panel==='boards'?'排行榜':defaultTitle
     case 'pages/dictionary/dictionary':return q.id?'词条详情':q.book?'教材词表':q.view==='words'?(q.slug?'词书词表':'查词'):defaultTitle
     case 'pages/account/account':
     case 'pages/mall/detail':
     case 'pages/play/play':return d.title||defaultTitle
-    case 'gameplay/session/session':return d.game?.name||defaultTitle
+    case 'pages/desk-pk/desk-pk':return d.report&&!d.match&&!d.invitation?'闯关战报':defaultTitle
+    case 'gameplay/writing-desk/writing-desk':return d.resultView?'本轮结算':defaultTitle
     default:return defaultTitle
   }
 }
 function state(page,layout=page.studentNavLayout||readGeometry()){
   const entry=pages[page.route]
-  if(!entry)return null
+  if(!entry&&!page.gameNavTitle)return null
   const station=page.route==='pages/station/station'
-  return {...layout,title:currentTitle(page,entry[0]),home:page.route==='pages/home/home',back:!bottomTabs.has('/'+page.route)||station&&!!(page.data?.session||page.data?.result),station}
+  return {...layout,title:currentTitle(page,entry?.[0]||page.gameNavTitle),home:page.route==='pages/home/home',back:!bottomTabs.has('/'+page.route)||station&&!!(page.data?.session||page.data?.result),station}
 }
 function refresh(page,measure=false){
   if(measure)page.studentNavLayout=readGeometry()
@@ -77,8 +79,10 @@ function refresh(page,measure=false){
 }
 function back(page){
   if(page.data.authOpen){if(page.data.authPolicy)page.closeAuthPolicy();else page.closeAuth();return}
+  if(page.route==='pages/course-route/course-route'&&page.data.rulesOpen)return page.closeRules()
+  if(page.route==='pages/course-games/course-games'&&page.data.pkOpen)return page.closePk()
   if(page.data.materialPreviewOpen){page.closeMaterialPreview();return}
-  if(page.route==='pages/course-route/course-route'&&page.data.bookMenu){if(!page.data.busy)page.closeBookMenu();return}
+  if(page.route==='pages/course-route/course-route'&&page.data.bookMenu&&!page.data.practicePicker){if(!page.data.busy)page.closeBookMenu();return}
   if(page.data.unitPickerOpen){page.closeUnitPicker();return}
   if(page.studentBackBusy||!page.data.studentNav?.back)return
   if(page.route==='pages/route/route'&&page.data.gapPanel){
@@ -87,7 +91,7 @@ function back(page){
   if(page.route==='pages/training/training'&&page.data.optionsOpen)return page.closeOptions()
   if(page.route==='pages/station/station'&&page.data.session)return page.exitSession()
   if(page.route==='pages/station/station'&&page.data.result)return page.clearResult()
-  if(page.route==='pages/signin/signin'&&page.data.busy||page.route==='pages/mall/detail'&&page.data.busy)return
+  if(page.route==='pages/mall/detail'&&page.data.busy)return
   const target=pages[page.route]?.[1]||home
   const clear=()=>{page.studentBackBusy=false}
   const fallback=()=>{

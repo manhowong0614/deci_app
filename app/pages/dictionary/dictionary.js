@@ -19,7 +19,7 @@ register({
       return {view,goals,schoolGoals,moreGoals,moreOpen:this.data.moreOpen||!['primary','junior','senior'].includes(goal),...selection(this.catalog,goal,{group:this.data.group})}
     }
     const result=await this.page(view)
-    return {view,rows:result.items,cursor:result.next_cursor,bookSlug:this.query.slug||null,listTitle:String(this.query.label||'').slice(0,80),hasUnit:view==='textbook'&&!!this.query.unit}
+    return {view,rows:result.items,cursor:result.next_cursor,total:result.total??null,editions:result.editions??null,bookSlug:this.query.slug||null,listTitle:String(this.query.label||'').slice(0,80),hasUnit:view==='textbook'&&!!this.query.unit}
   },
   page(view,cursor){
     if(view==='textbook')return api.get('/words',{book_id:this.query.book,unit_id:this.query.unit,q:this.data.term,cursor})

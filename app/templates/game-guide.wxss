@@ -1,0 +1,16 @@
+.deci-guide{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));color:var(--ink,#294b36);font-family:var(--font-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif);--guide-shade:rgba(24,47,33,.55)}
+.deci-guide-night{--guide-shade:rgba(11,20,17,.72)}
+.deci-guide-shade{position:absolute;inset:0;background:var(--guide-shade)}
+.deci-guide-card{position:relative;box-sizing:border-box;width:100%;max-width:370px;max-height:calc(100vh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:hidden;background:var(--paper,#fffef7);border-radius:24px;box-shadow:0 12px 32px rgba(19,39,27,.24)}
+.deci-guide-content{padding:20px 17px 0}
+.deci-guide-heading{margin-bottom:16px;text-align:center}
+.deci-guide-title{font-size:23px;font-weight:850;line-height:1.25;overflow-wrap:anywhere}
+.deci-guide-steps{display:flex;flex-direction:column;gap:8px}
+.deci-guide-rule{display:flex;align-items:center;gap:9px;min-height:48px;box-sizing:border-box;padding:10px 11px;border-radius:14px;background:var(--bg,#f4f8e9);font-size:15px;line-height:1.55}
+.deci-guide-number{display:grid;place-items:center;flex:none;width:23px;height:23px;border-radius:50%;background:var(--accent,#2c6d46);color:var(--paper,#fffdf2);font-size:12px;font-weight:800;line-height:1}
+.deci-guide-icon{display:block;flex:none;width:25px;height:25px}
+.deci-guide-copy{min-width:0;flex:1;font-weight:680;overflow-wrap:anywhere}
+.deci-guide-actions{display:flex;justify-content:center;padding:17px}
+.deci-guide-actions button{display:flex;justify-content:center;align-items:center;box-sizing:border-box;min-height:44px;margin:0;padding:7px 12px;border-radius:14px;font-size:15px;font-weight:800;line-height:1.25}
+.deci-guide-actions button::after{border:0}
+.deci-guide-actions .deci-guide-start{width:78%;max-width:260px;background:var(--key,#ffdd58);color:var(--keyInk,#354b29);border-bottom:3px solid var(--base,#729452)}

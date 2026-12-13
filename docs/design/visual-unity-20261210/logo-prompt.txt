@@ -1,1 +1,0 @@
-Built-in imagegen edit. Exact supplied red panda head; replace cream background with opaque white; preserve expression, fur, proportions and texture. No text or new design. Original generated PNG archived here; app PNG is 256px for avatar display.

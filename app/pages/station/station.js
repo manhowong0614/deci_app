@@ -4,6 +4,7 @@ const {stationView:decorate}=require('../../lib/station-view')
 const studentNav=require('../../lib/student-nav')
 const companion=require('../../lib/companion-copy')
 const courseBooks=require('../../lib/course-books')
+const {cancelCheck,queueCheck}=require('../../lib/answer-completion')
 const root='/station'
 const names={none:'不使用本领',climb:'攀高',assemble:'组装',navigate:'辨路',route:'合作出行',build:'修造布置',investigate:'线索调查',learned:'已学会',helping:'会帮忙',independent:'能独当一面'}
 const status={waiting:'今天的成长已记录，下次可于',attempts_finished:'今天的尝试已用完，下次可于',paused:'内容暂时维护，已保留进度。',no_items:'当前教材没有合格的已学题，先回教材学一会儿吧。',completed:'三份故事都已完成，小得还可以陪你做常驻任务。'}
@@ -50,8 +51,8 @@ function stateOf(s,old){
 
 register({
   data:{home:null,session:null,result:null,history:null,trial:false,tab:'story',tabBusy:'',greeting:'',rulesOpen:false,notice:'',example:'',status,typeNames:names},
-  onHide(){clearTimeout(this.cheerTimer);if(this.data.cheering)this.setData({cheering:false});audioSettings.leave(this)},
-  onUnload(){clearTimeout(this.cheerTimer);audioSettings.leave(this)},
+  onHide(){cancelCheck(this);clearTimeout(this.cheerTimer);if(this.data.cheering)this.setData({cheering:false});audioSettings.leave(this)},
+  onUnload(){cancelCheck(this);clearTimeout(this.cheerTimer);audioSettings.leave(this)},
   async fetchView(){
     const home=decorate(await api.get(root)), previous=this.data.session
     if(!previous)return {home}
@@ -86,7 +87,7 @@ register({
   appearance(){wx.navigateTo({url:'/pages/settings/settings?view=appearance'})},
   garden(){wx.navigateTo({url:'/pages/garden/garden'})},
   nextActivity(){const next=this.data.home.next;if(next.action==='tasks')return this.tabChange({currentTarget:{dataset:{tab:'tasks'}}});if(next.action==='choosePlan')return this.choosePlan({currentTarget:{dataset:{id:next.id}}});if(['adopt','learn','resume','openStory'].includes(next.action))return this[next.action]()},
-  learn(){wx.navigateTo({url:'/pages/route/route?view=material'})},
+  learn(){wx.navigateTo({url:courseBooks.mapPage})},
   async tabChange(e){
     const tab=ds(e).tab
     if(!['story','tasks','projects','history'].includes(tab))return
@@ -122,7 +123,7 @@ register({
   async openReview(){this.enter(await post('/sessions',{kind:'review'}))},
   async openTask(e){this.enter(await post('/sessions',{kind:'task',task_id:ds(e).id}))},
   async resume(){this.enter(await api.get(path(this.data.home.active_session)))},
-  async exitSession(){if(this.pendingSubmission)throw new Error('上次操作尚未确认，请先原样重试。');if(this.data.session?.kind==='task'&&this.data.session.state==='active')await this.draft();audioSettings.leave(this);this.setData({session:null,notice:'',example:''});await this.update()},
+  async exitSession(){cancelCheck(this);if(this.pendingSubmission)throw new Error('上次操作尚未确认，请先原样重试。');if(this.data.session?.kind==='task'&&this.data.session.state==='active')await this.draft();audioSettings.leave(this);this.setData({session:null,notice:'',example:''});await this.update()},
   async abandon(){
     if(!await confirm('结束这一轮？','已记录的成长不会丢失，这轮不能继续。','结束本轮'))return
     await api.post(path(this.data.session.id)+'/abandon')
@@ -161,31 +162,61 @@ register({
     this.setData({...stateOf(s,s.question_id===old?.question_id?this.data.selection:null),notice,example:f.example?exampleText(s,f.example):this.data.example})
   },
   choice(e){return this.send('answer',{answer:{choice_id:ds(e).id}})},
-  textInput(e){this.setData({'selection.text':e.detail.value})},
+  textInput(e){
+    const q=this.data.question,value=e.detail.value,text=value.normalize('NFKC').trim()
+    if(this.working||this.pendingSubmission||value===this.data.selection.text)return
+    this.setData({'selection.text':value,notice:''})
+    cancelCheck(this)
+    const blanks=q.face.mask?.match(/_/g)?.length
+    if(text&&(text.length===blanks||text.length===q.answer_length||/[。！？.!?]$/.test(text)))this.queueStoryCheck()
+  },
+  finishText(){if(this.data.question?.format==='text'&&this.data.selection.text.trim())this.queueStoryCheck()},
   field(e){
     const id=ds(e).id,q=this.data.question.fields.find(f=>f.id===id),option=q.options[Number(e.detail.value)]
     this.setData({['selection.fields.'+id]:option.id,['selection.fieldLabels.'+id]:option.label})
+    this.queueStoryCheck()
   },
   slot(e){
     const {scene,id}=ds(e),q=this.data.question.scenes[Number(scene)]
     const choice=q.choices[Number(e.detail.value)]
+    if(Object.entries(this.data.selection.scenes[scene]).some(([key,value])=>key!==id&&value===choice.id)){
+      this.setData({notice:'同一个选项只能放一处。'});return
+    }
     this.setData({['selection.scenes['+scene+'].'+id]:choice.id,['selection.sceneLabels['+scene+'].'+id]:choice.label})
+    this.queueStoryCheck()
+  },
+  storyReady(){
+    const q=this.data.question,a=this.data.selection
+    return q&&(q.format==='text'?!!a.text.trim():q.format==='fields'?Object.keys(a.fields).length===q.fields.length:
+      q.format==='slots'&&a.scenes.every((s,i)=>Object.keys(s).length===q.scenes[i].rows.length&&new Set(Object.values(s)).size===q.scenes[i].rows.length))
+  },
+  queueStoryCheck(){
+    cancelCheck(this)
+    const id=this.data.question?.id
+    if(!this.working&&!this.pendingSubmission&&this.storyReady())queueCheck(this,()=>{
+      if(!this.disposed&&this.data.question?.id===id)this.answerStory()
+    })
   },
   async answerStory(){
+    cancelCheck(this)
+    if(this.pendingSubmission||!this.storyReady())return
     const q=this.data.question,a=this.data.selection
-    const invalid=(q.format==='text'&&!a.text.trim())||(q.format==='fields'&&Object.keys(a.fields).length!==q.fields.length)||
-      (q.format==='slots'&&a.scenes.some((s,i)=>Object.keys(s).length!==q.scenes[i].rows.length||new Set(Object.values(s)).size!==q.scenes[i].rows.length))
-    if(invalid){this.setData({notice:'请填写答案，并完成每个选项。'});return}
     await this.send('answer',q.format==='text'?{answer:{text:a.text.trim()}}:q.format==='fields'?{answer:{fields:a.fields}}:{answer:{scenes:a.scenes}})
   },
   async reveal(){if(await confirm('查看答案？','揭晓后，本题或任务只算练习。','查看'))await this.send('reveal')},
   edit(patch){
-    const a={...this.data.selection,...patch}
-    this.setData({selection:a,controls:controls(this.data.session,a),notice:''})
+    const session=this.data.session
+    if(this.working||this.pendingSubmission||session?.state!=='active')return
+    cancelCheck(this)
+    const a={...this.data.selection,...patch},next=controls(session,a)
+    this.setData({selection:a,controls:next,notice:''})
+    const complete=session.type==='route'?next.arrived&&(a.skillChosen||next.skills.length===1):
+      session.type==='build'?Object.keys(a.fields).length===next.parts.length:a.ids.length>=2&&!!a.choice_id
+    if(complete)queueCheck(this,()=>{if(!this.disposed&&!this.pendingSubmission&&this.data.session?.id===session.id)this.answerTask()})
   },
   addEdge(e){this.edit({ids:[...this.data.selection.ids,ds(e).id]})},
   undoEdge(){this.edit({ids:this.data.selection.ids.slice(0,-1)})},
-  skill(e){this.edit({skill:ds(e).id})},
+  skill(e){this.edit({skill:ds(e).id,skillChosen:true})},
   place(e){
     const part=ds(e).id,slot=this.data.controls.slots[Number(e.detail.value)].id,a=this.data.selection.fields
     if(Object.keys(a).some(id=>id!==part&&a[id]===slot)){this.setData({notice:notes.occupied});return}
@@ -195,8 +226,8 @@ register({
   toggleClue(e){const id=ds(e).id,ids=this.data.selection.ids;this.edit({ids:ids.includes(id)?ids.filter(v=>v!==id):[...ids,id]})},
   target(e){this.edit({choice_id:ds(e).id})},
   facility(e){return this.send('facility',{choice_id:ds(e).id})},
-  draft(){return this.send('draft',{answer:taskAnswer(this.data.session.type,this.data.selection)})},
-  answerTask(){return this.send('answer',{answer:taskAnswer(this.data.session.type,this.data.selection)})}
+  draft(){cancelCheck(this);return this.send('draft',{answer:taskAnswer(this.data.session.type,this.data.selection)})},
+  answerTask(){cancelCheck(this);return this.send('answer',{answer:taskAnswer(this.data.session.type,this.data.selection)})}
 },['adopt','tabChange','more','startTrial','tryChoice','closeTrial','choosePlan','replaceTask','chooseProject','keepsake',
   'openStory','openReview','openTask','resume','exitSession','abandon','choice','answerStory','reveal','inspect','facility','draft','answerTask','retry'])
 

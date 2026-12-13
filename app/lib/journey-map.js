@@ -1,4 +1,5 @@
-const art=theme=>'/assets/scenes/'+(theme==='island'?'garden':'trail')+'.svg'
+const {image}=require('./image-assets')
+const art=theme=>image('/assets/scenes/'+(theme==='island'?'garden':'trail')+'.svg')
 function sections(nodes,chapters=[]){
   const configured=chapters.length?chapters:[{id:'first',title:'森林启程',theme:'forest',units:nodes.map(n=>n.id)}]
   const result=[]

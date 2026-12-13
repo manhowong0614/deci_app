@@ -1,17 +1,5 @@
-<import src="./avatar-outfit.wxml"/>
+<wxs src="../lib/image-assets.wxs" module="ossAssets"/>
 <template name="mall-art">
-  <view class="boutique-scene" aria-hidden="true">
-    <view class="boutique-stage"></view>
-    <text class="boutique-glint boutique-glint-top">✦</text>
-    <text class="boutique-glint boutique-glint-bottom">✧</text>
-    <view wx:if="{{product.category==='frame'}}" class="boutique-object boutique-portrait">
-      <view class="boutique-avatar-art"><image class="boutique-kitten" src="/assets/brand/xiaode-avatar.png" mode="aspectFit"/></view>
-      <template is="avatar-outfit" data="{{outfit:product.id}}"/>
-    </view>
-    <view wx:elif="{{product.category==='theme'}}" class="boutique-object boutique-notebook">
-      <text>{{product.id==='nightfall'?'☾':product.id==='sky'?'☁':'☀'}}</text><view class="boutique-notebook-lines"></view>
-    </view>
-    <view wx:elif="{{product.category==='tool'}}" class="boutique-object boutique-flashcard"><text>{{product.in_game?'A_':'Aa'}}</text></view>
-    <text wx:else class="boutique-object boutique-fallback">✦</text>
-  </view>
+  <image wx:if="{{product.art}}" class="boutique-product-image" src="{{product.art}}" mode="aspectFit" lazy-load aria-hidden="true"/>
+  <view wx:else class="boutique-art-unavailable" aria-hidden="true"><image src="{{ossAssets.image('/assets/lobby/shop.svg')}}" mode="aspectFit"/></view>
 </template>

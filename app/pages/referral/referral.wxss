@@ -1,0 +1,11 @@
+@import '../account/account.wxss';
+@import '../../templates/deci-system.wxss';
+@import '../../templates/student-experience.wxss';
+.social-card{display:flex;flex-direction:column;gap:22rpx;border-radius:28rpx;padding:28rpx}
+.social-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14rpx}
+.social-stats>view{background:var(--tint);border-radius:18rpx;padding:18rpx;text-align:center;display:flex;flex-direction:column;gap:5rpx;color:var(--ink)}
+.social-stats>view>text:first-child,.social-status{font-size:34rpx;font-weight:800;color:var(--accent)}
+.social-record{width:100%;display:flex;align-items:center;justify-content:space-between;gap:18rpx;text-align:left;margin:0;padding:18rpx 14rpx;border:0;background:var(--tint);color:var(--ink);border-radius:14rpx;font-size:24rpx}
+.social-record>view{display:flex;flex-direction:column;gap:4rpx;flex:1}
+.social-record>view>text:first-child{font-size:27rpx;font-weight:750}
+.service-page .social-card+.social-card{margin-top:20rpx}

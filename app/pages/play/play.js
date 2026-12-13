@@ -3,12 +3,15 @@ const match = require('../../lib/match-feedback')
 const audioSettings=require('../../lib/game-audio')
 const {register,api,confirm,confirmSwitch}=require('../../lib/screen')
 const {modes,modeName,modeTip}=require('../../lib/modes')
+const {legacyGuide}=require('../../lib/guide-lessons')
 
 function articleParts(round){
   if(!round.article)return []
   const glossary=new Map(round.revealable_words.map(w=>[w.en.toLowerCase(),w]))
   return (round.article.match(/[A-Za-z]+|[^A-Za-z]+/g)||[]).map((text,i)=>({i,text,word:glossary.get(text.toLowerCase())||null}))
 }
+const {cancelCheck,queueCheck,isCompleteText}=require('../../lib/answer-completion')
+
 function state(round, words){
   const current=round.current
   const kind=current?.kind||round.mode
@@ -17,10 +20,10 @@ function state(round, words){
   return {flashAudio:flashAudio||null,round,current:current||null,title,kind,modeIcon:modes.some(m=>m.id===round.mode)?round.mode:'flash',guide:modeTip(kind==='article'?'articleQuiz':kind),
     guideLabel:round.mode==='gauntlet'?'本题 · '+modeName(kind):'本关玩法',
     board:round.board||[],left:(round.board||[]).filter(c=>c.side==='en'),right:(round.board||[]).filter(c=>c.side==='zh'),
-    order:[],remaining:current?.chunks||[],input:'',first:null,hinted:[],flipped:false}
+    order:[],remaining:current?.chunks||[],input:'',answerError:'',first:null,hinted:[],flipped:false}
 }
 register({
-  data:{feedback:'',evidence:[],conclusion:'',history:[]},
+  data:{feedback:'',evidence:[],conclusion:'',history:[],guideCard:null},
   async fetchView(){
     this.visible=true
     this.setData({matchEffect:'',matchIds:[]})
@@ -51,13 +54,22 @@ register({
     this.roundId=round.id
     wx.setNavigationBarTitle({title:modeName(round.mode)})
     const preview=await api.get(this.path('/preview'))
-    if(round.status==='active'&&this.visible&&!this.disposed){
-      audioSettings.enter(this)
-      audioSettings.tutorial(this,'legacy.'+round.mode,modeName(round.mode),modeTip(round.mode))
-    }
-    return {...state(round,preview.words),articleParts:articleParts(round),awaitNext:false,feedback:'',lastWord:null,previewWords:preview.words,receipt:round.reward||null,
+    const active=round.status==='active'&&this.visible&&!this.disposed
+    const guideKey='deci.guide.legacy.'+round.mode
+    const guideCard=active&&!wx.getStorageSync(guideKey)?{...legacyGuide(round.mode,modeName(round.mode)),key:guideKey}:null
+    if(active&&!guideCard)audioSettings.enter(this)
+    return {...state(round,preview.words),guideCard,articleParts:articleParts(round),awaitNext:false,feedback:'',lastWord:null,previewWords:preview.words,receipt:round.reward||null,
       readArticle:!!round.article&&!round.done&&!this.articleClosed}
   },
+  guideConfirm(){
+    const card=this.data.guideCard
+    if(!card||this.disposed)return
+    wx.setStorageSync(card.key,true)
+    this.setData({guideCard:null})
+    if(this.visible)audioSettings.enter(this)
+  },
+  stopGuideScroll(){},
+  guideCancel(){},
   path(suffix){return '/rounds/'+encodeURIComponent(this.roundId)+suffix},
   async change(action,fields){
     try{return await api.post(this.path('/'+action),{revision:this.data.round.revision,...fields})}
@@ -90,15 +102,38 @@ register({
   next(){this.setData({awaitNext:false,feedback:'',lastWord:null})},
   choose(e){return this.send({choice_id:e.currentTarget.dataset.id})},
   selfRate(e){return this.send({self_known:e.currentTarget.dataset.known==='yes'})},
-  type(e){this.setData({input:e.detail.value})},
-  spell(){if(this.data.input.trim())return this.send({text:this.data.input.trim()})},
+  type(e){
+    const {current,input,awaitNext}=this.data
+    const value=e.detail.value
+    if(this.working||awaitNext||value===input)return
+    this.setData({input:value,answerError:''})
+    cancelCheck(this)
+    const holes=current?.mask?.match(/_/g)?.length
+    if(holes&&(isCompleteText(value,holes)||isCompleteText(value,current.mask.length)))queueCheck(this,()=>{
+      if(this.visible&&this.data.current?.id===current.id&&this.data.input===value)this.spell()
+    })
+  },
+  async spell(){
+    cancelCheck(this)
+    if(!this.data.input.trim())return
+    try{await this.send({text:this.data.input.trim()})}
+    catch(e){if(!this.disposed)this.setData({answerError:e.message})}
+  },
   flip(){this.setData({flipped:true})},
   piece(e){
+    if(this.working||this.data.awaitNext)return
     const id=e.currentTarget.dataset.id,piece=this.data.remaining.find(p=>p.id===id)
-    if(piece)this.setData({order:[...this.data.order,piece],remaining:this.data.remaining.filter(p=>p.id!==id)})
+    if(!piece)return
+    const remaining=this.data.remaining.filter(p=>p.id!==id)
+    this.setData({order:[...this.data.order,piece],remaining,answerError:''})
+    if(!remaining.length)return this.checkOrder()
   },
   undo(){const order=this.data.order.slice(),piece=order.pop();if(piece)this.setData({order,remaining:[...this.data.remaining,piece]})},
-  checkOrder(){if(!this.data.remaining.length)return this.send({ordered_ids:this.data.order.map(p=>p.id)})},
+  async checkOrder(){
+    if(this.data.remaining.length)return
+    try{await this.send({ordered_ids:this.data.order.map(p=>p.id)})}
+    catch(e){if(!this.disposed)this.setData({answerError:e.message})}
+  },
   pick(e){
     const card=this.data.board.find(c=>c.id===e.currentTarget.dataset.id)
     if(!card||card.matched)return
@@ -155,5 +190,5 @@ register({
     if(this.player){this.player.destroy();this.player=null}
     if(this.audioPath){wx.getFileSystemManager().unlink({filePath:this.audioPath,fail(){}});this.audioPath=null}
   },
-  onHide(){this.visible=false;this.sequence++;audioSettings.leave(this);this.stopAudio()},onUnload(){this.visible=false;audioSettings.leave(this);this.stopAudio()}
+  onHide(){cancelCheck(this);this.visible=false;this.sequence++;audioSettings.leave(this);this.stopAudio()},onUnload(){cancelCheck(this);this.visible=false;audioSettings.leave(this);this.stopAudio()}
 },["choose", "spell", "pick", "hint", "prediction", "selfRate", "checkOrder", "listen", "bookmark", "abandon", "settle", "discover"])

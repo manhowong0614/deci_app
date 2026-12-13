@@ -76,8 +76,6 @@
 .shelf-bottom image{display:block;width:100%;height:100%}
 .shop-page.night .shelf-bottom image{filter:brightness(.8)}
 .shop-page.store-open .student-nav-title{opacity:0}
-.shop-page.store-open .student-nav-chevron{border-color:var(--trim)}
-.shop-page.store-open .student-nav-back::before{content:"";position:absolute;width:58rpx;height:58rpx;border-radius:50%;background:var(--paper);border:2rpx solid var(--brass);z-index:-1}
 .shop-page .store-sign-label{position:relative;display:flex;align-items:center;justify-content:center;min-height:110rpx;min-width:380rpx;text-align:center}
 .shop-page .store-sign-label .store-plaque-art{position:absolute;inset:0;width:100%;height:100%;border-radius:45rpx}
 .shop-page .store-sign-label .store-sign-name{position:relative;padding:0 9rpx;border:0;box-shadow:none;background:transparent}

@@ -1,0 +1,15 @@
+@import "../course-route/course-route.wxss";
+.reader-heading{display:flex;align-items:center;gap:24rpx;padding:30rpx 24rpx}
+.reader-cover{width:130rpx;height:172rpx;flex:none;border-radius:8rpx}
+.reader-heading .cr-title{margin:6rpx 0}
+.reader-meta{font-size:23rpx;color:var(--cr-secondary)}
+.reader-list .cr-title{font-size:28rpx;margin-bottom:12rpx}
+.reader-row,.reader-entry{display:flex;gap:18rpx;align-items:center;justify-content:space-between;width:100%;padding:16rpx 0;margin:0;border-top:2rpx solid var(--cr-line);background:transparent;color:inherit;text-align:left;font-size:26rpx;line-height:1.4;box-sizing:border-box}
+.reader-row .reader-meta{flex:none}
+.reader-row-title{display:block;font-weight:720;overflow-wrap:anywhere}
+.reader-entry{flex-wrap:wrap;justify-content:flex-start;gap:7rpx 18rpx}
+.reader-entry .reader-row-title{min-width:27%}
+.reader-page{padding:13rpx 14rpx}
+.reader-page-head{display:flex;justify-content:space-between;gap:8rpx;padding:3rpx 5rpx 12rpx}
+.reader-page image{display:block;width:100%;border-radius:8rpx;background:#f1f3eb}
+.reader-text{display:block;white-space:pre-wrap;font-size:28rpx;padding:8rpx}

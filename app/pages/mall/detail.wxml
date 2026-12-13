@@ -5,7 +5,7 @@
 <view class="deci-ui student-ui skin mall boutique {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} pet-scene-page deci-surface" style="{{palette}}">
   <template is="forest-scene" data="{{name:'market',night:night}}"/>
   <include src="../../templates/network.wxml"/>
-<view wx:if="{{!loading&&!pageError}}" class="deci-page-heading"><text class="deci-page-eyebrow">DECI · 橡果探险社</text><view class="deci-page-title">{{title||'藏品详情'}}</view><view  class="deci-page-description">兑换、使用与收藏，都在这里。</view></view>
+  <view wx:if="{{!loading&&!pageError&&view!=='plus'}}" class="deci-page-heading"><view class="deci-page-title">{{title||'商品详情'}}</view></view>
   <view wx:if="{{!loading&&!pageError}}" class="boutique-body">
     <view wx:if="{{view==='purchases'}}" class="boutique-panel boutique-stack">
       <view wx:for="{{purchases}}" wx:key="id" class="boutique-transaction">
@@ -16,12 +16,16 @@
       <button wx:if="{{purchaseCursor}}" class="boutique-button is-secondary" bindtap="morePurchases">加载更多</button>
     </view>
     <block wx:elif="{{view==='plus'}}">
+      <view class="boutique-member-banner">
+        <view class="boutique-hero-copy"><text class="boutique-hero-title">超级会员</text><text class="boutique-status">{{plus?'有效至 '+until+'（北京时间）':trial_used?'会员已到期':'可领取 7 天免费体验'}}</text></view>
+        <image wx:if="{{memberArt}}" src="{{memberArt}}" mode="aspectFill" aria-hidden="true"/>
+      </view>
       <view class="boutique-panel boutique-stack">
-        <text wx:if="{{plus||trial_used}}" class="boutique-status">{{plus?'有效至 '+until+'（北京时间）':'体验已结束'}}</text>
         <view class="boutique-benefits" role="list">
-          <view wx:for="{{benefits}}" wx:key="*this" class="boutique-benefit" role="listitem"><text aria-hidden="true">✓</text><text>{{item}}</text></view>
+          <view wx:for="{{benefits}}" wx:key="title" class="boutique-benefit" role="listitem"><text class="boutique-benefit-icon" aria-hidden="true">✓</text><view><view class="boutique-benefit-name">{{item.title}}</view><view class="boutique-benefit-note">{{item.description}}</view></view></view>
         </view>
         <button wx:if="{{!plus&&!trial_used}}" class="boutique-button is-primary" bindtap="trial" disabled="{{busy}}" loading="{{busy}}">领取 7 天免费体验</button>
+        <button class="boutique-button is-secondary" bindtap="contactMembership">{{plus?'咨询续期':'咨询开通'}}</button>
         <view wx:if="{{plus}}" class="boutique-action-grid">
           <button class="boutique-button is-secondary" bindtap="weak">薄弱词专练</button>
           <button class="boutique-button is-secondary" bindtap="report">查看学报</button>
@@ -39,14 +43,17 @@
         <text wx:if="{{selected.badge}}" class="boutique-status">{{selected.badge}}</text>
         <text wx:if="{{!selected.permanent}}" class="boutique-status">库存 {{selected.count}} 件</text>
         <text wx:if="{{selected.purchase_blocked_reason==='NO_PRACTICE_WORDS'}}" class="boutique-status" role="status">完成一局词汇练习后可兑换。</text>
-        <button wx:if="{{selected.equipped}}" class="boutique-button is-secondary" bindtap="removeLook" disabled="{{busy}}" loading="{{busy}}">{{selected.theme?'恢复默认主题':'卸下装扮'}}</button>
-        <button wx:elif="{{selected.usable}}" class="boutique-button is-primary" bindtap="useGood" disabled="{{busy||selected.id==='recall'&&card&&!revealed}}" loading="{{busy}}">{{selected.theme?'应用主题':selected.permanent?'立即装扮':selected.in_game?'去自由拼写':selected.id==='recall'?'抽一张':'使用'}}</button>
+        <block wx:if="{{selected.equipped}}">
+          <button wx:if="{{selected.category==='frame'}}" class="boutique-button is-primary" bindtap="showProfile">查看我的头像</button>
+          <button class="boutique-button is-secondary" bindtap="removeLook" disabled="{{busy}}" loading="{{busy}}">{{selected.theme?'恢复默认主题':'卸下头像'}}</button>
+        </block>
+        <button wx:elif="{{selected.usable}}" class="boutique-button is-primary" bindtap="useGood" disabled="{{busy||selected.id==='recall'&&card&&!revealed}}" loading="{{busy}}">{{selected.theme?'应用主题':selected.permanent?'佩戴头像':fromMatch?'返回消消乐':selected.in_game?'去游戏使用':selected.id==='recall'?'抽一张':'使用'}}</button>
         <block wx:if="{{!selected.plus_only&&!(selected.permanent&&selected.count)}}">
           <text wx:if="{{selected.purchase_blocked_reason==='UNAVAILABLE'}}" class="boutique-status">当前已下架，已购库存仍可使用。</text>
           <button wx:elif="{{selected.after<0||selected.purchase_blocked_reason}}" class="boutique-button is-secondary" bindtap="learn" disabled="{{busy}}">去学习</button>
           <button wx:else class="boutique-button {{selected.usable?'is-secondary':'is-primary'}}" bindtap="purchase" disabled="{{busy}}" loading="{{busy}}">确认兑换</button>
         </block>
-        <button wx:if="{{selected.plus_only&&!plus}}" class="boutique-button is-primary" bindtap="plusPage">查看 PLUS 权益</button>
+        <button wx:if="{{selected.plus_only&&!plus}}" class="boutique-button is-primary" bindtap="plusPage">查看超级会员</button>
       </view>
       <view wx:if="{{card}}" class="boutique-panel boutique-stack boutique-recall">
         <text class="boutique-recall-word">{{card.en}}</text>

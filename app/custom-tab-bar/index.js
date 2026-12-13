@@ -4,8 +4,8 @@ const items=[
   {id:'home',text:'学习',url:'/pages/home/home'},
   {id:'library',text:'词库',url:'/pages/library/library'},
   {id:'station',text:'伙伴',url:'/pages/station/station'},
-  {id:'mall',text:'奖励',url:'/pages/mall/mall'},
-  {id:'profile',text:'我的',url:'/pages/profile/profile'}
+  {id:'mall',text:'奖励',url:'/pages/mall/mall',shortcut:true},
+  {id:'profile',text:'我的',url:'/pages/profile/profile',shortcut:true}
 ].map(item=>({...item,icon:icons[item.id]}))
 Component({
   data:{items,selected:'home',overlayHidden:false,...tabPresentation(themes[0],false)},
@@ -27,7 +27,8 @@ Component({
       const item=items.find(t=>t.id===id)
       if(!item||id===this.data.selected||this.switching)return
       this.switching=true
-      wx.switchTab({url:item.url,complete:()=>{this.switching=false}})
+      const open=item.shortcut?wx.navigateTo:wx.switchTab
+      open({url:item.url,complete:()=>{this.switching=false}})
     }
   }
 })

@@ -1,0 +1,77 @@
+<wxs src="../../lib/image-assets.wxs" module="ossAssets"/>
+<view class="course-result" aria-hidden="{{!!certificateOpen}}">
+  <view wx:if="{{resultView.balance!==undefined}}" class="course-result-account">
+    <view class="course-result-coins"><image src="{{ossAssets.image('/assets/lobby/coin.svg')}}" mode="aspectFit" aria-hidden="true"/><text>{{resultView.balance}} 金币</text></view>
+    <text wx:if="{{resultView.streak}}">已连续打卡 {{resultView.streak}} 天</text>
+  </view>
+  <view class="course-result-hero">
+    <view class="course-result-heading">
+      <text>{{resultView.caption}}</text>
+      <view class="course-result-title">{{resultView.title}}</view>
+      <text wx:if="{{resultView.certificate}}" class="course-result-stars" aria-label="2 星通关">★★</text>
+      <text wx:elif="{{resultView.lesson_passed}}">已解锁后续学习内容</text>
+      <text wx:elif="{{missionRound.mode==='repair'&&passed}}">补错完成，可以复测</text>
+    </view>
+    <image src="{{resultView.mascot}}" class="course-result-mascot" mode="aspectFit" aria-hidden="true"/>
+  </view>
+  <view class="course-result-summary">
+    <view class="course-result-metrics">
+      <view wx:if="{{resultView.comparison}}"><text>已完成对照</text><text class="course-result-value">{{resultView.correct}} / {{resultView.total}}</text><text>查看教材示范</text></view>
+      <view wx:else><text>首答正确率</text><text class="course-result-value">{{resultView.accuracy}}%</text><text>答对 {{resultView.correct}} / {{resultView.total}} {{matchMission?'对':'题'}}</text></view>
+      <view><text>获得金币</text><text class="course-result-value award">+{{resultView.coins||0}}</text><text>{{resultView.xp?'经验 +'+resultView.xp:'首通课次时发放'}}</text></view>
+    </view>
+    <view wx:if="{{resultView.unit_progress}}" class="course-result-progress">
+      <text>单元进度</text>
+      <view class="course-result-track" role="progressbar" aria-label="单元关卡进度" aria-valuenow="{{resultView.unit_progress.done}}" aria-valuemax="{{resultView.unit_progress.total}}"><view style="width:{{resultView.unitPercent}}%"/></view>
+      <text>{{resultView.unit_progress.done}} / {{resultView.unit_progress.total}} 关</text>
+    </view>
+    <button wx:if="{{resultView.hasWords}}" class="course-result-detail" bindtap="toggleResultWords" aria-expanded="{{resultWordsOpen}}">
+      <text>{{matchMission?'本轮词卡':'本轮练习内容'}}</text><text>{{resultWordsOpen?'收起':'查看明细 ›'}}</text>
+    </button>
+    <view wx:if="{{resultWordsOpen}}" class="course-result-words">
+      <view wx:for="{{resultView.words}}" wx:key="index" class="course-result-word">
+        <text>{{item.line}}</text><text>{{item.meaning}}</text><text>{{resultView.comparison?(item.correct?'已对照':'待对照'):(item.correct?'首答正确':'待巩固')}}</text>
+      </view>
+    </view>
+  </view>
+  <button wx:if="{{resultView.certificate}}" class="course-result-banner" bindtap="openCertificate">
+    <text>学习奖状</text><text>查看 ›</text>
+  </button>
+  <button wx:if="{{resultView.unit_stars&&missionRound.mode!=='unit-match'}}" class="course-result-banner" bindtap="resultUnitMatch">
+    <text>整单元消消乐复习</text><text>去复习 ›</text>
+  </button>
+  <button wx:if="{{resultView.report_id}}" class="course-result-banner course-result-pk" bindtap="openBattleReport">
+    <text>闯关战报</text><text>查看与分享 ›</text>
+  </button>
+  <button wx:elif="{{canDesk&&missionRound.mode!=='unit-match'}}" class="course-result-banner course-result-pk" bindtap="inviteDesk">
+    <text>发起同桌挑战</text><text>同桌 PK ›</text>
+  </button>
+  <view class="course-result-actions">
+    <button wx:if="{{missionRound.mode==='unit-match'}}" class="course-result-primary" bindtap="replayUnitMatch">再玩一次</button>
+    <button class="{{missionRound.mode==='unit-match'?'course-result-secondary':'course-result-primary'}}" bindtap="courseResultNext">{{resultView.primary}}</button>
+    <button wx:if="{{missionRound.mode!=='unit-match'&&resultView.primary!=='返回选择玩法'}}" class="course-result-secondary" bindtap="courseResultGames">换个游戏</button>
+  </view>
+</view>
+<view wx:if="{{certificateOpen}}" class="course-award-overlay" role="dialog" aria-label="学习奖状">
+  <view class="course-award-shade" bindtap="closeCertificate"/>
+  <view class="course-award-sheet">
+    <view class="course-award-toolbar">
+      <text>解锁学习奖状</text>
+      <button aria-label="关闭奖状" bindtap="closeCertificate">×</button>
+    </view>
+    <view class="course-award-paper">
+      <text class="course-award-brand">得词</text>
+      <text class="course-award-title">学习奖状</text>
+      <text class="course-award-name">{{certificateName||'得词学员'}}</text>
+      <text>{{bookTitle}}</text>
+      <text class="course-award-unit">{{resultView.unitLabel}} · {{resultView.unit_stars}} 星通关</text>
+      <image src="{{resultView.mascot}}" mode="aspectFit" aria-hidden="true"/>
+      <text>{{resultView.completed_on}}</text>
+    </view>
+    <view class="course-result-actions">
+      <button class="course-award-share" data-action="share" bindtap="exportCertificate" disabled="{{certificateBusy}}">发给好友</button>
+      <button class="course-result-primary" data-action="save" bindtap="exportCertificate" loading="{{certificateBusy}}" disabled="{{certificateBusy}}">保存到相册</button>
+    </view>
+    <canvas type="2d" id="course-award-canvas" class="course-award-canvas" aria-hidden="true"/>
+  </view>
+</view>

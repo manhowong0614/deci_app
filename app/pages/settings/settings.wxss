@@ -5,3 +5,9 @@
 @import "../../templates/cartoon-picker.wxss";
 @import "../../templates/deci-system.wxss";
 @import "../../templates/student-experience.wxss";
+.owned-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14rpx;margin:8rpx 0 18rpx}
+.owned-theme{display:flex;align-items:center;gap:12rpx;padding:12rpx;border-radius:20rpx;background:var(--tint);color:var(--ink);text-align:left;min-width:0}
+.owned-theme.theme-selected{background:var(--key);color:var(--keyInk);opacity:1}
+.owned-theme image{width:76rpx;height:76rpx;flex:none;border-radius:14rpx}
+.owned-theme text{display:block;font-size:24rpx;font-weight:740;line-height:1.4}
+.owned-theme text+text{font-size:21rpx;font-weight:650}

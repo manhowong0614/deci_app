@@ -30,7 +30,7 @@ register({
     this.bookmarkTimer=setTimeout(()=>{if(!this.disposed)this.setData({bookmarkFeedback:null})},2200)
   },
   train(){wx.navigateTo({url:api.roundUrl(this.data.tab===2?{source:'wrong',mode:'review'}:{source:'saved',mode:'flash'})})},
-  textbookReview(){wx.navigateTo({url:'/pages/training/training?view=reviews'})},
+  textbookReview(){wx.navigateTo({url:'/pages/course-review/course-review'})},
   spacedReview(){wx.navigateTo({url:'/pages/spaced-review/spaced-review'})},
   dictionary(){wx.navigateTo({url:'/pages/dictionary/dictionary?view=words'})},
   home(){wx.switchTab({url:'/pages/home/home'})}

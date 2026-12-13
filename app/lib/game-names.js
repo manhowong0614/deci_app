@@ -1,0 +1,10 @@
+module.exports={
+  match:'单词消消乐',maze:'词义迷宫',sorting:'单词分拣站','meaning-switch':'看句选词',
+  courier:'听音快递',fireworks:'听音点烟花','sound-scout':'辨音侦探','sound-spell':'听写速递','listen-order':'听句拼火车',
+  mine:'元音饼干屋',detective:'找错字母','word-vault':'单词密码门','word-rebuild':'字母拼装站',
+  radio:'跟读电台',relay:'对话接力','picture-reporter':'看图小主播',
+  claw:'词组抓抓乐',blocks:'词组积木','phrase-spotlight':'词组寻宝','phrase-edit':'介词接线员',
+  camera:'排句相机',comic:'漫画配台词','sentence-canvas':'句子细节画板','question-order':'问句过桥','sentence-translate':'句意摆渡',
+  'word-label':'英文标签铺','phrase-note':'词组便签','word-form':'词形修理站','sentence-gap':'句子填空站',
+  'sentence-repair':'句子校对室',postcard:'英文明信片','double-context':'一词补两句'
+}

@@ -46,6 +46,10 @@ register({
   closeAward(){this.awaitingReceiptDay=null;this.setData({awardOpen:false,awardReceipt:null})},
   awardWallet(){this.closeAward();this.wallet()},
   holdAward(){},
+  useTrial(){
+    this.closeAward()
+    wx.navigateTo({url:'/pages/course-route/course-route?view=map&task=trial&picker=1'})
+  },
   wallet(){wx.navigateTo({url:'/pages/shop/shop'})},
   async draw(){
     const current=this.data.state

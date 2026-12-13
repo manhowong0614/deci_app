@@ -14,7 +14,10 @@ function roundData(round){
 register({
   data:{panel:'home',grades:daily.gradeNames,gradeIndex:0,boardGradeIndex:0,upgradeIndex:0,scopes,scope:'day',shareScore:false,shareTime:false,shareText:'',pending:false,preloading:false,wrongOnly:false,history:[],review:[],boardCalendar:[],upgrades:[],round:null,question:null,board:null},
   onLoad(q){
-    if(q.view==='board'&&/^\d{4}-\d{2}-\d{2}$/.test(q.day||'')&&/^[1-9]$/.test(q.grade||'')){
+    if(q.view==='leaderboard'){
+      this.directBoard=true
+      this.setData({panel:'boards'})
+    }else if(q.view==='board'&&/^\d{4}-\d{2}-\d{2}$/.test(q.day||'')&&/^[1-9]$/.test(q.grade||'')){
       this.directBoard=true
       this.setData({panel:'boards',boardDay:q.day,boardGradeIndex:Number(q.grade)-1,boardGradeSet:true})
     }

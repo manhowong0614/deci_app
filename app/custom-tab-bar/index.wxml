@@ -1,6 +1,7 @@
+<wxs src="../lib/image-assets.wxs" module="ossAssets"/>
 <view wx:if="{{!overlayHidden}}" class="board-tabs" style="{{tabPalette}}" aria-label="主导航">
   <button wx:for="{{items}}" wx:key="id" class="board-tab {{item.id===selected?'is-selected':''}}" data-id="{{item.id}}" bindtap="switchSurface" aria-label="{{item.text}}" aria-pressed="{{item.id===selected}}">
-    <image class="board-tab-icon" src="/assets/lobby/{{item.icon}}.svg" mode="aspectFit" aria-hidden="true"/>
+    <image class="board-tab-icon" src="{{ossAssets.image('/assets/lobby/'+(item.icon)+'.svg')}}" mode="aspectFit" aria-hidden="true"/>
     <text>{{item.text}}</text>
   </button>
 </view>

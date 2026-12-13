@@ -8,6 +8,7 @@
       <view class="node-caption">{{formalMap?item.nodeCaption:kind==='textbook'&&!item.published?'题库待发布 · 可查看词表':!item.unlocked?(kind==='textbook'?'上一单元二星后解锁':'上一关达标后解锁'):item.chapter_route?(item.chapter_route.passed+' / '+item.chapter_route.total+' 关'):item.mastered+' / '+item.total+' 词'}}</view>
       <text wx:if="{{item.needs_consolidation}}" class="node-consolidate">待巩固 · 已开放关卡保持开放</text>
     </button>
+    <button wx:if="{{formalMap&&!guestMap&&item.done>0}}" class="cr-review-bubble cr-node-review" data-unit-id="{{item.id}}" catchtap="openReview">复习巩固</button>
   </view>
   <view class="map-firefly fly-one"/><view class="map-firefly fly-two"/>
 </view>

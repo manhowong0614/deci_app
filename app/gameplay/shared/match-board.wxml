@@ -1,0 +1,11 @@
+<template name="match-board">
+  <view class="match-grid {{compact?'match-grid-compact':''}} {{dense?'match-grid-dense':''}}" aria-label="消消乐词卡">
+    <button wx:for="{{cards}}" wx:key="id"
+      class="tile tile-{{item.side}} {{item.cleared||item.removed?'cleared':''}} {{selected===item.id?'selected':''}} {{marked[item.id]||(compassMarked[item.id]?'hinted':'')}} deci-choice"
+      disabled="{{item.cleared||item.removed||pending}}" data-id="{{item.id}}" data-side="{{item.side}}"
+      aria-label="{{item.cleared||item.removed?'已消除':item.label+(compassMarked[item.id]?'，罗盘提示':'')}}"
+      aria-pressed="{{selected===item.id}}" bindtap="{{selectHandler}}">
+      <text wx:if="{{!item.cleared&&!item.removed}}">{{item.label}}</text>
+    </button>
+  </view>
+</template>

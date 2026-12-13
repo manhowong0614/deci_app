@@ -1,5 +1,9 @@
 // Shared existing policy copy; displayed unchanged on the page and login sheet.
 module.exports={
+  openPrivacyGuide(){
+    if(!wx.openPrivacyContract){wx.showToast({title:'当前微信版本不支持此入口',icon:'none'});return}
+    wx.openPrivacyContract({fail:()=>wx.showToast({title:'暂未发布微信隐私保护指引',icon:'none'})})
+  },
   terms:{title:'得词 · 闯词关用户协议',paragraphs:[
     '得词 · 闯词关提供单词教材、练习和学习记录。无需登录即可预览部分内容，使用个人档案、学习同步和排行榜前请登录。',
     '请妥善保管你的微信账号。好友对战仅用于学习，邀请链接应分享给你想邀请的人。',

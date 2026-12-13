@@ -5,6 +5,7 @@ from hashlib import file_digest
 import json
 from pathlib import Path
 import re
+import sys
 import unicodedata
 
 import pymupdf
@@ -183,6 +184,9 @@ if __name__=='__main__':
     cli.add_argument('output',type=Path)
     args=cli.parse_args()
     course=capture(args.pdf)
+    if args.output==Path('-'):
+        sys.stdout.buffer.write((json.dumps(course,ensure_ascii=False)+'\n').encode('utf-8'))
+        raise SystemExit(0)
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(course,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
     print(json.dumps(dict(pages=len(course['pages']),entries=len(course['entries']),units=Counter(e['unit'] for e in course['entries']),

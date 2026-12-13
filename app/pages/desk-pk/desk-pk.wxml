@@ -1,0 +1,61 @@
+<wxs src="../../lib/image-assets.wxs" module="ossAssets"/>
+<page-meta page-style="background:{{canvas}};"/>
+<view class="deci-ui student-ui service-page skin deci-surface" style="{{palette}}">
+  <include src="../../templates/network.wxml"/>
+  <block wx:if="{{!loading&&!pageError}}">
+    <view wx:if="{{report}}" class="service-box social-card pk-report">
+      <view class="pk-report-heading">
+        <view><text class="service-intro">闯关战报</text><text class="service-title">{{report.name}}</text></view>
+        <image src="{{ossAssets.image('/assets/brand/xiaode-avatar.png')}}" mode="aspectFit" aria-hidden="true"/>
+      </view>
+      <text class="service-intro">{{report.book_title}} · Unit {{report.unit_no}} · 第 {{report.lesson_no}} 关</text>
+      <view class="social-stats">
+        <view><text>{{report.accuracy}}%</text><text>首答正确率</text></view>
+        <view><text>{{report.points}} / {{report.points_total}}</text><text>本轮得分</text></view>
+      </view>
+      <text class="paragraph">{{report.lesson_passed?'课次已通过':'本轮挑战已达标'}} · {{report.completed_on}}</text>
+      <view wx:if="{{!match&&!invitation}}" class="pk-report-actions">
+        <button class="service-primary" bindtap="choose">发起同桌 PK</button>
+        <button class="service-soft" open-type="share" data-kind="report">分享战报</button>
+      </view>
+    </view>
+    <block wx:if="{{match||invitation||!report}}">
+    <view class="service-box social-card">
+      <text class="service-title">{{match.name||invitation.name||'同桌 PK'}}</text>
+      <text class="service-intro">{{match?match.book_title+(' · '+(match.scope_label||(match.scope==='book'?'全册题目':'Unit '+match.unit+' · 第 '+match.lesson+' 关'))):invitation?invitation.book_title+' · '+invitation.scope_label:'两人同题、同顺序、同倒计时。先比得分，同分比用时。'}}</text>
+      <block wx:if="{{match}}">
+        <text class="social-status">{{match.caption}}</text>
+        <text wx:if="{{match.duration_minutes}}" class="paragraph">{{match.difficulty_label}}难度 · 发起邀请后 {{match.duration_label}}内双人完成</text>
+        <text wx:if="{{match.waiting&&!match.expired}}" class="paragraph">同桌接受邀请后，按双方学习进度出题。</text>
+        <view wx:if="{{match.done}}" class="social-stats">
+          <view><text>{{match.my_points}} / {{match.points_total}}</text><text>你 · {{match.my_time}}</text></view>
+          <view wx:if="{{match.finished}}"><text>{{match.friend_points}} / {{match.points_total}}</text><text>同桌 · {{match.friend_time}}</text></view>
+        </view>
+        <button wx:if="{{!match.joined&&!match.expired&&!match.old_invite}}" class="service-primary" open-type="share">邀请同桌</button>
+        <button wx:if="{{match.waiting&&!match.expired}}" class="service-soft" bindtap="reload">刷新应战状态</button>
+        <button wx:if="{{!match.done&&!match.expired&&!match.waiting&&!match.old_invite}}" class="service-soft" bindtap="play">{{match.started?'继续作答':'开始作答'}}</button>
+        <button wx:if="{{match.done&&!match.finished&&!match.expired}}" class="service-soft" bindtap="reload">刷新成绩</button>
+      </block>
+      <block wx:elif="{{invitation}}">
+        <text wx:if="{{invitation.expired||invitation.old_invite}}" class="paragraph">邀请已失效，请同桌重新发起。</text>
+        <block wx:else>
+          <text wx:if="{{joinNotice}}" class="paragraph" role="status">{{joinNotice}}</text>
+          <button class="service-primary" bindtap="join">接受同桌挑战</button>
+          <button wx:if="{{joinNotice}}" class="service-soft" bindtap="learnForPk">去教材地图</button>
+        </block>
+      </block>
+      <button wx:elif="{{candidate}}" class="service-primary" bindtap="choose">配置「{{candidate.name}}」对局</button>
+      <button wx:else class="service-primary" bindtap="choose">选择教材和玩法</button>
+      <button wx:if="{{match&&(match.finished||match.expired||match.old_invite)}}" class="service-soft" bindtap="choose">发起新对局</button>
+    </view>
+    </block>
+    <view class="service-box social-card">
+      <text class="service-title">PK 记录</text>
+      <text wx:if="{{!history.length}}" class="paragraph">第一场对局将在这里留下记录。</text>
+      <button wx:for="{{history}}" wx:key="id" class="social-record" data-id="{{item.id}}" bindtap="pick">
+        <view><text>{{item.name}}</text><text>{{item.book_title}}</text></view><text>{{item.caption}} ›</text>
+      </button>
+      <button wx:if="{{cursor}}" class="service-soft" bindtap="more">查看更多记录</button>
+    </view>
+  </block>
+</view>

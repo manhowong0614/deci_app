@@ -7,16 +7,20 @@ function refresh(page){
  if(!page.lobbyPositions)page.lobbyPositions=layout.resolve(page.savedLobbyLayout,page.lobbyViewport,page.legacyLobbyOrder)
  else{const defaults=layout.defaults(page.lobbyViewport);for(const id of layout.defaultIds)if(page.lobbyPositions[id]?.free===false)page.lobbyPositions[id]=defaults[id]}
  const available=height-safe,short=available<=700
- const playHeight=short?55:66,quickHeight=short?38:44,bookHeight=34
- const play=Math.min(available*(short?.69:.7),available-(short?80:96)-6-playHeight-bookHeight-5)
- const quick=Math.min(available*(short?.59:.6),play-quickHeight-6)
- page.setData({lobbyEntries:layout.place(page.lobbyPositions,page.lobbyViewport,page.data.checkIn),lobbyCompact:available<610,brandStyle:'top:'+Math.max(available*.135,(page.data.studentNav?.height||68)+14)+'px',dailyStyle:'top:'+quick+'px',playStyle:'top:'+play+'px',hintStyle:'top:'+(play+playHeight+5)+'px',mascotStyle:'top:'+available*.3+'px'})
+ const playHeight=Math.round(Math.min(54,Math.max(44,Math.min(width*.125,available*.08)))),bookHeight=34
+ const progressSpace=page.data.courseProgress?26:0
+ const play=Math.min(available*(short?.69:.7),available-(short?80:96)-6-playHeight-bookHeight-5-progressSpace)
+ const mascotTop=available*.3,mascotSize=Math.min(width*.5,Math.max(0,play-mascotTop-8))
+ page.setData({lobbyEntries:layout.place(page.lobbyPositions,page.lobbyViewport),lobbyCompact:available<610,
+  playStyle:'top:'+play+'px;--lobby-play-height:'+playHeight+'px',hintStyle:'top:'+(play+playHeight+5+progressSpace)+'px',
+  mascotStyle:'top:'+mascotTop+'px;left:'+((width-mascotSize)/2)+'px;width:'+mascotSize+'px;height:'+mascotSize+'px',
+  speechStyle:'top:'+Math.max((page.data.studentNav?.height||68)+8,mascotTop-42)+'px'})
 }
 function init(page){try{page.savedLobbyLayout=wx.getStorageSync(layout.storageKey);page.legacyLobbyOrder=wx.getStorageSync(layout.legacyStorageKey)}catch{}refresh(page)}
 function clearDrag(page){page.dragState=null;page.setData({dragId:'',dragOverlap:false,selectedEntry:''})}
 const methods={
  beginLayoutEdit(e){
-  if(this.data.authOpen||this.data.moduleOpen||this.data.layoutEditing)return
+  if(this.data.authOpen||this.data.layoutEditing)return
   this.editBackup=layout.snapshot(this.lobbyPositions);this.ignoreLobbyTapUntil=Date.now()+450
   this.setData({layoutEditing:true,selectedEntry:'',dragId:'',dragOverlap:false,layoutMessage:'自由拖动图标，松手放在喜欢的位置'})
   if(e?.currentTarget?.dataset?.id)this.beginLobbyDrag(e)

@@ -20,8 +20,7 @@
   background:var(--tint);color:var(--accent);border:1rpx solid var(--line);
 }
 .skin.skin button.board-key.soft {background:var(--key);color:var(--keyInk);border:0}
-.skin .student-nav {background:var(--bg);color:var(--ink);border-bottom:1rpx solid var(--line)}
-.skin .student-nav .student-nav-back {color:var(--accent);background:var(--paper)}
+.skin .student-nav {background:var(--bg);color:var(--ink)}
 .skin .block,.skin .journal-card,.skin .study-card,.skin .settings-card {border-radius:var(--card-shape,28rpx)}
 .skin .app-hero {
   border-radius:var(--card-shape,28rpx);

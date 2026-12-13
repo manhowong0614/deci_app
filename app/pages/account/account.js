@@ -1,6 +1,7 @@
 const {register,api,confirm}=require('../../lib/screen')
 const {weeklyView}=require('../../lib/weekly-report')
 const {displayName}=require('../../lib/personal')
+const {terms,privacy,openPrivacyGuide}=require('../../lib/legal-copy')
 const channels=[['parents','家长社群'],['education','教育内容账号'],['school','学校或机构'],['other','其他']].map(([id,label])=>({id,label}))
 const statusName={received:'已受理',processing:'处理中',resolved:'已办结'}
 const historyRows=items=>items.map(r=>({...r,statusName:statusName[r.status],date:new Date((r.at+28800)*1000).toISOString().slice(0,16).replace('T',' ')}))
@@ -10,7 +11,7 @@ const copy={
   partner:{title:'合伙人计划',intro:'适合想一起开发教材资源、推广课程或开展学校合作的伙伴。提交后等待运营联系。',label:'合作方向与想法',form:true},
   author:{title:'联系作者 / 合作',intro:'可提交教材定制、内容合作和使用问题。',label:'想联系的事项',form:true},
   close_account:{title:'注销账号',intro:'这里提交注销申请，不会立即删除账号。运营核对后处理，期间仍可登录。'},
-  ...require('../../lib/legal-copy'),
+  terms,privacy,
   member:{title:'家长周报',intro:'看见每一小步的进步，一起安排下一次轻松的练习。'}
 }
 register({
@@ -19,6 +20,7 @@ register({
     const view=Object.prototype.hasOwnProperty.call(copy,q.view)?q.view:'feedback'
     const display=copy[view]
     this.setData({view,...display,newService:['partner','feedback'].includes(view),tab:q.tab==='history'&&view==='feedback'?'history':'form'})
+    if(view==='feedback'&&q.topic==='membership')this.setData({message:'我想了解开通或续期超级会员。'})
     wx.setNavigationBarTitle?.({title:display.title})
   },
   async fetchView(){
@@ -106,7 +108,7 @@ register({
     this.setData({receipt:await api.post('/me/support',{kind:'close_account',confirmation:true})})
   },
   async activate(){this.setData({activating:true});try{await api.post('/me/trial');await this.reload()}finally{if(!this.disposed)this.setData({activating:false})}},
-  weak(){wx.navigateTo({url:'/pages/training/training?view=reviews'})},
+  weak(){wx.navigateTo({url:'/pages/course-review/course-review'})},
   async consolidate(){
     const hub=await api.get('/training/home')
     const last=hub.last_unit
@@ -117,10 +119,7 @@ register({
   },
   freeWrong(){getApp().globalData.libraryTab=2;wx.switchTab({url:'/pages/library/library'})},
   weeklyStart(){wx.switchTab({url:'/pages/home/home'})},
-  wxPolicy(){
-    if(!wx.openPrivacyContract){wx.showToast({title:'当前微信版本不支持此入口',icon:'none'});return}
-    wx.openPrivacyContract({fail:()=>wx.showToast({title:'暂未发布微信隐私保护指引',icon:'none'})})
-  }
+  wxPolicy(){openPrivacyGuide()}
 },['send','closeAccount','activate','consolidate','serviceTab','moreFeedback','choosePhotos'])
 
 

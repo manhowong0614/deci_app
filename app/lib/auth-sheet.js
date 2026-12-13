@@ -1,5 +1,10 @@
 const api=require('./api')
 const overlay=require('./page-overlay')
+const legal=require('./legal-copy')
+const sectionTitles={
+  terms:['服务与登录','账号与对战','使用与联系'],
+  privacy:['账号与学习数据','权限与反馈','资料管理']
+}
 function attach(config){
   config.data={...config.data,authOpen:false,authAgreed:false,authBusy:false,authError:'',authPolicy:''}
   Object.assign(config,{
@@ -7,7 +12,13 @@ function attach(config){
     closeAuth(){if(!this.data.authBusy){this.setData({authOpen:false,authError:'',authPolicy:''});overlay.sync(this)}},
     toggleAuthAgreement(){if(!this.data.authBusy)this.setData({authAgreed:!this.data.authAgreed,authError:''})},
     authHold(){},
-    showAuthPolicy(e){const policy=require('./legal-copy')[e.currentTarget.dataset.view];if(policy)this.setData({authPolicy:e.currentTarget.dataset.view,authPolicyTitle:policy.title,authPolicyParagraphs:policy.paragraphs})},
+    showAuthPolicy(e){
+      const view=e.currentTarget.dataset.view, policy=legal[view]
+      if(!sectionTitles[view]||!policy)return
+      this.setData({authPolicy:view,authPolicyTitle:policy.title,
+        authPolicySections:policy.paragraphs.map((text,index)=>({title:sectionTitles[view][index],text}))})
+    },
+    openAuthPrivacyGuide(){legal.openPrivacyGuide()},
     closeAuthPolicy(){this.setData({authPolicy:''})},
     async confirmAuth(){
       if(this.data.authBusy)return

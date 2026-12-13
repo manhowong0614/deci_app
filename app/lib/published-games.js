@@ -1,28 +1,14 @@
-const first={id:'course-word-match',title:'首课试练 · 单词消消乐',route:'/gameplay/word-match/word-match',source:'course-preview',cover:'/assets/themes/pet-meadow.jpg'}
-const courier={id:'course-sound-courier',title:'小得声音快递',route:'/gameplay/sound-courier/sound-courier',source:'course-preview',cover:'/assets/themes/pet-meadow.jpg'}
-const letterMine={id:'course-letter-mine',title:'小得单词饼干屋',route:'/gameplay/letter-mine/letter-mine',source:'course-preview',cover:'/assets/themes/pet-meadow.jpg'}
-const radio={id:'course-echo-radio',title:'小得回声电台',route:'/gameplay/echo-radio/echo-radio',source:'course-preview',cover:'/assets/themes/pet-meadow.jpg'}
-const claw={id:'course-phrase-claw',title:'小得词组抓抓乐',route:'/gameplay/phrase-claw/phrase-claw',source:'course-preview',cover:'/assets/themes/pet-meadow.jpg'}
-const camera={id:'course-sentence-camera',title:'小得句子魔法相机',route:'/gameplay/sentence-camera/sentence-camera',source:'course-preview',cover:'/assets/themes/pet-meadow.jpg'}
-const maze={id:'course-word-maze',title:'小得词义迷宫',route:'/gameplay/word-maze/word-maze',source:'course-preview',cover:'/assets/themes/pet-meadow.jpg'}
-const fireworks={id:'course-sound-fireworks',title:'小得声音烟花',route:'/gameplay/sound-fireworks/sound-fireworks',source:'course-preview',cover:'/assets/themes/pet-meadow.jpg'}
-const detective={id:'course-letter-detective',title:'小得字母侦探',route:'/gameplay/letter-detective/letter-detective',source:'course-preview',cover:'/assets/themes/pet-meadow.jpg'}
-const relay={id:'course-conversation-relay',title:'小得对话接力',route:'/gameplay/conversation-relay/conversation-relay',source:'course-preview',cover:'/assets/themes/pet-meadow.jpg'}
-const blocks={id:'course-action-blocks',title:'小得动作积木',route:'/gameplay/action-blocks/action-blocks',source:'course-preview',cover:'/assets/themes/pet-meadow.jpg'}
-const comic={id:'course-comic-dialogue',title:'小得漫画配台词',route:'/gameplay/comic-dialogue/comic-dialogue',source:'course-preview',cover:'/assets/themes/pet-meadow.jpg'}
-const sorting={id:'course-word-sorting',title:'小得单词分类屋',route:'/gameplay/word-sorting/word-sorting',source:'course-preview',cover:'/assets/themes/pet-meadow.jpg'}
-const playground=require('./course-playground')
-const extras=Object.fromEntries(playground.keys.map(key=>[key,{id:`course-${key}`,title:playground.games[key].title,
- route:playground.entry(key),source:'course-preview',cover:first.cover}]))
-const groups=[
- ['recognize','认词','books',[['match',first,'单词消消乐'],['maze',maze],['sorting',sorting]]],
- ['listen','听力','sound',[['courier',courier],['fireworks',fireworks],['sound-scout',extras['sound-scout']]]],
- ['spell','拼写','search',[['mine',letterMine],['detective',detective],['word-vault',extras['word-vault']]]],
- ['speak','口语','friends',[['radio',radio],['relay',relay],['picture-reporter',extras['picture-reporter']]]],
- ['phrase','词组','gift',[['claw',claw],['blocks',blocks],['phrase-spotlight',extras['phrase-spotlight']]]],
- ['sentence','句子','layout',[['camera',camera],['comic',comic],['sentence-canvas',extras['sentence-canvas']]]],
-].map(([id,label,icon,list])=>({id,label,games:list.map(([id,game,name])=>({id,name:name||game.title,icon,route:game.route}))}))
-const entries=Object.fromEntries(groups.flatMap(group=>group.games.map(game=>[game.id,game])))
-const previews=Object.fromEntries(Object.values(entries).map(game=>[game.route.includes('?game=')?game.id:game.route.split('/').pop(),game.id]))
-module.exports={first,courier,letterMine,radio,claw,camera,maze,fireworks,detective,relay,blocks,comic,sorting,extras,groups,entries,previews,
- games:[first,courier,letterMine,radio,claw,camera,maze,fireworks,detective,relay,blocks,comic,sorting,...Object.values(extras)]}
+const {image}=require('./image-assets')
+const names=require('./game-names')
+const writing=require('./writing-games')
+const textbook=require('./textbook-games')
+const retiredGames=new Set(['question-order','picture-reporter','word-label'])
+const catalogue=[["recognize","认词","词义探索","books",["match","maze","sorting","meaning-switch"]],["listen","听力","听音闯关","sound",["courier","fireworks","sound-scout","sound-spell","listen-order"]],["spell","拼写","单词拼搭","search",["mine","detective","word-vault","word-rebuild"]],["speak","口语","开口表达","friends",["radio","relay","picture-reporter"]],["phrase","词组","词组拼搭","gift",["claw","blocks","phrase-spotlight","phrase-edit"]],["sentence","句子","句子工坊","layout",["camera","comic","sentence-canvas","question-order","sentence-translate"]],["write","写","写作练习","books",["word-label","phrase-note","word-form","sentence-gap","sentence-repair","postcard","double-context"]]]
+const allGroups=catalogue.map(([id,label,lobbyLabel,icon,ids])=>({id,label,lobbyLabel,
+ games:ids.map(id=>({id,name:names[id],icon,route:id==='match'?'/gameplay/word-match/word-match?mode=textbook':writing.entry(id),
+  cover:image('/assets/game-covers/'+id+'.jpg'),limited:!!textbook.games[id]?.limited}))}))
+const entries=Object.fromEntries(allGroups.flatMap(group=>group.games.map(game=>[game.id,game])))
+const groups=allGroups.map(group=>({...group,games:group.games.filter(game=>!retiredGames.has(game.id))}))
+// Preserve preview aliases while routing every game to the current shared surfaces.
+const previews={"match":"match","word-match":"match","maze":"maze","word-maze":"maze","sorting":"sorting","word-sorting":"sorting","meaning-switch":"meaning-switch","courier":"courier","sound-courier":"courier","fireworks":"fireworks","sound-fireworks":"fireworks","sound-scout":"sound-scout","sound-spell":"sound-spell","listen-order":"listen-order","mine":"mine","letter-mine":"mine","detective":"detective","letter-detective":"detective","word-vault":"word-vault","word-rebuild":"word-rebuild","radio":"radio","echo-radio":"radio","relay":"relay","conversation-relay":"relay","picture-reporter":"picture-reporter","claw":"claw","phrase-claw":"claw","blocks":"blocks","action-blocks":"blocks","phrase-spotlight":"phrase-spotlight","phrase-edit":"phrase-edit","camera":"camera","sentence-camera":"camera","comic":"comic","comic-dialogue":"comic","sentence-canvas":"sentence-canvas","question-order":"question-order","sentence-translate":"sentence-translate","word-label":"word-label","phrase-note":"phrase-note","word-form":"word-form","sentence-gap":"sentence-gap","sentence-repair":"sentence-repair","postcard":"postcard","double-context":"double-context"}
+module.exports={groups,allGroups,entries,previews,games:groups.flatMap(group=>group.games)}

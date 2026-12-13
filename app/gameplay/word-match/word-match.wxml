@@ -1,42 +1,63 @@
-<import src="../../templates/game-hud.wxml"/>
-<page-meta page-style="background:{{deciCanvas}};"/>
+<wxs src="../../lib/image-assets.wxs" module="ossAssets"/>
+<import src="../../templates/loading.wxml"/>
+<page-meta page-style="background:{{deciCanvas}};{{guideCard||authOpen?'overflow:hidden;':''}}"/>
 <import src="../../templates/pet-scene.wxml"/>
-<view class="match-page pet-scene-page deci-play {{deciNight?'night':''}}" style="{{deciPalette}}">
+<import src="../shared/match-board.wxml"/>
+<wxs src="../../lib/image-assets.wxs" module="coverAsset"/>
+<view class="match-page pet-scene-page deci-play {{deciNight?'night':''}}" style="{{deciPalette}}" aria-hidden="{{!!guideCard}}">
   <template is="forest-scene" data="{{name:'study',night:deciNight}}"/>
+  <image wx:if="{{clapArt&&!clapArtReady&&!clapArtFailed}}" class="celebration-preload" src="{{clapArt}}" bindload="clapImageReady" binderror="clapImageFailed" aria-hidden="true"/>
   <view class="match-nav" style="padding-top:{{top}}px;">
-    <view class="nav-row" style="height:{{bar}}px;">
-      <view class="nav-actions"><button aria-label="返回" bindtap="goBack"><text class="match-back-icon" aria-hidden="true"/></button><button aria-label="回学习首页" bindtap="home"><image src="/assets/navigation/home.svg" mode="aspectFit" aria-hidden="true"/></button></view>
-      <text class="nav-title">单词消消乐</text>
+    <view class="nav-row" style="height:{{bar}}px;--match-nav-inset:{{navReserve}}px;">
+      <view class="nav-actions"><button class="match-nav-button" aria-label="返回" bindtap="goBack"><view class="deci-back-arrow" aria-hidden="true"><view class="deci-back-stem"/></view></button><button wx:if="{{!gardenPractice}}" class="match-nav-button" aria-label="回学习首页" bindtap="home"><image src="{{ossAssets.image('/assets/navigation/home.svg')}}" mode="aspectFit" aria-hidden="true"/></button></view>
+      <text class="nav-title">{{gardenPractice?'农场练词':'单词消消乐'}}</text>
     </view>
   </view>
   <view class="match-body">
-    <view wx:if="{{loading}}" class="panel waiting deci-card">小得正在摆卡片…</view>
-    <view wx:elif="{{error}}" class="panel waiting deci-card"><view>{{error}}</view><button class="primary deci-action" bindtap="retry">重试</button></view>
-    <block wx:elif="{{round}}">
-      <template is="deci-game-hud" data="{{ability:deciAbility,icon:deciIcon,done:round.matched,total:round.total}}"/>
-      <view class="panel scoreboard deci-card">
-        <view class="match-level-banner">
-          <image class="level-kitten" src="/assets/themes/xiaode-reading.png" mode="aspectFit" aria-label="小得"/>
-          <view class="match-level-copy"><view class="lesson-label">Unit {{lesson.unit_no}} · 第 {{lesson.lesson_no}} 课</view><view class="match-lesson-title">{{lesson.title}}</view></view>
-          <view class="match-clock"><view class="clock-face"/>{{time}}</view>
+    <view wx:if="{{(round && !loading && !error) || (textbook && books.length)}}" class="match-scorecard {{textbook && books.length?'match-scorecard-book':''}}">
+      <button wx:if="{{textbook && books.length}}" class="match-book-picker" disabled="{{loading || pending}}" bindtap="openBookPicker" aria-label="{{'切换教材，当前'+books[bookIndex].title}}">
+        <view class="match-book-icon"><image src="{{ossAssets.image('/assets/lobby/books.svg')}}" mode="aspectFit" aria-hidden="true"/></view>
+        <view class="match-book-copy"><text class="match-book-label">练习教材</text><text class="match-book-title">{{books[bookIndex].title}}</text></view>
+        <view class="match-book-switch">切换教材<view class="match-book-arrow" aria-hidden="true"/></view>
+      </button>
+      <block wx:if="{{round && !loading && !error}}">
+        <view class="match-score-row">
+          <image class="match-score-cover" src="{{textbook?coverAsset.image('/assets/game-covers/match.jpg'):ossAssets.image('/assets/themes/xiaode-reading.png')}}" mode="{{textbook?'aspectFill':'aspectFit'}}" aria-hidden="true"/>
+          <view class="match-score-copy">
+            <view class="match-score-round">{{gardenPractice?lesson.title:textbook?'第 '+round.number+' / '+round.total_rounds+' 局':'Unit '+lesson.unit_no+' · 第 '+lesson.lesson_no+' 课'}}</view>
+            <view class="match-score-total">已消除 {{round.matched}} / {{round.total}} 对</view>
+          </view>
+          <view class="match-clock" aria-label="{{'本局用时 '+time}}"><view class="clock-face" aria-hidden="true"/>{{time}}</view>
         </view>
-        <view wx:if="{{openLessons.length>1}}" class="match-lessons" aria-label="选择消消乐课次">
-          <button wx:for="{{openLessons}}" wx:key="lesson_no" class="{{lessonNo===item.lesson_no?'current':''}}" data-lesson="{{item.lesson_no}}" disabled="{{pending}}" aria-pressed="{{lessonNo===item.lesson_no}}" bindtap="pickLesson">第 {{item.lesson_no}} 课</button>
-        </view>
+        <view class="match-score-rail" role="progressbar" aria-label="消除进度" aria-valuemin="0" aria-valuenow="{{round.matched}}" aria-valuemax="{{round.total}}"><view style="width:{{percent}}%"/></view>
+      </block>
+    </view>
+    <template wx:if="{{loading && !guideCard}}" is="deci-loading" data="{{title:'小得正在摆卡片…',motion:celebrationQuiet?'quiet':motion,night}}"/>
+    <view wx:elif="{{error}}" class="panel waiting deci-card"><view>{{error}}</view><button class="primary deci-action" bindtap="retry">重试</button><button wx:if="{{gardenPractice}}" class="round-rules" bindtap="returnGarden">回农场</button></view>
+    <block wx:elif="{{round && !loading}}">
+      <view wx:if="{{openLessons.length>1}}" class="match-lessons" aria-label="选择消消乐课次">
+        <button wx:for="{{openLessons}}" wx:key="lesson_no" class="{{lessonNo===item.lesson_no?'current':''}}" data-lesson="{{item.lesson_no}}" disabled="{{pending}}" aria-pressed="{{lessonNo===item.lesson_no}}" bindtap="pickLesson">第 {{item.lesson_no}} 课</button>
       </view>
-      <view wx:if="{{!round.complete}}" class="panel play-panel deci-card">
-        <view class="match-notice" aria-live="polite">{{notice}}</view>
-        <view class="match-grid">
-          <button wx:for="{{round.cards}}" wx:key="id" class="tile tile-{{item.side}} {{item.cleared?'cleared':''}} {{selected===item.id?'selected':''}} {{marked[item.id]||''}} deci-choice" disabled="{{item.cleared||pending}}" data-id="{{item.id}}" aria-label="{{item.cleared?'已消除':item.label}}" aria-pressed="{{selected===item.id}}" bindtap="tapCard">
-            <text wx:if="{{!item.cleared}}">{{item.label}}</text>
-          </button>
+      <view wx:if="{{!round.complete}}" class="play-panel">
+        <view class="match-tools">
+          <button class="tool sound {{sound?'':'muted'}} deci-utility" aria-label="{{sound?'关闭音效':'开启音效'}}" aria-pressed="{{sound}}" bindtap="toggleSound"><image class="game-action-icon" src="{{ossAssets.image('/assets/lobby/sound.svg')}}" mode="aspectFit"/><text>{{sound?'音效':'静音'}}</text></button>
+          <button class="tool hint deci-utility" aria-label="提示，查看词表" bindtap="hint"><image class="game-action-icon" src="{{ossAssets.image('/assets/lobby/hint.svg')}}" mode="aspectFit"/><text>提示</text></button>
+          <button class="tool restart deci-utility" disabled="{{pending}}" bindtap="repeat"><image class="game-action-icon" src="{{ossAssets.image('/assets/lobby/replay.svg')}}" mode="aspectFit"/><text>重玩</text></button>
         </view>
+        <view wx:if="{{textbook&&!gardenPractice}}" class="match-supply">
+          <view class="match-supply-copy"><text>配对罗盘</text><text>{{compassState==='ready'?'剩余 '+compassCount+' 个':'标出一对可消除的词卡'}}</text></view>
+          <button class="tool match-compass" bindtap="useCompass" disabled="{{pending || compassActive || compassState==='loading'}}">{{compassActive?'已标出':compassState==='loading'?'加载中':compassState==='guest'?'登录使用':compassState==='error'?'重试':compassCount?'使用 1 个':'去兑换'}}</button>
+        </view>
+        <view class="match-notice" aria-live="polite">{{notice}}</view>
+        <template is="match-board" data="{{cards:round.cards,dense:round.total>6,selected,marked,compassMarked,pending,selectHandler:'tapCard'}}"/>
       </view>
       <view wx:else class="panel result deci-card deci-result">
         <view class="finish">小得和你配对成功！</view>
-        <view class="finish-count">{{round.matched}} 对全部消除 · 用时 {{time}}</view>
-        <button class="primary deci-action" bindtap="repeat" disabled="{{pending}}">再玩一局</button>
-        <view class="review-title">回顾本课单词 <text>美式 IPA · 可点听</text></view>
+        <view class="finish-count">{{textbook&&!gardenPractice?'第 '+round.number+' / '+round.total_rounds+' 局 · ':''}}{{round.matched}} 对全部消除 · 用时 {{time}}</view>
+        <view wx:if="{{gardenReward}}" class="finish-count">新练 {{gardenReward.new_words}} 词 · {{gardenReward.seeds_earned?'获得 '+gardenReward.seeds_earned+' 颗种子':'再练 '+gardenReward.words_to_seed+' 词可得种子'}}</view>
+        <button wx:if="{{gardenPractice}}" class="primary deci-action" bindtap="returnGarden" disabled="{{pending}}">回农场</button>
+        <button wx:else class="primary deci-action" bindtap="nextRound" disabled="{{pending}}">{{pending?'正在开局…':textbook&&round.number===round.total_rounds?'从头再练':'下一局'}}</button>
+        <view class="review-title">{{textbook?'回顾本局单词':'回顾本课单词'}} <text>{{textbook?'有音频的词可点听':'美式 IPA · 可点听'}}</text></view>
         <view wx:for="{{lesson.words}}" wx:key="en" class="review-word">
           <view class="review-zh">{{item.zh}}</view>
           <button wx:for="{{item.forms}}" wx:for-item="form" wx:key="en" class="review-form" data-audio="{{form.audio_url}}" bindtap="wordAudio">
@@ -44,24 +65,32 @@
           </button>
         </view>
       </view>
-      <view wx:if="{{!round.complete}}" class="match-tools">
-        <button class="tool sound {{sound?'':'muted'}} deci-utility" aria-label="{{sound?'关闭配对读音':'开启配对读音'}}" bindtap="toggleSound"><image class="game-action-icon" src="/assets/lobby/sound.svg" mode="aspectFit"/><text>{{sound?'音效':'静音'}}</text></button>
-        <button class="tool hint deci-utility" aria-label="提示，查看本课词表" bindtap="hint"><image class="game-action-icon" src="/assets/lobby/hint.svg" mode="aspectFit"/><text>提示</text></button>
-        <button class="tool restart deci-utility" disabled="{{pending}}" bindtap="repeat"><image class="game-action-icon" src="/assets/lobby/replay.svg" mode="aspectFit"/><text>重玩</text></button>
-      </view>
-      <view class="footer-note">首课试练独立记录 · 不计教材地图进度 · 读音为合成样音</view>
+      <button wx:if="{{textbook&&!gardenPractice}}" class="round-rules" bindtap="showRoundRules">分局规则</button>
+      <view wx:elif="{{!textbook}}" class="footer-note">首课试练独立记录 · 不计教材地图进度 · 读音为合成样音</view>
     </block>
   </view>
   <view wx:if="{{wordsOpen}}" class="words-mask" bindtap="closeWords" catchtouchmove="keepWordsOpen">
     <view class="words-sheet deci-card" catchtap="keepWordsOpen" aria-label="本课词汇">
-      <view class="words-head"><view>本课词汇 <text>{{lesson.words.length}} 条</text></view><button bindtap="closeWords" aria-label="关闭词表">关闭</button></view>
+      <view class="words-head"><view>{{textbook?'本局词汇':'本课词汇'}} <text>{{lesson.words.length}} 条</text></view><button bindtap="closeWords" aria-label="关闭词表">关闭</button></view>
       <view wx:for="{{lesson.words}}" wx:key="en" class="words-entry"><text>{{item.en}}</text><text>{{item.zh}}</text></view>
     </view>
   </view>
   <view wx:if="{{round.complete&&celebrationOpen}}" class="celebration-mask" catchtouchmove="keepWordsOpen" role="dialog" aria-modal="true" aria-label="配对成功">
-    <view class="celebration-dialog deci-card deci-result"><view class="celebration-ribbon">配对成功！</view><image class="celebration-kitten" src="/assets/themes/xiaode-reading.png" mode="aspectFit"/>
-      <view class="celebration-copy">小得为你鼓掌！</view><view class="celebration-stats"><view><text>{{round.matched}}</text>对已消除</view><view><text>{{lesson.words.length}}</text>个本课单词</view><view><text>{{time}}</text>本局用时</view></view>
-      <button class="celebration-primary deci-action" bindtap="reviewResult">回顾单词</button><button class="celebration-again deci-utility" bindtap="restartCelebration" disabled="{{pending}}">再玩一局</button>
+    <view class="celebration-dialog deci-card deci-result"><view class="celebration-ribbon">{{textbook&&!gardenPractice&&round.number===round.total_rounds?'本册练习完成！':'配对成功！'}}</view>
+      <view class="celebration-mascot {{clapArtReady&&!clapArtFailed&&!celebrationQuiet?'celebration-clapping':''}}" aria-hidden="true">
+        <view class="celebration-kitten">
+          <image wx:if="{{clapArt&&!clapArtFailed}}" class="celebration-sprite" src="{{clapArt}}" mode="scaleToFill" bindload="clapImageReady" binderror="clapImageFailed"/>
+          <image wx:else class="celebration-static" src="{{ossAssets.image('/assets/themes/xiaode-reading.png')}}" mode="aspectFit"/>
+        </view>
+        <view class="celebration-rays"/>
+      </view>
+      <view class="celebration-copy">漂亮收尾！小得拍手叫好！</view><view class="celebration-stats"><view><text>{{round.matched}}</text>对已消除</view><view><text>{{lesson.words.length}}</text>{{textbook?'个本局单词':'个本课单词'}}</view><view><text>{{time}}</text>本局用时</view></view>
+      <view wx:if="{{gardenReward}}" class="celebration-round">新练 {{gardenReward.new_words}} 词 · {{gardenReward.seeds_earned?'获得 '+gardenReward.seeds_earned+' 颗种子':'再练 '+gardenReward.words_to_seed+' 词可得种子'}}</view>
+      <view wx:elif="{{textbook&&!gardenPractice}}" class="celebration-round">第 {{round.number}} / {{round.total_rounds}} 局</view>
+      <button wx:if="{{gardenPractice}}" class="celebration-primary deci-action" bindtap="returnGarden" disabled="{{pending}}">回农场</button>
+      <button wx:else class="celebration-primary deci-action" bindtap="nextRound" disabled="{{pending}}">{{pending?'正在开局…':textbook&&round.number===round.total_rounds?'从头再练':'下一局'}}</button><button class="celebration-again deci-utility" bindtap="reviewResult" disabled="{{pending}}">回顾单词</button>
     </view>
   </view>
 </view>
+<include src="../../templates/game-guide.wxml"/>
+<view wx:if="{{authOpen}}" class="match-auth skin" style="{{deciPalette}}"><include src="../../templates/auth-sheet.wxml"/></view>

@@ -1,0 +1,256 @@
+<wxs src="../../lib/image-assets.wxs" module="ossAssets"/>
+<import src="../../templates/loading.wxml"/>
+<import src="../../templates/pet-scene.wxml"/>
+<import src="../shared/match-board.wxml"/>
+<page-meta page-style="background:{{deciCanvas||'#f4f8e9'}};{{guideCard||authOpen||certificateOpen||matchWordsOpen?'overflow:hidden;':''}}"/>
+<view class="writing-world {{matchMission?'match-mission':''}} ability-{{deciAbilityId}} scene-{{mode}} pet-scene-page {{deciNight?'night':''}}" style="{{deciPalette}}" aria-hidden="{{!!guideCard}}">
+  <template is="forest-scene" data="{{name:deciScene||'study',night:deciNight}}"/>
+  <include src="../../templates/student-nav.wxml"/>
+<view wx:if="{{!guideCard}}" class="writing-shell">
+  <button wx:if="{{!mission&&books.length}}" class="writing-picker" disabled="{{busy || loading || recording || starting}}"
+    bindtap="openBookPicker" aria-label="{{'切换教材，当前'+bookTitle}}"><text>{{bookTitle}}</text><text>切换教材 ›</text></button>
+
+  <view wx:if="{{desk&&!complete&&deskClock}}" class="writing-duel-time">
+    对局剩余 {{deskClock}}
+  </view>
+
+  <template wx:if="{{loading}}" is="deci-loading" data="{{title:'正在从教材里选题…',motion,night}}"/>
+  <view wx:elif="{{error}}" class="writing-card" role="status">
+    <view>{{error}}</view>
+    <button wx:if="{{errorCode === 'DAILY_GAME_LIMIT'}}" class="writing-main" bindtap="plusPage">查看超级会员</button>
+    <button wx:elif="{{errorCode === 'LOGIN_REQUIRED'}}" class="writing-main" bindtap="openSignin">登录开始</button>
+    <button wx:elif="{{errorCode === 'PK_WAITING_FOR_FRIEND'}}" class="writing-main" bindtap="backToMission">返回对局</button>
+    <button wx:elif="{{errorCode === 'CHAPTER_LOCKED' && mission}}" class="writing-main" bindtap="backToMission">{{direct?'返回闯关任务':'返回教材地图'}}</button>
+    <button wx:elif="{{error && config}}" class="writing-main" bindtap="retry">{{errorCode === 'PLAY_AVAILABLE' ? '继续练习' : '再试一次'}}</button>
+  </view>
+
+  <view wx:elif="{{matchTransition}}" class="course-match-transition" role="status">
+    <image src="{{ossAssets.image('/assets/brand/xiaode-avatar.png')}}" mode="aspectFit" aria-hidden="true"/>
+    <text>{{matchTransition.cleared?'配对成功！':'本组结束'}}</text>
+    <text>接下来是第 {{matchTransition.done+1}} / {{matchTransition.total}} 组</text>
+  </view>
+  <view wx:elif="{{missionWaiting&&!questionTransition}}" class="writing-card" role="status"><text>{{submitError||'正在准备同题挑战…'}}</text><button wx:if="{{submitError}}" class="writing-chip" bindtap="retryMissionAction">重试</button></view>
+  <view wx:elif="{{complete&&mission&&!desk&&resultView}}" style="{{deciPalette}}">
+    <include src="../shared/course-result.wxml"/>
+  </view>
+  <view wx:elif="{{complete&&mission}}" class="writing-card writing-mission-result">
+    <view class="writing-card-title">{{desk?(passed?'已提交 PK 成绩':'本场 PK 已结束'):missionRound.result.lesson_passed?'本课通过':missionRound.mode==='practice'||missionRound.mode==='trial'?'本局练习结束':passed?'这一项已完成':'这局还差一点'}}</view>
+    <text wx:if="{{missionRound.points_total}}" class="writing-progress">{{desk?'本场得分':'首答得分'}} {{missionRound.points}} / {{missionRound.points_total}}<text wx:if="{{!desk}}"> · 达标 {{missionRound.points_needed}} 分</text></text>
+    <text wx:if="{{missionRound.hard_needed}}" class="writing-muted">重点题 {{missionRound.hard_points}} 分 · 达标 {{missionRound.hard_needed}} 分</text>
+    <text wx:if="{{missionRound.result.coins}}" class="writing-muted">首通奖励 +{{missionRound.result.coins}} 金币 · +{{missionRound.result.xp}} 经验</text>
+    <text wx:elif="{{missionRound.mode==='repair'&&passed}}" class="writing-muted">补错完成，已开放复测机会。</text>
+    <text wx:elif="{{!passed&&(missionRound.mode==='formal'||missionRound.mode==='repair')}}" class="writing-muted">答错的内容已加入复习计划。</text>
+    <button class="writing-main" bindtap="backToMission">{{desk?'查看 PK 成绩':direct?'返回游戏选择':missionRound.result.next?'去下一关':'回到课次任务'}}</button>
+    <button wx:if="{{!desk&&canDesk}}" class="writing-chip" bindtap="inviteDesk">同桌 PK</button>
+  </view>
+  <view wx:elif="{{complete}}" class="writing-card">
+    <view class="writing-card-title">第 {{level}} / {{totalLevels}} 关 · {{correctCount}} / {{review.length}} 题</view>
+    <view wx:for="{{review}}" wx:key="number" class="writing-review">
+      <text>{{item.clue}}</text>
+      <text class="writing-muted">你写的 · {{item.typed}}</text>
+      <text class="writing-reference">参考 · {{item.reference}}</text>
+    </view>
+    <button wx:if="{{passed && level < totalLevels}}" class="writing-main" bindtap="nextLevel">下一关</button>
+    <button wx:else class="writing-main" bindtap="retry">重练本关</button>
+  </view>
+
+  <view wx:elif="{{matchMission&&question.kind==='pair'}}" class="match-page deci-play">
+    <view class="match-scorecard">
+      <view class="match-score-row">
+        <image class="match-score-cover" src="{{config.cover}}" mode="aspectFill" aria-hidden="true"/>
+        <view class="match-score-copy">
+          <view class="match-score-round">第 {{missionRound.done+1}} / {{missionRound.total}} 组</view>
+          <view class="match-score-total">已消除 {{matchProgress.matched}} / {{matchProgress.total}} 对</view>
+        </view>
+        <view class="match-clock {{missionRemaining!==null&&missionRemaining<=5?'writing-timer-low':''}}">
+          <view class="clock-face" aria-hidden="true"/>
+          {{missionRemaining===null?'准备中':'剩 '+missionRemaining+' 秒'}}
+        </view>
+      </view>
+      <view class="match-score-rail" role="progressbar" aria-label="消除进度" aria-valuemin="0" aria-valuenow="{{matchProgress.matched}}" aria-valuemax="{{matchProgress.total}}">
+        <view style="width:{{matchProgress.percent}}%"/>
+      </view>
+    </view>
+    <view class="course-match-controls {{missionRound.mode==='unit-match'?'course-match-review-controls':''}}">
+      <button bindtap="toggleMatchSound" aria-label="{{matchSound?'关闭音效':'开启音效'}}" aria-pressed="{{matchSound}}">
+        <image src="{{ossAssets.image('/assets/lobby/sound.svg')}}" mode="aspectFit" aria-hidden="true"/><text>{{matchSound?'音效':'静音'}}</text>
+      </button>
+      <block wx:if="{{missionRound.mode==='unit-match'}}">
+        <button bindtap="openMatchWords" disabled="{{busy||!question.deadline||missionRemaining===0||checkFailed}}" aria-label="提示，查看本组词表">
+          <image src="{{ossAssets.image('/assets/lobby/hint.svg')}}" mode="aspectFit" aria-hidden="true"/><text>提示</text>
+        </button>
+        <button bindtap="useMatchCompass" disabled="{{busy||!question.deadline||missionRemaining===0||checkFailed||compassActive}}"
+          aria-label="{{question.compass_stock?'使用配对罗盘':'兑换配对罗盘'}}">
+          <text>{{compassActive?'已标出':question.compass_stock?'罗盘 '+question.compass_stock:'兑换罗盘'}}</text>
+        </button>
+        <button bindtap="replayUnitMatch" disabled="{{busy||!question.deadline||missionRemaining===0||checkFailed}}" aria-label="重玩当前组">
+          <image src="{{ossAssets.image('/assets/lobby/replay.svg')}}" mode="aspectFit" aria-hidden="true"/><text>重玩</text>
+        </button>
+      </block>
+    </view>
+    <view class="match-mission-notice" role="status">{{missionFeedback||'点英文卡，再点对应的中文卡。'}}</view>
+    <template is="match-board" data="{{cards:question.cards,compact:matchProgress.total<=2,dense:matchProgress.total>6,selected:missionPair,marked:matchMarks,compassMarked,pending:busy||!question.deadline||missionRemaining===0||deskRemaining===0||checkFailed,selectHandler:'missionCard'}}"/>
+    <view wx:if="{{missionRound.points_total}}" class="match-mission-points">
+      <text>{{desk?'本场':missionRound.mode==='unit-match'?'复习':'首答'}}得分 {{missionRound.points}} / {{missionRound.points_total}}</text>
+      <text wx:if="{{!desk&&missionRound.mode!=='unit-match'}}"> · 达标 {{missionRound.points_needed}} 分</text>
+    </view>
+    <view wx:if="{{submitError}}" class="writing-error" role="status">{{submitError}}</view>
+    <button wx:if="{{checkFailed&&!busy}}" class="writing-main" bindtap="retryMissionAction">重试核对</button>
+  </view>
+  <block wx:elif="{{question||questionTransition}}">
+    <view class="writing-hero">
+      <image wx:if="{{config.cover}}" class="writing-scenery" src="{{config.cover}}" mode="aspectFit" aria-hidden="true"/>
+      <view class="writing-heading">
+        <text class="writing-kicker">{{mission?'第 '+(missionRound.done+(questionTransition?0:1))+' / '+missionRound.total+' 题':'第 '+(index+1)+' / '+items.length+' 题'}}</text>
+        <text class="writing-scene">{{config.scene}}</text>
+      </view>
+      <view class="writing-hero-tools">
+        <button class="writing-fx" bindtap="toggleMatchSound" aria-label="{{matchSound?'关闭答题音效':'开启答题音效'}}" aria-pressed="{{matchSound}}">
+          <image src="{{ossAssets.image('/assets/lobby/sound.svg')}}" mode="aspectFit" aria-hidden="true"/><text>{{matchSound?'音效':'静音'}}</text>
+        </button>
+        <text wx:if="{{mission}}" class="writing-clock {{missionRemaining!==null&&missionRemaining<=5?'writing-timer-low':''}}">
+          {{missionRemaining!==null?missionRemaining+' 秒':questionTransition?'下一题':'待计时'}}
+        </text>
+        <text wx:elif="{{config.limited}}" class="writing-clock">{{remaining===null?'超级会员':'余 '+remaining+' 局'}}</text>
+      </view>
+      <view class="writing-rail" role="progressbar" aria-label="本轮进度" aria-valuenow="{{mission?missionRound.done:index}}" aria-valuemax="{{mission?missionRound.total:items.length}}">
+        <view style="width:{{100*(mission?missionRound.done/missionRound.total:index/items.length)}}%"/>
+      </view>
+    </view>
+
+    <view wx:if="{{questionTransition}}" class="writing-transition {{questionTransition.verdict==='correct'?'is-right':'is-retry'}}" role="status">
+      <text class="writing-transition-icon" aria-hidden="true">{{questionTransition.verdict==='correct'?'✓':'↻'}}</text>
+      <text class="writing-card-title">{{questionTransition.verdict==='correct'?'答对了！':questionTransition.verdict==='timeout'?'时间到':'继续下一题'}}</text>
+      <text wx:if="{{questionTransition.reference}}">{{questionTransition.reference}}</text>
+      <text wx:if="{{questionTransition.meaning}}" class="writing-muted">{{questionTransition.meaning}}</text>
+    </view>
+
+    <view wx:else class="writing-card writing-round kind-{{question.kind||'typed'}}">
+      <view class="writing-task {{question.icon?'has-picture':''}}">
+        <view wx:if="{{question.icon}}" class="writing-picture" aria-label="情境提示">{{question.icon}}</view>
+        <view class="writing-task-copy">
+          <text class="writing-clue" lang="zh">{{question.clue}}</text>
+          <text wx:if="{{question.prompt}}" class="writing-prompt" lang="en">{{question.prompt}}</text>
+          <text wx:if="{{question.hint}}" class="writing-muted">{{question.hint}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{question.clipCount&&(question.kind!=='speak'||question.modelFirst||take)}}" class="writing-listen {{question.clipCount>1?'is-bank':''}}">
+        <view wx:if="{{question.clipCount>1}}" class="writing-listen-count">三段声音 · 已听 {{(heard[0]?1:0)+(heard[1]?1:0)+(heard[2]?1:0)}} / {{question.clipCount}}</view>
+        <view class="writing-audio-grid">
+          <button wx:for="{{question.clips}}" wx:key="index" data-index="{{index}}" bindtap="play"
+            class="writing-audio {{playingIndex===index?'is-playing':''}} {{heard[index]?'is-heard':''}}"
+            disabled="{{busy||playing||recording||starting}}" aria-label="{{question.clipCount>1?'播放声音 '+(index+1):'播放教材音频'}}">
+            <image src="{{ossAssets.image('/assets/lobby/sound.svg')}}" mode="aspectFit" aria-hidden="true"/>
+            <text>{{playingIndex===index?'正在播放':question.clipCount>1?'声音 '+(index+1):heard[index]?'再听一遍':question.kind==='speak'?'听参考示范':'播放教材音频'}}</text>
+            <text wx:if="{{heard[index]}}" class="writing-audio-tick" aria-hidden="true">✓</text>
+          </button>
+        </view>
+      </view>
+
+      <view wx:if="{{question.kind==='speak'&&!feedback}}" class="writing-voice">
+        <view class="writing-voice-steps">
+          <text class="{{heard[0]?'is-done':question.modelFirst?'is-current':''}}" wx:if="{{question.modelFirst}}">听示范</text>
+          <text class="{{take?'is-done':!question.modelFirst||heard[0]?'is-current':''}}">{{question.modelFirst?'开口跟读':'接一句'}}</text>
+          <text class="{{heardTake?'is-done':take?'is-current':''}}">回听录音</text>
+          <text class="{{heard[0]?'is-done':heardTake?'is-current':''}}" wx:if="{{!question.modelFirst}}">对照示范</text>
+        </view>
+        <view class="writing-voice-actions">
+          <button class="writing-main {{recording?'is-recording':''}}" bindtap="record" disabled="{{busy||starting||playing||question.modelFirst&&!heard[0]}}">
+            <text class="writing-mic-dot" aria-hidden="true"/>{{recording?'结束录音':starting?'正在打开麦克风':take?'重新录音':'开始录音'}}
+          </button>
+          <button wx:if="{{take}}" class="writing-chip" bindtap="play" data-index="-1" disabled="{{busy||recording||starting||playing}}">
+            {{playingIndex===-1?'正在回听':heardTake?'再听录音':'回听我的录音'}}
+          </button>
+        </view>
+        <text class="writing-muted">录音仅用于本机回听。</text>
+      </view>
+
+      <view wx:if="{{question.stemCount}}" class="writing-match">
+        <view wx:for="{{question.stems}}" wx:key="index" class="writing-pair">
+          <text>{{item}}</text><text>{{picked[index].label||'待配对'}}</text>
+        </view>
+      </view>
+      <view wx:elif="{{question.kind==='order'}}" class="writing-order" aria-label="拼好的部分">
+        <view class="writing-area-head"><text>已拼好</text><text>{{picked.length}} / {{question.chipCount}}</text></view>
+        <view class="writing-belt">
+          <block wx:for="{{question.slots}}" wx:key="*this">
+            <button wx:if="{{picked[index]}}" data-id="{{picked[index].id}}" bindtap="chooseChip" class="writing-chip writing-chosen"
+              disabled="{{mission||!!feedback}}" lang="en">{{picked[index].label}}</button>
+            <view wx:else class="writing-empty-slot" aria-hidden="true">{{index+1}}</view>
+          </block>
+        </view>
+      </view>
+
+      <view wx:if="{{question.chipCount}}" class="writing-options {{question.kind==='choice'?(mode==='sound-scout'?'choice-three':mode==='claw'||mode==='comic'||mode==='sentence-translate'||mode==='courier'||mode==='maze'?'choice-list':'choice-grid'):''}}">
+        <button wx:for="{{question.chips}}" wx:key="id" data-id="{{item.id}}" bindtap="chooseChip"
+          class="writing-chip {{marks[item.id]||selected===item.id?'writing-chosen':''}} {{lastChip===item.id?'writing-missed':''}} {{hiddenChip===item.id?'writing-eliminated':''}}"
+          aria-pressed="{{!!marks[item.id]||selected===item.id}}"
+          disabled="{{busy||!!feedback||hiddenChip===item.id||question.clipCount&&((!heard[0])||question.clipCount>1&&(!heard[1]||!heard[2]))||mission&&(!question.deadline||missionRemaining===0||question.kind==='order'&&marks[item.id])}}">
+          <text>{{item.label}}</text>
+        </button>
+      </view>
+
+      <view wx:if="{{config.multiline||!question.kind||question.kind==='typed'}}" class="writing-answer">
+        <view class="writing-area-head"><text>{{mode==='postcard'?'我的明信片':mode==='sentence-repair'?'校对后的句子':'写下答案'}}</text>
+          <text wx:if="{{question.answer_length}}">{{typed.length||0}} / {{question.answer_length}}</text></view>
+        <view wx:if="{{question.slotCount}}" class="writing-spell-slots" aria-hidden="true">
+          <text wx:for="{{question.slots}}" wx:key="*this" class="{{typed.length===index?'is-current':''}}">{{typed[index]||'·'}}</text>
+        </view>
+        <textarea wx:if="{{config.multiline}}" class="writing-input writing-textarea" value="{{typed}}" placeholder="{{config.placeholder}}"
+          maxlength="180" auto-height show-confirm-bar="{{false}}" confirm-type="done" aria-label="写下完整英文句子"
+          bindinput="type" bindconfirm="finishTyping" disabled="{{busy||!!feedback||mission&&(!question.deadline||missionRemaining===0)}}"/>
+        <input wx:else class="writing-input" value="{{typed}}" placeholder="{{config.placeholder||'输入英文答案'}}" maxlength="32" confirm-type="done"
+          aria-label="输入英文答案" bindinput="type" bindconfirm="finishTyping" disabled="{{busy||!!feedback||mission&&(!question.deadline||missionRemaining===0)}}"/>
+        <text wx:if="{{config.multiline&&!feedback}}" class="writing-muted">写到句末标点时自动核对。</text>
+      </view>
+
+      <button wx:if="{{mission&&question.hint_stock}}" class="writing-tool" disabled="{{busy||!question.deadline||missionRemaining===0}}" bindtap="missionHint">
+        拼写提示卡 · 剩 {{question.hint_stock}} 张
+      </button>
+      <text wx:if="{{missionFeedback&&mission}}" class="writing-live writing-verdict-{{missionVerdict}}" role="status">{{missionFeedback}}</text>
+    <view wx:if="{{!mission&&!feedback && config.textbook}}" class="writing-tools">
+      <text wx:if="{{toolHint}}" class="writing-quota" role="status">{{toolHint}}</text>
+      <button wx:if="{{stock.spell_lens && question.kind === 'typed' && question.answer_length >= 3 && !toolHint}}" class="writing-tool" bindtap="useTool" data-id="spell_lens" disabled="{{busy}}">拼写提示卡 · {{stock.spell_lens}}</button>
+      <button wx:if="{{stock.choice_hint && question.kind === 'choice' && hiddenChip === null}}" class="writing-tool" bindtap="useTool" data-id="choice_hint" disabled="{{busy}}">选项橡皮 · {{stock.choice_hint}}</button>
+      <button wx:if="{{stock.order_hint && question.kind === 'order' && !toolHint}}" class="writing-tool" bindtap="useTool" data-id="order_hint" disabled="{{busy}}">排序路标 · {{stock.order_hint}}</button>
+    </view>
+
+    <view wx:if="{{submitError}}" class="writing-error" role="status">{{submitError}}</view>
+    <view wx:if="{{feedback && showAnswer}}" class="writing-feedback writing-{{feedback.verdict}}" role="status">
+      <view class="writing-card-title">{{feedback.verdict === 'compare' ? '和参考句比一比' : (feedback.verdict === 'correct' ? '答对了' : '看看参考写法')}}</view>
+      <view wx:if="{{feedback.answer !== feedback.reference}}" class="writing-muted">参考答案 · {{feedback.answer}}</view>
+      <view class="writing-reference">{{feedback.reference}}</view>
+      <view wx:for="{{feedback.references}}" wx:key="index" wx:if="{{feedback.references.length > 1}}" class="writing-muted">{{item.line}} · {{item.clue}}</view>
+      <view wx:if="{{feedback.verdict === 'compare' && question.kind !== 'speak'}}" class="writing-muted">对照意思、词序和标点。</view>
+    </view>
+    <view wx:if="{{feedback && !showAnswer}}" class="writing-feedback writing-review" role="status">
+      <view class="writing-card-title">这次答错了</view>
+      <view class="writing-tools">
+        <button class="writing-tool" bindtap="useTool" data-id="answer_retry" disabled="{{busy}}">用再试券 · {{stock.answer_retry}}</button>
+        <button class="writing-tool" bindtap="revealAnswer" disabled="{{busy}}">看参考答案</button>
+      </view>
+    </view>
+    <button wx:if="{{feedback && showAnswer}}" class="writing-main" bindtap="next">{{index + 1 === items.length ? '查看回顾' : '下一题'}}</button>
+    <text wx:elif="{{busy}}" class="writing-muted" role="status">正在核对…</text>
+    <button wx:elif="{{checkFailed}}" class="writing-main" bindtap="{{mission?'retryMissionAction':'submit'}}">重试核对</button>
+    </view>
+    <view wx:if="{{missionRound.points_total&&!questionTransition}}" class="writing-points">
+      <text>{{desk?'本场得分':'首答得分'}} {{missionRound.points}} / {{missionRound.points_total}}</text>
+      <text wx:if="{{!desk}}">达标 {{missionRound.points_needed}} 分</text>
+    </view>
+  </block>
+</view>
+<view wx:if="{{matchWordsOpen}}" class="course-match-words-overlay" bindtap="closeMatchWords" role="dialog" aria-label="本组词表">
+  <view class="course-match-words-sheet" catchtap="holdMatchWords">
+    <view class="course-match-words-title"><text>本组词表</text><button bindtap="closeMatchWords" aria-label="关闭词表">×</button></view>
+    <scroll-view scroll-y class="course-match-words-list">
+      <view wx:for="{{question.review_words}}" wx:key="id" class="course-match-word">
+        <text>{{item.line}}</text><text>{{item.clue}}</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>
+</view>
+<include src="../../templates/game-guide.wxml"/>
+<view wx:if="{{authOpen}}" class="writing-auth skin" style="{{deciPalette}}"><include src="../../templates/auth-sheet.wxml"/></view>

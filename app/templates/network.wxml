@@ -1,9 +1,7 @@
+<import src="./loading.wxml"/>
 <wxs src="../lib/image-assets.wxs" module="asset"/>
 <include src="./student-nav.wxml"/>
-<view wx:if="{{loading && !pageError}}" class="boot {{motion==='quiet'?'quiet':''}}" role="status" aria-label="正在同步学习数据">
-  <view class="boot-mark" aria-hidden="true"><view class="boot-ring"></view><image class="boot-logo" src="/assets/brand/xiaode-avatar.png" mode="aspectFill"/></view>
-  <text class="boot-greeting">正在同步学习数据…</text>
-</view>
+<template wx:if="{{loading && !pageError}}" is="deci-loading" data="{{title:loadingTitle||'正在同步学习数据…',motion,night}}"/>
 <view wx:if="{{refreshError && !pageError}}" class="refresh-notice" role="alert"><text>同步未完成：{{refreshError}}</text><button bindtap="reload">重试同步</button></view>
 <view wx:if="{{pageError}}" class="wrap">
   <view class="block">

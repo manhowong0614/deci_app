@@ -1,6 +1,0 @@
-<template name="cartoon-world">
-  <view class="cartoon-world forest-world" aria-hidden="true">
-    <image class="forest-illustration" src="/assets/themes/forest-club-map-v3.jpg" mode="aspectFill"/>
-    <view class="forest-art-shade"/>
-  </view>
-</template>

@@ -62,15 +62,12 @@ register({
   closeGap(){this.setData({gapPanel:null})},
   toggleChapter(e){this.setData({expandedChapter:e.currentTarget.dataset.id})},
   continueMap(){const id=this.data.active?.unit_id||this.data.current;const i=this.data.nodes.findIndex(n=>n.id===id);if(i>=0)return this.selectModule({currentTarget:{dataset:{i}}});this.settings()},
-  async trainGap(){
-    const gap=this.data.gapPanel
-    const recommendation=gap?.recommendation
-    if(recommendation?.unit_id&&gap.studyStatus.canPractice){
-      const next=gap.studyStatus
-      const round=await training.start({source:next.source,book_id:this.data.bookId,unit_id:recommendation.unit_id,...(next.source==='review'?{revision:next.revision}:{})})
-      if(round)wx.navigateTo({url:training.url('session',{id:round.id})})
-    }
+  trainGap(){
+    const unit=this.data.gapPanel?.recommendation?.unit_id
+    if(!unit)return
+    wx.navigateTo({url:'/pages/training/training?'+api.query({book:this.data.bookId,unit})})
   },
+  openReview(){wx.navigateTo({url:'/pages/course-review/course-review'})},
   gapWords(){const gap=this.data.gapPanel;if(gap)wx.navigateTo({url:training.url('dictionary',{book:this.data.bookId,unit:gap.recommendation?.unit_id||gap.prerequisite})})},
   ruleHelp(){
     const content=this.data.kind==='dictionary'
@@ -95,9 +92,7 @@ register({
       wx.showModal({title:'这一关还未解锁',content:node.missing?'请先通关前面的关卡，还需掌握 '+node.missing+' 个词。':'请先完成前置关卡。',showCancel:false});return
     }
     if(this.data.kind==='textbook'){
-      const active=this.data.active
-      wx.navigateTo({url:active?.unit_id===node.id?training.url('session',{id:active.round_id}):
-        training.url('training',{book:this.data.bookId,unit:node.id})})
+      wx.navigateTo({url:training.url('training',{book:this.data.bookId,unit:node.id})})
       return
     }
     this.setData({selected:this.data.selected===i?-1:i})
@@ -114,7 +109,14 @@ register({
     this.setData(patch,()=>{if(patch.selected>=0)wx.pageScrollTo({selector:'#chapter-'+n,duration:this.data.motion==='quiet'?0:180})})
   },
   toggleRewards(){this.setData({rewardsOpen:!this.data.rewardsOpen})},
-  choose(){const stop=this.data.stops[this.data.selected];if(stop&&!stop.locked){
-    getApp().globalData.selectedChapter=stop.id;wx.switchTab({url:'/pages/home/home'})}}
+  choose(){
+    const stop=this.data.stops[this.data.selected]
+    if(!stop||stop.locked)return
+    const available=modes.filter(mode=>stop.bossRequired?mode.id==='gauntlet':mode.id!=='gauntlet')
+    wx.showActionSheet({itemList:available.map(mode=>mode.name),success:({tapIndex})=>{
+      const mode=available[tapIndex]
+      if(mode)wx.navigateTo({url:api.roundUrl({source:'chapter',chapter:stop.id,mode:mode.id})})
+    }})
+  }
 },["toggle","trainGap","selectModule","continueMap"])
 

@@ -1,52 +1,251 @@
-const {register,api}=require('../../lib/screen')
-function shown(garden,now=garden.at){
-  return garden.plots.map(plot=>{
-    const seconds=plot.ready_at?Math.max(0,plot.ready_at-now):0
-    return {...plot,seconds,status:plot.status==='growing'&&!seconds?'ready':plot.status}
-  })
+const {register,confirm,api}=require('../../lib/screen')
+const courseBooks=require('../../lib/course-books')
+const {image}=require('../../lib/image-assets')
+
+const root='/garden/orchard'
+const gardenPage='/pages/garden/garden'
+const validInvite=value=>/^[a-f0-9]{32}$/.test(value||'')
+const scenery=image('/assets/journey/farm.jpg')
+const staleCodes=new Set(['STALE_REVISION','ORCHARD_PLOT_CHANGED','ORCHARD_STOCK_CHANGED','ORCHARD_FRIEND_REQUIRED','ORCHARD_STEAL_UNAVAILABLE','ORCHARD_NO_WEEDS','ORCHARD_WATER_UNAVAILABLE','ORCHARD_WEEDS_UNAVAILABLE','DAY_CHANGED','ORCHARD_ORDER_CHANGED','ORCHARD_ORDER_DONE','ORCHARD_DAILY_CLAIMED'])
+const visitDetails={
+  water:{icon:'💧',note:'帮你浇了水'},
+  weed:{icon:'🌿',note:'帮你清掉了杂草'},
+  add_weeds:{icon:'🍃',note:'在地里放了一撮杂草'},
+  steal:{icon:'🧺',note:'偷摘了 1 份作物'}
 }
+
+function timeLabel(seconds){
+  if(seconds<60)return seconds+' 秒'
+  return Math.floor(seconds/60)+' 分 '+String(seconds%60).padStart(2,'0')+' 秒'
+}
+
+function shown(source,offset,index){
+  const at=Math.floor((Date.now()-offset)/1000)
+  const plots=source.plots.map(plot=>{
+    if(!plot.id)return {...plot,label:'待播种'}
+    const seconds=Math.max(0,plot.ready_at-at)
+    return {...plot,status:seconds?'growing':'ready',seconds,countdown:timeLabel(seconds),
+      label:plot.weeds?'待除草':seconds?(plot.watered?'已浇水':'生长中'):'可收获'}
+  })
+  const counts={ready:0,growing:0,empty:0}
+  let nextReady=null
+  for(const plot of plots){
+    counts[plot.status]++
+    if(plot.status==='growing'&&(!nextReady||plot.ready_at<nextReady.ready_at))nextReady=plot
+  }
+  return {plots,selected:plots.find(plot=>plot.index===index)||plots[0],counts,nextReady}
+}
+
+function timeOfVisit(at){
+  const time=new Date((at+8*3600)*1000)
+  return (time.getUTCMonth()+1)+'/'+time.getUTCDate()+' '+String(time.getUTCHours()).padStart(2,'0')+':'+String(time.getUTCMinutes()).padStart(2,'0')
+}
+
 register({
-  data:{garden:null,plots:[],tab:'field',question:null,feedback:''},
-  patch(garden){
-    this.clock=Date.now()-garden.at*1000
-    return {garden,plots:shown(garden),calendar:garden.calendar.map(item=>({...item,label:item.day.slice(5).replace('-','/')})),
-      nextReward:garden.milestones.find(item=>!item.unlocked),decoration:garden.milestones.filter(item=>item.unlocked).pop()}
+  data:{garden:null,tab:'field',market:'orders',area:'own',plots:[],selected:null,friend:null,invite:null,shareInvite:null,
+    inviteError:'',notice:'',busy:false,scenery},
+  onLoad(query){
+    this.client=api
+    this.inviteCode=validInvite(query.invite)?query.invite:''
   },
-  async fetchView(){return this.patch(await api.get('/garden'))},
+  ownPatch(garden){
+    this.ownClock=Date.now()-garden.at*1000
+    const orders=garden.orders.map(order=>{
+      const items=order.items.map(item=>({...item,missing:Math.max(0,item.needed-item.stock)}))
+      const missing=items.filter(item=>item.missing).map(item=>item.name+' '+item.missing+' 份').join('、')
+      return {...order,items,missing}
+    })
+    return {garden:{...garden,orders,readyOrders:orders.filter(order=>order.ready).length,
+      fruit:garden.goods.reduce((sum,item)=>sum+item.stock,0),
+      goods:garden.goods.map(item=>({...item,saleTotal:item.stock*item.sale_price})),
+      visits:garden.visits.map(visit=>({...visit,...visitDetails[visit.action],date:timeOfVisit(visit.at)}))}}
+  },
+  async fetchView(){
+    const garden=await this.client.get(root)
+    const patch=this.ownPatch(garden)
+    if(this.pendingBook){
+      await courseBooks.choose(this.pendingBook)
+      this.pendingBook=null
+    }
+    const previous=this.data.garden?.goods.find(item=>item.id==='apple').seeds
+    const seeds=garden.goods.find(item=>item.id==='apple').seeds
+    if(this.returningFromPractice&&seeds>previous)patch.notice='练词获得 '+(seeds-previous)+' 颗苹果种子。'
+    this.returningFromPractice=false
+    if(this.inviteCode){
+      try{
+        const invite=await this.client.get(root+'/invites/'+this.inviteCode)
+        Object.assign(patch,{invite:{...invite,code:this.inviteCode},inviteError:''})
+      }catch(error){
+        if(error.status!==404&&error.status!==409)throw error
+        this.inviteCode=''
+        Object.assign(patch,{invite:null,inviteError:error.message})
+      }
+    }
+    if(this.friendId){
+      try{
+        const friend=await this.client.get(root+'/friends/'+this.friendId)
+        this.friendClock=Date.now()-friend.at*1000
+        return {...patch,friend,...shown(friend,this.friendClock,this.data.selected?.index)}
+      }catch(error){
+        if(error.status!==403)throw error
+        this.friendId=''
+        Object.assign(patch,{friend:null,notice:error.message})
+      }
+    }
+    return {...patch,...shown(garden,this.ownClock,this.data.selected?.index)}
+  },
+  display(){
+    const {friend,garden,selected,tab,area,shareInvite}=this.data
+    if(shareInvite&&shareInvite.expires_at*1000<=Date.now()-this.ownClock)this.setData({shareInvite:null})
+    if(tab!=='field')return
+    const source=friend||(area==='own'&&garden)
+    if(!source)return
+    const next=shown(source,friend?this.friendClock:this.ownClock,selected?.index)
+    if(next.plots.some((plot,index)=>plot.countdown!==this.data.plots[index]?.countdown||plot.status!==this.data.plots[index]?.status)){
+      this.setData(next)
+    }
+  },
   onShow(){
     clearInterval(this.timer)
-    this.timer=setInterval(()=>{
-      if(this.data.garden&&this.data.plots.some(item=>item.status==='growing'))this.setData({plots:shown(this.data.garden,Math.floor((Date.now()-this.clock)/1000))})
-    },1000)
+    this.timer=setInterval(()=>this.display(),500)
     this.timer.unref?.()
   },
-  onHide(){clearInterval(this.timer)},onUnload(){clearInterval(this.timer)},
-  tabTo(e){this.setData({tab:e.currentTarget.dataset.tab,question:null,feedback:''})},
-  companion(){wx.switchTab({url:'/pages/station/station'})},
-  learn(){getApp().globalData.returnToGarden=true;wx.switchTab({url:'/pages/home/home'})},
-  material(){wx.navigateTo({url:'/pages/settings/settings?view=material'})},
-  first(){const plot=this.data.plots.find(item=>item.status==='empty');if(plot)return this.act({currentTarget:{dataset:{index:plot.index}}})},
-  async act(e){
-    const plot=this.data.plots.find(item=>item.index===Number(e.currentTarget.dataset.index))
-    if(!plot||plot.status==='locked')return
-    this.setData({feedback:''})
-    if(plot.status==='empty'){
-      const result=await api.post('/garden/plant',{plot:plot.index})
-      this.setData({...this.patch(result),feedback:'种下了！答对可以浇水，成熟后就能收获。'})
+  onHide(){clearInterval(this.timer)},
+  onUnload(){clearInterval(this.timer)},
+  onPullDownRefresh(){return this.reload().finally(()=>wx.stopPullDownRefresh?.())},
+  tabTo(e){
+    const {tab,market}=e.currentTarget.dataset
+    this.setData({tab,notice:'',...(market?{market}:{})})
+    wx.pageScrollTo?.({scrollTop:0,duration:0})
+    this.display()
+  },
+  marketTo(e){this.setData({market:e.currentTarget.dataset.market,notice:''})},
+  goTask(e){
+    const id=e.currentTarget.dataset.id
+    if(id==='delivered'){
+      this.setData({tab:'market',market:'orders',notice:''})
       return
     }
-    const action=plot.status==='ready'?'harvest':'water'
-    if(action==='water'&&(plot.watered||!this.data.garden.water_left)){
-      this.setData({feedback:'今天已照料，等词苗成熟后再来收获。'});return
-    }
-    this.setData({question:{...plot,action}})
+    this.friendId=''
+    const own=shown(this.data.garden,this.ownClock)
+    const target=own.plots.find(plot=>plot.status===(id==='planted'?'empty':'ready'))
+    const notice=target?'':id==='planted'?'先收完一块地，就可以播种。':'有作物成熟后，就可以收获。'
+    this.setData({...own,area:'own',friend:null,tab:'field',notice,selected:target||own.selected})
   },
-  closeQuiz(){this.setData({question:null,feedback:''})},
-  async answer(e){
-    const question=this.data.question
-    if(!question)return
-    const result=await api.post('/garden/care',{plot:question.index,plant_id:question.id,action:question.action,choice:e.currentTarget.dataset.id})
-    this.setData({...this.patch(result.garden),question:result.correct?null:question,
-      feedback:result.correct?(result.harvested?'收获 1 枚词果！':'浇水成功，成熟时间减少 10 秒。')+' '+result.word.en+' · '+result.word.zh:'还差一点。选错不扣种子，不扣浇水次数，可以再试。'})
+  areaTo(e){
+    if(this.working)return
+    const area=e.currentTarget.dataset.area
+    this.friendId=''
+    this.setData({area,friend:null,notice:'',...shown(this.data.garden,this.ownClock)})
+  },
+  select(e){
+    const {index,status}=e.currentTarget.dataset
+    const plot=this.data.plots.find(item=>status?item.status===status:item.index===Number(index))
+    if(plot)this.setData({selected:plot,notice:''})
+  },
+  async openFriend(id){
+    const friend=await this.client.get(root+'/friends/'+id)
+    this.friendId=id
+    this.friendClock=Date.now()-friend.at*1000
+    this.setData({friend,area:'friends',tab:'field',notice:'',...shown(friend,this.friendClock)})
+  },
+  visit(e){return this.openFriend(e.currentTarget.dataset.id)},
+  applyResult(result,notice,index=this.data.selected?.index){
+    const patch=this.ownPatch(result.garden)
+    if(result.friend){
+      this.friendClock=Date.now()-result.friend.at*1000
+      Object.assign(patch,{friend:result.friend},shown(result.friend,this.friendClock,index))
+    }else if(!this.data.friend){
+      Object.assign(patch,shown(result.garden,this.ownClock,index))
+    }
+    this.setData({...patch,notice})
+  },
+  async actionError(error){
+    if(!staleCodes.has(error.code))throw error
+    await this.reload()
+    this.setData({notice:error.message})
+  },
+  async plotAction(e){
+    const {action,crop}=e.currentTarget.dataset
+    const {selected,friend}=this.data
+    if(!selected)return
+    const path=friend?root+'/friends/'+this.friendId+'/plots':root+'/plots'
+    const body={action,plot:selected.index,...(crop?{crop}:{plant_id:selected.id})}
+    this.setData({busy:true,notice:''})
+    try{
+      const result=await this.client.post(path,body)
+      const notices={plant:'种下了，等作物成熟就能收获。',water:'浇水成功，提前 '+result.garden.water_seconds+' 秒成熟。',
+        fertilize:'施肥成功，提前 '+result.garden.fertilizer_seconds+' 秒成熟。',weed:'杂草清掉了，恢复 1 份收成。',
+        add_weeds:'杂草已放下，对方可以除草恢复收成。',steal:'偷摘 1 份收成，已放进收成篮。',
+        harvest:'收获 '+result.harvested+' 份作物，空地可以再播种。'}
+      this.applyResult(result,notices[action])
+    }catch(error){await this.actionError(error)}
+    finally{this.setData({busy:false})}
+  },
+  async marketAction(e){
+    const {action,crop,count}=e.currentTarget.dataset
+    this.setData({busy:true,notice:''})
+    try{
+      const body={action,...(crop?{crop}:{}),...(count?{count:Number(count)}:{})}
+      const result=await this.client.post(root+'/market',body)
+      const notice={buy_seed:'买到 1 颗种子。',buy_fertilizer:'买到 1 份肥料。',
+        expand:'新地开好了，可以播种。',sell:'收成已卖出，金币 +'+result.coins+'。'}
+      if(action==='expand'){
+        this.friendId=''
+        this.setData({area:'own',friend:null,tab:'field'})
+      }
+      this.applyResult(result,notice[action],action==='expand'?result.garden.plots.length:undefined)
+    }catch(error){await this.actionError(error)}
+    finally{this.setData({busy:false})}
+  },
+  async submitWork(e){
+    const order=e.currentTarget.dataset.order
+    const today=this.data.garden.daily.day
+    const endpoint=order?root+'/orders':root+'/daily/claim'
+    this.setData({busy:true,notice:''})
+    try{
+      const result=await this.client.post(endpoint,{day:today,...(order?{id:order}:{})})
+      this.applyResult(result,order?'订单已交付，金币 +'+result.coins+'。':
+        '农事奖励已领取，金币 +'+result.reward.coins+'，肥料 +'+result.reward.fertilizer+'。')
+    }catch(error){await this.actionError(error)}
+    finally{this.setData({busy:false})}
+  },
+  async prepareInvite(){
+    this.setData({shareInvite:await this.client.post(root+'/invites')})
+  },
+  async joinInvite(){
+    const invite=this.data.invite
+    if(!invite)return
+    const friend=invite.friend_id?{id:invite.friend_id}:await this.client.post(root+'/invites/'+invite.code+'/accept')
+    this.inviteCode=''
+    this.setData({invite:null})
+    await this.reload()
+    await this.openFriend(friend.id)
+  },
+  dismissInvite(){
+    this.inviteCode=''
+    this.setData({invite:null,inviteError:''})
+  },
+  async removeFriend(){
+    const id=this.friendId
+    if(!id||!await confirm('解除农场好友','解除后，你们将无法再互相访问农场。','解除'))return
+    await this.client.post(root+'/friends/'+id+'/remove')
+    this.friendId=''
+    this.setData({friend:null})
+    await this.reload()
+  },
+  onShareAppMessage(){
+    const invite=this.data.shareInvite
+    return invite?{title:'来小得农场串门',path:gardenPage+'?invite='+invite.id}:{title:'小得农场',path:gardenPage}
+  },
+  learn(){
+    this.returningFromPractice=true
+    wx.navigateTo({url:'/gameplay/word-match/word-match?mode=garden',fail:()=>{
+      this.returningFromPractice=false
+      this.setData({notice:'练词没打开，请重试。'})
+    }})
+  },
+  material(){
+    courseBooks.openPracticePicker('match',null,id=>{this.pendingBook=id})
   }
-},['act','answer'])
+},['visit','plotAction','marketAction','submitWork','prepareInvite','joinInvite','removeFriend'])

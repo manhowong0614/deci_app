@@ -1,6 +1,7 @@
+<wxs src="../lib/image-assets.wxs" module="ossAssets"/>
 <view wx:if="{{newService&&!loading&&!pageError}}" class="support-flow support-{{view}}">
   <view class="support-hero">
-    <image wx:if="{{view==='feedback'}}" src="/assets/themes/xiaode-reading.png" mode="aspectFit"/>
+    <image wx:if="{{view==='feedback'}}" src="{{ossAssets.image('/assets/themes/xiaode-reading.png')}}" mode="aspectFit"/>
     <view><text class="support-overline">{{view==='partner'?'DECI PARTNERS':'小得听你说'}}</text>
       <view>{{view==='partner'?'合伙人计划':'有话对小得说？'}}</view>
       <text>{{view==='partner'?'把有用的学习方式介绍给更多家庭':'遇到问题、想要新玩法，都可以告诉我们。'}}</text>

@@ -1,0 +1,56 @@
+<import src="../../templates/loading.wxml"/>
+<page-meta page-style="background:{{canvas}};"/>
+<wxs src="../../lib/course-unit-label.wxs" module="courseUnit"/>
+<view class="skin course-route course-reader {{night?'night':''}} deci-surface" style="{{palette}}">
+  <include src="../../templates/student-nav.wxml"/>
+  <template wx:if="{{loading}}" is="deci-loading" data="{{title:'正在加载教材内容…',motion,night}}"/>
+  <view wx:elif="{{pageError}}" class="cr-box cr-status deci-card" role="status">
+    <text>{{pageError}}</text><button class="cr-secondary deci-utility" bindtap="reload">再试一次</button>
+  </view>
+  <block wx:elif="{{view}}">
+    <view wx:if="{{refreshError}}" class="cr-message" role="status">{{refreshError}}<button class="cr-link" bindtap="reload">重试</button></view>
+    <view class="cr-box reader-heading deci-card">
+      <image wx:if="{{cover && view.units}}" class="reader-cover" src="{{cover}}" mode="aspectFit" binderror="coverError" aria-hidden="true"/>
+      <view>
+        <view wx:if="{{view.unit || view.section}}" class="cr-label">{{view.book.title}}</view>
+        <view wx:if="{{view.lesson}}" class="cr-label">{{courseUnit.label(view.book,view.unit.number)}} · 第 {{view.lesson.number}} {{view.book.label}}</view>
+        <view class="cr-title">{{view.lesson.title || view.unit.title || view.section.title || view.book.title}}</view>
+        <view wx:if="{{view.units}}" class="reader-meta">{{view.units.length}} 个单元</view>
+      </view>
+    </view>
+    <view wx:if="{{view.units.length}}" class="cr-box reader-list deci-card">
+      <view class="cr-title">单元目录</view>
+      <button wx:for="{{view.units}}" wx:key="id" class="reader-row" data-number="{{item.number}}" bindtap="openUnit">
+        <view><text class="cr-label">{{courseUnit.label(view.book,item.number)}}</text><text class="reader-row-title">{{item.title}}</text></view>
+        <text class="reader-meta">{{item.lesson_count}} {{view.book.label}} ›</text>
+      </button>
+    </view>
+    <view wx:if="{{view.lessons.length}}" class="cr-box reader-list deci-card">
+      <view class="cr-title">{{view.unit.lesson_count}} {{view.book.label}}</view>
+      <button wx:for="{{view.lessons}}" wx:key="id" class="reader-row" data-number="{{item.number}}" bindtap="openLesson">
+        <view><text class="cr-label">第 {{item.number}} {{view.book.label}}</text><text class="reader-row-title">{{item.title}}</text></view><text aria-hidden="true">›</text>
+      </button>
+    </view>
+    <view wx:if="{{view.sections.length}}" class="cr-box reader-list deci-card">
+      <view class="cr-title">全册资料</view>
+      <button wx:for="{{view.sections}}" wx:key="id" class="reader-row" data-id="{{item.id}}" bindtap="openSection">
+        <text>{{item.title}}</text><text class="reader-meta">{{item.page_count}} 页 ›</text>
+      </button>
+    </view>
+    <view wx:if="{{view.words.length}}" class="cr-box reader-list deci-card">
+      <view class="cr-title">本课词汇</view>
+      <view wx:for="{{view.words}}" wx:key="id" class="reader-entry"><text class="reader-row-title" selectable="true">{{item.en}}</text><text selectable="true">{{item.zh}}</text><text wx:if="{{item.role==='review'}}" class="reader-meta">复习</text></view>
+    </view>
+    <view wx:if="{{view.expressions.length}}" class="cr-box reader-list deci-card">
+      <view class="cr-title">重点表达</view>
+      <view wx:for="{{view.expressions}}" wx:key="id" class="reader-entry"><text class="reader-row-title" selectable="true">{{item.en}}</text><text selectable="true">{{item.zh}}</text></view>
+    </view>
+    <view wx:if="{{imageError}}" class="cr-message" role="status">部分教材页加载失败。<button class="cr-link" bindtap="reload">重试</button></view>
+    <view wx:for="{{view.pages}}" wx:key="number" class="cr-box reader-page deci-card">
+      <view class="reader-page-head"><text class="cr-label">{{item.title}}</text><text class="reader-meta">{{item.printed_label?'第 '+item.printed_label+' 页':'PDF 第 '+item.number+' 页'}}</text></view>
+      <image wx:if="{{item.src}}" src="{{item.src}}" mode="widthFix" lazy-load="true" data-src="{{item.src}}" bindtap="showPage" binderror="pageImageError" aria-label="点按放大教材页"/>
+      <text wx:elif="{{item.text}}" class="reader-text" selectable="true">{{item.text}}</text>
+    </view>
+    <view wx:if="{{view.lesson && !view.words.length && !view.expressions.length && !view.pages.length}}" class="cr-box deci-card">本课学习资料待导入。</view>
+  </block>
+</view>

@@ -1,0 +1,20 @@
+<page-meta page-style="background:{{canvas}};"/>
+<view class="deci-ui student-ui service-page skin deci-surface" style="{{palette}}">
+  <include src="../../templates/network.wxml"/>
+  <view wx:if="{{!loading&&!pageError&&invite}}" class="service-box social-card">
+    <text class="service-title">{{fromFriend?'同学邀请你来学英语':'邀请伙伴，一起得金币'}}</text>
+    <text class="service-intro">{{fromFriend?(invite.welcome?'注册奖励已入账，去选一本教材开始吧。':'欢迎回来，一起学英语。'):'好友通过你的邀请首次注册，双方的金币会自动到账。'}}</text>
+    <view class="social-stats">
+      <view><text>+{{invite.inviter_reward}}</text><text>邀请人金币</text></view>
+      <view><text>+{{invite.new_reward}}</text><text>新同学金币</text></view>
+    </view>
+    <button wx:if="{{fromFriend}}" class="service-primary" bindtap="home">去学习</button>
+    <button wx:elif="{{invite.code}}" class="service-primary" open-type="share">分享邀请</button>
+    <button wx:else class="service-primary" bindtap="prepareShare">准备分享</button>
+    <text wx:if="{{!fromFriend}}" class="paragraph">已邀请 {{invite.count}} 人 · 累计获得 {{invite.coins}} 金币</text>
+  </view>
+  <view wx:if="{{guestLocked&&fromFriend}}" class="service-box social-card">
+    <text class="service-title">同学邀请你来学英语</text>
+    <text class="service-intro">首次注册可领取新同学金币。</text>
+  </view>
+</view>

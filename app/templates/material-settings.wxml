@@ -1,11 +1,20 @@
+<wxs src="../lib/image-assets.wxs" module="ossAssets"/>
 <wxs src="../lib/image-assets.wxs" module="asset"/>
     <view wx:if="{{view==='appearance'}}" class="settings-card appearance">
       <button class="appearance-toggle" bindtap="toggleAppearance" aria-expanded="{{appearanceOpen}}">
         <text class="card-title">当前主题</text><text class="appearance-value">{{themeName}} · {{night?'夜晚':'白天'}} <text class="ui-arrow {{appearanceOpen?'ui-arrow-up':'ui-arrow-down'}}" aria-hidden="true"></text></text>
       </button>
       <block wx:if="{{appearanceOpen}}">
-        <view class="theme-picker-intro"><view>默认主题</view><text>共享同一套角色插画，主题会切换页面配色。</text></view><view class="theme-choices"><button wx:for="{{themes}}" wx:key="id" class="theme-choice {{themeId===item.id&&!shopTheme?'theme-selected':''}}" style="--preview-sky:{{item.day.sky}};--preview-hill:{{item.day.hill}};--preview-key:{{item.day.key}};" data-field="themeId" data-value="{{item.id}}" disabled="{{themeSaving}}" bindtap="look" aria-pressed="{{themeId===item.id&&!shopTheme}}" aria-label="选择{{item.name}}主题"><view class="theme-mini-world"><image class="theme-mini-illustration" src="/assets/themes/forest-club-map-v3.jpg" mode="aspectFill"/><view class="theme-check">{{themeId===item.id&&!shopTheme?'✓':'＋'}}</view></view><view class="theme-choice-name">{{item.name}}</view><view class="theme-choice-motto">{{item.motto}}</view><view class="theme-swatches"><view style="background:{{item.day.key}}"/><view style="background:{{item.day.pop}}"/><view style="background:{{item.day.hill}}"/><view style="background:{{item.day.berry}}"/></view></button></view>
-        <button class="disclosure" bindtap="themeStore"><text>逛逛主题皮肤</text><text>去商城<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></text></button>
+        <view class="theme-picker-intro"><view>默认主题</view><text>共享同一套角色插画，主题会切换页面配色。</text></view><view class="theme-choices"><button wx:for="{{themes}}" wx:key="id" class="theme-choice {{themeId===item.id&&!shopTheme?'theme-selected':''}}" style="--preview-sky:{{item.day.sky}};--preview-hill:{{item.day.hill}};--preview-key:{{item.day.key}};" data-field="themeId" data-value="{{item.id}}" disabled="{{themeSaving}}" bindtap="look" aria-pressed="{{themeId===item.id&&!shopTheme}}" aria-label="选择{{item.name}}主题"><view class="theme-mini-world"><image class="theme-mini-illustration" src="{{ossAssets.image('/assets/themes/forest-club-map-v3.jpg')}}" mode="aspectFill"/><view class="theme-check">{{themeId===item.id&&!shopTheme?'✓':'＋'}}</view></view><view class="theme-choice-name">{{item.name}}</view><view class="theme-choice-motto">{{item.motto}}</view><view class="theme-swatches"><view style="background:{{item.day.key}}"/><view style="background:{{item.day.pop}}"/><view style="background:{{item.day.hill}}"/><view style="background:{{item.day.berry}}"/></view></button></view>
+        <view wx:if="{{ownedThemes.length}}" class="field-label">已解锁皮肤</view>
+        <view wx:if="{{ownedThemes.length}}" class="owned-theme-grid">
+          <button wx:for="{{ownedThemes}}" wx:key="id" class="owned-theme {{shopTheme===item.id?'theme-selected':''}}" data-field="shopTheme" data-value="{{item.id}}" bindtap="look" disabled="{{themeSaving || shopTheme===item.id}}" aria-pressed="{{shopTheme===item.id}}">
+            <image wx:if="{{item.art}}" src="{{item.art}}" mode="aspectFill" aria-hidden="true"/>
+            <view><text>{{item.title}}</text><text>{{shopTheme===item.id?'使用中':'应用'}}</text></view>
+          </button>
+        </view>
+        <view wx:if="{{themeLoadFailed}}" class="field-label">皮肤暂未同步 <button class="muted-btn" bindtap="reload">重试</button></view>
+        <button class="disclosure" bindtap="themeStore"><text>主题皮肤商城</text><text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
         <view class="field-label" role="status">{{themeSaving?'正在准备主题…':'显示模式 · 选择也会保存到你的账号'}}</view>
         <view class="kind-options"><button class="goal-option {{light==='day'?'active':''}}" data-field="light" data-value="day" bindtap="look">白天</button><button class="goal-option {{light==='night'?'active':''}}" data-field="light" data-value="night" bindtap="look">夜晚</button></view>
         <view class="field-label">游戏动效</view>

@@ -1,5 +1,6 @@
+<import src="./loading.wxml"/>
 <view wx:for="{{contentRows}}" wx:key="key" class="content-word-row"><view><button wx:if="{{item.sourceId}}" class="content-word-en" data-id="{{item.sourceId}}" bindtap="previewWord">{{item.en}} <text aria-hidden="true" class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button><view wx:else class="content-word-en">{{item.en}}</view><view wx:if="{{item.phonetic}}" class="content-word-phonetic">/{{item.phonetic}}/</view><view wx:if="{{item.zh}}" class="content-word-meaning">{{item.zh}}</view></view></view>
-<view wx:if="{{contentLoading}}" class="content-message" role="status">正在读取词表…</view>
+<template wx:if="{{contentLoading}}" is="deci-loading" data="{{mode:'compact',title:'正在读取词表…',motion,night}}"/>
 <view wx:if="{{contentError}}" class="content-message content-error" role="alert"><text>{{contentError}}</text><button bindtap="retryContentPreview">重新加载</button></view>
 <view wx:if="{{!contentLoading&&!contentError&&!contentRows.length}}" class="content-message">当前范围暂未收录词条，可选择其他单元。</view>
 <button wx:if="{{contentCursor&&!contentLoading}}" class="content-more" bindtap="moreContentPreview">继续查看词表</button>

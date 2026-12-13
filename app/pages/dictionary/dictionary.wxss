@@ -12,3 +12,30 @@
 @import "../../templates/club-detail-pages.wxss";
 @import "../../templates/deci-system.wxss";
 @import "../../templates/student-experience.wxss";
+
+.dictionary-page.lookup-surface{min-height:100vh;background:var(--bg)}
+.dictionary-page.skin .wrap.dictionary-lookup{width:100%;max-width:680px;margin:0 auto;padding:12px 16px max(20px,env(safe-area-inset-bottom));box-sizing:border-box}
+.lookup-intro,.lookup-results-header,.lookup-row,.lookup-word-title,.lookup-book-actions{display:flex;align-items:center;gap:8px}
+.lookup-intro,.lookup-results-header{justify-content:space-between}
+.lookup-scope{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.lookup-title{font-size:20px;font-weight:800;color:var(--ink);overflow-wrap:anywhere}
+.lookup-scope-note,.lookup-results-header>text+text,.lookup-source{font-size:12px;color:var(--muted)}
+.dictionary-page .lookup-book-link,.dictionary-page .lookup-clear,.dictionary-page .lookup-submit,.dictionary-page .lookup-word{margin:0;border:0;box-shadow:none;background:transparent}
+.dictionary-page .lookup-book-link{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 2px;color:var(--accent);font-size:13px;font-weight:720;white-space:nowrap}
+.lookup-search{display:flex;align-items:center;gap:9px;margin:12px 0 14px;padding:0 3px 0 12px;border-radius:12px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.lookup-lens{position:relative;width:11px;height:11px;margin-right:3px;border:1.5px solid var(--muted);border-radius:100%;flex:none}
+.lookup-lens::after{position:absolute;right:-4px;bottom:-3px;width:5px;height:1.5px;background:var(--muted);transform:rotate(45deg);content:''}
+.dictionary-page.skin .lookup-search input{flex:1;min-width:0;height:44px;padding:0;border:0;background:transparent;font-size:14px;color:var(--ink)}
+.dictionary-page .lookup-clear{width:28px;min-height:40px;padding:0;color:var(--muted);font-size:23px}
+.dictionary-page .lookup-submit{display:flex;align-items:center;justify-content:center;padding:0 12px;min-height:36px;border-radius:9px;background:var(--tint);color:var(--accent);font-size:13px;font-weight:750}
+.lookup-results-header{margin-bottom:7px;color:var(--ink);font-size:14px;font-weight:750;overflow-wrap:anywhere}
+.lookup-results-header>text+text{flex:none;font-weight:600}
+.lookup-results{padding:0 12px;border-radius:14px;background:var(--paper)}
+.lookup-row+.lookup-row{border-top:1px solid var(--line)}
+.dictionary-page .lookup-word{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 0;line-height:1.4;text-align:left;color:var(--ink);overflow-wrap:anywhere}
+.lookup-word-title{flex-wrap:wrap;font-size:17px;font-weight:800}
+.lookup-ipa{font-size:12px;font-weight:550;color:var(--muted)}
+.lookup-gloss{font-size:13px;font-weight:550}
+.lookup-source{font-size:11px}
+.lookup-audio,.lookup-no-audio{flex:none}
+.lookup-book-actions{justify-content:flex-end;gap:18px}

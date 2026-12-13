@@ -1,5 +1,6 @@
 const {register,api}=require('../../lib/screen')
 const books=require('../../lib/course-books')
+const {cancelCheck,queueCheck}=require('../../lib/answer-completion')
 const route='/pages/course-route/course-route?resume=1'
 const groups=[['wrong','错题补练','按认词、拼写、词组和句子，补练答错的地方。'],
  ['unseen','未练内容','补练已通关关卡里还没练过的内容。'],['due','跨日复测','到期再测，看看隔了一段时间还记不记得。']]
@@ -9,13 +10,19 @@ const roundView=round=>({round,kindLabel:labels[round?.item?.kind]||'',typed:'',
 
 register({
  data:{plan:null,cards:[],round:null,kindLabel:'',typed:'',busy:false,pending:false,notice:''},
+ onLoad(query){
+  this.scope={...(query.unit_id?{unit_id:query.unit_id}:{}),...(query.lesson_id?{lesson_id:query.lesson_id}:{})}
+  this.setData({unitNo:Number(query.unit_no)||0,lessonNo:Number(query.lesson_no)||0})
+ },
+ onHide(){cancelCheck(this)},
+ onUnload(){cancelCheck(this)},
  openCompanion(){if(!this.data.busy)wx.switchTab({url:'/pages/station/station'})},
  async fetchView(){
   if(!this.book){
    this.book=books.resolved(await books.shelf(),this.query?.book)
    if(!this.book)throw new Error('暂时没有可复习的教材。')
   }
-  const plan=await api.get(books.root(this.book.id)+'/review')
+  const plan=await api.get(books.root(this.book.id)+'/review',this.scope)
   this.intent=null
   const active=this.mode?plan.groups[this.mode]?.active:null
   return {plan,book:this.book,cards:showPlan(plan),...roundView(active||null)}
@@ -25,7 +32,7 @@ register({
   if(this.data.busy||this.data.refreshing||!groups.some(group=>group[0]===mode))return
   this.setData({busy:true,notice:''})
   try{
-   const round=await api.post(books.root(this.book.id)+'/review/rounds',{mode})
+   const round=await api.post(books.root(this.book.id)+'/review/rounds',{mode,...this.scope})
    if(this.disposed)return
    this.mode=mode;this.intent=null;this.setData(roundView(round))
   }catch(e){
@@ -37,6 +44,7 @@ register({
  },
  async dashboard(){
   if(this.data.busy)return
+  cancelCheck(this)
   this.mode=null;this.intent=null
   this.setData(roundView(null));await this.reload()
  },
@@ -47,11 +55,23 @@ register({
  },
  type(e){
   const {round,busy,pending}=this.data
-  if(!round?.item||busy||pending)return this.data.typed
+  if(round?.item?.kind!=='spell'||busy||pending||round.feedback||this.data.refreshing)return this.data.typed
   const typed=e.detail.value.replace(/[^a-z]/gi,'').toLowerCase().slice(0,round.item.slots)
-  this.setData({typed});return typed
+  if(typed===this.data.typed)return typed
+  cancelCheck(this)
+  this.setData({typed})
+  if(typed.length===round.item.slots)queueCheck(this,()=>{
+   if(this.data.round?.id===round.id&&this.data.round?.revision===round.revision&&this.data.typed===typed)this.spell()
+  })
+  return typed
  },
- spell(){const {typed,round}=this.data;if(round?.item?.kind==='spell'&&typed.length===round.item.slots)return this.submit('answer',{text:typed})},
+ spell(){
+  const {typed,round}=this.data
+  if(round?.item?.kind==='spell'&&!round.feedback&&typed.length===round.item.slots){
+   cancelCheck(this)
+   return this.submit('answer',{text:typed})
+  }
+ },
  choose(e){if(this.data.round?.item)return this.submit('answer',{choice:e.currentTarget.dataset.id})},
  next(){if(this.data.round?.feedback)return this.submit('next',{})},
  submit(action,fields){

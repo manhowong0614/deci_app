@@ -48,18 +48,11 @@ function cue(page,event,stage,{effect=true}={}){
   player.play()
 }
 function resetTutorials(){personal.hideGuidesReset()}
-function tutorial(page,id,title,text){
-  if(!page||!id||!wx.showModal)return
-  const key='deci.guide.'+id
-  if(wx.getStorageSync(key))return
-  wx.setStorageSync(key,true)
-  wx.showModal({title,content:text,showCancel:false,confirmText:'开始练习'})
-}
 focus.setListener(busy=>{
   if(busy){
     pause()
     if(speech){speech.destroy();speech=null}
   }else ambient()
 })
-module.exports={preferences:personal.cache,enter,leave,cue,tutorial,resetTutorials}
+module.exports={preferences:personal.cache,enter,leave,cue,resetTutorials}
 

@@ -1,6 +1,7 @@
+<wxs src="../lib/image-assets.wxs" module="ossAssets"/>
 <template name="student-empty">
   <view class="student-empty" role="status">
-    <view class="student-empty-portrait" aria-hidden="true"><image src="/assets/brand/xiaode-avatar.png" mode="aspectFit"/><text>✦</text></view>
+    <view class="student-empty-portrait" aria-hidden="true"><image src="{{ossAssets.image('/assets/brand/xiaode-avatar.png')}}" mode="aspectFit"/><text>✦</text></view>
     <view class="student-empty-title">{{title}}</view>
     <text class="student-empty-description">{{description}}</text>
     <button wx:if="{{action&&label}}" class="student-empty-action" bindtap="{{action}}">{{label}} <text aria-hidden="true" class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button>

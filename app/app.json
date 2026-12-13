@@ -13,19 +13,20 @@
     "pages/clinic/clinic",
     "pages/route/route",
     "pages/course-route/course-route",
+    "pages/course-games/course-games",
+    "pages/course-content/course-content",
     "pages/course-review/course-review",
     "pages/notebook/notebook",
     "pages/training/training",
-    "pages/session/session",
     "pages/dictionary/dictionary",
     "pages/operations/operations",
     "pages/daily/daily",
     "pages/station/station",
     "pages/garden/garden",
     "pages/inbox/inbox",
-    "pages/signin/signin",
     "pages/account/account",
-    "pages/friends/friends",
+    "pages/desk-pk/desk-pk",
+    "pages/referral/referral",
     "pages/lottery/lottery"
   ],
   "subPackages": [
@@ -34,26 +35,16 @@
       "name": "gameplay",
       "pages": [
         "word-match/word-match",
-        "sound-courier/sound-courier",
-        "letter-mine/letter-mine",
-        "echo-radio/echo-radio",
-        "phrase-claw/phrase-claw",
-        "sentence-camera/sentence-camera",
-        "word-maze/word-maze",
-        "sound-fireworks/sound-fireworks",
-        "letter-detective/letter-detective",
-        "conversation-relay/conversation-relay",
-        "action-blocks/action-blocks",
-        "comic-dialogue/comic-dialogue",
-        "word-sorting/word-sorting",
-        "course-playground/course-playground"
+        "writing-desk/writing-desk"
       ]
     }
   ],
   "preloadRule": {
     "pages/home/home": {
       "network": "all",
-      "packages": ["gameplay"]
+      "packages": [
+        "gameplay"
+      ]
     },
     "pages/training/training": {
       "network": "all",
@@ -88,14 +79,6 @@
       {
         "pagePath": "pages/station/station",
         "text": "伙伴"
-      },
-      {
-        "pagePath": "pages/mall/mall",
-        "text": "奖励"
-      },
-      {
-        "pagePath": "pages/profile/profile",
-        "text": "我的"
       }
     ]
   }

@@ -23,7 +23,12 @@ register({
   },
   async fetchView(){
     if(!this.data.view)return this.accountSettings()
-    if(this.data.view==='appearance')return {me:await api.get('/me')}
+    if(this.data.view==='appearance'){
+      const [me,stock]=await Promise.all([api.get('/me'),api.get('/shop/goods').catch(()=>null)])
+      const ownedThemes=(stock?.items||[]).filter(item=>item.category==='theme'&&item.usable)
+        .map(item=>({id:item.id,title:item.title,art:item.image_url?api.resource(item.image_url):''}))
+      return {me,ownedThemes,themeLoadFailed:!stock}
+    }
     let sourceError=''
     const [me,books,dictionary]=await Promise.all([api.get('/me'),api.get('/books',{scope:'all'}),
       api.get('/dictionary/categories').catch(e=>{sourceError=e.message;return {items:[]}})])
@@ -53,7 +58,8 @@ register({
       reminder=config
       courseBook=current
     }
-    return {me:me||null,displayName:personal.displayName(me?.nickname),avatar:personal.avatar(me?.avatar),prefs,reminder,savedTitle,courseBook,version:personal.version(),
+    return {me:me||null,displayName:personal.displayName(me?.nickname),avatar:personal.avatar(me?.avatar),
+      avatarArt:me?.avatar_url?api.resource(me.avatar_url):'',prefs,reminder,savedTitle,courseBook,version:personal.version(),
       voiceStyle:personal.voiceName(prefs.voice_style),voiceMode:personal.voiceName(personal.voiceMode(prefs.voice_style,me?.stage))}
   },
   toggleMoreSettings(){this.setData({moreSettingsOpen:!this.data.moreSettingsOpen})},
@@ -72,6 +78,7 @@ register({
   },
   async chooseAvatar(){
     if(!this.requireAccount())return
+    if(this.data.me.shop_looks?.frame){wx.navigateTo({url:'/pages/mall/detail?id='+encodeURIComponent(this.data.me.shop_looks.frame)});return}
     const i=await selected(personal.avatars.map(a=>a.icon+' '+a.name))
     if(i<0)return
     await api.put('/me/profile',{avatar:personal.avatars[i].id});await this.reload()
@@ -124,12 +131,17 @@ register({
     wx.showToast({title:'缓存已清除',icon:'success'})
   },
   async guide(){
-    if(!await confirm('重看玩法图解？','下次打开各款游戏时会重新显示玩法说明。','重看'))return
+    if(!await confirm('重看玩法说明？','下次打开各款游戏时会重新显示玩法说明。','重看'))return
     playback.resetTutorials();wx.showToast({title:'已重置玩法说明',icon:'success'})
   },
   async logout(){
     if(!await confirm('退出登录？','学习进度会保留，可以随时重新登录。','退出'))return
-    try{await api.signOut()}finally{wx.switchTab({url:'/pages/profile/profile'})}
+    try{await api.signOut()}finally{
+      const stack=typeof getCurrentPages==='function'?getCurrentPages():[]
+      const openProfile=()=>wx.redirectTo({url:'/pages/profile/profile'})
+      if(stack.at(-2)?.route==='pages/profile/profile')wx.navigateBack({delta:1,fail:openProfile})
+      else openProfile()
+    }
   },
   toggleAppearance(){this.setData({appearanceOpen:!this.data.appearanceOpen})},
   materialScroll,coverError,
@@ -203,9 +215,18 @@ register({
     }
     wx.switchTab({url:'/pages/home/home'})
   },
-  themeStore(){getApp().globalData.mallCategory='theme';wx.switchTab({url:'/pages/mall/mall'})},
+  themeStore(){wx.navigateTo({url:'/pages/mall/mall?category=theme'})},
   async look(e){
     const {field,value}=e.currentTarget.dataset
+    if(field==='shopTheme'){
+      if(value===this.data.shopTheme||!this.data.ownedThemes?.some(item=>item.id===value))return
+      this.setData({themeSaving:true})
+      try{
+        await api.post('/shop/goods/'+encodeURIComponent(value)+'/use')
+        if(!this.disposed)await this.reload()
+      }finally{if(!this.disposed)this.setData({themeSaving:false})}
+      return
+    }
     if(field==='themeId'&&value===appearance.themes[0].id&&this.data.shopTheme){
       await api.post('/shop/goods/'+encodeURIComponent(this.data.shopTheme)+'/remove')
       await this.reload()

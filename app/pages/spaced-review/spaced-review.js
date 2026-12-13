@@ -61,5 +61,6 @@ register({
   toggleRules(){this.setData({rulesOpen:!this.data.rulesOpen})},
   async planAgain(){this.setData({result:null,feedback:null});await this.reload()},
   textbookReview(){wx.navigateTo({url:'/pages/course-review/course-review'})},
+  wrongWords(){getApp().globalData.libraryTab=2;wx.switchTab({url:'/pages/library/library'})},
   learn(){wx.switchTab({url:'/pages/home/home'})}
 },['start','reveal','rate','planAgain'])

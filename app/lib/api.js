@@ -1,5 +1,5 @@
 // Both wx.request and the audio player use the same server.
-const defaultBase='http://127.0.0.1:9014/deci/v1'
+const defaultBase='http://127.0.0.1:9004/deci/v1'
 function base(){
   const config=wx.getExtConfigSync?wx.getExtConfigSync():null
   return ((config&&config.apiBase)||defaultBase).replace(/\/+$/,'')
@@ -35,6 +35,10 @@ Object.assign(labels,{SUPPORT_IMAGE_INVALID:'只支持每张 1 MB 以内的 JPG 
 Object.assign(labels,{USE_IN_GAME:'请在自由拼写中使用这张卡',TOOL_UNAVAILABLE:'当前题目不能使用提示卡，未扣库存'})
 Object.assign(labels,{OFFER_UNAVAILABLE:'商品已下架，未扣金币',GARDEN_NEEDS_WORDS:'先选教材或练几个不同的词，再来种植',GARDEN_PLOT_UNAVAILABLE:'这块地的状态已改变，请刷新',GARDEN_NEEDS_SEEDS:'种子用完了，接着练新词就能领取',GARDEN_NOT_READY:'词苗还没有成熟',GARDEN_WATER_USED:'今天的浇水机会已用完或这株今天已经浇过'})
 let session,loggingIn,authRevision=0
+let referralCode=''
+function rememberReferral(code){
+  if(/^[a-f0-9]{32}$/.test(code||''))referralCode=code
+}
 function consent(){
   const saved=wx.getStorageSync(consentKey)
   return saved?.version===agreement && saved.base===base()?saved:null
@@ -42,7 +46,7 @@ function consent(){
 function loginRequired(){return Object.assign(new Error('请先登录得词 · 闯词关'),{code:'LOGIN_REQUIRED',status:401})}
 function wxCode(){
   return new Promise((resolve,reject)=>wx.login({success:r=>r.code?resolve(r.code):reject(new Error('微信未返回登录码，请重试')),
-    fail:()=>reject(new Error('微信登录失败，请重试'))}))
+    fail:()=>reject(new Error('授权登录失败，请重试'))}))
 }
 function clearAccountCache(){
   for(const key of ['deci.ui.playback','deci.ui.appearance']){
@@ -51,7 +55,7 @@ function clearAccountCache(){
   }
   if(typeof getApp==='function'){
     const data=getApp().globalData
-    if(data){data.selectedChapter=null;delete data.libraryTab;delete data.returnToGarden}
+    if(data){data.selectedChapter=null;delete data.libraryTab}
   }
 }
 async function revoke(active){
@@ -63,13 +67,14 @@ async function authenticate(grant){
   if(!loggingIn){
     const revision=authRevision
     const attempt=(async()=>{
-      const response=await request({url:base()+'/sessions',method:'POST',data:{code:await wxCode(),agreement,device_id:grant.device}})
+      const response=await request({url:base()+'/sessions',method:'POST',data:{code:await wxCode(),agreement,device_id:grant.device,...(referralCode?{referral_code:referralCode}:{})}})
       if(revision!==authRevision){
         await revoke(response).catch(()=>{})
         throw loginRequired()
       }
       if(!response.access_token)throw new Error('服务未返回登录凭据')
       clearAccountCache()
+      referralCode=''
       session=response
       return session.access_token
     })().finally(()=>{if(loggingIn===attempt)loggingIn=null})
@@ -187,7 +192,8 @@ function coursePreviewEnabled(){
 }
 async function coursePreview(method,path,data){
   const isMap=method==='GET'&&/^\/course-map(?:\?book=[\w-]{1,120})?$/.test(path)
-  if(!isMap&&!/^\/(lessons|lesson(?:\?lesson=[0-9]{1,2})?|(?:(?:practice|maze|sorting)\/)?rounds(?:\/[\w-]{16,96}(?:\/actions)?)?)$/.test(path))throw new Error('无效的教材试练地址')
+  const isContent=method==='GET'&&/^\/book-content\?book=[\w-]{1,120}(?:&unit=[0-9]{1,3}(?:&lesson=[0-9]{1,3})?|&section=[a-z_]{1,64})?$/.test(path)
+  if(!isMap&&!isContent&&!/^\/(lessons|lesson(?:\?lesson=[0-9]{1,2})?|(?:(?:practice|maze|sorting)\/)?rounds(?:\/[\w-]{16,96}(?:\/actions)?)?)$/.test(path))throw new Error('无效的教材试练地址')
   const url=base()+'/course-preview'+path
   const options={url,method,data}
   let response
@@ -199,4 +205,15 @@ async function audio(path){
   if(!/^\/deci\/v1\/rounds\/[\w-]+\/audio\/[\w-]+$/.test(path))throw new Error('发音地址无效')
   return call('GET',path.slice('/deci/v1'.length),undefined,{responseType:'arraybuffer'})
 }
-module.exports={signIn,signOut,wxCode,agreement,staffWriter,query,base,resource,get,post,put,all,roundUrl,audio,coursePreview,coursePreviewEnabled}
+const writingBooks = () => request({url:base()+'/writing/books',method:'GET'})
+const writingRound = (mode,book,level) => request({url:base()+'/writing/round?'+query({mode,book,level}),method:'GET'})
+const writingCheck = (ticket,answer) => request({url:base()+'/writing/check',method:'POST',data:{ticket,answer}})
+const textbookRound = (game,book,level) => request({url:base()+'/writing/game-round?'+query({game,book,level}),method:'GET'})
+const textbookCheck = (ticket,answer,limited=false) => limited
+  ? post('/free-practice/check',{ticket,answer})
+  : request({url:base()+'/writing/game-check',method:'POST',data:{ticket,answer}})
+const matchBooks = () => request({url:base()+'/writing/match-books',method:'GET'})
+const newMatchBoard = book => request({url:base()+'/writing/match-board?'+query({book}),method:'GET'})
+const updateMatchBoard = (token,ids) => request({url:base()+'/writing/match-board',method:'POST',data:ids?{token,ids}:{token}})
+const continueMatchBoard = (token,action) => request({url:base()+'/writing/match-board',method:'POST',data:{token,action}})
+module.exports={rememberReferral,signIn,signOut,wxCode,agreement,staffWriter,query,base,resource,get,post,put,all,roundUrl,audio,coursePreview,coursePreviewEnabled,writingBooks,writingRound,writingCheck,textbookRound,textbookCheck,matchBooks,newMatchBoard,updateMatchBoard,continueMatchBoard}

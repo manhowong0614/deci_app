@@ -1,3 +1,4 @@
+<wxs src="../lib/image-assets.wxs" module="ossAssets"/>
 <template name="forest-scene">
-  <image class="pet-page-world {{night?'world-night':''}}" src="/assets/scenes/{{name}}.svg" mode="aspectFill" aria-hidden="true"/>
+  <image class="pet-page-world {{night?'world-night':''}}" src="{{ossAssets.image('/assets/scenes/'+(name)+'.svg')}}" mode="aspectFill" aria-hidden="true"/>
 </template>

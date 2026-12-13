@@ -1,0 +1,8 @@
+@import '../referral/referral.wxss';
+
+.pk-report{background:linear-gradient(135deg,var(--tint),var(--paper));border:0}
+.pk-report-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.pk-report-heading image{width:54px;height:54px}
+.pk-report-heading .service-title{margin-top:3px}
+.pk-report-actions{display:flex;gap:8px}
+.pk-report-actions button{flex:1}

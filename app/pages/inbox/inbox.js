@@ -26,7 +26,7 @@ register({
     }
     const board=/^daily_board:(\d{4}-\d{2}-\d{2}):([1-9])$/.exec(target)
     const url=board?'/pages/daily/daily?view=board&day='+board[1]+'&grade='+board[2]:
-      {daily:'/pages/daily/daily',training_wrong:'/pages/training/training?view=reviews',textbook:'/pages/settings/settings?view=material',
+      {daily:'/pages/daily/daily',training_wrong:'/pages/course-review/course-review',textbook:'/pages/settings/settings?view=material',
         'support:feedback':'/pages/account/account?view=feedback&tab=history','support:partner':'/pages/account/account?view=partner'}[target]
     if(url)wx.navigateTo({url})
   }

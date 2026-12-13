@@ -13,7 +13,7 @@
 .deci-ui.student-ui.skin .club-detail-heading::after,.deci-ui.student-ui.skin .deci-page-heading::after{right:18px;top:24px;width:34px;height:34px;font-size:21px;border:1px solid var(--ink);border-radius:9px;background:var(--field-yellow);color:var(--ink);transform:rotate(-5deg);pointer-events:none}
 .deci-ui.student-ui.skin .block,.deci-ui.student-ui.skin .panel,.deci-ui.student-ui.skin .free-word-list,.deci-ui.student-ui.skin .boutique-panel,.deci-ui.student-ui.skin .contest-card{border-radius:12px;border-color:var(--line)}
 .deci-ui.student-ui.skin .cta,.deci-ui.student-ui.skin .auth-submit,.deci-ui.student-ui.skin .free-primary,.deci-ui.student-ui.skin .support-primary,.deci-ui.student-ui.skin .contest-primary{border-radius:9px;font-weight:600;min-height:48px}
-.deci-ui.student-ui.skin .student-nav{background:var(--bg);border-bottom-color:var(--line)}
+.deci-ui.student-ui.skin .student-nav{background:var(--bg)}
 .deci-ui.student-ui.skin .student-nav-title{font-size:16px;font-weight:600;letter-spacing:.5px}
 .deci-ui.student-ui.forest-club-home .hub{padding-left:18px;padding-right:18px}
 .deci-ui.student-ui.forest-club-home .field-opening{position:relative;isolation:isolate;padding:16px 0 26px;min-height:188px;box-sizing:border-box;margin:4px 0 4px;overflow:hidden}

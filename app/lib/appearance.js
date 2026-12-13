@@ -11,7 +11,7 @@ const themes=collections.map(({id,name,motto,symbol,day,night})=>({
   shopArt:image('/assets/themes/green-shop.jpg'),shelfArt:image('/assets/themes/green-shelf.jpg'),
   counterArt:image('/assets/themes/green-counter.jpg'),resultArt:image('/gameplay/assets/themes/green-result-stage.jpg')
 }))
-const tabNames=['home','library','station','mall','profile']
+const tabNames=['home','library','station']
 function tabPresentation(theme,night){
   const p=night?theme.night:theme.day
   const tabPalette=Object.entries({paper:p.paper,line:p.line,ink:p.muted,active:p.tint,on:p.accent,mark:p.sun,shape:p['radius-control'],font:p['font-ui'],edge:p.edge})
@@ -75,6 +75,10 @@ function register(config){
   require('./auth-sheet').attach(config)
   const load=config.onLoad,show=config.onShow,hide=config.onHide
   config.studentBack=function(){return studentNav.back(this)}
+  if(!config.openHomeProfile)config.openHomeProfile=function(){
+    if(this.data.guestPreview||this.data.guest){this.openSignin();return}
+    wx.navigateTo({url:'/pages/profile/profile'})
+  }
   config.onLoad=function(q){this.studentNavLayout=studentNav.readGeometry();paint(this,wx.getStorageSync('deci.ui.appearance')||{});if(load)load.call(this,q||{});studentNav.refresh(this)}
   config.onShow=function(){this.appearanceVisible=true;this.tabCountry=null;this.studentBackBusy=false;this.studentNavLayout=studentNav.readGeometry();paint(this,wx.getStorageSync('deci.ui.appearance')||{});studentNav.refresh(this);if(this.route==='pages/home/home'&&getApp()?.globalData?.authRequested){delete getApp().globalData.authRequested;this.openSignin()}if(show)return show.call(this)}
   config.onHide=function(){this.appearanceVisible=false;if(hide)return hide.call(this)}

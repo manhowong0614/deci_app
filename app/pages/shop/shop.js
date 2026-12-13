@@ -2,7 +2,7 @@ const {register,api,confirm}=require('../../lib/screen')
 function dateOf(at){return at?new Date((at+28800)*1000).toISOString().slice(0,10):''}
 function ledgerRows(entries){
   const goods={mint:'薄荷光环',sun_cap:'晴空棒球帽',bunny_ears:'粉芽兔耳',dawn:'晨曦手帐',sky:'晴空漫游',recall:'回想卡',spell_lens:'拼写提示卡',ball:'绒球（历史兑换）'}
-  return entries.map(e=>({...e,label:goods[e.reason.slice(5)]&&e.reason.startsWith('shop/')?'商城兑换 · '+goods[e.reason.slice(5)]:e.reason.startsWith('checkin/')?'每日打卡':e.reason.startsWith('plus/training:')?'PLUS 学习金币加成':e.label||(e.reason.startsWith('lottery:')?'每日抽奖 · '+e.reason.slice(8):e.reason),date:dateOf(e.at)}))
+  return entries.map(e=>({...e,label:goods[e.reason.slice(5)]&&e.reason.startsWith('shop/')?'商城兑换 · '+goods[e.reason.slice(5)]:e.reason.startsWith('checkin/')?'签到打卡':e.reason.startsWith('plus/training:')?'PLUS 学习金币加成':e.label||(e.reason.startsWith('lottery:')?'每日抽奖 · '+e.reason.slice(8):e.reason),date:dateOf(e.at)}))
 }
 function purchases(entries){
   return entries.filter(e=>e.amount<0&&e.reason.startsWith('clinic/')).map(e=>({id:e.reason.slice(7),date:dateOf(e.at)}))
@@ -58,7 +58,10 @@ register({
       wx.showToast({title:action==='redeem'?'已收藏，可立即'+(item.room?'装饰':'佩戴'):action==='unequip'?'已取下':item.room?'树屋已装饰':'徽记已佩戴',icon:'none'})
     }finally{await this.reload();if(!this.disposed)this.setData({exchanging:''})}
   },
-  showCollection(e){wx.switchTab({url:e.currentTarget.dataset.room==='true'?'/pages/station/station':'/pages/profile/profile'})},
+  showCollection(e){
+    if(e.currentTarget.dataset.room==='true')wx.switchTab({url:'/pages/station/station'})
+    else wx.navigateTo({url:'/pages/profile/profile'})
+  },
   suggestedOffer(){const id=this.data.suggested?.id;if(!id)return;this.setData({focused:id});wx.pageScrollTo?.({selector:'#offer-'+id,duration:this.data.motion==='quiet'?0:250})},
   viewLedger(){wx.pageScrollTo?.({selector:'#coin-ledger',duration:this.data.motion==='quiet'?0:250})},
   ledger(){if(!this.data.exchanging)wx.navigateTo({url:'/pages/shop/shop?view=ledger'})},
