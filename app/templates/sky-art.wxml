@@ -1,0 +1,6 @@
+<wxs src="../lib/image-assets.wxs" module="skyArt"/>
+<template name="sky-art">
+  <image wx:if="{{icon==='reader'}}" class="sky-reader" src="{{skyArt.image('/assets/themes/xiaode-reading.png')}}" mode="aspectFit" aria-hidden="true"/>
+  <view wx:elif="{{icon==='clap'}}" class="sky-reader sky-cheer" aria-hidden="true"><image src="{{skyArt.image('/assets/atlas/xiaode-clap.png')}}" mode="scaleToFill"/></view>
+  <view wx:else class="sky-paw sky-paw-{{icon}}" aria-hidden="true"><image src="{{skyArt.image('/assets/atlas/lobby-paw.png')}}" mode="scaleToFill"/></view>
+</template>

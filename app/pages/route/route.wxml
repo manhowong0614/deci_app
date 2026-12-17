@@ -2,8 +2,8 @@
 <import src="../../templates/club-detail-head.wxml"/>
 <page-meta page-style="background:{{canvas}};"/>
 <wxs src="../../lib/image-assets.wxs" module="asset"/>
-<view class="deci-ui student-ui club-detail detail-route skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}} pet-scene-page deci-surface" style="{{palette}}">
-  <template is="forest-scene" data="{{name:'trail',night:night}}"/>
+<view class="deci-ui student-ui club-detail detail-route skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}} pet-scene-page deci-surface {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'trail',night:night,shopTheme}}"/>
   <include src="../../templates/network.wxml"/>
 <template wx:if="{{!loading&&!pageError}}" is="club-detail-head" data="{{code:'01',headline:'教材探险地图',caption:'',glyph:'↗'}}"/>
   <view wx:if="{{!loading && !pageError}}" class="wrap">
@@ -43,7 +43,7 @@
           </button>
           <view wx:if="{{selected===index && detail}}" class="chapter-detail">
             <view class="detail-label">本关探究</view><view>{{item.question}}</view><view class="detail-label">本关词汇</view><view>{{detail.examples}}</view>
-            <word-preview words="{{detail.words}}" title="{{item.name}}" label="完整词表"/>
+            <word-preview class="word-preview-layer" words="{{detail.words}}" title="{{item.name}}" label="完整词表"/>
             <view class="detail-label">挑战方式</view><view>{{detail.modes}}</view>
             <view class="detail-label">解锁与通关</view><view>{{detail.unlock}}完成全部 {{item.count}} 题，首次答对至少 {{detail.passCount}} 题即可达到 {{item.passStars}} 星，完成本关。</view>
             <view wx:if="{{!detail.boss}}" class="small">背单词用于自评记忆。想赢得星星，请选择答题玩法。</view>

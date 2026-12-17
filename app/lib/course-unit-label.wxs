@@ -1,5 +1,6 @@
 function label(book,number){
   var labels=book&&book.unit_labels
-  return labels&&labels[number]||('Unit '+number)
+  // unit_labels is a JSON object. WXS treats numeric indexes as array positions.
+  return labels&&labels[''+number]||('Unit '+number)
 }
 module.exports={label:label}

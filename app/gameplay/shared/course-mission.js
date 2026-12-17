@@ -1,8 +1,11 @@
 const api=require('../../lib/api')
 const {gamesPage}=require('../../lib/course-books')
 const {cancelCheck}=require('../../lib/answer-completion')
-const {presentResult}=require('./course-result')
+const {selectCard}=require('../../lib/match-selection')
+const {cardsFrom}=require('./recall')
+const {presentResult,isComparison}=require('./course-result')
 const studentNav=require('../../lib/student-nav')
+const score=require('./game-score')
 
 function modeLink(page){
   const {book,lesson_id,unit_id,replace,mode,desk}=page.mission
@@ -26,24 +29,47 @@ function duelClock(seconds){
 }
 
 const methods={
+  async restartMission(){
+    const {root,body,desk}=modeLink(this)
+    const run=this.data.missionRound
+    if(desk||!run||run.status!=='active'||this.data.busy||this.missionPending)return
+    this.setData({busy:true,submitError:''})
+    try{
+      const plan=await api.post(root+'/rounds',{...body,restart_id:run.id,restart_revision:run.revision},{compact:1})
+      if(this.closed)return
+      if(!plan.run?.item||plan.run.id===run.id)throw Error('未能重开，本局进度已保留。')
+      this.mission={...this.mission,mode:plan.run.mode,lesson_id:plan.run.lesson.id,replace:false}
+      this.stopMatchSound()
+      this.setData({busy:false,plus:!!plan.plus})
+      this.applyMission(plan.run)
+      wx.pageScrollTo?.({scrollTop:0,duration:0})
+    }catch(error){
+      if(this.closed)return
+      this.setData({busy:false})
+      const title=error.code==='INVALID_ACTION'?'服务尚未更新，本局已保留':error.message||'暂时无法重玩，请重试'
+      wx.showToast({title,icon:'none'})
+      if(error.code==='STALE_REVISION')await this.syncMission()
+    }
+  },
   async loadMission(){
     if(this.data.busy)return
     this.setData({loading:true,error:'',errorCode:'',submitError:''})
     try{
       const {root,body,desk}=modeLink(this)
-      const plan=desk?await api.get(root):await api.post(root+'/rounds',body)
+      const plan=desk?await api.get(root):await api.post(root+'/rounds',body,{compact:1})
       if(this.closed)return
       if(desk&&plan.round.status==='waiting'){
         this.setData({loading:false,errorCode:'PK_WAITING_FOR_FRIEND',error:'同桌应战后才能开始作答。'})
         return
       }
-      this.setData({bookTitle:plan.title||plan.duel?.book_title})
+      this.setData({bookTitle:plan.title||plan.duel?.book_title,plus:!!plan.plus})
+      if(!desk)this.mission={...this.mission,mode:plan.run.mode,lesson_id:plan.run.lesson.id,replace:false}
       this.applyMission(desk?plan.round:plan.run)
       this.startMissionClock()
     }catch(error){
       if(this.closed)return
       const locked=error.code==='CHAPTER_LOCKED'&&this.mission.direct
-      this.setData({loading:false,error:locked?'当前课次已更新，请回闯关任务重新选择。':error.message,errorCode:error.code||''})
+      this.setData({loading:false,error:locked?'当前课次已更新，请回游戏列表重新选择。':error.message,errorCode:error.code||''})
     }
   },
   applyMission(run,packet){
@@ -51,14 +77,21 @@ const methods={
     const old=this.data.question
     const previous=this.data.missionRound
     const item=run.item
-    const changed=old?.id!==item?.id
-    if(changed)this.resetMedia()
+    const newRound=previous?.id!==run.id
+    // Do not infer a duration for rounds resumed from another session.
+    if(newRound)this.roundStart=run.revision===0&&run.status==='active'?run.now:null
+    const changed=newRound||old?.id!==item?.id
+    if(changed){
+      if(this.data.learningDialog)this.dismissDialog()
+      this.resetMedia()
+    }
     const accepted=(item?.accepted||[]).map(id=>item.chips.find(chip=>chip.id===id))
     const marks=Object.fromEntries(accepted.map(chip=>[chip.id,true]))
     const cards=(item?.cards||[]).map(card=>({...card,removed:item.cleared.includes(card.id)}))
     const deskRemaining=readDuelTimer(this,run)
     const patch={
       ...(changed?this.inputState():{}),
+      scopeLabel:run.extension?'原创拓展':run.book_practice?'全册巩固':isComparison(run.game)?'自主对照':run.mode==='practice'?'通关复习':'',
       missionRound:run,deskRemaining,deskClock:duelClock(deskRemaining),missionWaiting:!!this.mission.desk&&!item&&run.status==='active',
       question:this.displayQuestion(item?{...item,ticket:item.id,cards}:null),
       missionRemaining:item?.deadline_ms?Math.max(0,Math.ceil((item.deadline_ms-run.now_ms)/1000)):item?.deadline?Math.max(0,item.deadline-run.now):null,
@@ -67,7 +100,16 @@ const methods={
       missionPair:'',selected:'',loading:false,complete:run.status!=='active',
       passed:run.status==='passed',correctCount:run.correct,feedback:null
     }
+    if(packet?.action==='answer'||(previous?.revision!==run.revision&&['order','pair'].includes(item?.kind)))patch.gameTip=''
+    if(newRound){
+      this.missionPending=null
+      clearTimeout(this.questionTransitionTimer)
+      clearTimeout(this.matchGroupTimer)
+      Object.assign(patch,{matchTransition:null,questionTransition:null,submitError:'',checkFailed:false,
+        roundNotice:'',memberOffer:false,matchWordsOpen:false,matchMarks:{},recallDone:false})
+    }
     if(item?.kind==='pair'){
+      if(this.data.missionPair)patch.missionFeedback=''
       patch.matchProgress={
         matched:item.cleared.length/2,
         total:cards.length/2,
@@ -91,17 +133,30 @@ const methods={
       }
     }else if(packet?.action==='answer'||packet?.action==='expire'){
       const verdict=run.last?.verdict
-      cue=verdict==='correct'&&run.status==='passed'?'clap':verdict==='correct'?'clear':
-        verdict==='placed'?'correct':['incorrect','timeout'].includes(verdict)?'incorrect':null
-      if(run.status==='active'&&changed&&old&&!this.matchHidden){
-        patch.questionTransition={verdict,reference:run.last?.reference||'',meaning:run.last?.meaning||''}
+      if(verdict==='correct'){
+        // Keep a short response for ordinary answers. A longer flourish marks a completed set.
+        cue=run.status==='passed'?'clap':run.status!=='active'||(run.done>0&&run.done%5===0)?'clear':'correct'
+      }else if(verdict==='placed')cue='correct'
+      else if(['incorrect','timeout'].includes(verdict))cue='incorrect'
+      if(run.status==='active'&&!newRound&&changed&&old&&!this.matchHidden){
+        patch.questionTransition={verdict,comparison:isComparison(run.game),reference:run.last?.reference||'',meaning:run.last?.meaning||''}
       }
     }
+    if(run.game==='postcard'){
+      // Keep the learner's own examples on the page for side-by-side review.
+      if(previous?.id!==run.id)this.postcards={}
+      if(packet?.action==='answer'&&run.done>previous?.done&&packet.text)this.postcards[previous.done]=packet.text
+    }
     if(run.status!=='active'&&!this.mission.desk){
-      patch.resultView=presentResult(run)
+      patch.resultView=presentResult(run,this.roundStart)
+      if(run.game==='postcard'){
+        patch.resultView.drafts=this.postcards
+        patch.resultWordsOpen=true
+      }
+      patch.recallCards=patch.resultView.comparison?[]:cardsFrom((run.result?.words||[]).filter(word=>!word.correct))
       if(patch.resultView.certificate&&!this.data.complete)patch.certificateOpen=true
     }else if(this.data.resultView){
-      Object.assign(patch,{resultView:null,resultWordsOpen:false,certificateOpen:false})
+      Object.assign(patch,{resultView:null,resultWordsOpen:false,certificateOpen:false,recallCards:[],recallDone:false})
     }
     if(changed||run.last?.verdict==='incorrect'&&item?.kind==='mark')Object.assign(patch,{typed:'',picked:item?.kind==='order'?accepted:[],marks})
     if(changed||packet?.action==='ready')Object.assign(patch,{missionFeedback:'',missionVerdict:'',lastChip:''})
@@ -111,12 +166,14 @@ const methods={
         incorrect:pair?'再找找这张卡的搭档。':item?.kind==='order'?'这一块位置不对，已放回候选区。':
           item?.kind==='mark'?'再找找词组的起点和终点。':'再想一想，可以修正答案。',timeout:pair?'本组时间到了。':'这题时间到了。'}
       if(this.data.matchMission||!changed){
-        patch.missionFeedback=run.last.note||feedback[run.last.verdict]||''
+        patch.missionFeedback=run.last.retry?'再试一次，订正后可拿回本题分数':run.last.note||feedback[run.last.verdict]||''
         patch.missionVerdict=run.last.verdict
         patch.lastChip=run.last.verdict==='incorrect'?packet?.selection||'':''
       }
     }
     this.setData(patch,()=>{
+      if(run.status!=='active')score.leave(this)
+      else if(item)score.start(this)
       if(patch.resultView!==undefined)studentNav.refresh(this)
       if(patch.certificateOpen)this.loadCertificateName()
       if(cue)this.playMatchSound(cue)
@@ -147,14 +204,17 @@ const methods={
     this.missionSyncing=true
     const {root,desk}=modeLink(this)
     try{
-      const view=await api.get(root,this.mission.mode==='unit-match'?{context:'unit-match'}:undefined)
+      const view=await api.get(root,desk?undefined:this.mission.mode==='unit-match'?{context:'unit-match'}:{run_id:this.data.missionRound.id})
       if(desk)view.run=view.round
-      if(!this.closed&&view.run?.id===this.data.missionRound.id&&view.run.revision>=this.data.missionRound.revision){
+      // A read at the same revision cannot confirm a pending submission.
+      if(this.closed||this.data.busy||view.run?.id!==this.data.missionRound.id)return
+      if(this.missionPending&&view.run.revision<=this.missionPending.revision)return
+      if(view.run.revision>=this.data.missionRound.revision){
         this.missionPending=null
         this.setData({submitError:'',checkFailed:false})
         this.applyMission(view.run)
       }
-    }catch(error){if(!this.closed)this.setData({submitError:error.message})}
+    }catch(error){if(!this.closed&&!this.data.busy&&!this.missionPending)this.setData({submitError:error.message})}
     finally{this.missionSyncing=false}
   },
   missionReady(){
@@ -180,10 +240,11 @@ const methods={
   },
   missionCard(event){
     if(!this.missionInput())return
-    const {id,side}=event.currentTarget.dataset
-    if(side==='en'){this.setData({missionPair:this.data.missionPair===id?'':id,matchMarks:{}});return}
-    if(this.data.missionPair)return this.sendMission('answer',{parts:[this.data.missionPair,id]})
-    this.setData({missionFeedback:'先点英文卡，再点对应的中文卡。'})
+    const {question,missionPair}=this.data
+    const move=selectCard(question.cards,missionPair,event.currentTarget.dataset.id)
+    if(!move)return
+    if(move.parts)return this.sendMission('answer',{parts:move.parts})
+    this.setData({missionPair:move.selected,matchMarks:{},missionFeedback:move.prompt,gameTip:''})
   },
   missionText(){
     if(!this.missionInput()||!this.requiredAudio())return
@@ -220,7 +281,7 @@ const methods={
   retryMissionAction(){return this.missionPending?this.sendMission():this.missionReady()},
   backToMission(){
     const url=this.mission.desk?'/pages/desk-pk/desk-pk?id='+encodeURIComponent(this.mission.desk):this.mission.direct?gamesPage:courseMap(this.mission.book)
-    wx.navigateBack({delta:1,fail:()=>wx.redirectTo({url})})
+    studentNav.leave(this,url)
   },
 }
 function courseMap(book){

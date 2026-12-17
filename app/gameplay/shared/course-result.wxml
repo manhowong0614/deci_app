@@ -1,50 +1,78 @@
 <wxs src="../../lib/image-assets.wxs" module="ossAssets"/>
-<view class="course-result" aria-hidden="{{!!certificateOpen}}">
-  <view wx:if="{{resultView.balance!==undefined}}" class="course-result-account">
-    <view class="course-result-coins"><image src="{{ossAssets.image('/assets/lobby/coin.svg')}}" mode="aspectFit" aria-hidden="true"/><text>{{resultView.balance}} 金币</text></view>
-    <text wx:if="{{resultView.streak}}">已连续打卡 {{resultView.streak}} 天</text>
+<import src="../../templates/companion.wxml"/>
+<view class="course-result result-{{resultView.outcome}}" aria-hidden="{{!!certificateOpen}}">
+  <view wx:if="{{!deciNight&&!shopTheme&&(resultView.lesson_passed||passed)}}" class="sky-win">
+    <view class="sky-confetti" aria-hidden="true"><image src="{{ossAssets.image('/assets/sky/medal.png')}}" mode="scaleToFill"/></view>
+    <view class="sky-congrats">{{resultView.title}}</view>
+    <view wx:if="{{resultView.perfect}}" class="result-perfect-badge" aria-label="首答全部正确">首答全对</view>
+    <view wx:else class="sky-stars" aria-hidden="true"><view class="sky-paw sky-paw-hint" aria-hidden="true"><image src="{{ossAssets.image('/assets/atlas/lobby-paw.png')}}" mode="scaleToFill"/></view><view class="sky-paw sky-paw-hint" aria-hidden="true"><image src="{{ossAssets.image('/assets/atlas/lobby-paw.png')}}" mode="scaleToFill"/></view></view>
+    <view class="sky-clap"><image src="{{ossAssets.image('/assets/atlas/xiaode-clap.png')}}" mode="scaleToFill" aria-hidden="true"/></view>
   </view>
-  <view class="course-result-hero">
+  <view wx:else class="course-result-hero">
     <view class="course-result-heading">
       <text>{{resultView.caption}}</text>
       <view class="course-result-title">{{resultView.title}}</view>
       <text wx:if="{{resultView.certificate}}" class="course-result-stars" aria-label="2 星通关">★★</text>
-      <text wx:elif="{{resultView.lesson_passed}}">已解锁后续学习内容</text>
+      <text wx:elif="{{resultView.encouragement}}">{{resultView.encouragement}}</text>
       <text wx:elif="{{missionRound.mode==='repair'&&passed}}">补错完成，可以复测</text>
     </view>
-    <image src="{{resultView.mascot}}" class="course-result-mascot" mode="aspectFit" aria-hidden="true"/>
+    <view wx:if="{{resultView.outcome==='retry'}}" class="course-result-mascot"><template is="companion" data="{{mood:'encourage',motion}}"/></view>
+    <image wx:else src="{{resultView.mascot}}" class="course-result-mascot" mode="aspectFit" aria-hidden="true"/>
   </view>
   <view class="course-result-summary">
-    <view class="course-result-metrics">
-      <view wx:if="{{resultView.comparison}}"><text>已完成对照</text><text class="course-result-value">{{resultView.correct}} / {{resultView.total}}</text><text>查看教材示范</text></view>
-      <view wx:else><text>首答正确率</text><text class="course-result-value">{{resultView.accuracy}}%</text><text>答对 {{resultView.correct}} / {{resultView.total}} {{matchMission?'对':'题'}}</text></view>
-      <view><text>获得金币</text><text class="course-result-value award">+{{resultView.coins||0}}</text><text>{{resultView.xp?'经验 +'+resultView.xp:'首通课次时发放'}}</text></view>
+    <view wx:if="{{!deciNight&&!shopTheme&&(resultView.lesson_passed||passed)}}" class="sky-caption"><view class="sky-paw sky-paw-trophy" aria-hidden="true"><image src="{{ossAssets.image('/assets/atlas/lobby-paw.png')}}" mode="scaleToFill"/></view><text>{{resultView.caption}}</text></view>
+    <view class="course-result-metrics {{!deciNight&&!shopTheme&&resultView.elapsed?'has-time':''}}">
+      <view wx:if="{{resultView.comparison}}"><text>已完成练习</text><text class="course-result-value">{{resultView.correct}} / {{resultView.total}}</text><text>自主对照 · 不评分</text></view>
+      <view wx:else><text>首答正确率</text><text class="course-result-value">{{resultView.accuracy}}%</text></view>
+      <view wx:if="{{!deciNight&&!shopTheme&&resultView.elapsed}}"><text>本局用时</text><text class="course-result-value">{{resultView.elapsed}}</text></view>
+      <view wx:if="{{resultView.lesson_passed}}"><text>首通金币</text><text class="course-result-value award">+{{resultView.coins}}</text></view>
+      <view wx:elif="{{resultView.practice}}"><text>本轮练习</text><text class="course-result-value">{{resultView.comparison?'自主':recallCards.length||'完成'}}</text><text>{{resultView.comparison?'对照示范':recallCards.length?'项待巩固':recallDone?'已补练':'暂无待巩固项'}}</text></view>
+      <view wx:else><text>本项能力</text><text class="course-result-value">{{passed?(missionRound.mode==='repair'?'可复测':'达标'):'待巩固'}}</text><text>整关首通发奖励</text></view>
     </view>
-    <view wx:if="{{resultView.unit_progress}}" class="course-result-progress">
+    <view wx:if="{{!resultView.practice&&resultView.unit_progress}}" class="course-result-progress">
       <text>单元进度</text>
       <view class="course-result-track" role="progressbar" aria-label="单元关卡进度" aria-valuenow="{{resultView.unit_progress.done}}" aria-valuemax="{{resultView.unit_progress.total}}"><view style="width:{{resultView.unitPercent}}%"/></view>
-      <text>{{resultView.unit_progress.done}} / {{resultView.unit_progress.total}} 关</text>
-    </view>
-    <button wx:if="{{resultView.hasWords}}" class="course-result-detail" bindtap="toggleResultWords" aria-expanded="{{resultWordsOpen}}">
-      <text>{{matchMission?'本轮词卡':'本轮练习内容'}}</text><text>{{resultWordsOpen?'收起':'查看明细 ›'}}</text>
-    </button>
-    <view wx:if="{{resultWordsOpen}}" class="course-result-words">
-      <view wx:for="{{resultView.words}}" wx:key="index" class="course-result-word">
-        <text>{{item.line}}</text><text>{{item.meaning}}</text><text>{{resultView.comparison?(item.correct?'已对照':'待对照'):(item.correct?'首答正确':'待巩固')}}</text>
-      </view>
+      <text>已完成 {{resultView.unit_progress.done}} / {{resultView.unit_progress.total}} 关</text>
     </view>
   </view>
-  <block wx:if="{{resultView.canContinueGame}}">
-    <view class="course-result-actions">
-      <button class="course-result-primary" bindtap="nextCourseRound" disabled="{{openingRound}}" loading="{{openingRound}}">{{openingRound?'正在开局…':'下一局'}}</button>
-    </view>
-    <text wx:if="{{roundNotice}}" class="course-result-note" role="status">{{roundNotice}}</text>
-    <text wx:elif="{{passed&&missionRound.mode==='formal'&&!resultView.lesson_passed}}" class="course-result-note">下一局继续练习本游戏。要解锁下一关，请点「继续本课」完成另一项必练。</text>
-  </block>
+  <text wx:if="{{recallDone}}" class="course-result-note">本轮补练已独立写对，首答成绩保留。</text>
+  <view wx:if="{{recallCards.length}}" class="course-result-actions">
+    <button class="course-result-primary" bindtap="openRecall" disabled="{{openingRound}}">先巩固这 {{recallCards.length}} 项 · 不耗次数</button>
+  </view>
+  <view wx:if="{{resultView.canContinueGame}}" class="course-result-actions">
+    <button class="{{recallCards.length?'course-result-secondary':'course-result-primary'}}" bindtap="nextCourseRound" disabled="{{openingRound||busy}}" loading="{{openingRound}}">{{openingRound?'正在开局…':resultView.next&&resultView.lesson_passed?'下一关':resultView.nextLabel}}<image wx:if="{{!deciNight&&!shopTheme&&!openingRound&&!recallCards.length}}" src="{{ossAssets.image('/assets/sky/play.png')}}" mode="aspectFit" aria-hidden="true"/></button>
+  </view>
+  <text wx:if="{{roundNotice}}" class="course-result-note" role="status">{{roundNotice}}</text>
+  <button wx:if="{{memberOffer&&roundNotice}}" class="course-result-secondary" bindtap="openMemberOffer">超级会员每天多练 2 次 ›</button>
   <view class="course-result-actions">
-    <button wx:if="{{missionRound.mode==='unit-match'}}" class="course-result-primary" bindtap="replayUnitMatch">再玩一次</button>
-    <button class="{{missionRound.mode==='unit-match'||resultView.canContinueGame?'course-result-secondary':'course-result-primary'}}" bindtap="courseResultNext" disabled="{{openingRound}}">{{resultView.primary}}</button>
-    <button wx:if="{{missionRound.mode!=='unit-match'&&resultView.primary!=='返回选择玩法'}}" class="course-result-secondary" bindtap="courseResultGames" disabled="{{openingRound}}">换个游戏</button>
+    <button wx:if="{{missionRound.mode==='unit-match'}}" class="{{recallCards.length?'course-result-secondary':'course-result-primary'}}" bindtap="replayUnitMatch">再玩一次</button>
+    <button class="{{missionRound.mode==='trial'&&!recallCards.length?'course-result-primary':'course-result-secondary'}}" bindtap="courseResultNext" disabled="{{openingRound}}">{{missionRound.mode==='trial'?'返回体验玩法':resultView.primary}}</button>
+    <button wx:if="{{!deciNight&&!shopTheme}}" class="course-result-secondary" bindtap="resultHome" disabled="{{openingRound||busy}}"><image src="{{ossAssets.image('/assets/sky/home.png')}}" mode="aspectFit" aria-hidden="true"/>回首页</button>
+  </view>
+  <view wx:if="{{resultView.balance!==undefined||resultView.hasWords||resultView.practice||missionRound.mode==='formal'||missionRound.mode==='repair'}}" class="course-result-extras">
+    <view wx:if="{{resultView.balance!==undefined}}" class="course-result-account">
+      <view class="course-result-coins"><image src="{{ossAssets.image('/assets/lobby/coin.svg')}}" mode="aspectFit" aria-hidden="true"/><text>{{resultView.balance}} 金币</text></view>
+      <text wx:if="{{resultView.streak}}">已连续打卡 {{resultView.streak}} 天</text>
+    </view>
+    <view wx:if="{{missionRound.mode==='formal'||missionRound.mode==='repair'}}" class="course-result-note">
+      <view wx:if="{{!resultView.comparison}}">答对 {{resultView.correct}} / {{resultView.total}} {{matchMission?'对':'题'}}{{resultView.lesson_passed?' · 经验 +'+resultView.xp:''}}</view>
+      <view>闯关得分 {{resultView.points}} 分 · 达标 {{resultView.points_needed}} 分</view>
+      <view wx:if="{{resultView.corrected}}">已订正 {{resultView.corrected}} 题，首答正确率保留原记录</view>
+      <view wx:if="{{resultView.hard_needed}}">重点题 {{resultView.hard_points}} 分 · 达标 {{resultView.hard_needed}} 分</view>
+    </view>
+    <view wx:if="{{resultView.practice}}" class="course-result-note">{{missionRound.mode==='unit-match'?'整单元复习不扣游戏次数。':missionRound.mode==='trial'?'本局使用体验券。':resultView.comparison?'本局记录自主对照，选择「达标过关」游戏可解锁下一关。':'本局用于巩固，保留学习记录，不重复发放奖励。'}}</view>
+    <button wx:if="{{resultView.hasWords}}" class="course-result-detail" bindtap="toggleResultWords" aria-expanded="{{resultWordsOpen}}">
+      <text>{{matchMission?'本轮词卡':resultView.comparison?'对照教材示范':'本轮练习内容'}}</text><text>{{resultWordsOpen?'收起':'查看明细 ›'}}</text>
+    </button>
+    <view wx:if="{{resultWordsOpen}}" class="course-result-words">
+      <view wx:for="{{resultView.words}}" wx:key="index" class="course-result-word {{mode==='postcard'?'course-postcard':''}}">
+        <block wx:if="{{mode==='postcard'}}">
+          <text wx:if="{{resultView.drafts[index]}}">我的句子</text><text wx:if="{{resultView.drafts[index]}}">{{resultView.drafts[index]}}</text>
+          <text>{{resultView.extension?'得词原创':'教材原句'}}</text><text>{{item.line}}</text><text>{{item.meaning}}</text>
+        </block>
+        <block wx:else><text>{{item.line}}</text><text>{{item.meaning}}</text><text>{{resultView.comparison?(item.correct?'已对照':'待对照'):(item.correct?'首答正确':'待巩固')}}</text></block>
+      </view>
+    </view>
   </view>
   <button wx:if="{{resultView.certificate}}" class="course-result-banner" bindtap="openCertificate">
     <text>学习奖状</text><text>查看 ›</text>
@@ -59,12 +87,12 @@
     <text>发起同桌挑战</text><text>同桌 PK ›</text>
   </button>
 </view>
-<view wx:if="{{certificateOpen}}" class="course-award-overlay" role="dialog" aria-label="学习奖状">
+<view wx:if="{{certificateOpen}}" class="course-award-overlay" role="dialog" aria-modal="true" aria-label="学习奖状">
   <view class="course-award-shade" bindtap="closeCertificate"/>
-  <view class="course-award-sheet">
+  <view class="course-award-sheet {{motion==='quiet'?'':'ui-rise'}}">
     <view class="course-award-toolbar">
       <text>解锁学习奖状</text>
-      <button aria-label="关闭奖状" bindtap="closeCertificate">×</button>
+      <button class="ui-close" aria-label="关闭奖状" bindtap="closeCertificate">×</button>
     </view>
     <view class="course-award-paper">
       <text class="course-award-brand">得词</text>

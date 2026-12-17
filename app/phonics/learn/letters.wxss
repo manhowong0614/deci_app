@@ -1,0 +1,18 @@
+@import "../common.wxss";
+.ph-body .ph-letterhero{display:flex;align-items:center;justify-content:space-between;padding:13px 18px}
+.ph-letterhero .ph-abc{font-size:65px;line-height:1.12}
+.ph-letterhero .ph-abc text{color:var(--base)}
+.ph-letterhero .ph-wide{font-size:15px;min-width:112px;margin-top:7px}
+.ph-letterhero .ph-reader{width:42%;height:131px}
+.ph-body .ph-alphabet{padding:18px 13px}
+.ph-lettergrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 8px;margin-top:16px}
+.ph-lettergrid .ph-letter{background:var(--ph-white);height:clamp(44px,6vh,51px);font-size:20px;line-height:1;border-radius:14px;border:1px solid var(--line);box-shadow:0 3px var(--ph-border);width:100%}
+.ph-lettergrid .vowel{background:var(--cool);border-color:var(--ph-blue);box-shadow:0 3px var(--ph-blue)}
+.ph-lettergrid .selected{background:var(--key);color:var(--keyInk);border:2px solid var(--base);box-shadow:0 3px var(--base)}
+.ph-lettergrid .ph-minor{display:flex;align-items:center;justify-content:center;grid-column:span 4;font-size:13px;line-height:1.4}
+@media(max-width:355px){.ph-lettergrid .ph-letter{font-size:17px}.ph-alphabet .ph-minor{font-size:12px}.ph-alphabet .ph-h3{font-size:15px}}
+@media(max-height:760px){.ph-lettergrid{gap:8px}.ph-letterhero .ph-reader{height:104px}.ph-letterhero .ph-abc{font-size:50px}.ph-body .ph-letterhero{padding:8px 16px}}
+
+.ph-namebar{white-space:nowrap;width:100%;margin-top:8px;overflow:hidden}
+.ph-namebar .ph-wide{min-width:68px;margin:0 7px 6px 0;background:var(--cool)}
+.ph-body .ph-words{padding:11px 14px}

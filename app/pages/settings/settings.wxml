@@ -1,12 +1,17 @@
+<import src="../../templates/sky-art.wxml"/>
 <import src="../../templates/pet-scene.wxml"/>
 <page-meta page-style="background:{{canvas}};"/>
 <wxs src="../../lib/image-assets.wxs" module="asset"/>
 <import src="../../templates/compact-heading.wxml"/>
-<view class="deci-ui student-ui {{view?'':'settings-custom'}} skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} pet-scene-page deci-surface" style="{{palette}}">
-  <template is="forest-scene" data="{{name:'studio',night:night}}"/>
+<view class="deci-ui student-ui {{view?'':'settings-custom'}} skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} pet-scene-page deci-surface {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'studio',night:night,shopTheme}}"/>
   <include src="../../templates/network.wxml"/>
   <include src="../../templates/material-preview.wxml"/>
-<view wx:if="{{!loading&&!pageError}}" class="deci-page-heading {{view==='material'?'':'is-compact'}}"><text class="deci-page-eyebrow">DECI · 橡果探险社</text><view wx:if="{{view==='material'}}" class="deci-page-title">{{view==='material'?'选择学习教材':view==='appearance'?'外观与动效':'设置'}}</view><view  class="deci-page-description">{{view==='appearance'?'选个舒服的样子，陪你每天进步。':view==='material'?'选对教材，跟着课堂一起进步。':'按照自己的节奏，安排每一次小小的进步。'}}</view></view>
+<view wx:if="{{!loading&&!pageError&&!view}}" class="sky-intro sky-settings">
+    <view class="sky-intro-copy"><text>今日目标</text><view>{{prefs.daily_goal?'每天 '+prefs.daily_goal+' 个词':'设置学习目标'}}</view><text>{{courseBook.title||'选择正在学习的教材'}}</text></view>
+    <template is="sky-art" data="{{icon:'reader'}}"/>
+  </view>
+<view wx:if="{{!loading&&!pageError&&view}}" class="deci-page-heading {{view==='material'?'':'is-compact'}}"><text class="deci-page-eyebrow">DECI · 晴空草地</text><view wx:if="{{view==='material'}}" class="deci-page-title">{{view==='material'?'选择学习教材':view==='appearance'?'外观与动效':'设置'}}</view><view  class="deci-page-description">{{view==='appearance'?'选个舒服的样子，陪你每天进步。':view==='material'?'选对教材，跟着课堂一起进步。':'按照自己的节奏，安排每一次小小的进步。'}}</view></view>
   <view wx:if="{{!loading && !pageError}}" class="{{view?'wrap settings':'settings-main'}} {{view==='material'?'material-settings':''}}">
     <block wx:if="{{!view}}"><include src="../../templates/account-rows.wxml"/></block>
     <block wx:else><include src="../../templates/material-settings.wxml"/></block>

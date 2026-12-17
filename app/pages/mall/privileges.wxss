@@ -1,0 +1,23 @@
+@import '../family/family.wxss';
+.perk-owner{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--warm)}
+.perk-owner image{width:46px;height:46px;flex:none}
+.perk-owner>view,.perk-grid button>view{min-width:0}
+.perk-compare,.perk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.perk-compare>view{background:var(--bg);border-radius:14px;padding:9px 10px;font-size:14px;font-weight:700}
+.perk-compare>view:last-child{background:var(--tint);color:var(--accent)}
+.perk-card{text-align:center;display:flex;flex-direction:column;gap:9px;background:var(--warm);border-radius:16px;padding:18px 10px}
+.perk-word{font-size:23px;font-weight:750}
+.perk-week{font-size:13px;font-weight:700}
+.perk-meter{height:8px;margin:5px 0;background:var(--tint);border-radius:5px}
+.perk-meter>view{height:100%;background:var(--accent);border-radius:5px}
+.fam .perk-grid button{display:flex;justify-content:flex-start;gap:8px;min-height:72px;padding:10px;text-align:left;background:var(--paper);border:1px solid var(--line);box-shadow:0 2px rgba(39,74,43,.09)}
+.perk-grid image{width:34px;height:34px;flex:none}
+.fam .perk-grid .fm-small{margin-top:3px;font-size:12px}
+.fam .perk-grid button.perk-picked{border-color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 1px var(--accent)}
+@media(max-width:359px){.fam .perk-grid button{gap:5px;padding:7px;font-size:13px}.perk-grid image{width:28px;height:28px}.perk-compare>view{font-size:13px;padding:8px}}
+.family .fam .perk-owner{padding:16px;border-radius:19px;background:linear-gradient(135deg,var(--warm),var(--paper));border:1.5px solid var(--line);box-shadow:var(--paper-shadow)}
+.family .perk-compare>view{display:flex;flex-direction:column;gap:5px;padding:12px 10px;border:1px solid var(--line);font-size:16px}
+.family .fam .perk-grid button{gap:10px;min-height:78px;padding:10px;line-height:1.4}
+.family .fam .perk-grid button .fm-small{font-size:12px}
+.family .fam .perk-grid button.perk-picked{border-color:var(--accent);background:var(--tint)}
+@media(max-width:359px){.family .fam .perk-grid button{gap:6px;padding:8px 6px;font-size:13px}.perk-grid image{width:27px;height:27px}}

@@ -1,6 +1,6 @@
 <template name="club-detail-head">
   <view class="club-detail-heading {{caption?'':'plain-heading'}}">
-    <view class="detail-kicker"><text>{{code}} / DECI EXPLORER</text><text>橡果探险社</text></view>
+    <view class="detail-kicker"><text>{{code}} / DECI EXPLORER</text><text>晴空草地</text></view>
     <view class="detail-headline">{{headline}}</view>
     <view wx:if="{{caption}}" class="detail-caption">{{caption}}</view>
     <text class="detail-glyph" aria-hidden="true">{{glyph}}</text>

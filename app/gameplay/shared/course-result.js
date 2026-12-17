@@ -1,31 +1,45 @@
+const studentNav=require('../../lib/student-nav')
 const api=require('../../lib/api')
 const books=require('../../lib/course-books')
 const {image}=require('../../lib/image-assets')
 
 const mascot=image('/assets/themes/xiaode-reading.png')
 const comparisonGames=new Set(['radio','relay','picture-reporter','postcard'])
+const isComparison=game=>comparisonGames.has(game)
 
-function presentResult(run){
+function presentResult(run,start){
+  const seconds=Number.isFinite(start)&&run.now>=start?Math.floor(run.now-start):null
+  const elapsed=seconds===null?'':[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
   const result=run.result||{}
   const lesson=run.lesson
   const correct=result.answers_correct??run.correct
   const total=result.answers_total??run.total
   const accuracy=total?Math.round(correct*100/total):0
   const unit=result.unit_progress
+  const unitLabel=result.unit_label||`Unit ${lesson.unit_no}`
   const certificate=!!(result.unit_complete&&result.lesson_passed&&result.unit_stars)
   const elapsedPractice=run.mode==='practice'||run.mode==='trial'||run.mode==='unit-match'
   const passed=run.status==='passed'
-  const title=certificate?'整单元通关！':result.lesson_passed?'这一关拿下！':
-    elapsedPractice?'练习完成':passed?'能力挑战完成':'再差一点就达标'
+  const comparison=isComparison(run.game)
+  // A rounded percentage, a corrected answer or a self-check is not a perfect first pass.
+  const perfect=!!(result.lesson_passed&&passed&&!comparison&&total>0&&correct===total&&!result.corrected)
+  const outcome=certificate?'unit':perfect?'perfect':result.lesson_passed?'first':
+    comparison?'compare':elapsedPractice?'practice':passed?'passed':'retry'
+  const title={unit:'整单元通关！',perfect:'完美通关！',first:'首次通关！',compare:'对照练习完成',
+    practice:'本局练习完成',passed:'挑战完成',retry:'这次还差一点'}[outcome]
+  const encouragement=outcome==='retry'?(result.hard_points<result.hard_needed?'先巩固重点题，再挑战一次。':'看看错题，再来一次吧。'):
+    perfect?'每一题都一次答对了！':result.lesson_passed?'已解锁后续学习内容':''
   return {
-    ...result,certificate,title,mascot,correct,total,accuracy,comparison:comparisonGames.has(run.game),
-    unitLabel:`Unit ${lesson.unit_no}`,
-    caption:run.mode==='unit-match'?'整单元复习':`Unit ${lesson.unit_no} · 第 ${lesson.lesson_no} 关`,
+    ...result,certificate,title,elapsed,mascot,correct,total,accuracy,comparison,perfect,outcome,encouragement,
+    unitLabel,
+    caption:run.mode==='unit-match'?unitLabel+' · 整单元复习':result.extension?'本册词汇 · 原创拓展':result.book_practice?'全册练习':`${unitLabel} · 第 ${lesson.lesson_no} ${result.lesson_label||'关'}`,
     unitPercent:unit?.total?Math.round(unit.done*100/unit.total):0,
     hasWords:!!result.words?.length,
-    canContinueGame:['formal','practice','repair'].includes(run.mode),
-    primary:result.next?'挑战下一关':result.book_complete?'返回教材地图':
-      run.mode==='unit-match'?'返回教材地图':passed?'继续本课':'返回选择玩法'
+    canContinueGame:!['unit-match','trial'].includes(run.mode),
+    practice:elapsedPractice,
+    nextLabel:result.book_complete?'再玩一局':result.next?'下一局':passed||elapsedPractice?'再玩一局':'再挑战一次',
+    primary:result.book_complete||run.mode==='unit-match'?'返回教材地图':result.next?'换个游戏闯关':
+      result.book_practice||isComparison(run.game)?'选择过关游戏':'返回游戏列表'
   }
 }
 
@@ -74,35 +88,44 @@ function paintAward(canvas,view,{name,book}){
 }
 
 const methods={
+  resultHome(){
+    if(!this.data.openingRound&&!this.data.busy)wx.switchTab({url:'/pages/home/home'})
+  },
+  openMemberOffer(){studentNav.membership(this,this.data.missionRound.mode)},
   async nextCourseRound(){
     const {resultView,missionRound,openingRound,busy}=this.data
-    if(this.closed||!resultView?.canContinueGame||openingRound||busy)return
-    this.setData({openingRound:true,roundNotice:''})
+    if(this.closed||this.matchHidden||!resultView?.canContinueGame||openingRound||busy)return
+    this.setData({openingRound:true,roundNotice:'',memberOffer:false})
     try{
-      // Completing a skill can change both the current lesson and the allowed mode.
+      // Re-read the account frontier after settlement, including a changed unit or a completed book.
       const root=books.root(this.mission.book)+'/mission'
       const menu=await api.get(root,{context:'catalogue'})
       if(this.closed||this.matchHidden)return
       const game=missionRound.game
       const skill=menu.groups.find(group=>group.games.some(item=>item.id===game))
       const option=books.gameOption(menu,skill,skill?.games.find(item=>item.id===game),game)
-      if(menu.legacy_active||menu.run?.status==='active'&&!option.active){
+      if(menu.legacy_active||books.activeRun(menu)&&!option.active){
         this.setData({roundNotice:'已有其他游戏进行中，请回到游戏列表继续。'})
         return
       }
       if(!option.allowed||option.quotaBlocked){
-        this.setData({roundNotice:option.label})
+        this.setData({roundNotice:option.label,memberOffer:option.memberOffer})
         return
       }
       const body={lesson_id:menu.lesson.id,game,mode:option.mode,replace:false}
-      const {run}=await api.post(root+'/rounds',body)
+      const {run}=await api.post(root+'/rounds',body,{compact:1})
       if(this.closed)return
-      this.mission={...this.mission,...body}
+      if(!run?.item||run.game!==game||run.status!=='active'||run.id===missionRound.id){
+        this.setData({roundNotice:'未能取得新题，请重试或返回游戏列表。'})
+        return
+      }
+      this.mission={...this.mission,...body,mode:run.mode,lesson_id:run.lesson.id}
+      this.setData({plus:!!menu.plus})
       this.stopMatchSound()
       this.applyMission(run)
-      wx.pageScrollTo?.({scrollTop:0,duration:0})
+      if(!this.matchHidden)wx.pageScrollTo?.({scrollTop:0,duration:0})
     }catch(error){
-      if(!this.closed)this.setData({roundNotice:error.message||'暂时无法开始下一局，请重试。'})
+      if(!this.closed)this.setData({roundNotice:error.message||'暂时无法开始下一局，请重试。',memberOffer:error.code==='MISSION_PRACTICE_DONE'&&!this.data.plus})
     }finally{
       if(!this.closed)this.setData({openingRound:false})
     }
@@ -128,18 +151,23 @@ const methods={
     if(resultView?.book_complete||this.mission.mode==='unit-match'){
       const url=books.mapPage+'&'+api.query({book})
       const previous=getCurrentPages().slice(-2,-1)[0]
-      if(previous?.route==='pages/course-route/course-route')wx.navigateBack({fail:()=>wx.redirectTo({url})})
+      if(previous?.route==='pages/course-route/course-route')studentNav.leave(this,url)
       else wx.redirectTo({url})
-    }else if(resultView?.next||resultView?.primary==='返回选择玩法'){
-      this.courseResultGames()
-    }else{
+    }else if(this.mission.mode==='trial'){
       this.backToMission()
+    }else{
+      this.courseResultGames()
     }
   },
   courseResultGames(){
     const previous=getCurrentPages().slice(-2,-1)[0]
-    if(previous?.route==='pages/course-games/course-games'){wx.navigateBack();return}
-    wx.redirectTo({url:books.gamesPage+'?'+api.query({book:this.mission.book})})
+    const url=books.gamesPage+'?'+api.query({book:this.mission.book})
+    if(previous?.route==='pages/course-games/course-games'){
+      previous.focusRequired=true
+      studentNav.leave(this,url)
+      return
+    }
+    wx.redirectTo({url})
   },
   resultUnitMatch(){
     const lesson=this.data.missionRound.lesson
@@ -177,4 +205,4 @@ const methods={
   }
 }
 
-module.exports={methods,presentResult}
+module.exports={methods,presentResult,isComparison}

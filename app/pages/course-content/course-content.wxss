@@ -13,3 +13,11 @@
 .reader-page-head{display:flex;justify-content:space-between;gap:8rpx;padding:3rpx 5rpx 12rpx}
 .reader-page image{display:block;width:100%;border-radius:8rpx;background:#f1f3eb}
 .reader-text{display:block;white-space:pre-wrap;font-size:28rpx;padding:8rpx}
+.sky-day.course-reader.skin .reader-heading{background:var(--warm);padding:15px;gap:13px}
+.sky-day.course-reader .reader-heading>.sky-reader{width:70px;height:86px}
+.sky-day.course-reader .reader-cover{border-radius:4px 8px 8px 4px;border:1px solid var(--line);box-shadow:0 3px 0 #455f3830}
+.sky-day.course-reader .reader-heading>view{min-width:0}
+.sky-day.course-reader .reader-list .reader-row,.sky-day.course-reader .reader-entry{padding:14px 0;min-height:48px;background:transparent;color:var(--ink);font-size:15px;line-height:1.45;white-space:normal;border-color:var(--line)}
+.sky-day.course-reader .reader-meta{font-size:13px;color:var(--muted)}
+.sky-day.course-reader .reader-list .reader-row-title{font-size:16px;font-weight:800}
+.sky-day.course-reader .reader-row::after{border:none}

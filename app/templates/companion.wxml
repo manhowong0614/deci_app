@@ -1,0 +1,13 @@
+<wxs src="../lib/image-assets.wxs" module="companionArt"/>
+<template name="companion">
+  <view class="companion mood-{{mood}} {{motion==='quiet'?'still':'animated'}}" aria-hidden="true">
+    <view class="companion-window">
+      <image wx:if="{{mood==='reward'||mood==='streak'||mood==='encourage'}}" class="companion-clap" src="{{companionArt.image('/assets/atlas/xiaode-clap.png')}}" mode="scaleToFill"/>
+      <image wx:else class="companion-reader" src="{{companionArt.image('/assets/themes/xiaode-alive.png')}}" mode="scaleToFill"/>
+    </view>
+    <view wx:if="{{mood==='streak'}}" class="companion-flag"><text>★</text></view>
+    <view wx:elif="{{mood==='offline'}}" class="companion-signal"><view/><view/><view/></view>
+    <image wx:elif="{{mood==='reward'}}" class="companion-coin" src="{{companionArt.image('/assets/lobby/coin.svg')}}" mode="aspectFit"/>
+    <text wx:elif="{{mood==='hurry'}}" class="companion-alert">!</text>
+  </view>
+</template>

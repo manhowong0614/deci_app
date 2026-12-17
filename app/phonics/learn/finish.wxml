@@ -1,0 +1,34 @@
+<import src="../../templates/pet-scene.wxml"/>
+<import src="../../templates/sky-art.wxml"/>
+<import src="../parts.wxml"/>
+<wxs src="../../lib/image-assets.wxs" module="ph"/>
+<page-meta page-style="background:{{canvas}};{{authOpen?'overflow:hidden;':''}}"/>
+<view class="skin ph-page ph-finish pet-scene-page {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'study',night,shopTheme}}"/>
+  <include src="../../templates/student-nav.wxml"/>
+  <view class="ph-body">
+    <view class="ph-celebrate {{fromBook&&answered>5?'ph-compact':''}}">
+      <image class="ph-confetti" src="{{ph.image('/assets/sky/medal.png')}}" mode="scaleToFill" aria-hidden="true"/>
+      <view class="ph-bravo">{{partial?'本次小结':correct===wordCount?'全部答对啦！':'练习完成啦！'}}</view>
+      <view class="ph-mid ph-stars"><template is="sky-art" data="{{icon:'hint'}}"/><template is="sky-art" data="{{icon:'hint'}}"/><template is="sky-art" data="{{icon:'hint'}}"/></view>
+      <view class="ph-art"><template is="phonics-art" data="{{word:'cat',motion,cheer:true}}"/></view>
+    </view>
+    <view class="ph-panel ph-warm ph-summary">
+      <view class="ph-mid ph-h2"><template is="sky-art" data="{{icon:'trophy'}}"/>{{fromBook?course.label:'短元音 '+course.letter}} · {{mode==='listen'?'听音辨词':'听音拼词'}}</view>
+      <view class="ph-mid ph-stats">
+        <view><view>{{answered}}</view>完成单词</view><view><view>{{correct}} / {{answered}}</view>首答正确</view><view><view>{{answered-correct}}</view>再巩固</view>
+      </view>
+      <scroll-view scroll-y class="ph-review-scroll {{fromBook&&answered>5?'bounded':''}}">
+      <view class="{{fromBook?'ph-reviewlist':'ph-three'}}">
+        <button wx:for="{{review}}" wx:key="word" data-word="{{item.word}}" bindtap="playWord" class="ph-wide {{item.missed?'ph-orange':''}} {{playing===item.word?'ph-hearing':''}}">
+          <image class="ph-audio" src="{{ph.image('/assets/sky/sound.png')}}" mode="aspectFit" aria-hidden="true"/>{{item.word}}
+        </button>
+      </view>
+      </scroll-view>
+    </view>
+    <view class="ph-bottom">
+      <button bindtap="nextCourse" class="ph-btn">{{fromBook?(partial?'继续练习 · '+answered+'/'+wordCount:mode==='listen'?'去听音拼词':'去听音辨词'):'学下一个音 /'+next.ipa+'/'}}<image class="ph-tiny" src="{{ph.image('/assets/sky/play.png')}}" mode="aspectFit" aria-hidden="true"/></button>
+      <view class="ph-pair"><button class="ph-soft" bindtap="again"><image src="{{ph.image('/assets/sky/replay.png')}}" class="ph-tiny" mode="aspectFit"/>{{partial?'重新开始':'再练一次'}}</button><button class="ph-soft" bindtap="go" data-view="home"><image src="{{ph.image('/assets/sky/home.png')}}" class="ph-tiny" mode="aspectFit"/>自由选学</button></view>
+    </view>
+  </view>
+</view>

@@ -1,1 +1,6 @@
-<button wx:if="{{src}}" class="sound" catchtap="toggle" aria-label="{{playing?'停止播放':label}} {{term}}"><text aria-hidden="true">{{playing?'■':'▶'}}</text> {{playing?'停止':label}}</button>
+<wxs src="../../lib/image-assets.wxs" module="asset"/>
+<button wx:if="{{src && iconOnly}}" class="sound sound-icon {{playing?'is-playing':''}}" catchtap="toggle" aria-label="{{(playing?'停止播放':'播放发音')+' '+term}}" aria-pressed="{{playing}}">
+  <view wx:if="{{playing}}" class="sound-stop" aria-hidden="true"/>
+  <image wx:else src="{{asset.image('/assets/sky/sound.png')}}" mode="aspectFit" aria-hidden="true"/>
+</button>
+<button wx:elif="{{src}}" class="sound" catchtap="toggle" aria-label="{{playing?'停止播放':label}} {{term}}"><text aria-hidden="true">{{playing?'■':'▶'}}</text> {{playing?'停止':label}}</button>

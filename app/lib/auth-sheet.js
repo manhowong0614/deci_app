@@ -8,11 +8,16 @@ const sectionTitles={
 function attach(config){
   config.data={...config.data,authOpen:false,authAgreed:false,authBusy:false,authError:'',authPolicy:''}
   Object.assign(config,{
-    openSignin(){if(this.data.authBusy)return;this.setData({authOpen:true,authAgreed:false,authError:'',authPolicy:''});overlay.sync(this)},
-    closeAuth(){if(!this.data.authBusy){this.setData({authOpen:false,authError:'',authPolicy:''});overlay.sync(this)}},
-    toggleAuthAgreement(){if(!this.data.authBusy)this.setData({authAgreed:!this.data.authAgreed,authError:''})},
+    openSignin(){if(this.data.authBusy||this.data.authOpen)return;this.setData({authOpen:true,authAgreed:false,authError:'',authPolicy:''});overlay.sync(this)},
+    closeAuth(){if(!this.data.authBusy){this.afterSignin=null;this.setData({authOpen:false,authAgreed:false,authError:'',authPolicy:''});overlay.sync(this)}},
+    changeAuthAgreement(e){
+      if(!this.data.authOpen||this.data.authBusy||this.data.authPolicy)return
+      const values=e.detail.value
+      this.setData({authAgreed:Array.isArray(values)&&values.includes('agree'),authError:''})
+    },
     authHold(){},
     showAuthPolicy(e){
+      if(!this.data.authOpen||this.data.authBusy)return
       const view=e.currentTarget.dataset.view, policy=legal[view]
       if(!sectionTitles[view]||!policy)return
       this.setData({authPolicy:view,authPolicyTitle:policy.title,
@@ -21,16 +26,19 @@ function attach(config){
     openAuthPrivacyGuide(){legal.openPrivacyGuide()},
     closeAuthPolicy(){this.setData({authPolicy:''})},
     async confirmAuth(){
-      if(this.data.authBusy)return
+      if(!this.data.authOpen||this.data.authPolicy||this.data.authBusy)return
       if(!this.data.authAgreed){this.setData({authError:'请先阅读并同意用户协议和隐私政策'});return}
       this.setData({authBusy:true,authError:''})
       try{
         await api.signIn(true)
         if(this.disposed)return
-        this.setData({authOpen:false,authPolicy:''})
+        this.setData({authOpen:false,authAgreed:false,authPolicy:''})
         overlay.sync(this)
+        const resume=this.afterSignin
+        this.afterSignin=null
         if(this.reload)await this.reload()
         else if(this.onAuthSuccess)await this.onAuthSuccess()
+        if(resume&&!this.disposed&&this.data.me)await resume.call(this)
       }catch(e){if(!this.disposed)this.setData({authError:e.message||'暂时无法登录，请重试'})}
       finally{if(!this.disposed)this.setData({authBusy:false})}
     }

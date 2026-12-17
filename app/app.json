@@ -5,11 +5,15 @@
     "pages/spaced-review/spaced-review",
     "pages/rank/rank",
     "pages/profile/profile",
+    "pages/family/family",
+    "pages/family/versions",
+    "pages/family/orders",
     "pages/play/play",
     "pages/settings/settings",
     "pages/shop/shop",
     "pages/mall/mall",
     "pages/mall/detail",
+    "pages/mall/privileges",
     "pages/clinic/clinic",
     "pages/route/route",
     "pages/course-route/course-route",
@@ -35,7 +39,23 @@
       "name": "gameplay",
       "pages": [
         "word-match/word-match",
-        "writing-desk/writing-desk"
+        "writing-desk/writing-desk",
+        "recall/recall"
+      ]
+    },
+    {
+      "root": "phonics",
+      "name": "phonics",
+      "pages": [
+        "learn/home",
+        "learn/lesson",
+        "learn/blend",
+        "learn/listen",
+        "learn/spell",
+        "learn/speak",
+        "learn/letters",
+        "learn/finish",
+        "learn/log"
       ]
     }
   ],
@@ -43,7 +63,8 @@
     "pages/home/home": {
       "network": "all",
       "packages": [
-        "gameplay"
+        "gameplay",
+        "phonics"
       ]
     },
     "pages/training/training": {

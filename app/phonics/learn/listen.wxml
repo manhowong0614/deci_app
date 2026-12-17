@@ -1,0 +1,30 @@
+<import src="../../templates/pet-scene.wxml"/>
+<import src="../../templates/sky-art.wxml"/>
+<import src="../parts.wxml"/>
+<wxs src="../../lib/image-assets.wxs" module="ph"/>
+<page-meta page-style="background:{{canvas}};{{authOpen?'overflow:hidden;':''}}"/>
+<view class="skin ph-page ph-listen pet-scene-page {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'study',night,shopTheme}}"/>
+  <include src="../../templates/student-nav.wxml"/>
+  <view class="ph-body">
+    <template is="phonics-steps" data="{{wordCount,current:round,label:fromBook?course.label:'短元音 '+course.letter,canEnd:fromBook&&answered&&answered<wordCount}}"/>
+    <view class="ph-panel ph-warm ph-hear">
+      <view class="ph-h2">{{fromBook?initial?'听到的词以哪个字母开头？':'你听到了哪个单词？':'哪个单词里有这个音？'}}</view>
+      <button class="ph-speaker {{playing===(fromBook?target.word:course.sound)?'ph-hearing':''}}" bindtap="hearTarget" aria-label="听目标音"><template is="phonics-wave"/><view><image class="ph-audio" src="{{ph.image('/assets/sky/sound.png')}}" mode="aspectFit" aria-hidden="true"/></view><template is="phonics-wave"/></button>
+      <view class="ph-ipa">{{fromBook?(finished?'/'+target.ipa+'/':'再听一遍'):'/'+course.ipa+'/'}}</view>
+    </view>
+    <view class="ph-choices">
+      <view wx:for="{{choices}}" wx:key="word" class="ph-choice {{answer===item.word?finished?'correct':'wrong':''}}">
+        <button bindtap="choose" data-word="{{item.word}}" aria-pressed="{{answer===item.word}}" class="ph-option">
+          <text class="ph-index">{{answer===item.word?finished?'✓':'×':item.key}}</text>
+          <image wx:if="{{!fromBook}}" mode="aspectFit" src="{{item.picture}}" aria-hidden="true"/>
+          <view><view class="ph-abc">{{item.surface||item.word}}</view><view class="ph-minor">{{item.short||item.zh}}</view></view>
+        </button>
+        <button class="ph-sound {{playing===item.word?'ph-hearing':''}}" data-word="{{item.word}}" bindtap="hearOption" aria-label="听选项 {{item.word}}"><image class="ph-audio" src="{{ph.image('/assets/sky/sound.png')}}" mode="aspectFit" aria-hidden="true"/></button>
+      </view>
+    </view>
+    <template is="phonics-aside" data="{{tip}}"/>
+    <button wx:if="{{finished}}" bindtap="advance" class="ph-btn ph-bottom">{{round===wordCount-1?'查看小结':'下一题'}}<image class="ph-tiny" src="{{ph.image('/assets/sky/play.png')}}" mode="aspectFit" aria-hidden="true"/></button>
+    <button wx:else class="ph-btn ph-bottom" bindtap="hearAll"><image class="ph-audio" src="{{ph.image('/assets/sky/sound.png')}}" mode="aspectFit" aria-hidden="true"/>{{fromBook?'依次听选项':'依次听三个单词'}}</button>
+  </view>
+</view>

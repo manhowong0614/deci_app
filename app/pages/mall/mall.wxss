@@ -1,3 +1,15 @@
 @import "../../templates/mall-store.wxss";
 @import "../../templates/deci-system.wxss";
 @import "../../templates/student-experience.wxss";
+.sky-day.mall .sky-wallet{padding:14px 15px 16px;border-radius:24px;border:2.5px solid white;background:var(--warm);box-shadow:var(--shadow)}
+.sky-day.mall .sky-wallet .boutique-wallet{padding:0;background:none;border:none;box-shadow:none}
+.sky-day.mall .boutique-hero,.sky-day.mall .sky-mall{display:flex;align-items:center;justify-content:space-between;padding:16px;gap:8px;background:linear-gradient(var(--sky),#d8eebc 82%,var(--key));border:3px solid white;box-shadow:var(--shadow);border-radius:24px;color:var(--ink)}
+.sky-day.mall .sky-mall .sky-paw{width:110px;height:110px}
+.sky-day.mall .boutique-hero .boutique-hero-art{order:2}
+.sky-day.mall .boutique-hero-price{color:var(--ink)}
+.sky-day.mall .boutique-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sky-day.mall .boutique-grid .boutique-good{padding:10px;min-width:0;background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 0 #52664c35}
+.sky-day.mall .boutique-body{padding:16px 18px calc(24px + env(safe-area-inset-bottom));gap:16px}
+.sky-day.mall .boutique-body .boutique-tabs{border-radius:20px;background:#ffffffde}
+.sky-day.mall .boutique-body .boutique-tabs .is-current{color:var(--ink);background:var(--key)}
+.sky-day .sky-wallet .boutique-wallet-value .sky-paw image{width:420.93%;height:315.7%}

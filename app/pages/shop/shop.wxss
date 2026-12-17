@@ -75,7 +75,6 @@
 .shelf-bottom{height:121rpx;overflow:hidden;margin:11rpx -14rpx 0;border-radius:0 0 var(--card-shape) var(--card-shape)}
 .shelf-bottom image{display:block;width:100%;height:100%}
 .shop-page.night .shelf-bottom image{filter:brightness(.8)}
-.shop-page.store-open .student-nav-title{opacity:0}
 .shop-page .store-sign-label{position:relative;display:flex;align-items:center;justify-content:center;min-height:110rpx;min-width:380rpx;text-align:center}
 .shop-page .store-sign-label .store-plaque-art{position:absolute;inset:0;width:100%;height:100%;border-radius:45rpx}
 .shop-page .store-sign-label .store-sign-name{position:relative;padding:0 9rpx;border:0;box-shadow:none;background:transparent}

@@ -1,0 +1,24 @@
+<import src="../../templates/pet-scene.wxml"/>
+<wxs src="../../lib/image-assets.wxs" module="art"/>
+<page-meta page-style="background:{{canvas}};"/>
+<view class="skin deci-surface family {{night?'night':''}} {{!night&&!shopTheme?'sky-day':''}} pet-scene-page" style="{{palette}}">
+  <template wx:if="{{!night&&!shopTheme}}" is="forest-scene" data="{{name:'study',night:night,shopTheme}}"/>
+  <include src="../../templates/network.wxml"/>
+  <view class="fam ver-list" wx:if="{{!loading&&!pageError}}">
+    <image class="ver-brand" mode="aspectFit" src="{{art.image('/assets/sky/deci-logo.png')}}" aria-label="得词"/>
+    <button wx:for="{{versions}}" wx:key="id" data-id="{{item.id}}" bindtap="choose"
+      class="ver-choice {{current===item.id?'ver-selected':''}}" aria-pressed="{{current===item.id}}"
+      hover-class="ver-pressed" hover-stay-time="90">
+      <view class="ver-art ver-{{item.id}}" aria-hidden="true">
+        <image wx:if="{{item.id==='child'||item.id==='parent'}}" class="ver-pair" mode="scaleToFill" src="{{art.image('/assets/sky/versions.png')}}"/>
+        <image wx:else mode="aspectFit" src="{{art.image('/assets/lobby/'+item.icon+'.svg')}}"/>
+      </view>
+      <view class="ver-copy">
+        <text class="ver-title">{{item.name}}</text>
+        <text class="ver-purpose">{{item.title}}</text>
+      </view>
+      <view wx:if="{{current===item.id}}" class="ver-state"><view class="ver-check" aria-hidden="true"/>使用中</view>
+      <view wx:else class="ver-state">{{me?'切换':'去登录'}}<view class="ver-arrow" aria-hidden="true"/></view>
+    </button>
+  </view>
+</view>

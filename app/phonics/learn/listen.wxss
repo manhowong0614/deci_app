@@ -1,0 +1,27 @@
+@import "../common.wxss";
+.ph-hear{text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;height:clamp(165px,23.4vh,198px)}
+.ph-page .ph-body .ph-hear{padding:8px 12px;gap:6px}
+.ph-page .ph-speaker{display:flex;justify-content:center;align-items:center;gap:17px;flex:none;height:82px;padding:0 10px;color:var(--base);overflow:visible}
+.ph-page .ph-body .ph-speaker.ph-hearing{background:transparent;box-shadow:none;color:var(--base)}
+.ph-speaker>view:nth-child(2){background:var(--key);border:2px solid var(--base);box-shadow:0 4px var(--base),inset 0 4px #ffffff57;color:var(--keyInk);width:73px;height:73px;display:flex;justify-content:center;align-items:center;border-radius:50%}
+.ph-speaker .ph-audio{width:37px;height:37px}
+.ph-speaker .ph-wave{transform:scale(1.26)}
+.ph-hear .ph-ipa{font-size:24px}
+.ph-choices{display:flex;flex-direction:column;gap:13px}
+.ph-choice{display:flex;align-items:center;min-height:clamp(76px,11vh,94px);gap:10px;padding:5px 14px;box-sizing:border-box;background:var(--paper);border:2px solid var(--ph-rim);border-radius:22px;box-shadow:var(--ph-shadow)}
+.ph-choice .ph-option{display:flex;align-items:center;gap:14px;flex:1;text-align:left;align-self:stretch}
+.ph-option image{height:56px;width:56px;border-radius:18%}
+.ph-option .ph-abc{font-size:27px;line-height:1.25}
+.ph-index{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--accent);font-size:15px}
+.correct{background:var(--good-bg);border-color:var(--good-line)}
+.wrong{background:var(--bad-bg);border-color:var(--bad-line)}
+.correct .ph-index{background:var(--good-ink);color:var(--good-bg)}
+.wrong .ph-index{background:var(--bad-ink);color:var(--bad-bg)}
+@media(max-width:355px){.ph-choice .ph-option{gap:8px}.ph-option .ph-abc{font-size:23px}.ph-option image{width:46px;height:46px}}
+@media(max-height:740px){.ph-page .ph-body .ph-hear{gap:4px}.ph-page .ph-speaker{height:70px}.ph-speaker>view:nth-child(2){width:60px;height:60px}.ph-choices{gap:9px}}
+
+.ph-option>view{min-width:0;overflow-wrap:anywhere}
+.ph-option .ph-index{flex:none}
+.ph-hear .ph-h2{font-size:18px}
+.ph-hear .ph-ipa{font-size:20px;overflow-wrap:anywhere;max-width:100%}
+.ph-option .ph-abc{font-size:clamp(20px,6vw,26px)}

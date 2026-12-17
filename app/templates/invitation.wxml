@@ -1,0 +1,23 @@
+<import src="./sky-art.wxml"/>
+<view wx:if="{{inviteOpen}}" class="invite-overlay" role="dialog" aria-modal="true" aria-label="邀请伙伴">
+  <view class="invite-scrim" catchtap="closeInvite" catchtouchmove="authHold"/>
+  <view class="invite-panel {{motion==='quiet'?'':'ui-pop'}}">
+    <button class="ui-close invite-close" bindtap="closeInvite" aria-label="关闭邀请">×</button>
+    <template is="sky-art" data="{{icon:'friends'}}"/>
+    <view class="invite-title">邀请伙伴</view>
+    <view wx:if="{{inviteBusy}}" class="invite-note" role="status">正在准备邀请…</view>
+    <block wx:elif="{{inviteError}}">
+      <view class="invite-note" role="alert">{{inviteError}}</view>
+      <button class="invite-primary" bindtap="inviteFriends">重新加载</button>
+    </block>
+    <block wx:elif="{{invite.code}}">
+      <view class="invite-note">伙伴通过邀请首次注册后，双方都能获得金币。</view>
+      <view class="invite-rewards">
+        <view><text>你获得</text><view><template is="sky-art" data="{{icon:'coin'}}"/>+{{invite.inviter_reward}}</view></view>
+        <view><text>新伙伴获得</text><view><template is="sky-art" data="{{icon:'coin'}}"/>+{{invite.new_reward}}</view></view>
+      </view>
+      <view class="invite-total">已邀请 {{invite.count}} 人 · 累计获得 {{invite.coins}} 金币</view>
+      <button class="invite-primary" open-type="share">分享给微信好友</button>
+    </block>
+  </view>
+</view>

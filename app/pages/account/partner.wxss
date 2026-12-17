@@ -1,0 +1,47 @@
+.partner{
+  --partner-rim:var(--line);--partner-field:var(--bg);
+  display:flex;flex-direction:column;gap:18px;width:100%;max-width:500px;
+  margin:0 auto;padding:12px 0 24px;color:var(--ink);font-size:16px;line-height:1.55
+}
+.sky-day .partner{--partner-rim:#fff;--partner-field:#fff}
+.partner .partner-hero,.partner-row,.partner-consent{display:flex;align-items:center;gap:8px}
+.partner-hero{min-height:112px;padding:0 4px 0 9px;font-size:14px;font-weight:600}
+.partner-hero .sky-reader{flex:none;width:29vw;max-width:123px;height:122px}
+.partner-heading{font-size:clamp(17px,4.9vw,23px);line-height:1.4;font-weight:900;letter-spacing:-.6px;margin-bottom:8px}
+.partner-panel{background:var(--paper);border:3px solid var(--partner-rim);border-radius:var(--radius-card);padding:16px 16px 21px;box-shadow:var(--surface-shadow);display:flex;flex-direction:column;gap:9px;overflow-wrap:anywhere}
+.partner-intro{background:var(--warm);padding-top:10px}
+.partner-title{flex:1;font-weight:850;font-size:19px}
+.partner-note,.partner-label text{font-size:14px;color:var(--muted);font-weight:600}
+.partner-label{margin-top:8px;font-weight:800}
+.partner-label text{margin-left:8px;font-size:13px}
+.partner-tip{padding:12px 14px;border-radius:15px;background:var(--tint);color:var(--ink);font-size:14px;line-height:1.65}
+.partner-receipt .partner-row{margin-bottom:12px}
+.partner-status{font-size:17px;color:var(--accent);font-weight:850}
+.partner-steps{display:grid;grid-template-columns:repeat(4,1fr);margin:4px -6px 7px}
+.partner-steps>view{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:14px;font-weight:750}
+.partner-steps>view+view::before{content:"";position:absolute;left:-23%;width:46%;top:16px;border-top:2px dashed var(--base)}
+.partner-steps text{width:32px;height:32px;line-height:32px;text-align:center;background:var(--key);color:var(--keyInk);border:2px solid var(--partner-rim);box-shadow:0 2px var(--base);border-radius:50%;font-size:18px;font-weight:850}
+.partner input,.partner textarea{display:block;box-sizing:border-box;width:100%;height:47px;margin:0;padding:0 12px;background:var(--partner-field);border:1px solid var(--line);border-radius:14px;color:var(--ink);font-size:15px}
+.partner textarea{height:108px;padding:11px 12px;line-height:1.5}
+.partner .input-placeholder,.partner .textarea-placeholder{color:var(--muted)}
+.partner .partner-panel button{margin:0;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7px;padding:0;background:transparent;color:var(--ink);font-size:14px;line-height:1.45;font-weight:750;border:0;box-shadow:none}
+.partner button::after{border:none}
+.partner .partner-panel .partner-link{color:var(--accent);gap:0}
+.partner .partner-panel .partner-primary{margin-top:5px;width:100%;border-radius:var(--radius-control);background:var(--key);color:var(--keyInk);min-height:52px;font-size:18px;font-weight:900;box-shadow:inset 0 3px #ffffff55,0 4px var(--base);border:1.5px solid var(--base)}
+.partner-primary .ui-arrow{color:inherit}
+.partner-primary[disabled]{opacity:.56}
+.partner .partner-panel .partner-upload{border:1.5px dashed var(--base);border-radius:15px;background:var(--tint);min-height:57px}
+.partner-photo image{width:84px;height:84px;border-radius:12px}
+.partner-channels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 9px;margin-bottom:4px}
+.partner .partner-channels button{justify-content:flex-start;padding:6px 9px;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px var(--line);background:var(--partner-field)}
+.partner .partner-channels .chosen{border-color:var(--base);background:var(--tint);box-shadow:0 3px var(--base)}
+.partner .partner-panel .partner-check{justify-content:flex-start;text-align:left}
+.partner-consent{flex-wrap:wrap;gap:0;margin-top:-8px}
+.partner-box{display:grid;place-items:center;flex:none;box-sizing:border-box;width:20px;height:20px;border:1.5px solid var(--muted);border-radius:7px;background:var(--partner-field)}
+.chosen .partner-box{background:var(--key);border-color:var(--base)}
+.chosen .partner-box::after{content:"";width:5px;height:10px;border:solid var(--keyInk);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+@media(max-width:360px){
+ .partner-panel{padding-left:12px;padding-right:12px}
+ .partner .partner-panel button:not(.partner-primary),.partner-steps>view{font-size:13px}
+ .partner .partner-channels button{padding-left:6px;padding-right:4px;gap:5px}
+}

@@ -2,10 +2,10 @@
 .profile-page{min-height:100vh;background:var(--bg);color:var(--ink)}
 .profile-page .pet-page-world{opacity:.34}
 .profile-page .personal-inner{position:relative;z-index:1;display:flex;flex-direction:column;gap:20rpx;width:100%;max-width:540px;margin:0 auto;padding:24rpx 26rpx 0;box-sizing:border-box}
-.profile-identity,.profile-guest,.profile-learning,.profile-section,.profile-service{box-sizing:border-box;background:var(--paper);border-radius:26rpx}
+.profile-identity,.profile-guest,.profile-section,.profile-service{box-sizing:border-box;background:var(--paper);border-radius:26rpx}
 .profile-identity{padding:24rpx;background:linear-gradient(130deg,var(--tint),var(--paper) 80%)}
 .profile-person{display:flex;align-items:center;gap:16rpx}
-.profile-portrait{position:relative;display:grid;place-items:center;flex:none;width:110rpx;height:110rpx;background:var(--paper);border-radius:50%}
+.profile-page .profile-person .profile-portrait{position:relative;box-sizing:border-box;margin:0;padding:0;border:0;display:grid;place-items:center;flex:none;width:110rpx;height:110rpx;background:var(--paper);border-radius:50%}
 .profile-portrait image{width:90%;height:90%}
 .profile-portrait .profile-default-avatar{width:100%;height:100%;border-radius:50%}
 .profile-avatar-symbol{font-size:56rpx}
@@ -13,27 +13,25 @@
 .profile-name{font-size:36rpx;font-weight:850;line-height:1.25;overflow-wrap:anywhere}
 .profile-secondary{color:var(--muted);font-size:24rpx;line-height:1.45}
 .profile-person .profile-secondary{margin-top:5rpx}
-.profile-page .profile-settings{display:grid;place-items:center;flex:none;align-self:flex-start;width:44px;height:44px;background:var(--paper);border-radius:16rpx}
-.profile-settings image{width:24px;height:24px}
-.profile-identity-actions{display:flex;gap:10rpx;margin-top:16rpx;margin-left:126rpx;flex-wrap:wrap}
-.profile-page .profile-link{display:flex;align-items:center;justify-content:center;gap:6rpx;min-height:44px;padding:0 16rpx;border-radius:14rpx;background:var(--tint);color:var(--accent);font-size:24rpx;font-weight:750}
+.skin.profile-page .profile-settings{display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:none;align-self:flex-start;margin:0;padding:0;width:44px;min-width:44px;height:44px;background:var(--paper);border-radius:15px;border:1px solid var(--line)}
+.profile-settings .sky-paw{width:36px;height:36px}
+.profile-page .profile-link{min-width:44px;display:flex;align-items:center;justify-content:center;gap:6rpx;min-height:44px;padding:0 16rpx;border-radius:14rpx;background:var(--tint);color:var(--accent);font-size:24rpx;font-weight:750}
 .profile-unread{padding:1rpx 7rpx;border-radius:100rpx;background:var(--key);color:var(--keyInk);font-size:18rpx}
-.profile-guest{display:grid;justify-items:center;gap:16rpx;padding:28rpx;text-align:center}
+.profile-guest{display:flex;flex-direction:column;align-items:center;gap:12px;padding:28rpx;text-align:center}
+.profile-guest-toolbar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.profile-guest-toolbar .profile-link{margin:0}
+.profile-page .profile-guest .profile-portrait{box-sizing:border-box;width:76px;height:76px;flex:0 0 76px;border-radius:50%;overflow:hidden;background:#fff;position:relative;display:grid;place-items:center}
+.profile-guest .profile-default-avatar{display:block;width:100%;height:100%}
 .profile-guest .profile-primary{width:100%}
-.profile-learning,.profile-section{padding:22rpx}
+.profile-section{padding:22rpx}
 .profile-meter-label{display:flex;justify-content:space-between;gap:12rpx;color:var(--ink);font-size:25rpx;font-weight:750}
 .profile-meter-label text+text{font-size:23rpx;color:var(--muted);text-align:right}
 .profile-meter{height:10rpx;margin:12rpx 0 8rpx;border-radius:12rpx;background:var(--tint);overflow:hidden}
 .profile-meter>view{height:100%;border-radius:inherit;background:var(--accent)}
-.profile-growth{margin-top:20rpx}
-.profile-meter-growth>view{background:var(--swatch)}
 .profile-reward{margin-top:7rpx}
 .profile-section-title{margin-bottom:12rpx;font-size:28rpx;font-weight:820;line-height:1.4}
-.profile-stats,.profile-tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8rpx}
-.profile-stats>view,.profile-stats>button,.profile-tool-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;box-sizing:border-box;min-height:54px;padding:7rpx 2rpx;border-radius:16rpx;text-align:center}
-.profile-stats>view,.profile-stats>button{background:var(--tint);color:var(--ink)}
-.profile-stats text{font-size:23rpx;line-height:1.4;overflow-wrap:anywhere}
-.profile-stats text:first-child{font-size:33rpx;font-weight:850;font-variant-numeric:tabular-nums}
+.profile-tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8rpx}
+.profile-tool-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;box-sizing:border-box;min-height:54px;padding:7rpx 2rpx;border-radius:16rpx;text-align:center}
 .profile-tool-grid button{gap:5rpx;color:var(--ink);font-size:24rpx;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
 .profile-tool-grid image{width:62rpx;height:62rpx}
 .profile-social-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -43,3 +41,27 @@
 .profile-service .profile-secondary{font-weight:500}
 .profile-service>.ui-arrow{flex:none;color:var(--accent)}
 .profile-page .personal-footer{position:relative;z-index:1;margin:0 auto;padding:27rpx 12rpx calc(27rpx + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:20rpx}
+.profile-shortcuts button.sky-row{width:100%;display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 0;margin:0;line-height:1.45;font-weight:800;color:var(--ink);border-radius:0}
+.profile-shortcuts .sky-row>text{margin-left:auto}
+.sky-day.profile-page .personal-inner{padding:16px 18px 0;gap:16px}
+.sky-day .personal-inner .profile-identity{padding:15px 17px 13px;position:relative}
+.sky-day .profile-person .profile-name{font-size:22px}
+.sky-day .profile-person .profile-portrait{width:54px;height:54px;box-shadow:0 2px #546d3930;border:2px solid white}
+.profile-person .profile-portrait>image{border-radius:50%}
+.profile-person .profile-portrait::after{border:0}
+.profile-page .profile-person .profile-settings{align-self:center;position:relative}
+.profile-mail image{width:27px;height:27px}
+.profile-mail .profile-unread{position:absolute;right:-4px;top:-5px;background:#c84c32;color:white;font:700 12px/18px Arial;padding:0 5px}
+.profile-level-track{height:5px;width:100%;max-width:156px;margin-top:5px;overflow:hidden;border-radius:6px;background:var(--paper)}
+.profile-level-track>view{height:100%;background:var(--base);border-radius:inherit}
+.profile-identity .profile-goal{margin-top:13px;padding-top:12px;border-top:1px dashed var(--line)}
+.profile-goal .profile-meter-label,.profile-goal .profile-meter-label text+text{font-size:15px;font-weight:800;color:var(--ink)}
+.profile-goal .profile-meter{margin:8px 0;height:9px}
+.profile-goal-notes{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.profile-goal .profile-secondary{font-size:13px}
+.profile-goal-notes view:first-child{font-weight:700;color:var(--accent)}
+.sky-day .personal-inner .profile-shortcuts{padding:8px 17px}
+.sky-day .personal-inner .profile-meter{background:white;box-shadow:inset 0 1px 2px #66570523;height:10px;border-radius:10px}
+.sky-day .personal-inner .profile-meter>view{background:#8db257;border-radius:10px;box-shadow:inset 0 2px #fff5}
+.sky-day .personal-inner .profile-service{border-radius:22px;border:2.5px solid white;padding:14px 16px;background:var(--paper);box-shadow:var(--shadow)}
+.profile-tool-grid .sky-paw image{width:420.93%;height:315.7%;max-width:none}

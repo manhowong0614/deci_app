@@ -1,0 +1,36 @@
+<import src="../../templates/pet-scene.wxml"/>
+<wxs src="../../lib/image-assets.wxs" module="orderArt"/>
+<page-meta page-style="background:{{canvas}};"/>
+<view class="skin deci-surface family {{night?'night':''}} {{!night&&!shopTheme?'sky-day':''}} pet-scene-page" style="{{palette}}">
+  <template wx:if="{{!night&&!shopTheme}}" is="forest-scene" data="{{name:'study',night:night,shopTheme}}"/>
+  <include src="../../templates/network.wxml"/>
+  <view class="fam" wx:if="{{!loading&&!pageError}}">
+    <view class="fm-tip">正式售卖暂未开放。验收订单不会扣费，不自动续期。</view>
+    <view class="fm-sheet" wx:if="{{offers.length}}">
+      <text class="fm-heading">{{nickname}} #{{child}} · 模拟开通</text>
+      <text class="fm-small">已有会员从到期时间顺延。以下金额仅供内部测试。</text>
+      <button wx:for="{{offers}}" wx:key="id" bindtap="create" data-id="{{item.id}}" disabled="{{busy}}">{{item.label}} · 模拟 ¥{{item.price}}</button>
+    </view>
+    <view class="fam-line"><text class="fm-heading">订单记录</text><button class="fm-link" bindtap="reload" disabled="{{busy}}">刷新</button></view>
+    <view wx:if="{{!orders.length}}" class="deci-empty">
+      <image mode="aspectFit" src="{{orderArt.image('/assets/lobby/shop.svg')}}" aria-hidden="true"/>
+      <text>还没有家庭订单</text>
+      <text>领取体验和使用邀请码不会生成订单。</text>
+    </view>
+    <view wx:for="{{orders}}" wx:key="id" class="fm-sheet">
+      <view class="fam-line"><text class="fm-heading">学员 #{{item.child}}</text><text class="fm-tag">{{item.label}}</text></view>
+      <text>{{item.days}} 天会员 · 模拟 ¥{{item.price}}</text>
+      <text class="fm-small">{{item.createdAt}} 创建 · 北京时间</text>
+      <text class="fm-small" user-select="true">单号 {{item.id}}</text>
+      <block wx:if="{{item.status==='pending'}}">
+        <text class="fm-small">{{item.expiresAt}} 前有效</text>
+        <view class="fm-row">
+          <button bindtap="act" data-action="cancel" data-id="{{item.id}}" disabled="{{busy}}">取消订单</button>
+          <button class="fm-primary" bindtap="act" data-action="simulate" data-id="{{item.id}}" disabled="{{busy}}">模拟付款</button>
+        </view>
+      </block>
+      <text class="fm-small" wx:if="{{item.note}}">售后说明 · {{item.note}}</text>
+      <button wx:if="{{item.status==='paid'}}" bindtap="act" data-action="refund" data-id="{{item.id}}" disabled="{{busy}}">申请模拟退款</button>
+    </view>
+  </view>
+</view>

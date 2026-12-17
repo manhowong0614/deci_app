@@ -1,26 +1,32 @@
+<import src="../../templates/sky-art.wxml"/>
+<import src="../../templates/pet-scene.wxml"/>
+<wxs src="../../lib/image-assets.wxs" module="art"/>
+<wxs src="../../lib/image-assets.wxs" module="ossAssets"/>
+<wxs src="../../lib/course-unit-label.wxs" module="courseUnit"/>
 <page-meta page-style="background:{{night?canvas:'#f8f4e7'}};{{pkOpen?'overflow:hidden;':''}}"/>
-<view class="skin deci-surface course-games {{night?'night':''}}" style="{{palette}}">
+<view class="skin deci-surface course-games {{motion==='quiet'?'quiet':'lively'}} {{night?'night':''}} {{!night&&!shopTheme?'sky-day':''}} pet-scene-page" style="{{palette}}">
+  <template wx:if="{{!night&&!shopTheme}}" is="forest-scene" data="{{name:'study',night:night,shopTheme}}"/>
   <include src="../../templates/network.wxml"/>
-  <view wx:if="{{!loading&&!pageError}}" class="course-game-catalogue" style="height:calc(100vh - {{studentNav.height||64}}px)">
+  <view wx:if="{{!pageError}}" class="course-game-catalogue">
     <view class="course-game-controls">
-      <view class="course-game-current course-game-banner">
-        <view class="course-game-book">
-          <text class="course-game-title">{{book?book.title:'教材游戏'}}</text>
-          <text wx:if="{{mission.lesson}}" class="course-game-status">{{mission.completed?'全册已通过 · 可继续练习':'Unit '+mission.lesson.unit_no+' · 第 '+mission.lesson.lesson_no+' '+(book.label||'课')}}</text>
-          <text wx:elif="{{guest}}" class="course-game-status">登录后使用当前教材开始</text>
-        </view>
-        <button wx:if="{{guest}}" class="course-game-map" bindtap="openSignin">登录</button>
-        <button wx:elif="{{book}}" class="course-game-map" bindtap="openMap">教材地图 ›</button>
+      <view class="cg-bookbar cg-book-panel">
+        <button class="cg-book" bindtap="{{guest?'openSignin':'openMap'}}" disabled="{{loading||refreshing}}" aria-label="{{loading?'正在同步教材':guest?'登录选择教材':book?book.title+'，打开教材地图':'选择教材'}}">
+          <template is="sky-art" data="{{icon:'books'}}"/>
+          <view>
+            <view wx:if="{{editionTitle||volumeTitle||book||!loading}}" class="cg-title"><text>{{editionTitle||volumeTitle?editionTitle:book?book.title:guest?'登录选择教材':'选择教材'}}</text><text wx:if="{{volumeTitle}}" class="cg-volume">{{volumeTitle}}</text></view>
+            <text wx:else class="cg-placeholder cg-heading-placeholder" aria-hidden="true"/>
+            <text class="cg-sub" wx:if="{{mission.lesson}}">{{mission.completed?'已通关':courseUnit.label(book,mission.lesson.unit_no)+' · 第'+mission.lesson.lesson_no+(book.label||'课')}} ›</text>
+            <text wx:elif="{{loading}}" class="cg-placeholder cg-progress-placeholder" aria-hidden="true"/>
+          </view>
+        </button>
+        <button class="cg-icon" bindtap="togglePk" aria-label="同桌 PK" aria-expanded="{{pkOpen}}" disabled="{{loading||refreshing||opening}}">同桌 PK</button>
       </view>
-      <view class="course-game-tools">
-        <text>选个玩法</text>
-        <button class="course-game-map pk-mode-button" bindtap="togglePk" aria-expanded="{{pkOpen}}" disabled="{{refreshing||opening}}"><view class="pk-entry-icon" aria-hidden="true"><view class="pk-pennant"/><view class="pk-pennant"/></view><text>同桌 PK</text></button>
+      <view class="cg-search">
+        <input value="{{query}}" focus="{{searchOpen}}" bindblur="blurSearch" maxlength="40" placeholder="搜索游戏或能力" aria-label="搜索玩法" confirm-type="search" bindinput="search"/>
+        <button bindtap="{{query?'clearSearch':'focusSearch'}}">{{query?'清空':'搜索'}}</button>
       </view>
-      <view class="course-game-search">
-        <view class="course-game-search-icon" aria-hidden="true"/>
-        <input value="{{query}}" maxlength="40" placeholder="搜索全部玩法" aria-label="搜索全部玩法" confirm-type="search" bindinput="search"/>
-        <button wx:if="{{query}}" class="course-game-clear" bindtap="clearSearch" aria-label="清除搜索">×</button>
-      </view>
+      <view wx:if="{{tip}}" class="cg-tip"><image src="{{art.image('/assets/lobby/hint.svg')}}" mode="aspectFit" aria-hidden="true"/><text>{{tip}}</text></view>
+      <view wx:elif="{{loading}}" class="cg-tip cg-tip-pending" aria-hidden="true"><text class="cg-placeholder"/></view>
       <text wx:if="{{notice}}" class="course-game-notice" role="status">{{notice}}</text>
       <view wx:if="{{mission.legacy_active}}" class="course-game-current course-game-resume">
         <text>有一局旧版关卡待完成</text><button class="course-game-map" bindtap="resumeLegacy">继续闯关 ›</button>
@@ -29,39 +35,52 @@
         <text>{{previousGame.name}} · 进行中</text><button class="course-game-map" bindtap="resumePrevious">继续本局 ›</button>
       </view>
     </view>
-    <view class="course-game-browser">
-      <scroll-view class="course-game-sidebar" scroll-y show-scrollbar="{{false}}" aria-label="玩法分类">
-        <button wx:for="{{categories}}" wx:key="id" class="course-game-category {{category===item.id?'selected':''}}"
-          data-id="{{item.id}}" aria-pressed="{{category===item.id}}" bindtap="selectCategory">
-          <text>{{item.title}}</text><text>{{item.count}}</text>
-        </button>
-      </scroll-view>
-      <scroll-view class="course-game-results" scroll-y scroll-top="{{listTop}}" bindscroll="recordListOffset" show-scrollbar="{{false}}" aria-label="玩法列表">
-        <view class="course-game-list-heading"><text>{{heading}}</text><text>{{results.length}} 款</text></view>
-        <view wx:if="{{!results.length}}" class="course-game-empty" role="status">没找到符合条件的玩法</view>
-        <button wx:for="{{results}}" wx:key="id" class="course-game-row {{item.quotaBlocked?'course-game-quota-blocked':!guest&&!item.allowed?'course-game-disabled':''}}"
-          bindtap="pick" data-id="{{item.id}}" aria-label="{{item.name+'，'+item.brief+(guest?'':'，'+item.label)+(item.memberOffer?'，开通超级会员':'')}}" disabled="{{opening||refreshing||mission.legacy_active||(!guest&&!item.allowed&&!item.memberOffer)}}">
-          <image class="course-game-cover" src="{{item.cover}}" mode="aspectFit" lazy-load aria-hidden="true"/>
-          <view class="course-game-copy">
-            <text>{{item.name}}</text>
-            <text class="course-game-brief">{{item.brief}}</text>
-            <view wx:if="{{!guest}}" class="course-game-meta">
-              <text class="course-game-label {{item.active?'course-game-active':''}}">{{item.label}}</text>
-              <text wx:if="{{item.quotaText}}" class="course-game-quota">{{item.quotaText}}</text>
-            </view>
-            <text wx:if="{{item.memberOffer}}" class="course-game-member-cta">开通超级会员 ›</text>
-          </view>
-          <view wx:if="{{guest||item.allowed}}" class="course-game-next" aria-hidden="true"/>
-        </button>
-      </scroll-view>
+    <view class="cg-categories" aria-label="玩法分类">
+      <button wx:for="{{categories}}" wx:key="id" class="{{category===item.id?'selected':''}}"
+        data-id="{{item.id}}" aria-label="{{item.title+'，'+item.count+'款'}}" aria-pressed="{{category===item.id}}" bindtap="selectCategory">{{item.title}}</button>
     </view>
+    <view class="sky-catalogue-count">{{query?'搜索结果':heading||'全部玩法'}} · {{results.length}}</view>
+    <scroll-view class="course-game-results" scroll-y scroll-top="{{listTop}}" bindscroll="recordListOffset" show-scrollbar="{{false}}" aria-label="玩法列表">
+      <view wx:if="{{!results.length}}" class="course-game-empty" role="status">
+        <block wx:if="{{category!=='all'&&categories[0].count}}">
+          <text>「{{heading}}」中没有匹配的玩法</text>
+          <button class="course-game-map" bindtap="searchAll">查看全部 {{categories[0].count}} 个搜索结果</button>
+        </block>
+        <block wx:else>
+          <text>没找到匹配的玩法，试试“消消乐”或“听力”</text>
+          <button wx:if="{{query}}" class="course-game-map" bindtap="clearSearch">清除搜索</button>
+        </block>
+      </view>
+      <view class="sky-game-grid">
+      <view wx:for="{{results}}" wx:key="id" class="cg-card {{item.active||item.recommended?'cg-highlight':''}} {{item.memberOffer?'cg-member':''}}">
+        <button class="course-game-row" data-id="{{item.id}}" bindtap="pick"
+          aria-label="{{item.name+'，'+item.brief+(guest?'':'，'+item.label+' '+item.quotaText)+(item.recommended?'，'+item.reason:'')+(item.memberOffer?'，了解超级会员':item.alternative||'')}}"
+          disabled="{{loading||opening||refreshing||mission.legacy_active||(!guest&&!item.allowed&&!item.alternative)}}">
+          <image class="course-game-cover" src="{{item.cover}}" mode="aspectFill" lazy-load aria-hidden="true"/>
+          <text wx:if="{{item.active}}" class="cg-resume" aria-hidden="true">继续上次</text>
+          <view class="cg-copy">
+            <text class="cg-name">{{item.name}}</text>
+            <text wx:if="{{item.active}}" class="cg-meta is-active">{{item.skillLabel||'进行中'}}</text>
+            <text wx:elif="{{item.recommended}}" class="cg-advice">{{item.label}} · {{item.reason}}</text>
+            <text wx:elif="{{loading}}" class="cg-placeholder cg-meta-placeholder" aria-hidden="true"/>
+            <text wx:elif="{{guest}}" class="cg-brief">{{item.brief}}</text>
+            <text wx:else class="cg-meta">{{item.quotaBlocked?'今日次数已用完':item.label}}{{item.quotaText?' · 剩 '+item.remaining+' 次':''}}</text>
+          </view>
+          <view wx:if="{{item.memberOffer}}" class="cg-plus"><image src="{{art.image('/assets/lobby/trophy.svg')}}" aria-hidden="true"/>会员加练</view>
+          <text wx:elif="{{item.quotaBlocked}}" class="cg-link">{{item.alternative}} ›</text>
+          <view wx:elif="{{guest||item.allowed}}" class="cg-play" aria-hidden="true"/>
+        </button>
+        <button wx:if="{{item.memberOffer}}" class="cg-continue" bindtap="continueFree" data-id="{{item.id}}" disabled="{{opening||refreshing||mission.legacy_active}}">{{item.alternative}} ›</button>
+      </view>
+      </view>
+    </scroll-view>
   </view>
-  <view wx:if="{{pkOpen}}" class="pk-overlay" role="dialog" aria-label="发起同桌 PK">
+  <view wx:if="{{pkOpen}}" class="pk-overlay" role="dialog" aria-modal="true" aria-label="发起同桌 PK">
     <view class="pk-shade" bindtap="closePk"/>
-    <view class="pk-panel">
+    <view class="pk-panel {{motion==='quiet'?'':'ui-rise'}}">
       <view class="pk-head">
         <view class="pk-heading">发起同桌 PK</view>
-        <button class="pk-close" bindtap="closePk" aria-label="关闭同桌 PK">×</button>
+        <button class="ui-close pk-close" bindtap="closePk" aria-label="关闭同桌 PK">×</button>
       </view>
       <scroll-view scroll-y class="pk-body" show-scrollbar="{{false}}">
         <view class="pk-book">

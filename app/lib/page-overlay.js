@@ -1,6 +1,8 @@
 // Custom tab bars render in their own component layer in WeChat.
-function sync(page){
-  const hidden=!!(page.data?.lobbyMode||page.data?.authOpen||page.data?.quickMaterialsOpen)
-  page.getTabBar?.()?.setOverlayHidden?.(hidden)
+function hidden(data){
+  return !!(data?.lobbyMode||data?.learningDialog||data?.authOpen||data?.quickMaterialsOpen||data?.loading)
 }
-module.exports={sync}
+function sync(page){
+  page.getTabBar?.()?.setOverlayHidden?.(hidden(page.data))
+}
+module.exports={sync,hidden}

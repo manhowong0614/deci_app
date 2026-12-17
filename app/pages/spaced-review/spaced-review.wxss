@@ -80,3 +80,18 @@
 .sr-bar-zero::after{content:"";position:absolute;bottom:0;left:25%;right:25%;height:2px;background:var(--sr-track)}
 .spaced-page .sr-plan-links .sr-button{min-height:44px;padding:8px;font-size:14px}
 .sr-day.is-today .sr-day-label{color:var(--accent)}
+.sky-day.spaced-page{--sr-hero-ink:var(--ink);--sr-hero-muted:var(--muted);--sr-hero:var(--warm);--sr-lime:var(--key);--sr-lime-ink:var(--keyInk);--sr-track:white}
+.spaced-page .sr-hero .sky-reader{position:absolute;right:12px;top:11px}
+.sky-day.spaced-page .spaced-wrap{padding:16px 18px calc(28px + env(safe-area-inset-bottom));gap:16px}
+.spaced-page .sr-hero .sr-hero-main>view:not(.sr-recap),.spaced-page .sr-hero-main .sr-hero-detail{padding-right:93px}
+.sky-day .sr-hero-main .sr-hero-label,.sky-day .sr-hero-main .sr-hero-detail{color:var(--muted);font-size:14px;font-weight:700}
+.sky-day .sr-hero .sr-hero-main .sr-amount,.sky-day .sr-hero-main .sr-amount .sr-amount-count,.sky-day .sr-hero-main .sr-amount-unit,.sky-day .sr-hero-main .sr-hero-title{font-size:24px;line-height:1.4;font-weight:850;color:var(--ink)}
+.sky-day.spaced-page .sr-button{border:1px solid #c4cda3;box-shadow:0 3px 0 #52664c38;border-radius:18px;min-height:49px;background:var(--paper);font-weight:800}
+.sky-day.spaced-page .sr-button.sr-hero-button,.sky-day.spaced-page .sr-primary{box-shadow:0 4px 0 var(--base),inset 0 3px #ffffff54;border-color:var(--base);background:var(--key);color:var(--ink);font-size:17px}
+.sky-day .sr-hero .sr-hero-button{margin-top:23px}
+.sky-day.spaced-page .sr-stats,.sky-day.spaced-page .sr-flash,.sky-day .sr-quiz-actions,.sky-day .sr-quiz-head,.sky-day .sr-rules{border:2.5px solid white;border-radius:24px;box-shadow:var(--shadow);background:var(--paper);color:var(--ink)}
+.sky-day.spaced-page .sr-flash{background:var(--warm)}
+.sky-day .sr-flash .sr-meaning{background:var(--cool);border-radius:18px;padding:12px}
+.sky-day.spaced-page .sr-stat{text-align:center;padding:14px}
+.sky-day .sr-quiz-actions,.sky-day .sr-quiz-head{padding:16px}
+.sky-day .sr-quiz-actions .sr-rate-label{font-size:16px;font-weight:850;color:var(--ink)}

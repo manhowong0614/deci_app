@@ -1,0 +1,17 @@
+@import "../common.wxss";
+.ph-body .ph-model,.ph-body .ph-recorder{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;padding:11px 13px 16px;position:relative}
+.ph-model .ph-tag{position:absolute;left:16px;top:16px}
+.ph-model .ph-art{width:clamp(99px,16vh,137px);height:clamp(99px,16vh,137px)}
+.ph-model .ph-line{font-size:18px;gap:12px}
+.ph-body .ph-recorder{gap:11px;padding:16px}
+.ph-recwave{gap:19px;color:var(--base)}
+.ph-recwave .ph-wave{transform:scale(1.3)}
+.ph-recwave .ph-rec{display:flex;align-items:center;justify-content:center;width:clamp(85px,12.7vh,108px);height:clamp(85px,12.7vh,108px);border-radius:50%;border:7px solid var(--tint);background:var(--key);box-shadow:inset 0 -4px var(--base),inset 0 2px #ffffff66;color:var(--keyInk)}
+.ph-rec .ph-mic{transform:scale(1.87)}
+.ph-recording .ph-rec{background:#ffb889;border-color:#ffdfae;box-shadow:inset 0 -4px #d67b49}
+.ph-stop{width:31px;height:31px;background:#763a19;border-radius:6px}
+.ph-recorder .ph-minor{font-size:13px}
+@media(max-height:760px){.ph-body .ph-recorder{gap:8px;padding:10px}.ph-model .ph-fullword{font-size:36px}}
+
+.ph-model .ph-line{flex-wrap:wrap;justify-content:center;overflow-wrap:anywhere}
+.ph-recorder [role=status]{overflow-wrap:anywhere;max-width:100%}

@@ -19,8 +19,8 @@
   display: block;
   flex: none;
   width: 44px;
-  height: 36px;
-  border-radius: 7px;
+  height: 44px;
+  border-radius: 11px;
 }
 
 .match-score-copy { flex: 1; min-width: 0; line-height: 1.25; }
@@ -109,6 +109,23 @@
 .match-page .tile-en { background: #fffff1; }
 .match-page .tile-zh { background: #fff4dc; color: #624928; border-color: #7a8350; }
 .match-page .match-grid-dense .tile { height: 62px; padding: 5px 4px; border-radius: 13px; font-size: 13px; }
+.match-page .match-grid.match-grid-full { gap: 6px; }
+.match-page .match-grid-full .tile { height: auto; min-height: 48px; padding: 4px; border-bottom-width: 4px; }
+.match-page .match-grid-full .tile > text { min-width: 0; }
+.match-page .match-grid-dense .tile-en { padding-inline:2px; font-size:14px; }
+/* Keep whole English words together on narrow phones without splitting the round. */
+.match-page .match-grid-dense.match-grid-medium { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.match-page .match-grid.match-grid-wide { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.match-page .match-grid .tile-en > text { word-break:normal; overflow-wrap:anywhere; }
+@media (max-width: 360px) {
+  .match-page .match-grid-dense.match-grid-narrow { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+.night .match-page .tile-en:not(.selected):not(.picked):not(.wrong):not(.hinted):not(.correct) {
+  background:#294839; color:#eff9e7; border-color:#749b77; box-shadow:none;
+}
+.night .match-page .tile-zh:not(.selected):not(.picked):not(.wrong):not(.hinted):not(.correct) {
+  background:#473d2b; color:#fff3ce; border-color:#a38d59; box-shadow:none;
+}
 
 .match-page .tile.selected,
 .match-page .tile.picked {
@@ -127,9 +144,82 @@
   .match-score-total { font-size: 15px; }
   .match-clock { font-size: 12px; }
   .match-page .tile { height: 78px; font-size: 14px; border-radius: 14px; }
+  .match-page .match-grid:not(.match-grid-dense) .tile-en { font-size:16px; }
   .match-page .match-grid { gap: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .match-page .tile { transition: none; }
 }
+/* The two game hosts share the same board and feedback. */
+.sky-picked{display:none}
+.sky-clock,.sky-match-home image{display:block;flex:none;width:18px;height:18px}
+.sky-match-home{display:flex;align-items:center;justify-content:center;min-height:44px;gap:6px;font-size:15px}
+.sky-day.match-page .sky-mist,.sky-day.match-mission:not(.sky-settled) .sky-mist{background:linear-gradient(#c0e3f500 10%,#c0e3f5de 37%,#d5edc3d4 71%,#fcf5d211)}
+.sky-day.match-page .match-nav .match-nav-button::before{border:0;box-shadow:0 2px 0 #31513b22}
+.sky-day.match-page .match-nav .nav-actions{left:0;align-items:center}
+.sky-day.match-page .nav-actions .match-nav-button{display:flex;position:relative;align-items:center;justify-content:center;left:11px;width:44px;height:44px;padding:0;border:0;box-shadow:none;background:transparent}
+.sky-day.match-page .match-body,.sky-day.match-mission .writing-shell{padding:22px 18px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box;max-width:540px;margin:auto}
+.sky-day.match-page .match-scorecard,.sky-day .match-page .match-scorecard{
+  margin:0 3px 29px;padding:10px 18px 17px;border:3px solid white;border-radius:28px;background:var(--warm);color:var(--ink);box-shadow:var(--shadow)
+}
+.sky-day .match-score-row{min-height:71px;gap:8px}
+.sky-day .match-score-row .match-score-cover{width:68px;height:70px;margin-left:-7px;border:0;box-shadow:none;border-radius:0;background:none}
+.sky-day .match-score-row .match-score-copy{flex:1;min-width:0}
+.sky-day .match-score-row .match-score-round{font-size:14px;font-weight:800;color:var(--ink);line-height:1.45;margin-bottom:5px}
+.sky-day .match-score-row .match-score-total{font-size:clamp(14px,4.5vw,20px);font-weight:850;line-height:1.35;color:var(--ink)}
+.sky-day .match-score-row .match-clock{display:flex;align-items:center;justify-content:center;gap:4px;padding:0 8px;height:39px;border-radius:30px;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;background:white;color:var(--ink)}
+.sky-day .match-scorecard .match-score-rail{margin-top:7px}
+.sky-day.match-page .play-panel,.sky-day .match-page .play-panel{display:flex;flex-direction:column;box-sizing:border-box;padding:19px 13px 17px;margin:0;border:3px solid white;border-radius:28px;background:#fffbea;box-shadow:var(--shadow)}
+.sky-day .play-panel .match-notice,.sky-day .play-panel .match-mission-notice{display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;line-height:1.45;font-weight:850;text-align:center;margin:0 0 15px;min-height:23px;color:var(--ink)}
+.sky-day .match-notice::before,.sky-day .match-notice::after,.sky-day .match-mission-notice::before,.sky-day .match-mission-notice::after{content:'';width:20px;height:3px;flex:none;background:#b3c492;border-radius:5px}
+.sky-day .play-panel .match-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 9px;margin:0;padding:0}
+.sky-day .play-panel .match-grid-compact,.sky-day .play-panel .match-grid-wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sky-day .play-panel .match-grid-dense:not(.match-grid-wide):not(.match-grid-medium):not(.match-grid-narrow){grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
+.sky-day .play-panel .match-grid .tile{
+ position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;height:auto;min-height:clamp(60px,9.48vh,86px);padding:6px 4px;border:1px solid #e1deb8;border-radius:17px;background:white;box-shadow:0 4px 0 #e1dfbb;font-size:21px;font-weight:800;color:#263e30;line-height:1.18;white-space:normal
+}
+.sky-day .play-panel .match-grid .tile-en{background:#e6f4fb;border-color:#9ec6d5;box-shadow:0 4px 0 #a3c8d3;color:var(--ink);font-size:20px}
+.sky-day .play-panel .match-grid-dense .tile{min-height:clamp(53px,8vh,74px);font-size:15px;border-radius:14px}
+.sky-day .play-panel .match-grid-full .tile{min-height:48px;font-size:14px}
+.sky-day .play-panel .match-grid-medium .tile-en,.sky-day .play-panel .match-grid-narrow .tile-en,.sky-day .play-panel .match-grid-wide .tile-en{font-size:14px}
+.sky-day .play-panel .match-grid .tile.hinted{background:var(--hint-bg);color:var(--hint-ink);border-color:var(--hint-line);box-shadow:0 4px 0 var(--hint-line)}
+.sky-day .play-panel .match-grid .tile.selected,.sky-day .play-panel .match-grid .tile.picked,.sky-day .play-panel .match-grid .tile.correct{background:var(--key);border:2px solid var(--ink);box-shadow:0 4px 0 var(--base);color:var(--ink);transform:none}
+.sky-day .play-panel .match-grid .tile.wrong{background:#ffe4da;border:1.5px solid #c67d67;box-shadow:0 4px 0 #c08a70;color:#803f2b}
+.sky-day .play-panel .tile.cleared{visibility:hidden;pointer-events:none}
+.sky-day .tile .sky-picked{display:block;position:absolute;right:4px;top:4px;width:17px;height:17px;background:#25452e;border-radius:50%;box-sizing:border-box;padding:3px}
+.sky-day .play-panel .match-tools,.sky-day .play-panel .course-match-controls{display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:5px;align-items:center;border:none;margin:27px 0 0;padding:0;order:2;background:none}
+.sky-day .play-panel .match-tools .tool,.sky-day .play-panel .course-match-controls button{display:flex;gap:5px;justify-content:center;align-items:center;box-sizing:border-box;padding:0 10px;width:auto;min-height:40px;border:0;border-radius:14px;font-size:15px;background:none;color:var(--ink);box-shadow:none;font-weight:800}
+.sky-day .play-panel .match-tools .hint,.sky-day .play-panel .course-match-controls button:nth-child(2){background:var(--key);border:1px solid var(--base);box-shadow:0 3px 0 var(--base)}
+.sky-day .play-panel .match-tools image,.sky-day .play-panel .course-match-controls image{width:19px;height:19px}
+.sky-day .play-panel .match-supply{order:3;margin:14px 0 0}
+.sky-day.match-page .sky-match-home{margin:14px auto 0}
+@media(max-width:360px),(max-height:720px){
+  .sky-day.match-page .match-body,.sky-day.match-mission .writing-shell{padding:12px}
+  .sky-day .match-score-row .match-score-cover{width:48px;height:53px}
+  .sky-day .match-score-row .match-clock{font-size:13px;padding:0 7px;gap:3px}
+  .sky-day.match-page .match-scorecard,.sky-day .match-page .match-scorecard{padding:6px 11px 11px;margin-bottom:15px}
+  .sky-day .match-score-row{min-height:54px}
+  .sky-day .play-panel .match-grid{gap:9px 6px}
+  .sky-day .play-panel .match-grid .tile{font-size:16px;min-height:54px}
+  .sky-day .play-panel .match-notice,.sky-day .play-panel .match-mission-notice{font-size:14px;margin-bottom:9px}
+  .sky-day .play-panel .match-tools,.sky-day .play-panel .course-match-controls{margin-top:15px}
+}
+.sky-day .play-panel .match-grid .tile-en{font-family:"Trebuchet MS","Segoe UI",var(--font-ui)}
+.sky-day .play-panel .match-grid:not(.match-grid-dense):not(.match-grid-medium):not(.match-grid-narrow):not(.match-grid-wide) .tile-en{font-size:clamp(17px,5.55vw,22px)}
+.sky-day .match-score-row .match-clock.writing-timer-low{background:var(--bad-bg);color:var(--bad-ink)}
+@media(max-width:375px){
+ .sky-day .match-score-row{gap:5px}
+ .sky-day .match-score-row .match-clock{font-size:13px;padding:0 6px}
+ .sky-day .play-panel .match-grid .tile-en{font-size:16px}
+}
+/* Han characters fill more of the em square. Size both sides against the same grid. */
+.match-grid .tile > text{min-width:0;max-width:100%}
+.match-grid .tile-zh > text{font-size:clamp(14px,.85em,18px);font-weight:650;line-height:1.35}
+.sky-day .play-panel .match-grid .tile-zh > text{font-size:clamp(15px,4.45vw,18px)}
+.sky-day .play-panel .match-grid-narrow .tile-zh > text,
+.sky-day .play-panel .match-grid-medium .tile-zh > text,
+.sky-day .play-panel .match-grid-wide .tile-zh > text,
+.sky-day .play-panel .match-grid .tile-zh > .match-long-meaning{font-size:14px}
+.match-grid.match-grid-dense .tile-zh > text,
+.sky-day .play-panel .match-grid.match-grid-dense .tile-zh > text{font-size:13px}

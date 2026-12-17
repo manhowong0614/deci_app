@@ -1,21 +1,26 @@
+<import src="../../templates/sky-art.wxml"/>
 <import src="../../templates/pet-scene.wxml"/>
 <import src="../../templates/club-detail-head.wxml"/>
 <import src="../../templates/student-empty.wxml"/>
 <page-meta page-style="background:{{canvas}};"/>
 <wxs src="../../lib/image-assets.wxs" module="asset"/>
-<view class="deci-ui student-ui club-detail detail-library skin tab-shell skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}} pet-scene-page deci-surface" style="{{palette}}">
-  <template is="forest-scene" data="{{name:'study',night:night}}"/>
+<view class="deci-ui student-ui club-detail detail-library skin tab-shell skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}} pet-scene-page deci-surface {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'study',night:night,shopTheme}}"/>
 <include src="../../templates/network.wxml"/>
-<template wx:if="{{!loading&&!pageError}}" is="club-detail-head" data="{{code:'03',headline:'我的单词',caption:'',glyph:'Aa'}}"/>
+<template wx:if="{{!loading&&!pageError&&(night||shopTheme)}}" is="club-detail-head" data="{{code:'03',headline:'我的单词',caption:'',glyph:'Aa'}}"/>
 <view wx:if="{{!loading && !pageError}}" class="wrap journal">
+  <view wx:if="{{!night&&!shopTheme}}" class="sky-intro">
+    <view class="sky-intro-copy"><text>学习记录</text><view>我的单词</view><text>{{counts[0]?'已学 '+counts[0]+' 个单词':'学过的单词会收进这里'}}</text></view>
+    <template is="sky-art" data="{{icon:'reader'}}"/>
+  </view>
   <view class="shelves">
     <button wx:for="{{tabs}}" wx:key="*this" data-i="{{index}}" bindtap="tabTap" class="shelf shelf-{{index}} {{tab===index?'current':''}}" aria-label="{{item}}，{{counts[index]}}词{{tab===index?'，已选':''}}">
       <text class="shelf-value">{{counts[index]}}</text><text>{{item}}</text>
     </button>
   </view>
-<view class="library-tools"><button bindtap="dictionary"><text>⌕</text> 查单词</button><button bindtap="spacedReview">今日复习 <text>{{spaced&&spaced.due?spaced.due+' 词':'查看计划'}}<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></text></button></view><view class="journal-card deci-card">
+<view class="library-tools"><button bindtap="dictionary"><template is="sky-art" data="{{icon:'search'}}"/> 查单词</button><button bindtap="spacedReview">今日复习 <text>{{spaced&&spaced.due?spaced.due+' 词':'查看计划'}}<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></text></button></view><view class="journal-card deci-card">
     <view wx:if="{{query}}" class="small">找到 {{rows.length}} 词</view>
-    <view class="search-field"><view class="lens"/><input value="{{query}}" placeholder-class="input-placeholder" placeholder="搜索英文或中文" aria-label="搜索当前列表的单词" confirm-type="search" bindinput="search"/><button wx:if="{{query}}" bindtap="clearSearch" aria-label="清空搜索">×</button></view>
+    <view class="search-field"><view class="lens"/><input value="{{query}}" placeholder-class="input-placeholder" placeholder="搜索英文或中文" aria-label="搜索当前列表的单词" confirm-type="search" bindinput="search" bindconfirm="search"/><button wx:if="{{query}}" bindtap="clearSearch" aria-label="清空搜索">×</button></view>
     <view wx:if="{{tab===2}}" class="small review-note">下方是自由挑战错词，教材错词请从“教材补练”进入。</view>
     <button wx:if="{{tab===2}}" class="soft train textbook-review-action" bindtap="textbookReview">教材补练{{trainingReview ? ' · ' + trainingReview.available + ' 项可练' : ''}}<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
     <button wx:if="{{tab && size}}" class="cta train" bindtap="train">{{tab===2?'复习下方 '+size+' 个错词':'复习收藏的 '+size+' 个词'}}</button>

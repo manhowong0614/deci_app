@@ -1,62 +1,67 @@
+<import src="../../templates/sky-art.wxml"/>
 <wxs src="../../lib/image-assets.wxs" module="ossAssets"/>
 <import src="../../templates/pet-scene.wxml"/>
 <import src="../../templates/avatar-outfit.wxml"/>
-<page-meta page-style="background:{{canvas}};"/>
-<view class="deci-ui student-ui personal-page profile-page skin {{night?'night':''}} {{motion==='quiet'?'quiet':''}} pet-scene-page deci-surface" style="{{palette}}">
-  <template is="forest-scene" data="{{name:'profile',night:night}}"/>
+<page-meta page-style="background:{{canvas}};{{inviteOpen||authOpen?'overflow:hidden;':''}}"/>
+<view class="deci-ui student-ui personal-page profile-page skin {{night?'night':''}} {{motion==='quiet'?'quiet':''}} pet-scene-page deci-surface {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'profile',night:night,shopTheme}}"/>
   <include src="../../templates/network.wxml"/>
   <view wx:if="{{!loading&&!pageError}}" class="personal-inner">
+
     <view wx:if="{{guest}}" class="profile-guest">
-      <image class="profile-portrait" src="{{ossAssets.image('/assets/brand/xiaode-avatar.png')}}" mode="aspectFit" aria-hidden="true"/>
+      <view class="profile-guest-toolbar">
+        <button class="profile-link" bindtap="switchVersion">学生版 · 切换版本</button>
+        <button class="profile-settings" bindtap="settings" aria-label="设置"><template is="sky-art" data="{{icon:'settings'}}"/></button>
+      </view>
+      <view class="profile-portrait">
+        <image class="profile-default-avatar" src="{{ossAssets.image('/assets/brand/xiaode-avatar.png')}}" mode="aspectFit" aria-hidden="true"/>
+      </view>
       <view class="profile-name">登录同步学习进度</view>
       <button class="profile-primary deci-action" bindtap="openSignin">授权登录</button>
-      <button class="profile-link" bindtap="settings">设置</button>
     </view>
     <block wx:else>
       <view class="profile-identity">
         <view class="profile-person">
-          <view class="profile-portrait">
+          <button class="profile-portrait" bindtap="avatarShop" aria-label="换头像">
             <image wx:if="{{avatarArt}}" src="{{avatarArt}}" mode="aspectFit" binderror="avatarFallback" aria-hidden="true"/>
             <block wx:else>
               <image wx:if="{{avatar.id==='kingfisher'}}" class="profile-default-avatar" src="{{ossAssets.image('/assets/brand/xiaode-avatar.png')}}" mode="aspectFit" aria-hidden="true"/>
               <text wx:else class="profile-avatar-symbol">{{avatar.icon}}</text>
               <template is="avatar-outfit" data="{{outfit:looks.frame}}"/>
             </block>
-          </view>
+          </button>
           <view class="profile-person-copy">
             <view class="profile-name">{{displayName}}</view>
             <view class="profile-secondary">Lv.{{growth.level}} · {{growth.rank}}</view>
+            <view wx:if="{{growth.within>=0}}" class="profile-level-track" role="progressbar" aria-label="等级进度" aria-valuenow="{{growth.within}}" aria-valuemax="100"><view style="width:{{growth.within}}%"/></view>
             <view wx:if="{{me.avatar_title}}" class="profile-secondary">{{me.avatar_title}}</view>
           </view>
-          <button class="profile-settings" bindtap="settings" aria-label="设置"><image src="{{ossAssets.image('/assets/lobby/settings.svg')}}" mode="aspectFit" aria-hidden="true"/></button>
+          <button class="profile-settings profile-mail" bindtap="inbox" aria-label="站内消息，{{unread||0}} 条未读"><image src="{{ossAssets.image('/assets/tiles/message.svg')}}" aria-hidden="true"/><text wx:if="{{unread}}" class="profile-unread">{{unread>99?'99+':unread}}</text></button>
+          <button class="profile-settings" bindtap="settings" aria-label="设置"><template is="sky-art" data="{{icon:'settings'}}"/></button>
         </view>
-        <view class="profile-identity-actions">
-          <button class="profile-link" bindtap="avatarShop">换头像</button>
-          <button class="profile-link" bindtap="inbox" aria-label="站内消息，{{unread||0}} 条未读">消息<text wx:if="{{unread}}" class="profile-unread">{{unread>99?'99+':unread}}</text></button>
+        <view class="profile-goal">
+          <view class="profile-meter-label"><text>今日目标</text><text>{{stats.today}} / {{goal}} 词</text></view>
+          <view class="profile-meter" role="progressbar" aria-label="今日学习目标" aria-valuemin="0" aria-valuemax="{{goal}}" aria-valuenow="{{stats.today>goal?goal:stats.today}}"><view style="width:{{goalPercent}}%"/></view>
+          <view class="profile-goal-notes">
+            <view class="profile-secondary">{{goalReached?'已完成今日目标':'再学 '+goalRemaining+' 个词完成目标'}}</view>
+            <view class="profile-secondary">距 Lv.{{growth.level+1}} 还差 {{growth.need}} 经验</view>
+          </view>
+          <view wx:if="{{badge}}" class="profile-secondary profile-reward">{{badge}}</view>
+          <view wx:if="{{stats.collection_badge}}" class="profile-secondary profile-reward">{{stats.collection_badge.icon}} {{stats.collection_badge.title}}</view>
         </view>
       </view>
 
-      <view class="profile-learning">
-        <view class="profile-meter-label"><text>今日目标</text><text>{{stats.today}} / {{goal}} 词</text></view>
-        <view class="profile-meter" role="progressbar" aria-label="今日学习目标" aria-valuemin="0" aria-valuemax="{{goal}}" aria-valuenow="{{stats.today>goal?goal:stats.today}}"><view style="width:{{goalPercent}}%"/></view>
-        <view class="profile-secondary">{{goalReached?'已完成今日目标':'再学 '+goalRemaining+' 个词完成目标'}}</view>
-        <view class="profile-meter-label profile-growth"><text>成长进度</text><text>距 Lv.{{growth.level+1}} 还差 {{growth.need}} 经验</text></view>
-        <view class="profile-meter profile-meter-growth"><view style="width:{{growth.within}}%"/></view>
-        <view wx:if="{{badge}}" class="profile-secondary profile-reward">{{badge}}</view>
-        <view wx:if="{{stats.collection_badge}}" class="profile-secondary profile-reward">{{stats.collection_badge.icon}} {{stats.collection_badge.title}}</view>
+      <view class="profile-section profile-shortcuts">
+        <button class="sky-row" bindtap="switchVersion"><template is="sky-art" data="{{icon:'friends'}}"/>学生版 · 切换版本<text class="ui-arrow ui-arrow-right" aria-hidden="true"/></button>
+        <button class="sky-row" bindtap="family" data-tab="child"><template is="sky-art" data="{{icon:'garden'}}"/>我的进步<text class="ui-arrow ui-arrow-right" aria-hidden="true"/></button>
+        <button class="sky-row" bindtap="privileges"><template is="sky-art" data="{{icon:'hint'}}"/>会员特权<text class="ui-arrow ui-arrow-right" aria-hidden="true"/></button>
+        <button class="sky-row" bindtap="member"><template is="sky-art" data="{{icon:'review'}}"/>家长周报<text class="ui-arrow ui-arrow-right" aria-hidden="true"/></button>
       </view>
-
-      <view class="profile-section">
-        <view class="profile-section-title">学习概览</view>
-        <view class="profile-stats">
-          <button data-id="learned" bindtap="use"><text>{{stats.learned}}</text><text>已学词</text></button>
-          <button data-id="saved" bindtap="use"><text>{{stats.saved}}</text><text>收藏词</text></button>
-          <button data-id="learned" bindtap="use"><text>{{stats.mastered}}</text><text>掌握词</text></button>
-          <view><text>{{stats.streak}}</text><text>连续签到</text></view>
-          <button bindtap="shop"><text>{{coins}}</text><text>金币</text></button>
-          <view><text>{{stats.achievements}}</text><text>成就</text></view>
-        </view>
-      </view>
+      <button class="profile-service" bindtap="membership">
+        <image src="{{ossAssets.image('/assets/lobby/trophy.svg')}}" mode="aspectFit" aria-hidden="true"/>
+        <view><text>超级会员</text><text class="profile-secondary">{{member?'剩 '+days+' 天 · 邀请码续期':used?'查看权益 · 输入邀请码':'免费体验 7 天 · 输入邀请码'}}</text></view>
+        <text class="ui-arrow ui-arrow-right" aria-hidden="true"/>
+      </button>
     </block>
 
     <button class="profile-service" bindtap="material">
@@ -68,23 +73,19 @@
     <view class="profile-section">
       <view class="profile-section-title">学习工具</view>
       <view class="profile-tool-grid">
-        <button wx:for="{{common}}" wx:key="id" data-id="{{item.id}}" bindtap="use"><image src="{{ossAssets.image('/assets/tiles/'+(item.art||item.id)+'.svg')}}" mode="aspectFit" aria-hidden="true"/><text>{{item.name}}</text></button>
+        <button wx:for="{{common}}" wx:key="id" data-id="{{item.id}}" bindtap="use"><image src="{{ossAssets.image('/assets/lobby/'+item.art+'.svg')}}" mode="aspectFit" aria-hidden="true"/><text>{{item.name}}</text></button>
       </view>
     </view>
     <view class="profile-section">
       <view class="profile-section-title">伙伴与服务</view>
       <view class="profile-tool-grid profile-social-grid">
         <block wx:for="{{more}}" wx:key="id">
-          <button wx:if="{{item.id==='invite'}}" bindtap="inviteFriends"><image src="{{ossAssets.image('/assets/tiles/invite.svg')}}" mode="aspectFit" aria-hidden="true"/><text>{{item.name}}</text></button>
-          <button wx:else data-id="{{item.id}}" bindtap="use"><image src="{{ossAssets.image('/assets/tiles/'+(item.art||item.id)+'.svg')}}" mode="aspectFit" aria-hidden="true"/><text>{{item.name}}</text></button>
+          <button wx:if="{{item.id==='invite'}}" bindtap="inviteFriends"><template is="sky-art" data="{{icon:'friends'}}"/><text>{{item.name}}</text></button>
+          <button wx:else data-id="{{item.id}}" bindtap="use"><image src="{{ossAssets.image('/assets/lobby/'+item.art+'.svg')}}" mode="aspectFit" aria-hidden="true"/><text>{{item.name}}</text></button>
         </block>
       </view>
     </view>
-    <button wx:if="{{!guest}}" class="profile-service" bindtap="member">
-      <image src="{{ossAssets.image('/assets/lobby/review.svg')}}" mode="aspectFit" aria-hidden="true"/>
-      <view><text>家长周报</text><text class="profile-secondary">{{member?'最近 7 天的学习与复习记录':used?'查看会员权益':'可领取 7 天会员体验'}}</text></view>
-      <text class="ui-arrow ui-arrow-right" aria-hidden="true"/>
-    </button>
   </view>
   <view class="personal-footer">深圳市泽帆宸科技提供技术支持</view>
+  <include src="../../templates/invitation.wxml"/>
 </view>

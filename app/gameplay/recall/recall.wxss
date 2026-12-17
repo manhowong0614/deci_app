@@ -1,0 +1,24 @@
+.recall { min-height:100vh; background:var(--bg,#f5f8ec); color:var(--ink,#284933); }
+.recall-body { max-width:510px; margin:auto; padding:24px 18px calc(24px + env(safe-area-inset-bottom)); }
+.recall-top,.recall-options,.recall-prompt,.recall-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.recall-top { font-size:15px; font-weight:700; }
+.recall-top text:last-child { flex:none; font-variant-numeric:tabular-nums; }
+.recall-track { height:7px; background:var(--tint,#e6f1d2); border-radius:8px; overflow:hidden; margin-top:10px; }
+.recall-track view { height:100%; background:var(--accent,#347245); }
+.recall-card { margin:20px 0 14px; display:flex; flex-direction:column; gap:16px; padding:18px; background:var(--paper,#fffdf6); border:1px solid var(--line,#bdcf99); border-bottom-width:4px; border-radius:22px; overflow-wrap:anywhere; }
+.recall-prompt { justify-content:flex-start; font-size:21px; font-weight:750; line-height:1.45; padding:8px 0; }
+.recall-prompt image { flex:none; width:68px; height:68px; }
+.recall-hint,.recall-answer { font-size:21px; font-weight:750; line-height:1.4; }
+.recall-input { width:100%; box-sizing:border-box; min-height:52px; font-size:18px; padding:10px; border:1px solid var(--line,#bdcf99); border-radius:12px; }
+.recall-body button { margin:0; width:100%; min-height:46px; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; line-height:1.4; border-radius:13px; color:var(--ink,#284933); background:var(--tint,#e6f1d2); }
+.recall-body button::after { border:0; }
+.recall .recall-action { background:var(--key,#ffdf65); color:var(--keyInk,#384427); border-bottom:3px solid var(--base,#999e58); }
+.recall-body button[disabled] { background:var(--tint,#e6f1d2); color:var(--muted,#50654a); border-color:transparent; }
+.recall-note,.recall-muted { font-size:14px; line-height:1.55; color:var(--muted,#50654a); }
+.recall-note { margin-top:10px; text-align:center; }
+.recall-feedback { display:flex; flex-direction:column; gap:10px; background:var(--tint,#e6f1d2); padding:14px; border-radius:14px; }
+.recall-row { flex-wrap:wrap; padding-top:12px; border-top:1px solid var(--line,#bdcf99); }
+.recall-row text:last-child { font-weight:700; }
+.recall-start{text-align:center;align-items:center;line-height:1.6;padding:26px 16px}
+.recall-start image{width:120px;height:110px}
+.recall-start .recall-action{width:75%;min-height:46px}

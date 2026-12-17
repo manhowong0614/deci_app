@@ -11,8 +11,10 @@ function decorate(state){
     return {...p,ink:luminance>.19?'#1c1924':'#ffffff',left:50+34*Math.sin(rad),top:50-34*Math.cos(rad),probability:p.chance_bp/100+'%'}
   })
   const sectors=prizes.map((p,i)=>p.color+' '+i*step+'deg '+(i+1)*step+'deg')
+  const skySectors=prizes.map((_,i)=>(i%2?'#fffdf3':'#ffedbc')+' '+i*step+'deg '+(i+1)*step+'deg')
+  const skyGradient='conic-gradient('+skySectors.join(',')+')'
   const nextOpening=new Date((state.next_at+8*3600)*1000).toISOString().slice(0,16).replace('T',' ')
-  return {state,prizes,nextOpening,gradient:'conic-gradient('+sectors.join(',')+')'}
+  return {state,prizes,nextOpening,skyGradient,gradient:'conic-gradient('+sectors.join(',')+')'}
 }
 
 function prizeAngle(state, receipt){

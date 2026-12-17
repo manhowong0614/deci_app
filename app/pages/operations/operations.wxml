@@ -1,8 +1,8 @@
 <import src="../../templates/loading.wxml"/>
 <import src="../../templates/pet-scene.wxml"/>
 <page-meta page-style="background:{{canvas}};"/>
-<view class="deci-ui student-ui skin skin-{{skinCountry}} {{night?'night':''}} pet-scene-page deci-surface" style="{{palette}}">
-  <template is="forest-scene" data="{{name:'studio',night:night}}"/><include src="../../templates/student-nav.wxml"/><template wx:if="{{loading&&!pageError}}" is="deci-loading" data="{{title:'正在加载内容运营…',motion,night}}"/><view wx:if="{{!loading&&!pageError}}" class="deci-page-heading"><text class="deci-page-eyebrow">DECI · 橡果探险社</text><view class="deci-page-title">内容运营</view><view  class="deci-page-description">教材与关卡内容工作台。</view></view><view class="wrap">
+<view class="deci-ui student-ui skin skin-{{skinCountry}} {{night?'night':''}} pet-scene-page deci-surface {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'studio',night:night,shopTheme}}"/><include src="../../templates/student-nav.wxml"/><template wx:if="{{loading&&!pageError}}" is="deci-loading" data="{{title:'正在加载内容运营…',motion,night}}"/><view wx:if="{{!loading&&!pageError}}" class="deci-page-heading"><text class="deci-page-eyebrow">DECI · 晴空草地</text><view class="deci-page-title">内容运营</view><view  class="deci-page-description">教材与关卡内容工作台。</view></view><view class="wrap">
 
 <view wx:if="{{!unlocked}}" class="block"><view class="section">运营凭据</view><view class="small">编辑人员可保存教材草稿，发布人员可发布教材与关卡规则。请输入后端签发的个人运营令牌。</view><input password maxlength="-1" bindinput="credential" placeholder="运营令牌"/><button class="cta" bindtap="connect">进入工作台</button></view>
 <block wx:else><view class="filters"><button class="chip {{tab==='book'?'on':''}}" data-tab="book" bindtap="tab">教材</button><button class="chip {{tab==='rules'?'on':''}}" data-tab="rules" bindtap="tab">主题关卡规则</button><button class="muted-btn" bindtap="disconnect">退出运营</button></view>
@@ -13,3 +13,4 @@
 <button class="soft" bindtap="save">保存草稿</button><button class="cta" bindtap="publish">发布服务端草稿</button></view>
 <view wx:else class="block"><button class="soft" bindtap="refreshRules">重新读取现行规则</button><block wx:if="{{chapters.length}}"><picker range="{{chapters}}" range-key="name" value="{{ruleIndex}}" bindchange="chapter"><view class="chip">{{chapters[ruleIndex].name}}<text class="ui-arrow ui-arrow-down" aria-hidden="true"></text></view></picker><view class="small">当前规则版本 {{rules.version}}。可修改题量、词池和奖励档位。</view><textarea data-name="rule" value="{{rule}}" bindinput="field" maxlength="-1"/><button class="cta" bindtap="publishRule">发布关卡规则</button></block></view>
 <view wx:if="{{notice}}" class="banner">{{notice}}</view></block></view><view class="support">—— 深圳市泽帆宸科技提供技术支持 ——</view></view>
+<include src="../../templates/learning-dialog.wxml"/>

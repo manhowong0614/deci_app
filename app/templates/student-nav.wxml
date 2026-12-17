@@ -1,11 +1,13 @@
-<wxs src="../lib/image-assets.wxs" module="ossAssets"/>
 <block wx:if="{{studentNav}}">
-  <view class="student-nav" style="height:{{studentNav.height}}px;padding-top:{{studentNav.status}}px">
+  <view class="student-nav {{loading&&!inlineLoading&&studentNav.back&&!guideCard?'nav-while-loading':''}}" style="height:{{studentNav.height}}px;min-height:calc(env(safe-area-inset-top,0px) + {{studentNav.body}}px)">
+    <view wx:if="{{studentNav.icon&&(night||deciNight||shopTheme)}}" class="nav-canopy" aria-hidden="true">
+      <image src="{{studentNav.canopy}}" mode="widthFix"/>
+    </view>
     <view class="student-nav-row" style="height:{{studentNav.body}}px">
-      <button wx:if="{{studentNav.back}}" class="student-nav-back" bindtap="studentBack" aria-label="返回"><view class="deci-back-arrow" aria-hidden="true"><view class="deci-back-stem"/></view></button>
-      <button wx:if="{{studentNav.home}}" class="home-nav-profile" style="right:{{studentNav.reserve}}px" bindtap="openHomeProfile" aria-label="{{guestPreview?'登录得词':'查看我的资料'}}"><image wx:if="{{!homeAvatar||homeAvatar.id==='kingfisher'}}" src="{{ossAssets.image('/assets/brand/xiaode-avatar.png')}}" mode="aspectFill"/><text wx:else class="home-avatar-emoji">{{homeAvatar.icon}}</text><view><text class="home-greeting">{{homeGreeting||'你好呀'}} 👋</text><text class="home-nickname">{{guestPreview?'小朋友':displayName||'学习伙伴'}}</text></view></button>
-      <view wx:else class="student-nav-title" style="margin-left:{{studentNav.reserve}}px;margin-right:{{studentNav.reserve}}px"><text>{{gapPanel?'解锁条件':studentNav.station&&session&&session.title?session.title:game&&game.name?game.name:studentNav.title}}</text></view>
+      <button wx:if="{{studentNav.back}}" class="student-nav-back" bindtap="studentBack" aria-label="返回"><image wx:if="{{!night&&!deciNight&&!shopTheme}}" class="sky-back" src="{{studentNav.backIcon}}" mode="aspectFit" aria-hidden="true"/><view wx:else class="deci-back-arrow" aria-hidden="true"><view class="deci-back-stem"/></view></button>
+      <button wx:if="{{studentNav.home}}" class="home-nav-profile" style="right:{{studentNav.reserve}}px" bindtap="openHomeProfile" aria-label="{{guestPreview?'登录得词':'查看我的资料'}}"><image wx:if="{{!homeAvatar||homeAvatar.id==='kingfisher'}}" src="{{studentNav.avatar}}" mode="aspectFill"/><text wx:else class="home-avatar-emoji">{{homeAvatar.icon}}</text><view><text class="home-greeting">{{homeGreeting||'你好呀'}} 👋</text><text class="home-nickname">{{guestPreview?'小朋友':displayName||'学习伙伴'}}</text></view></button>
+      <view wx:else class="student-nav-title" style="margin-left:{{studentNav.reserve}}px;margin-right:{{studentNav.reserve}}px"><image wx:if="{{studentNav.icon&&(night||deciNight||shopTheme)}}" class="nav-emblem" mode="aspectFit" src="{{studentNav.icon}}" aria-hidden="true"/><text>{{complete&&resultView?'闯关结算':gapPanel?'解锁条件':studentNav.station&&session&&session.title?session.title:game&&game.name?game.name:studentNav.title}}</text></view>
     </view>
   </view>
-  <view class="student-nav-spacer" style="height:{{studentNav.height}}px" aria-hidden="true"/>
+  <view class="student-nav-spacer" style="height:{{studentNav.height}}px;min-height:calc(env(safe-area-inset-top,0px) + {{studentNav.body}}px)" aria-hidden="true"/>
 </block>

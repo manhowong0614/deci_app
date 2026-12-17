@@ -1,0 +1,101 @@
+<import src="../../templates/pet-scene.wxml"/>
+<import src="../../templates/sky-art.wxml"/>
+<import src="../parts.wxml"/>
+<wxs src="../../lib/image-assets.wxs" module="ph"/>
+<page-meta page-style="background:{{canvas}};{{authOpen||filter?'overflow:hidden;':''}}"/>
+<view class="skin ph-page ph-home pet-scene-page {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'study',night,shopTheme}}"/>
+  <include src="../../templates/student-nav.wxml"/>
+  <view class="ph-body">
+    <view wx:if="{{!fromBook&&!waitingBook&&!bookError}}" class="ph-welcome">
+      <view><view class="ph-greet">今天想学什么？</view><text>选一个音，跟小得一起读。</text></view>
+      <text class="ph-spark" aria-hidden="true">✦</text>
+      <image class="ph-reader" src="{{ph.image('/assets/themes/xiaode-reading.png')}}" mode="aspectFit" aria-hidden="true"/>
+    </view>
+    <view wx:if="{{waitingBook||bookError}}" class="ph-panel ph-warm ph-load">
+      <view role="status">{{waitingBook?'正在读取教材词库…':bookError}}</view>
+      <button wx:if="{{bookError}}" class="ph-btn" bindtap="retryBook">重新加载</button>
+      <view class="ph-pair"><button class="ph-soft" bindtap="pickBook">切换教材</button><button class="ph-soft" bindtap="basic">基础发音</button></view>
+    </view>
+    <view wx:elif="{{fromBook}}" class="ph-panel ph-warm ph-edition">
+      <button class="ph-between ph-pick" bindtap="pickBook" aria-label="当前教材{{bookTitle}}，换教材">
+        <template is="sky-art" data="{{icon:'books'}}"/>
+        <text class="ph-book-title">{{bookTitle}}</text><text>换教材<text class="ui-arrow" aria-hidden="true"/></text>
+      </button>
+      <view wx:if="{{filter}}" class="learning-shade ph-filter-shade" catchtap="closeFilter" catchtouchmove="holdFilter" aria-hidden="true"/>
+      <view class="ph-filter">
+        <view class="ph-picker {{filter?'ph-expanded':''}}" style="{{filterStyle}}">
+          <view class="ph-filter-bar">
+            <button class="ph-select {{filter.kind==='unit'?'ph-current':''}}" data-kind="unit" bindtap="toggleFilter" aria-expanded="{{filter.kind==='unit'}}" aria-label="选择单元，当前{{unitLabel}}">
+              <template is="sky-art" data="{{icon:'books'}}"/>
+              <text class="ph-label">{{unitLabel}}</text><text class="ui-arrow {{filter.kind==='unit'?'ui-arrow-up':'ui-arrow-down'}}" aria-hidden="true"/>
+            </button>
+            <button class="ph-select {{filter.kind==='rule'?'ph-current':''}}" data-kind="rule" bindtap="toggleFilter" aria-expanded="{{filter.kind==='rule'}}" aria-label="选择发音规则，当前{{ruleLabel}}">
+              <template is="sky-art" data="{{icon:'hint'}}"/>
+              <text class="ph-label">{{ruleLabel}}</text><text class="ui-arrow {{filter.kind==='rule'?'ui-arrow-up':'ui-arrow-down'}}" aria-hidden="true"/>
+            </button>
+          </view>
+          <view wx:if="{{filter}}" class="ph-dropdown {{motion==='quiet'?'':'ui-pop'}}" role="group" aria-label="{{filter.kind==='unit'?'选择单元':'选择发音规则'}}">
+            <button class="ph-option ph-all {{filter.all.selected?'ph-chosen':''}}" bindtap="pickFilter" data-kind="{{filter.kind}}" data-index="0" aria-pressed="{{filter.all.selected}}">
+              <text>{{filter.all.label}}</text><text class="ph-amount">{{filter.all.count}} 词</text>
+              <view wx:if="{{filter.all.selected}}" class="ph-check" aria-hidden="true"/>
+            </button>
+            <scroll-view wx:if="{{filter.items.length}}" scroll-y scroll-into-view="{{filter.anchor}}" class="ph-options" style="--ph-rows:{{filter.rows}}">
+              <view class="ph-grid">
+                <button wx:for="{{filter.items}}" wx:key="index" id="ph-{{filter.kind}}-{{item.index}}" class="ph-option {{item.selected?'ph-chosen':''}}" bindtap="pickFilter" data-kind="{{filter.kind}}" data-index="{{item.index}}" disabled="{{!item.count}}" aria-pressed="{{item.selected}}">
+                  <view><view>{{item.label}}</view><view class="ph-amount">{{item.count?item.count+' 词':'暂无单词'}}</view></view>
+                  <view wx:if="{{item.selected}}" class="ph-check" aria-hidden="true"/>
+                </button>
+              </view>
+            </scroll-view>
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{noWords}}" class="ph-none">当前范围暂无通过校验的词，换个单元或规则试试。</view>
+      <block wx:else>
+        <view class="ph-between ph-status">
+          <text>已练 {{seen}} / {{available}} 词</text>
+          <picker range="{{wordLabels}}" value="{{item.index}}" bindchange="jump"><view class="ph-jump">选词学习<text class="ui-arrow" aria-hidden="true"/></view></picker>
+        </view>
+        <view class="ph-progress" role="progressbar" aria-label="当前范围已练词数" aria-valuenow="{{seen}}" aria-valuemax="{{available}}"><view style="width:{{percent}}%"/></view>
+        <view class="ph-feature {{item.surface.length>7?'ph-long':''}} {{item.surface.length>11?'ph-longest':''}}">
+          <view class="ph-focus">
+            <view class="ph-tag">{{hasCursor?'上次学到':seen?'本次学习':'从这里开始'}}</view>
+            <button class="ph-word-audio" bindtap="playWord" data-word="{{item.word}}" aria-label="听 {{item.surface}} 发音">
+              <text class="ph-abc {{item.surface.length>5?'ph-medium':''}}">{{item.surface}}</text>
+              <view class="ph-volume {{playing===item.word?'ph-hearing':''}}"><image class="ph-audio" src="{{ph.image('/assets/sky/sound.png')}}" mode="aspectFit" aria-hidden="true"/></view>
+            </button>
+            <view class="ph-gloss">{{item.zh}}</view>
+          </view>
+          <view class="ph-companion" aria-hidden="true">
+            <text class="ph-spark">✦</text><text class="ph-spark">✦</text>
+            <image class="ph-reader" src="{{ph.image('/assets/themes/xiaode-reading.png')}}" mode="aspectFit"/>
+          </view>
+        </view>
+        <button class="ph-btn" data-view="lesson" bindtap="go">{{hasCursor||seen?'继续学习':'开始学习'}}<image class="ph-tiny" src="{{ph.image('/assets/sky/play.png')}}" mode="aspectFit" aria-hidden="true"/></button>
+      </block>
+    </view>
+    <view wx:else class="ph-panel ph-warm ph-now">
+      <view class="ph-between"><view class="ph-line ph-h2"><template is="sky-art" data="{{icon:'books'}}"/>短元音</view><text class="ph-minor">任选一个开始</text></view>
+      <template is="phonics-vowels" data="{{courses,course,playing}}"/>
+      <button class="ph-btn" data-view="lesson" bindtap="go">学习短元音 {{course.letter}} <image class="ph-tiny" src="{{ph.image('/assets/sky/play.png')}}" mode="aspectFit" aria-hidden="true"/></button>
+    </view>
+    <view wx:if="{{!fromBook&&!waitingBook&&!bookError}}" class="ph-pair"><button class="ph-soft" bindtap="pickBook">选择教材</button><button wx:if="{{bookTitle}}" class="ph-btn" bindtap="retryBook">回到教材</button></view>
+    <view wx:if="{{!waitingBook&&!bookError&&!noWords}}" class="ph-practice">
+      <view class="ph-between ph-practice-head">
+        <view class="ph-h2">专项练习</view>
+        <button class="ph-loglink" data-view="log" bindtap="go">学习记录<text class="ui-arrow" aria-hidden="true"/></button>
+      </view>
+      <view class="ph-menu">
+        <button class="ph-menu-item ph-{{item.view}}-card" wx:for="{{menu}}" wx:key="view" data-view="{{item.view}}" bindtap="go">
+          <image class="ph-cover" src="{{item.cover}}" mode="aspectFit" aria-hidden="true"/>
+          <view class="ph-menu-copy"><view>{{item.title}}</view><text>{{paused[item.view]||item.subtitle}}</text></view>
+        </button>
+      </view>
+    </view>
+    <button wx:if="{{fromBook&&!waitingBook&&!bookError}}" class="ph-panel ph-basic" bindtap="basic" aria-label="基础发音，学习五个短元音">
+      <template is="sky-art" data="{{icon:'books'}}"/>
+      <text>基础发音</text><text class="ph-abc">a e i o u</text><text class="ui-arrow" aria-hidden="true"/>
+    </button>
+  </view>
+</view>

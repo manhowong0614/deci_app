@@ -12,3 +12,5 @@ button{padding:0;margin:0;border:0;background:transparent;color:var(--accent);fo
 .trigger.trigger-link{display:flex;align-items:center;min-height:44px;margin:0;padding:0 3rpx;background:transparent;color:var(--muted);border-radius:0;font-size:25rpx;line-height:1.4;font-weight:400;white-space:nowrap}
 
 @import "../../templates/deci-components.wxss";
+.shade{background:var(--veil,rgba(15,37,29,.48))}
+.panel .head .close{min-width:44px;min-height:44px;margin:0;padding:0;border-radius:50%;background:var(--paper,#fffdf3);font-size:23px;color:var(--ink,#25452e);font-weight:750}

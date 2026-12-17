@@ -1,4 +1,8 @@
 <wxs src="../lib/image-assets.wxs" module="ossAssets"/>
 <template name="forest-scene">
-  <image class="pet-page-world {{night?'world-night':''}}" src="{{ossAssets.image('/assets/scenes/'+(name)+'.svg')}}" mode="aspectFill" aria-hidden="true"/>
+  <block wx:if="{{!night&&!shopTheme}}">
+    <image class="pet-page-world sky-meadow" src="{{ossAssets.image('/assets/sky/meadow.png')}}" mode="scaleToFill" aria-hidden="true"/>
+    <view class="sky-mist" aria-hidden="true"/>
+  </block>
+  <image wx:else class="pet-page-world {{night?'world-night':''}}" src="{{ossAssets.image('/assets/scenes/'+(name)+'.svg')}}" mode="aspectFill" aria-hidden="true"/>
 </template>

@@ -1,0 +1,27 @@
+@import "../common.wxss";
+.ph-prompt{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;height:clamp(179px,25vh,214px)}
+.ph-prompt>image{width:98px;height:clamp(76px,11.5vh,98px);border-radius:20%}
+.ph-body .ph-work{display:flex;flex-direction:column;gap:15px;padding:11px 18px 15px}
+.ph-work .ph-clear{min-height:44px;min-width:44px;font-size:15px}
+.ph-work .ph-mid{gap:12px}
+.ph-work .ph-slot,.ph-work .ph-piece{flex:1;max-width:78px;height:clamp(60px,9vh,77px);font-size:36px;border:2px dashed var(--base);border-radius:17px;background:var(--tint);display:flex;align-items:center;justify-content:center}
+.ph-work .filled{background:var(--ph-mark);border:2px solid var(--base)}
+.ph-work .miss{background:var(--bad-bg);border:2px solid var(--bad-line);color:var(--bad-ink)}
+.ph-work .ph-piece{max-width:64px;height:clamp(53px,7.65vh,65px);background:var(--cool);border:1px solid var(--ph-blue);box-shadow:0 4px var(--ph-blue)}
+.ph-work .ph-piece:nth-child(even){background:var(--warm);box-shadow:0 4px var(--ph-border);border:1px solid var(--ph-border)}
+.ph-work .ph-pool .used{background:var(--tint);box-shadow:inset 0 3px #73954930;border-color:var(--line)}
+.ph-tools button{min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 8px;gap:5px;font-size:15px}
+.ph-tools image{width:18px;height:18px}
+.night .ph-tools button:last-child image{filter:brightness(0) invert(1)}
+.ph-tools button:nth-child(2){padding:0 13px;border-radius:15px;background:var(--key);color:var(--keyInk);box-shadow:0 3px var(--base)}
+@media(max-height:760px){.ph-body .ph-work{gap:11px;padding:6px 13px 10px}}
+@media(max-width:350px){.ph-tools button,.ph-tools button:nth-child(2){padding:0 6px}}
+
+.ph-flexible .ph-mid{flex-wrap:wrap;gap:10px}
+.ph-work.ph-flexible .ph-piece,.ph-work.ph-flexible .ph-slot{min-width:46px;width:auto;max-width:80px;flex:1 0 17%;font-size:24px;min-height:48px;height:auto;padding:6px 3px}
+.ph-work.ph-flexible .ph-slot{min-height:55px}
+.ph-body .ph-compact{height:124px;display:grid;grid-template-columns:32% 1fr;grid-template-rows:1fr 1.6fr;padding:8px 12px;justify-items:center;gap:3px}
+.ph-compact>image{grid-column:1;grid-row:1/3;max-width:100%;height:88px}
+.ph-compact .ph-h2{grid-column:2;grid-row:1;font-size:17px}
+.ph-compact .ph-wide{grid-column:2;grid-row:2}
+.ph-body .ph-flexible{gap:11px;padding-top:6px;padding-bottom:10px}

@@ -69,7 +69,7 @@ function selection(all, goal, state = {}) {
   })
   const material = volumes.find(row => row.id === state.id) || null
   const volumeCards=volumes.map((book,index)=>({id:book.id,index,caption:book.grade&&/^(上册|下册|全一册|全册)$/.test(book.shortTitle)?book.grade+book.shortTitle:book.title,
-    edition:book.group,cover:book.cover,empty:book.wordCount===0,
+    edition:book.group,cover:book.cover,wordCount:book.wordCount,empty:book.wordCount===0,
     statusText:book.wordCount===0?'词表未收录':book.editionNote||''}))
   const units = material?.units || []
   const unit = units.find(u => u.id === state.unit) || null

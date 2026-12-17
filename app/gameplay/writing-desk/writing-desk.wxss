@@ -50,7 +50,7 @@ page { background:#f4f8e9; color:#284933; }
 .writing-kicker,.writing-clock { color:var(--play-accent); font-size:12px; font-weight:750; font-variant-numeric:tabular-nums; }
 .writing-scene { font-size:clamp(17px,5vw,24px); line-height:1.2; font-weight:800; overflow-wrap:anywhere; }
 .writing-hero-tools { display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
-.writing-fx { display:flex; align-items:center; justify-content:center; gap:4px; min-height:32px; margin:0; padding:4px 7px; border-radius:9px; background:var(--play-wash); color:var(--play-accent); font-size:11px; line-height:1.2; }
+.writing-fx { display:flex; align-items:center; justify-content:center; gap:4px; min-height:44px; margin:0; padding:4px 8px; border-radius:11px; background:var(--play-wash); color:var(--play-accent); font-size:12px; line-height:1.2; }
 .writing-fx image { width:15px; height:15px; }
 .writing-rail { grid-column:1/-1; height:5px; overflow:hidden; border-radius:9px; background:var(--play-wash); }
 .writing-rail > view { height:100%; border-radius:inherit; background:var(--play-accent); }
@@ -67,7 +67,7 @@ page { background:#f4f8e9; color:#284933; }
 .writing-round { gap:14px; }
 .writing-task { position:relative; display:flex; align-items:center; gap:10px; min-width:0; padding:13px; border-radius:13px; background:var(--play-wash); }
 .writing-task-copy { display:flex; flex:1; flex-direction:column; gap:6px; min-width:0; }
-.writing-clue { font-size:clamp(16px,4.7vw,21px); font-weight:800; line-height:1.45; overflow-wrap:anywhere; }
+.writing-clue { font-size:clamp(16px,4.35vw,18px); font-weight:700; line-height:1.45; overflow-wrap:anywhere; }
 .writing-prompt { color:var(--play-accent); font-size:clamp(17px,4.9vw,22px); font-weight:720; line-height:1.45; overflow-wrap:anywhere; white-space:pre-line; }
 .writing-muted,.writing-review { display:block; color:var(--muted,#58664f); font-size:13px; }
 .writing-progress { color:var(--play-accent); font-size:12px; }
@@ -116,10 +116,20 @@ page { background:#f4f8e9; color:#284933; }
 .writing-chip.writing-chosen { color:var(--play-accent); background:var(--play-wash); border-color:var(--play-accent); }
 .writing-chip.writing-missed { border-color:#bc705d; color:var(--play-low); }
 .writing-chip[disabled] { opacity:.72; }
+.writing-options.is-reviewed .writing-chip[disabled],
+.writing-belt .writing-chip[disabled] {
+  opacity:1; color:var(--ink,#284933); background:var(--paper,#fffdf6);
+}
+.writing-options.is-reviewed .writing-chip.writing-chosen[disabled] {
+  color:var(--play-accent); background:var(--play-wash); border-color:var(--play-accent);
+}
+.writing-options.is-reviewed .writing-chip.writing-missed[disabled] {
+  color:var(--play-low); background:var(--paper,#fffdf6); border-color:var(--play-low);
+}
 .writing-options .writing-eliminated { text-decoration:line-through; opacity:.52; }
 .kind-order .writing-options .writing-chosen { display:none; }
 .kind-mark .writing-options { gap:6px; padding:8px; border-radius:13px; background:var(--play-wash); }
-.kind-mark .writing-chip { min-height:42px; border-bottom-width:2px; }
+.kind-mark .writing-chip { min-height:44px; border-bottom-width:2px; }
 .scene-sorting .writing-chip { min-height:66px; border-top-width:4px; border-radius:9px 9px 18px 18px; }
 .scene-maze .writing-options .writing-chip::before { content:'↗'; flex:none; color:var(--play-accent); }
 .scene-courier .writing-options .writing-chip::before { content:'✉'; flex:none; color:var(--play-accent); }
@@ -143,6 +153,7 @@ page { background:#f4f8e9; color:#284933; }
 .scene-postcard .writing-textarea { min-height:120px; }
 .writing-main { display:flex; align-items:center; justify-content:center; box-sizing:border-box; width:100%; min-height:44px; padding:7px; border:1px solid #8d7b3b; border-bottom-width:3px; border-radius:12px; background:#ffde63; color:#384427; font-size:15px; font-weight:800; line-height:1.3; }
 .writing-main[disabled] { opacity:.6; }
+.writing-world.night .writing-main:not(.is-recording) { background:var(--key); color:var(--keyInk); border-color:var(--base); }
 
 .writing-tools { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
 .writing-tools:empty { display:none; }
@@ -151,6 +162,9 @@ page { background:#f4f8e9; color:#284933; }
 .writing-feedback,.writing-review,.writing-live { display:flex; flex-direction:column; gap:4px; padding:10px; border-radius:10px; background:var(--play-wash); overflow-wrap:anywhere; }
 .writing-reference { color:var(--ink,#284933); font-weight:700; }
 .writing-error,.writing-verdict-incorrect,.writing-verdict-timeout { color:var(--play-low); }
+.writing-review-head { display:flex; justify-content:space-between; font-size:13px; font-weight:700; color:var(--play-accent); }
+.writing-review.needs-review { border-left:4px solid var(--play-low); }
+.needs-review .writing-review-head { color:var(--play-low); }
 .writing-live { font-size:13px; font-weight:700; }
 .writing-transition { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:176px; padding:12px; border-radius:17px; background:var(--paper,#fffdf6); text-align:center; overflow-wrap:anywhere; }
 .writing-transition-icon { display:flex; align-items:center; justify-content:center; width:45px; height:45px; border-radius:50%; background:var(--play-wash); color:var(--play-accent); font-size:26px; font-weight:800; }
@@ -159,6 +173,7 @@ page { background:#f4f8e9; color:#284933; }
 .match-mission .match-page.deci-play{background:transparent}
 .match-mission .match-clock.writing-timer-low{color:var(--bad-ink,#9c3928)}
 .match-mission .match-mission-notice{text-align:center;color:var(--ink,#294b36);margin:14px 4px 10px;font-size:13px;font-weight:650;line-height:1.4}
+.match-mission.night .match-mission-notice{background:var(--paper);border-radius:10px;padding:5px}
 .match-mission .match-mission-points{width:fit-content;margin:14px auto 0;padding:4px 10px;border-radius:10px;background:var(--paper,#fffef7);color:var(--muted,#52664b);font-size:12px;font-weight:650;line-height:1.4}
 .match-mission .writing-error{margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--paper,#fffef7)}
 
@@ -169,7 +184,7 @@ page { background:#f4f8e9; color:#284933; }
   align-items:center;
   justify-content:center;
   gap:4px;
-  min-height:38px;
+  min-height:44px;
   margin:0;
   padding:4px 8px;
   border-radius:10px;
@@ -201,10 +216,60 @@ page { background:#f4f8e9; color:#284933; }
 .course-match-transition text:first-of-type{font-size:21px;font-weight:800}
 .course-match-transition text:last-child{font-size:14px;color:var(--muted,#52664b)}
 
-.course-match-words-overlay{position:fixed;z-index:1100;inset:0;display:flex;align-items:flex-end;justify-content:center;background:#243e33aa;padding:14px;box-sizing:border-box}
-.course-match-words-sheet{width:100%;max-width:530px;padding:12px 16px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;border-radius:20px;background:var(--paper,#fffef7);color:var(--ink,#294b36)}
+.course-match-words-overlay{position:fixed;z-index:1100;inset:0;display:flex;align-items:flex-end;justify-content:center;background:#243e33aa;padding:calc(var(--student-nav-height,98px) + 8px) 14px 14px;box-sizing:border-box}
+.course-match-words-sheet{width:100%;max-width:530px;max-height:100%;overflow:auto;padding:12px 16px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;border-radius:20px;background:var(--paper,#fffef7);color:var(--ink,#294b36)}
 .course-match-words-title{display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:800}
 .course-match-words-title button{min-width:44px;min-height:44px;margin:0;border-radius:12px;background:var(--tint,#e7f4cf);font-size:23px}
 .course-match-words-list{max-height:min(57vh,420px);margin-top:6px}
 .course-match-word{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;padding:10px 0;border-top:1px solid var(--tint,#e7f4cf);overflow-wrap:anywhere;font-size:14px}
 .course-match-word text:first-child{font-weight:750}
+.sky-day.writing-world:not(.match-mission){--play-accent:var(--accent);--play-edge:var(--line);--play-wash:var(--warm)}
+.sky-day.writing-world:not(.match-mission):not(.sky-settled) .writing-shell{padding:16px 18px calc(28px + env(safe-area-inset-bottom))}
+.sky-day .writing-shell .writing-hero{padding:11px 14px;box-sizing:border-box;background:var(--warm);border:2.5px solid white;border-radius:24px;color:var(--ink);box-shadow:var(--shadow);margin-bottom:0}
+.sky-day .writing-hero .writing-scenery{width:44px;height:44px;border-radius:15px}
+.sky-day .writing-hero .writing-scene{font-size:18px;color:var(--ink);font-weight:800}
+.sky-day .writing-hero .writing-kicker{font-size:14px;color:var(--muted)}
+.sky-day .writing-hero .writing-rail{background:white;border-radius:12px;height:10px}
+.sky-day .writing-hero .writing-rail>view{background:#8db257;border-radius:12px;box-shadow:inset 0 2px #ffffff54}
+.sky-day .writing-hero .writing-fx,.sky-day .writing-hero .writing-clock{background:white;border:1px solid var(--line);border-radius:14px;color:var(--ink)}
+.sky-day .writing-shell .writing-round,.sky-day .writing-shell .writing-transition{border:2.5px solid white;background:var(--paper);box-shadow:var(--shadow);padding:16px;border-radius:24px}
+.sky-day .writing-task .writing-clue,.sky-day .writing-task .writing-prompt{color:var(--ink);line-height:1.35}
+.sky-day .writing-task .writing-prompt{font-weight:800}
+.writing-options .writing-chip .writing-han{font-size:15px;font-weight:650;line-height:1.4}
+.sky-day .writing-shell .writing-order{border:2px dashed #8da65a;background:var(--tint);border-radius:17px}
+.sky-day .writing-options .writing-chip,.sky-day .writing-voice .writing-audio,.sky-day .writing-shell .writing-tool{border:1px solid #d6d8ae;border-radius:16px;box-shadow:0 3px 0 #d6d8ae;background:white;color:var(--ink);font-weight:750;min-height:45px}
+.sky-day .writing-options .writing-chip.writing-chosen{background:var(--key);border:2px solid var(--ink);box-shadow:0 3px 0 var(--base)}
+.sky-day .writing-options .writing-chip.writing-missed{background:var(--bad-bg);color:var(--bad-ink);border-color:var(--bad-line);box-shadow:0 3px 0 var(--bad-line)}
+.sky-day .writing-hero .writing-timer-low,.sky-day .match-clock.writing-timer-low{color:var(--bad-ink);background:var(--bad-bg)}
+.sky-day.writing-world .writing-main.is-recording{background:var(--bad-bg);color:var(--bad-ink);border-color:var(--bad-line)}
+.sky-day.scene-maze .writing-round .writing-task{background:transparent;text-align:center;justify-content:center}
+.sky-day.scene-maze .writing-task-copy{align-items:center;display:flex;flex-direction:column;gap:14px}
+.sky-day.scene-maze .writing-task .writing-prompt{order:-1;font-size:30px;font-family:"Trebuchet MS",var(--font-ui)}
+.sky-day.scene-maze .writing-task .writing-clue{font-size:15px}
+.sky-day.scene-maze .writing-options.choice-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sky-day.scene-maze .writing-options.choice-list .writing-chip{justify-content:center;text-align:center;min-height:56px}
+.sky-day.scene-maze .writing-options.choice-list .writing-chip::before{display:none}
+.sky-day .writing-shell .writing-hero .writing-clock{padding:4px 8px}
+.sky-day .writing-hero .writing-clock.writing-timer-low{color:var(--bad-ink);background:var(--bad-bg)}
+.sky-day .course-match-words-sheet .deci-utility{width:100%;min-height:46px;font-weight:750;margin-top:12px}
+.sky-day .course-match-words-sheet .course-match-word{padding:10px 4px;border-bottom:1px solid var(--line)}
+.sky-day .course-match-words-overlay .course-match-words-sheet{padding:21px 20px calc(24px + env(safe-area-inset-bottom));background:var(--paper);color:var(--ink);border-radius:28px 28px 0 0}
+@import "../shared/game-tools.wxss";
+.writing-shell>.game-tools{margin:2px 0 0}
+.writing-world .writing-shell{gap:14px}
+.writing-world .writing-clock{font-size:15px;font-variant-numeric:tabular-nums}
+.sky-day .writing-shell .writing-round.kind-choice{padding:14px}
+.sky-day .writing-round.kind-choice .writing-task{padding:12px;min-height:0;overflow-wrap:anywhere}
+.sky-day.scene-maze .writing-round .writing-task{border-left:0}
+.sky-day.scene-maze .writing-task .writing-prompt{font-size:34px}
+.writing-world .kind-choice .writing-options button{min-height:52px;overflow-wrap:anywhere;font-size:17px}
+.writing-world .writing-answer .writing-main,.writing-world .writing-voice-actions .writing-main{min-height:52px;font-size:18px}
+.writing-world .writing-voice-actions .is-recording{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2}
+.writing-world .game-tools .game-tools-tip{box-shadow:0 2px 0 #34582430}
+@media(max-width:350px){.writing-world .writing-clock{font-size:14px}.writing-world .writing-hero{gap:8px}}
+.writing-hero .companion{width:44px;height:44px;margin:0}
+.writing-feedback .writing-card-title{display:flex;gap:8px;align-items:center}
+.writing-feedback .companion{width:46px;height:46px;margin:0}
+.lively .writing-options .writing-missed{animation:choice-retry .25s ease-out}
+@keyframes choice-retry{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.lively .writing-options .writing-missed{animation:none}}

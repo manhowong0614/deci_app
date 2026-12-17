@@ -2,8 +2,8 @@
 <wxs src="../lib/image-assets.wxs" module="asset"/>
 <view class="pref-heading">学习安排</view>
 <view class="pref-card">
-  <button class="pref-row" bindtap="material"><view class="pref-copy"><text>当前闯关教材</text><text class="pref-help">{{courseBook.title || '查看或选择闯关教材'}}</text></view><text class="pref-value blue">切换教材 ›</text></button>
-  <button class="pref-row" bindtap="legacyMaterial"><view class="pref-copy"><text>旧版教材与词书</text><text class="pref-help">{{savedTitle || '管理旧地图和词库使用的学习素材'}}</text></view><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+  <button class="pref-row" bindtap="material"><view class="pref-copy"><text>当前闯关教材</text><text class="pref-help">{{courseBook.title || '查看或选择闯关教材'}}</text></view><text class="pref-value blue">切换教材 <text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"/></text></button>
+  <button class="pref-row" bindtap="legacyMaterial"><view class="pref-copy"><text>词库与练习用书</text><text class="pref-help">{{savedTitle || '选择查词和练习使用的教材或词书'}}</text></view><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
   <button class="pref-row" bindtap="goal"><view class="pref-copy"><text>每日目标</text><text class="pref-help">选一个能坚持的小目标</text></view><text class="pref-value blue">{{prefs.daily_goal}} 词/天 <text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></text></button>
 </view>
 <view class="pref-heading">外观与提醒</view>
@@ -34,7 +34,7 @@
   <view class="pref-card">
     <button class="pref-row" bindtap="clearCache"><view class="pref-copy"><text>清除缓存</text><text class="pref-help">不影响已同步的学习进度</text></view><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
     <button class="pref-row" bindtap="guide"><view class="pref-copy"><text>重看玩法说明</text><text class="pref-help">下次打开游戏时重新显示说明</text></view><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
-    <button class="pref-row" data-view="partner" bindtap="support"><text>合伙人计划</text><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+    <button class="pref-row" data-view="partner" bindtap="support"><text>合作人计划</text><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
     <button class="pref-row" data-view="author" bindtap="support"><text>联系作者 / 合作</text><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
     <button class="pref-row" bindtap="operations"><view class="pref-copy"><text>内容运营</text><text class="pref-help">运营人员入口</text></view><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
     <view class="pref-row"><text>版本</text><text class="pref-help">{{version}}</text></view>

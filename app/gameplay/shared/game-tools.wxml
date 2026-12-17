@@ -1,0 +1,24 @@
+<view class="game-tools">
+  <view class="game-tools-row">
+    <button bindtap="toggleMatchSound" aria-label="{{(round?sound:matchSound)?'关闭音乐和音效':'开启音乐和音效'}}" aria-pressed="{{round?sound:matchSound}}">
+      <image src="{{ossAssets.image('/assets/sky/sound.png')}}" mode="aspectFit" aria-hidden="true"/>
+      <text>{{(round?sound:matchSound)?'音效':'静音'}}</text>
+    </button>
+    <button class="game-tools-hint" bindtap="gameHint" disabled="{{pending||busy||recording||starting||checkFailed||matchTransition||missionRemaining===0}}" aria-expanded="{{!!gameTip||!!wordsOpen||!!matchWordsOpen}}">
+      <image src="{{ossAssets.image('/assets/sky/hint.png')}}" mode="aspectFit" aria-hidden="true"/>
+      <text>提示</text>
+    </button>
+    <button bindtap="replayGame" disabled="{{pending||busy||recording||starting||checkFailed||matchTransition||missionRemaining===0}}">
+      <image src="{{ossAssets.image('/assets/sky/replay.png')}}" mode="aspectFit" aria-hidden="true"/>
+      <text>重玩</text>
+    </button>
+    <button class="game-tools-rules" bindtap="openGameHelp" disabled="{{recording||starting}}" aria-label="查看玩法说明">玩法说明</button>
+  </view>
+  <view wx:if="{{gameTip}}" class="game-tools-tip" role="status">
+    <text>{{gameTip}}</text>
+    <button aria-label="关闭提示" bindtap="closeGameTip">×</button>
+  </view>
+  <button wx:if="{{missionRound.mode==='unit-match'}}" class="game-tools-compass" bindtap="useMatchCompass" disabled="{{busy||!question.deadline||missionRemaining===0||checkFailed||compassActive}}">
+    {{compassActive?'已标出一对':question.compass_stock?'使用配对罗盘 · 剩 '+question.compass_stock+' 个':'兑换配对罗盘'}}
+  </button>
+</view>

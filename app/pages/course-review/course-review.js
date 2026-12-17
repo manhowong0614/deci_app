@@ -1,35 +1,46 @@
+const studentNav=require('../../lib/student-nav')
 const {register,api}=require('../../lib/screen')
 const books=require('../../lib/course-books')
 const {cancelCheck,queueCheck}=require('../../lib/answer-completion')
 const route='/pages/course-route/course-route?resume=1'
-const groups=[['wrong','错题补练','按认词、拼写、词组和句子，补练答错的地方。'],
- ['unseen','未练内容','补练已通关关卡里还没练过的内容。'],['due','跨日复测','到期再测，看看隔了一段时间还记不记得。']]
-const labels={match:'认词',spell:'拼写',phrase:'词组',sentence:'句子'}
+const groups=[['wrong','错题补练','按识词、拼写、词组和句子，补练答错的地方。'],
+ ['due','跨日复测','到期再测，看看隔了一段时间还记不记得。'],['unseen','未练内容','补练已通关关卡里还没练过的内容。']]
+const labels={match:'识词',spell:'拼写',phrase:'词组',sentence:'句子'}
 const showPlan=plan=>groups.map(([id,name,text])=>({id,name,text,...plan.groups[id]}))
+ .filter(row=>row.active||row.count).sort((a,b)=>Number(!!b.active)-Number(!!a.active))
 const roundView=round=>({round,kindLabel:labels[round?.item?.kind]||'',typed:'',pending:false,notice:''})
 
 register({
  data:{plan:null,cards:[],round:null,kindLabel:'',typed:'',busy:false,pending:false,notice:''},
  onLoad(query){
-  this.scope={...(query.unit_id?{unit_id:query.unit_id}:{}),...(query.lesson_id?{lesson_id:query.lesson_id}:{})}
+  this.requestedBook=books.lessonFromQuery(query.book)
+  this.scope={...(query.unit_id?{unit_id:books.lessonFromQuery(query.unit_id)}:{}),
+    ...(query.lesson_id?{lesson_id:books.lessonFromQuery(query.lesson_id)}:{})}
   this.setData({unitNo:Number(query.unit_no)||0,lessonNo:Number(query.lesson_no)||0})
  },
  onHide(){cancelCheck(this)},
  onUnload(){cancelCheck(this)},
  openCompanion(){if(!this.data.busy)wx.switchTab({url:'/pages/station/station'})},
  async fetchView(){
-  if(!this.book){
-   this.book=books.resolved(await books.shelf(),this.query?.book)
-   if(!this.book)throw new Error('暂时没有可复习的教材。')
+  const list=await books.shelf()
+  const book=books.pageBook(this,list)
+  if(!book)throw new Error('暂时没有可复习的教材。')
+  if(this.book&&book.id!==this.book.id||this.requestedBook&&book.id!==this.requestedBook){
+   this.scope={}
+   this.mode=null
+   this.setData({unitNo:0,lessonNo:0})
   }
-  const plan=await api.get(books.root(this.book.id)+'/review',this.scope)
+  const plan=await api.get(books.root(book.id)+'/review',this.scope)
+  if(this.disposed)return
+  this.book=book
   this.intent=null
   const active=this.mode?plan.groups[this.mode]?.active:null
-  return {plan,book:this.book,cards:showPlan(plan),...roundView(active||null)}
+  const cards=showPlan(plan)
+  return {plan,book,cards,...roundView(active||null)}
  },
  async start(e){
   const mode=e.currentTarget.dataset.mode
-  if(this.data.busy||this.data.refreshing||!groups.some(group=>group[0]===mode))return
+  if(this.data.busy||this.data.refreshing||!this.data.cards.some(card=>card.id===mode))return
   this.setData({busy:true,notice:''})
   try{
    const round=await api.post(books.root(this.book.id)+'/review/rounds',{mode,...this.scope})
@@ -50,8 +61,8 @@ register({
  },
  learn(){
   if(this.data.busy)return
-  const go=()=>wx.redirectTo({url:route+(this.book?'&book='+encodeURIComponent(this.book.id):'')})
-  if(this.query?.from==='route'&&wx.navigateBack)wx.navigateBack({delta:1,fail:go});else go()
+  const url=route+(this.book?'&book='+encodeURIComponent(this.book.id):'')
+  if(this.query?.from==='route')studentNav.leave(this,url);else wx.redirectTo({url})
  },
  type(e){
   const {round,busy,pending}=this.data

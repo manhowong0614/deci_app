@@ -9,3 +9,7 @@
 .social-record>view{display:flex;flex-direction:column;gap:4rpx;flex:1}
 .social-record>view>text:first-child{font-size:27rpx;font-weight:750}
 .service-page .social-card+.social-card{margin-top:20rpx}
+.sky-day.skin.service-page .social-card{background:var(--warm);padding:20px;gap:15px;text-align:center}
+.sky-day .social-card>.sky-paw{width:78px;height:78px;align-self:center}
+.sky-day .social-card .social-stats>view{border-radius:18px;padding:14px 6px;background:var(--paper);color:var(--ink)}
+.sky-day .social-card .service-title{font-size:21px;line-height:1.4;font-weight:850;color:var(--ink)}

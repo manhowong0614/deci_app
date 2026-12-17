@@ -1,0 +1,37 @@
+<import src="../../templates/pet-scene.wxml"/>
+<import src="../../templates/sky-art.wxml"/>
+<import src="../parts.wxml"/>
+<wxs src="../../lib/image-assets.wxs" module="ph"/>
+<page-meta page-style="background:{{canvas}};{{authOpen?'overflow:hidden;':''}}"/>
+<view class="skin ph-page ph-speak pet-scene-page {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'study',night,shopTheme}}"/>
+  <include src="../../templates/student-nav.wxml"/>
+  <view class="ph-body">
+    <template is="phonics-steps" data="{{wordCount,current:item.index,label:fromBook?course.label:'短元音 '+course.letter}}"/>
+    <view class="ph-panel ph-warm ph-model">
+      <text class="ph-tag">听范读</text>
+      <view class="ph-art"><template is="phonics-art" data="{{word:item.word,picture:item.picture}}"/></view>
+      <view class="ph-line"><view wx:if="{{fromBook}}" class="ph-bookword ph-abc">{{item.surface}}</view><view wx:else class="ph-fullword ph-abc" lang="en">{{item.parts[0].letter}}<text class="ph-orange">{{course.letter}}</text>{{item.parts[2].letter}}</view>{{item.short||item.zh}}</view>
+      <button class="ph-wide {{playing===item.word?'ph-hearing':''}}" disabled="{{starting||recording}}" bindtap="playWord"><image class="ph-audio" src="{{ph.image('/assets/sky/sound.png')}}" mode="aspectFit" aria-hidden="true"/>播放范读</button>
+    </view>
+    <view class="ph-panel ph-recorder">
+      <view class="ph-h2">轮到你啦</view>
+      <view class="ph-mid ph-recwave {{recording?'ph-recording':''}}">
+        <template is="phonics-wave"/>
+        <button class="ph-rec" aria-label="{{recording?'结束录音':'开始录音'}}" bindtap="record" disabled="{{starting}}">
+          <view wx:if="{{recording}}" class="ph-stop"/>
+          <template wx:else is="phonics-mic"/>
+        </button>
+        <template is="phonics-wave"/>
+      </view>
+      <view role="status">{{starting?'准备录音…':recording?'点一下停止 · 还剩 '+seconds+' 秒':notice||'点麦克风，读一遍 '+item.word}}</view>
+      <button wx:if="{{denied}}" class="ph-wide" bindtap="microphoneSettings">去设置麦克风</button>
+      <button wx:else class="ph-wide {{playing==='take'?'ph-hearing':''}}" bindtap="replay" disabled="{{!canReplay||starting||recording}}"><image class="ph-tiny" src="{{ph.image('/assets/sky/play.png')}}" mode="aspectFit" aria-hidden="true"/>回听我的录音</button>
+      <text class="ph-minor">最多录 8 秒，仅供本机回听，不上传</text>
+    </view>
+    <view class="ph-pair ph-bottom {{fromBook?'ph-word-nav':''}}"><button wx:if="{{fromBook}}" class="ph-soft" bindtap="previousWord" disabled="{{!item.index||recording||starting}}">上一个</button>
+      <button class="ph-soft" bindtap="toBlend" disabled="{{starting||recording}}">拆开读</button>
+      <button class="ph-btn" bindtap="nextWord" disabled="{{starting||recording}}">{{item.index===wordCount-1?'去练习':'下一个'}}<image class="ph-arrow" src="{{ph.image('/assets/sky/arrow.png')}}" mode="aspectFit" aria-hidden="true"/></button>
+    </view>
+  </view>
+</view>

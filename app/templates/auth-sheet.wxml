@@ -1,8 +1,8 @@
 <wxs src="../lib/image-assets.wxs" module="ossAssets"/>
 <block wx:if="{{authOpen}}">
-  <view class="auth-mask" bindtap="closeAuth" catchtouchmove="authHold"/>
-  <view class="auth-sheet {{authPolicy?'auth-sheet-policy':''}}" role="dialog" aria-modal="true" aria-label="{{authPolicy?authPolicyTitle:'授权登录'}}">
-    <view class="auth-sheet-head"><view>{{authPolicy?authPolicyTitle:'登录得词'}}</view><button bindtap="{{authPolicy?'closeAuthPolicy':'closeAuth'}}" disabled="{{authBusy}}" aria-label="{{authPolicy?'关闭文档':'关闭登录弹窗'}}">×</button></view>
+  <view class="auth-mask" bindtap="{{authPolicy?'closeAuthPolicy':'closeAuth'}}" catchtouchmove="authHold"/>
+  <view class="auth-sheet {{motion==='quiet'?'':'ui-rise'}} {{authPolicy?'auth-sheet-policy':''}}" role="dialog" aria-modal="true" aria-label="{{authPolicy?authPolicyTitle:'授权登录'}}">
+    <view class="auth-sheet-head"><view>{{authPolicy?authPolicyTitle:'登录得词'}}</view><button class="ui-close" bindtap="{{authPolicy?'closeAuthPolicy':'closeAuth'}}" disabled="{{authBusy}}" aria-label="{{authPolicy?'关闭文档':'关闭登录弹窗'}}">×</button></view>
     <block wx:if="{{authPolicy}}">
       <view class="auth-policy-body">
         <view wx:for="{{authPolicySections}}" wx:key="title" class="auth-policy-section">
@@ -13,8 +13,18 @@
       <button class="auth-submit" bindtap="closeAuthPolicy">返回登录</button>
     </block>
     <block wx:else>
-      <view class="auth-welcome"><image src="{{ossAssets.image('/assets/brand/xiaode-avatar.png')}}" mode="aspectFit" aria-hidden="true"/><view><view>小得帮你记住每次进步</view><text>同步教材、单词收藏和学习记录</text></view></view>
-      <view class="auth-agreement"><button class="auth-checkbox {{authAgreed?'is-checked':''}}" role="checkbox" aria-checked="{{authAgreed}}" aria-label="同意用户协议和隐私政策" bindtap="toggleAuthAgreement" disabled="{{authBusy}}">{{authAgreed?'✓':''}}</button><view><text bindtap="toggleAuthAgreement">我已阅读并同意</text><button data-view="terms" bindtap="showAuthPolicy">《用户协议》</button><text>和</text><button data-view="privacy" bindtap="showAuthPolicy">《隐私政策》</button></view></view>
+      <view class="auth-welcome"><image src="{{ossAssets.image('/assets/brand/deci-icon.png')}}?x-oss-process=image/resize,w_192" mode="aspectFit" aria-hidden="true"/><view><view>小得帮你记住每次进步</view><text>同步教材、单词收藏和学习记录</text></view></view>
+      <view class="auth-agreement">
+        <checkbox-group class="auth-consent" bindchange="changeAuthAgreement">
+          <label class="auth-accept">
+            <checkbox class="auth-checkbox" value="agree" checked="{{authAgreed}}" disabled="{{authBusy}}" color="#456b2d" aria-label="同意用户协议和隐私政策"/>
+            <text>我已阅读并同意</text>
+          </label>
+        </checkbox-group>
+        <view class="auth-agreement-links">
+          <button data-view="terms" bindtap="showAuthPolicy" disabled="{{authBusy}}">《用户协议》</button><text>和</text><button data-view="privacy" bindtap="showAuthPolicy" disabled="{{authBusy}}">《隐私政策》</button>
+        </view>
+      </view>
       <view wx:if="{{authError}}" class="auth-error" role="alert">{{authError}}</view>
       <button class="auth-submit" bindtap="confirmAuth" loading="{{authBusy}}" disabled="{{authBusy}}">{{authBusy?'正在登录…':'授权登录'}}</button>
       <button class="auth-later" bindtap="closeAuth" disabled="{{authBusy}}">暂不登录</button>

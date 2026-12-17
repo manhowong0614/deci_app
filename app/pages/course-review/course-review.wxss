@@ -4,3 +4,10 @@
 .cr-review-head>text{flex:none}
 .course-review .cr-kicker{color:var(--cr-secondary);font-size:22rpx}
 .course-review .cr-retry{margin-top:14rpx}
+.review-heading{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
+.review-heading .sky-paw{width:48px;height:48px}
+.sky-day.course-review.skin .cr-continue{background:var(--warm)}
+.sky-day.course-review .review-heading text{font-size:14px;color:var(--muted)}
+.sky-day.course-review .cr-continue .cr-rule{background:var(--paper);font-size:14px;line-height:1.65;border-radius:15px;padding:10px 12px}
+.sky-day.course-review .cr-review-head .cr-label{padding:4px 10px;background:var(--tint);color:var(--accent);border-radius:14px;font-size:13px}
+.course-review .cr-result>.sky-reader{margin:0 auto}

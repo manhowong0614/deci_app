@@ -14,7 +14,7 @@ Component({
     const theme=activeTheme(prefs)
     const page=getCurrentPages().slice(-1)[0],route=page?.route
     this.syncAppearance(theme,prefs.light==='night',route)
-    this.setOverlayHidden(!!(page?.data?.lobbyMode||page?.data?.authOpen||page?.data?.quickMaterialsOpen))
+    this.setOverlayHidden(require('../lib/page-overlay').hidden(page?.data))
   }},
   methods:{
     setOverlayHidden(hidden){this.setData({overlayHidden:!!hidden})},

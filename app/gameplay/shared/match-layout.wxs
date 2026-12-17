@@ -1,0 +1,12 @@
+function widthClass(cards) {
+  var longest = 0
+  for (var i=0; cards && i<cards.length; i++) {
+    if (cards[i].side !== 'en') continue
+    var parts = (cards[i].label || '').split(' ')
+    for (var j=0; j<parts.length; j++) {
+      if (parts[j].length > longest) longest = parts[j].length
+    }
+  }
+  return longest > 13 ? 'match-grid-wide' : longest > 10 ? 'match-grid-medium' : longest > 8 ? 'match-grid-narrow' : ''
+}
+module.exports = {widthClass:widthClass}

@@ -1,5 +1,5 @@
 <wxs src="../lib/image-assets.wxs" module="ossAssets"/>
 <template name="mall-art">
   <image wx:if="{{product.art}}" class="boutique-product-image" src="{{product.art}}" mode="aspectFit" lazy-load aria-hidden="true"/>
-  <view wx:else class="boutique-art-unavailable" aria-hidden="true"><image src="{{ossAssets.image('/assets/lobby/shop.svg')}}" mode="aspectFit"/></view>
+  <view wx:else class="boutique-art-unavailable" aria-hidden="true"><image src="{{ossAssets.image('/assets/lobby/'+(product.category==='frame'?'profile':product.category==='theme'?'theme':product.id==='match_hint'?'hint':'gift')+'.svg')}}" mode="aspectFit"/></view>
 </template>

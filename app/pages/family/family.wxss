@@ -1,0 +1,74 @@
+@import '../../templates/deci-system.wxss';
+@import '../../templates/student-experience.wxss';
+
+.family{min-height:100vh;color:var(--ink);background:var(--bg)}
+.fam{box-sizing:border-box;display:flex;flex-direction:column;gap:12px;width:100%;max-width:610px;margin:0 auto;padding:12px 14px calc(26px + env(safe-area-inset-bottom));font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+.fam button,.fam input{box-sizing:border-box;display:flex;align-items:center;justify-content:center;margin:0;min-width:0;min-height:44px;padding:6px 12px;color:inherit;background:var(--tint);font-size:14px;font-weight:700;line-height:1.4;border:0;border-radius:14px}
+.fam button:after{border:none}
+.fam button:active{opacity:.8}
+.fam button[disabled]{opacity:.55}
+.fam input{height:48px;padding:0 12px;line-height:46px;border:1px solid var(--line);background:var(--bg);font-weight:400;text-align:center}
+.fam .fm-icon{height:25px;width:25px;margin-right:7px;flex:none}
+.fam .fm-row,.fam .fam-line,.fam .fm-chips{display:flex;align-items:center;gap:8px}
+.fam .fm-chips{flex-wrap:wrap}
+.fam .fm-focuses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fam .fm-chips:empty{display:none}
+.fam .fam-line{justify-content:space-between}
+.fam .fam-line>view{min-width:0}
+.fam .fm-row button{flex:1;padding:6px 3px}
+.fam button.fm-primary,.fam button.fm-chosen{background:var(--hero);color:var(--heroInk)}
+.fam button.fm-link{padding:0 4px;flex:none;background:transparent;color:var(--accent)}
+.fam .fm-sheet{display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:0 3px 0 rgba(48,78,38,.07)}
+.fam .fm-hero{width:58px;height:58px}
+.fam .fm-small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.fam .fm-heading,.fam .fm-word{font-weight:750;font-size:17px}
+.fam .fm-tag{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:28px;box-sizing:border-box;border-radius:10px;background:var(--tint);padding:4px 9px;line-height:1.4;font-size:13px;font-weight:700}
+.fam .fm-big{font-size:32px;font-weight:800;color:var(--accent)}
+.fam .fm-week{display:flex;align-items:flex-end}
+.fam .fm-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-variant-numeric:tabular-nums}
+.fam .fm-pillar{width:18px;background:var(--accent);border-radius:6px}
+.fam .fm-rule{height:1px;background:var(--line)}
+.fam .fm-tip,.fam .fm-code{padding:12px 14px;border-radius:14px;background:var(--warm);font-size:14px}
+.fam .fm-code{text-align:center;font-size:18px;font-weight:800;letter-spacing:1px}
+.fam .fm-goals{gap:4px}
+@media(max-width:359px){.fam{padding-left:10px;padding-right:10px}.fam .fm-sheet{padding:12px}.fam .fm-bar{font-size:11px}}
+/* Make the header, instructions and actions a single reading path. */
+.family .fam{gap:14px;padding:14px 16px calc(28px + env(safe-area-inset-bottom))}
+.family .fam .fm-sheet,.family .fam .ver-choice,.family .fam .perk-grid button{
+  background:var(--paper);border:1.5px solid var(--line);border-bottom-width:3px;
+  border-radius:20px;box-shadow:0 3px 0 rgba(49,76,40,.06);min-width:0
+}
+.family .fam .fm-sheet{padding:17px;gap:14px}
+.family .fam .fm-heading{font-size:18px;line-height:1.38;letter-spacing:.2px}
+.family .fam .fm-small{font-size:14px;line-height:1.55}
+.family .fam .fm-tag{min-height:30px;border-radius:15px;padding:4px 11px}
+.family .fam .fm-hero{flex:none;width:54px;height:54px}
+.family .fam .fm-row{gap:10px}
+.family .fam .fam-tools{gap:6px}
+.family .fam .fam-tools button{font-size:14px;padding:6px 10px;min-height:44px;line-height:1.3;border-radius:14px}
+.fam .fam-tools button:first-child{background:var(--paper);border:1px solid var(--line);box-shadow:0 2px 0 var(--line)}
+.family .fam .fm-link{color:var(--accent)}
+.fam .join-step{display:flex;align-items:flex-start;gap:10px;line-height:1.6;font-size:14px}
+.join-step>text{display:flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;font-weight:800;color:var(--accent);background:var(--tint);border-radius:50%}
+.family .family-code-input{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line)}
+.family .family-code-input input{width:100%;height:26px;min-height:26px;line-height:26px;display:block;background:transparent;border:none;border-radius:0;font-size:16px;letter-spacing:.5px}
+.family .fam button.fm-primary{
+  min-height:48px;padding:10px 12px;line-height:1.35;background:var(--key);color:var(--keyInk);
+  font-size:16px;font-weight:800;border:2px solid var(--base);box-shadow:0 3px 0 var(--base),inset 0 2px 0 #fff6
+}
+.family .fam button.fm-primary[disabled]{background:var(--tint);color:var(--muted);border-color:var(--line);box-shadow:none;opacity:.9}
+.family .fm-week{padding:12px 4px;border-radius:14px;background:var(--bg)}
+.family .fm-week .fm-bar{min-width:0}
+.family .fm-focuses button,.family .fm-chips button{border:1px solid transparent}
+.family .fm-focuses .fm-chosen,.family .fm-chips .fm-chosen{border-color:var(--base);box-shadow:0 2px 0 var(--base)}
+.family .fam .fm-goals{display:grid;gap:4px;grid-template-columns:repeat(7,minmax(0,1fr))}
+.family .fm-goals button{padding:4px 0}
+@media(max-width:359px){
+  .family .fam{padding-left:11px;padding-right:11px;gap:11px}
+  .family .fam .fm-sheet{padding:13px;gap:12px}
+  .family .fam .fm-small{font-size:13px}
+  .family .fam .fm-heading{font-size:16px}
+  .family .fam .fm-icon{height:20px;width:20px;margin-right:4px}
+  .family .fam .fam-tools button{padding:6px}
+  .family .fam .fm-tag{font-size:12px;padding:4px 8px}
+}

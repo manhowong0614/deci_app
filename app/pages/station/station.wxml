@@ -2,13 +2,13 @@
 <import src="../../templates/pet-scene.wxml"/>
 <page-meta page-style="background:{{canvas}};"/>
 <wxs src="../../lib/image-assets.wxs" module="asset"/>
-<view class="deci-ui student-ui station skin tab-shell skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} pet-scene-page deci-surface" style="{{palette}}">
-  <template is="forest-scene" data="{{name:'station',night:night}}"/>
+<view class="deci-ui student-ui station skin tab-shell skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} pet-scene-page deci-surface {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'station',night:night,shopTheme}}"/>
   <include src="../../templates/network.wxml"/>
   <block wx:if="{{!loading && !pageError && home}}">
     <view wx:if="{{!session}}" class="station-heading"><view><view class="hero-title">小得的树屋</view></view><button bindtap="appearance" aria-label="外观设置">外观</button></view>
     <view wx:if="{{!session}}" class="treehouse {{home.awards.length?'lit':''}} {{home.decoration?home.decoration.id:''}}">
-      <image class="station-illustration station-treehouse-art" src="{{ossAssets.image('/assets/scenes/station.svg')}}" mode="aspectFill" aria-hidden="true"/><view class="station-hero-shade"/><text wx:if="{{home.decoration}}" class="station-ornament">{{home.decoration.icon}} {{home.decoration.title}}</text><view wx:if="{{home.awards.length && home.awards.length<3}}" class="station-lamp"/><view wx:if="{{home.awards.length>=2 && home.awards.length<3}}" class="earned-chime"><view/><view/><view/></view><view class="station-glow"/><view class="station-mote mote-one"/><view class="station-mote mote-two"/>
+      <image class="station-illustration station-treehouse-art" src="{{ossAssets.image('/assets/scenes/station.svg')}}" mode="aspectFill" aria-hidden="true"/><view class="station-hero-shade"/><text wx:if="{{home.decoration}}" class="station-ornament">{{home.decoration.icon}} {{home.decoration.title}}</text><view wx:if="{{home.awards.length && home.awards.length<3}}" class="station-lamp"/><view wx:if="{{home.awards.length>=2 && home.awards.length<3}}" class="earned-chime"><view/><view/><view/></view><view class="station-glow"/><image class="treehouse-reader" mode="aspectFit" src="{{ossAssets.image('/assets/themes/xiaode-reading.png')}}" aria-hidden="true"/><view class="station-mote mote-one"/><view class="station-mote mote-two"/>
       <view wx:if="{{home.learning_milestones.leaf_lamp}}" class="xiaode-leaf-lamp"><text aria-hidden="true">✦</text>树屋叶灯</view>
     </view>
 

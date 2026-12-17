@@ -1,17 +1,32 @@
+<import src="../../templates/sky-art.wxml"/>
 <import src="../../templates/pet-scene.wxml"/>
 <page-meta page-style="background:{{canvas}};"/>
 <wxs src="../../lib/image-assets.wxs" module="asset"/>
-<view class="deci-ui student-ui skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} pet-scene-page deci-surface" style="{{palette}}">
-  <template is="forest-scene" data="{{name:'challenge',night:night}}"/>
+<view class="deci-ui student-ui skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} pet-scene-page deci-surface {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'challenge',night:night,shopTheme}}"/>
   <include src="../../templates/network.wxml"/>
   <view wx:if="{{!loading && !pageError}}" class="wrap daily-page daily-surface {{panel==='round'&&round.state==='active'?'daily-playing':''}}">
-    <view wx:if="{{panel!=='home'&&(panel!=='round'||round.state!=='active')}}" class="filters"><button class="chip" data-panel="home" bindtap="tab">返回赛事</button><button class="chip" data-panel="boards" bindtap="tab">竞技榜单</button><button class="chip" data-panel="history" bindtap="tab">历史战报</button></view>
+    <view wx:if="{{panel!=='home'&&(panel!=='round'||round.state!=='active')}}" class="filters"><button class="chip" data-panel="home" bindtap="tab">返回赛事</button><button wx:if="{{panel!=='boards'}}" class="chip" data-panel="boards" bindtap="tab">竞技榜单</button><button wx:if="{{panel!=='history'}}" class="chip" data-panel="history" bindtap="tab">历史战报</button></view>
     <view wx:if="{{pending}}" class="banner">上次操作尚未确认，请原样重试。<button class="cta" bindtap="retry">重试上次操作</button></view>
     <block wx:if="{{panel==='home'}}">
-      <view class="contest-hero">
-        <view class="contest-line"><text>每日挑战 · 同龄同题</text><text>🔥 连续 {{home.streak}} 天</text></view>
-        <view class="contest-date">{{dateTitle}} · {{phaseName}}</view>
-        <text>每天 10 道题，同年级用同一套题。</text>
+      <view class="sky-day-tabs">
+        <button class="chosen" data-panel="home" bindtap="tab">今日赛事</button>
+        <button data-panel="boards" bindtap="tab">竞技榜单</button>
+        <button data-panel="history" bindtap="tab">历史战报</button>
+      </view>
+      <view class="sky-intro">
+        <view class="sky-intro-copy"><text>连续参赛 {{home.streak}} 天</text><view>{{dateTitle}} · {{phaseName}}</view><text>第 {{home.issue}} 期 · 每天 10 题，同年级同题</text></view>
+        <template is="sky-art" data="{{icon:'clap'}}"/>
+      </view>
+      <view class="contest-dock sky-day-entry">
+        <view class="sky-daily-heading">本场题目</view>
+        <view class="sky-test-counts"><view><text>4</text>认词</view><view><text>3</text>听音</view><view><text>3</text>拼写</view></view>
+        <button wx:if="{{!home.enrolled}}" class="contest-primary deci-action" disabled="{{pending||home.balance<home.fee}}" bindtap="openGrade">{{home.fee?'报名并选择年级':'开始今日挑战'}}</button>
+        <button wx:elif="{{home.state==='ready'}}" class="contest-primary deci-action" disabled="{{pending||preloading}}" bindtap="requestStart">{{preloading?'正在检查音频…':'开始今日挑战'}}</button>
+        <button wx:elif="{{home.round_id}}" class="contest-primary deci-action" disabled="{{pending}}" bindtap="loadRound">{{home.state==='active'?'恢复今日挑战':'查看今日战报'}}</button>
+        <view wx:else class="contest-note">{{home.maintenance_reason||'本期题包准备中，页面会自动刷新，不消耗机会。'}}<button wx:if="{{!home.maintenance_reason}}" class="contest-link-small" bindtap="refreshIssue" disabled="{{refreshing}}">立即刷新</button></view>
+        <view wx:if="{{!home.enrolled&&home.balance<home.fee}}" class="contest-note">金币不足，暂不能报名。</view>
+        <view class="contest-line contest-fineprint"><text wx:if="{{home.rewards}}">完成 +{{home.rewards.completion}} 金币 · 全对再 +{{home.rewards.perfect}}</text><button class="contest-link-small" bindtap="openRules">玩法规则</button></view>
       </view>
       <button class="contest-card contest-link deci-card" data-panel="boards" bindtap="tab"><text>🏆</text><view><text>今日排行榜</text><text>{{home.enrolled?gradeName+' · '+stateName:'报名后，和同年级伙伴比一比'}}</text></view><text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
       <view class="contest-card deci-card">
@@ -27,14 +42,6 @@
       <view class="block"><view class="section">图腾收藏</view><view wx:if="{{!home.totems.length}}" class="small">暂未获得月度图腾。</view><view wx:for="{{home.totems}}" wx:key="*this" class="pill">{{item}}</view><view wx:if="{{home.collection_rewarded}}" class="small">图腾收藏奖励已发放</view></view>
       <button wx:if="{{home.previous_round_id}}" class="soft" data-id="{{home.previous_round_id}}" bindtap="loadRound">查看昨日战报</button>
       </block>
-      <view class="contest-dock">
-        <button wx:if="{{!home.enrolled}}" class="contest-primary deci-action" disabled="{{pending||home.balance<home.fee}}" bindtap="openGrade">{{home.fee?'报名并选择年级':'开始今日挑战'}}</button>
-        <button wx:elif="{{home.state==='ready'}}" class="contest-primary deci-action" disabled="{{pending||preloading}}" bindtap="requestStart">{{preloading?'正在检查音频…':'开始今日挑战'}}</button>
-        <button wx:elif="{{home.round_id}}" class="contest-primary deci-action" disabled="{{pending}}" bindtap="loadRound">{{home.state==='active'?'恢复今日挑战':'查看今日战报'}}</button>
-        <view wx:else class="contest-note">{{home.maintenance_reason||'今日题包尚未开放，不消耗机会。'}}</view>
-        <view wx:if="{{home.balance<home.fee}}" class="contest-note">金币不足，暂不能报名。</view>
-        <view class="contest-line contest-fineprint"><text wx:if="{{home.rewards}}">完成 +{{home.rewards.completion}} 金币 · 全对再 +{{home.rewards.perfect}}</text><button class="contest-link-small" bindtap="openRules">玩法规则</button></view>
-      </view>
     </block>
     <block wx:elif="{{panel==='round'}}">
       <view wx:if="{{round.state!=='active'}}" class="block"><view class="spread"><text>{{round.day}} · {{grades[round.grade-1]}}</text><text class="pill">{{stateName}}</text></view><view class="stats"><view><text class="stat-number">{{round.answered}} / {{round.total}}</text><text>已作答</text></view><view><text class="stat-number">{{elapsed}}</text><text>总用时（秒）</text></view></view><view class="small">服务端计时，题间等待、切换页面和重播均不暂停总计时。</view></view>
@@ -60,12 +67,33 @@
         <view wx:if="{{round.state==='completed'}}" class="block"><view class="section">分享战报</view><view class="spread"><text>公开成绩</text><switch disabled="{{pending}}" checked="{{shareScore}}" data-field="shareScore" bindchange="toggleShare"/></view><view class="spread"><text>公开用时</text><switch disabled="{{pending}}" checked="{{shareTime}}" data-field="shareTime" bindchange="toggleShare"/></view><button class="soft" disabled="{{pending}}" bindtap="share">生成所选内容的战报</button><block wx:if="{{shareText}}"><view class="sub">{{shareText}}</view><button class="soft" bindtap="copyShare">复制战报文字</button><button class="cta" open-type="share">分享给朋友</button></block></view>
       </block>
     </block>
-    <block wx:elif="{{panel==='boards'}}"><view class="block"><view class="filters"><button wx:for="{{scopes}}" wx:key="id" class="chip {{scope===item.id?'on':''}}" data-id="{{item.id}}" bindtap="scope">{{item.name}}</button></view><picker mode="date" value="{{boardDay}}" end="{{home.day}}" bindchange="boardDay"><view class="picker-field">赛事日期：{{boardDay}}<text class="ui-arrow ui-arrow-down" aria-hidden="true"></text></view></picker><picker range="{{grades}}" value="{{boardGradeIndex}}" bindchange="boardGrade"><view class="picker-field">年级：{{grades[boardGradeIndex]}}<text class="ui-arrow ui-arrow-down" aria-hidden="true"></text></view></picker><button class="cta" bindtap="loadBoard">查询榜单</button></view>
-      <view wx:if="{{board}}" class="block"><view class="spread"><text class="section">{{boardState}}</text><text>{{grades[board.grade-1]}} · {{board.day}}</text></view><view wx:if="{{board.state==='provisional'}}" class="small">当前名次与预计星星均为临时结果，最终以定榜为准。</view><view wx:if="{{boardReason}}" class="banner">{{boardReason}}</view><view wx:if="{{board.me}}" class="banner">我的名次 {{board.me.rank}} · {{board.me.stars!==null?'星星 '+board.me.stars:'预计星星 '+board.me.projected_stars}}</view><view wx:if="{{board.champion}}" class="banner">月度冠军：{{board.champion.alias}}</view><view wx:if="{{board.qualification_line}}" class="small">第 30 席资格线：{{board.qualification_line.alias}} · {{board.qualification_line.stars}} 星</view><view wx:for="{{board.items}}" wx:key="rank" class="board-row"><text class="rank-number">{{item.rank}}</text><view class="board-player"><view class="strong">{{item.alias}}</view><view class="small">{{item.hasScore?item.correct+' 题 · '+item.seconds+' 秒':item.eligible===false?'不计入资格席位':''}}</view></view><text>{{item.stars!==null?item.stars+' 星':'预计 '+item.projected_stars+' 星'}}</text></view><view wx:if="{{!board.items.length}}" class="empty">本榜暂无成绩。</view><view wx:for="{{boardCalendar}}" wx:key="day" class="small">{{item.day}} · {{item.label}}</view></view>
+    <block wx:elif="{{panel==='boards'}}">
+      <view class="block deci-card">
+        <view class="dc-scopes">
+          <button wx:for="{{scopes}}" wx:key="id" class="chip {{scope===item.id?'on':''}}" data-id="{{item.id}}" aria-pressed="{{scope===item.id}}" bindtap="scope">{{item.name}}</button>
+        </view>
+        <picker mode="date" value="{{boardDay}}" end="{{home.day}}" bindchange="boardDay"><view class="picker-field">赛事日期　{{boardDay}}<text class="ui-arrow ui-arrow-down" aria-hidden="true"></text></view></picker>
+        <picker range="{{grades}}" value="{{boardGradeIndex}}" bindchange="boardGrade"><view class="picker-field">参赛年级　{{grades[boardGradeIndex]}}<text class="ui-arrow ui-arrow-down" aria-hidden="true"></text></view></picker>
+        <view class="spread">
+          <button wx:if="{{boardExplicit||boardGradeSet||scope!=='day'}}" class="contest-link-small" bindtap="todayBoard">回到今日日榜</button>
+          <button class="contest-link-small" bindtap="loadBoard" disabled="{{boardLoading}}">刷新榜单</button>
+        </view>
+      </view>
+      <view class="dc-criteria deci-card" role="status">
+        <text wx:if="{{scope==='day'||scope==='final_day'}}">答对至少 8 题可上日榜。同分时用时更短者优先，再比较提交时间。</text>
+        <text wx:else>按累计星星排名，同星时依次比较答对题数和用时。</text>
+        <view wx:if="{{boardHint}}">{{boardHint}}</view>
+        <view wx:elif="{{boardLoading}}">正在更新榜单…</view>
+      </view>
+      <view wx:if="{{board}}" class="block deci-card"><view class="spread"><text class="section">{{boardState}}</text><text>{{grades[board.grade-1]}} · {{scope==='day'||scope==='final_day'?'第 '+board.issue+' 期':board.month}}</text></view><view wx:if="{{board.state==='provisional'}}" class="small">当前名次与预计星星均为临时结果，最终以定榜为准。</view><view wx:if="{{boardReason&&(board.items.length||board.reason!=='no_completed_score')&&board.state!=='cancelled'&&board.state!=='maintenance'}}" class="banner">{{boardReason}}</view><view wx:if="{{board.me}}" class="banner">我的名次 {{board.me.rank}} · {{board.me.stars!==null?'星星 '+board.me.stars:'预计星星 '+board.me.projected_stars}}</view><view wx:if="{{board.champion}}" class="banner">月度冠军：{{board.champion.alias}}</view><view wx:if="{{board.qualification_line}}" class="small">第 30 席资格线：{{board.qualification_line.alias}} · {{board.qualification_line.stars}} 星</view><view wx:for="{{board.items}}" wx:key="rank" class="board-row {{item.rank===board.me.rank?'dc-self':''}}"><text class="rank-number">{{item.rank}}</text><view class="board-player"><view class="strong">{{item.alias}}</view><view class="small">{{item.hasScore?item.correct+' 题 · '+item.seconds+' 秒':item.eligible===false?'不计入资格席位':''}}</view></view><text>{{item.stars!==null?item.stars+' 星':'预计 '+item.projected_stars+' 星'}}</text></view><view wx:if="{{!board.items.length}}" class="empty">
+          <text>{{board.state==='cancelled'?'本场已取消，保留连胜。':board.state==='maintenance'?'本期尚未开放，请稍后刷新。':scope==='day'?'暂无达到 8 题的完赛成绩。':'本榜暂无成绩。'}}</text>
+          <button wx:if="{{scope==='day'&&board.day===home.day&&board.state==='provisional'&&(!home.enrolled||board.grade===home.grade)&&!home.round_id}}" class="contest-link-small" data-panel="home" bindtap="tab">去参加今日挑战 ›</button>
+        </view><view wx:for="{{boardCalendar}}" wx:key="day" class="small">{{item.day}} · {{item.label}}</view></view>
     </block>
     <block wx:elif="{{panel==='history'}}"><view class="block"><picker mode="date" fields="month" value="{{historyMonth}}" end="{{home.month}}" bindchange="historyMonth"><view class="picker-field">赛事月份：{{historyMonth}}<text class="ui-arrow ui-arrow-down" aria-hidden="true"></text></view></picker><button class="cta" bindtap="loadHistory">查询历史战报</button></view><view wx:for="{{history}}" wx:key="id" class="block"><view class="spread"><text class="strong">{{item.day}} · {{item.gradeName}}</text><text class="pill">{{item.label}}</text></view><view wx:if="{{item.result}}">答对 {{item.result.correct}} / {{item.result.total}} · {{item.seconds}} 秒</view><button class="soft" data-id="{{item.id}}" bindtap="loadRound">查看我的战报</button></view><view wx:if="{{!history.length}}" class="empty">所选月份没有参赛记录。</view></block>
     <view wx:if="{{sheet}}" class="contest-shade" bindtap="closeSheet">
-      <view class="contest-sheet deci-card" catchtap="holdSheet" role="dialog">
+      <view class="contest-sheet {{motion==='quiet'?'':'ui-rise'}} deci-card" catchtap="holdSheet" role="dialog" aria-modal="true" aria-label="{{sheet==='grade'?'选择年级':'确认参赛'}}">
+        <button aria-label="关闭参赛面板" class="ui-close contest-close" bindtap="closeSheet" disabled="{{pending}}">×</button>
         <block wx:if="{{sheet==='grade'}}">
           <text class="contest-heading">选择你的年级</text><text class="contest-note">和同年级的伙伴比同一套题</text>
           <view class="contest-grades"><button wx:for="{{grades}}" wx:key="*this" class="{{index===gradeIndex?'selected':''}}" data-index="{{index}}" bindtap="pickGrade">{{item}}</button></view>

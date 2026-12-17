@@ -1,0 +1,37 @@
+/* Shared touch targets, overlay contrast and short feedback. */
+.learning-dialog{position:fixed;inset:0;z-index:1600;display:flex;justify-content:center;align-items:center;box-sizing:border-box;padding:20px 18px;color:var(--ink,#25452e)}
+.learning-shade{position:absolute;inset:0}
+.learning-panel{position:relative;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;width:100%;max-width:360px;max-height:82vh;padding:14px 18px 22px;background:var(--warm,#fcf5d2);border:3px solid var(--edge,#fff);border-radius:24px;box-shadow:0 5px 0 #20392142,0 12px 32px #233c2d28}
+.learning-head,.learning-actions{display:flex;align-items:center;gap:10px;flex:none}
+.learning-head{margin-right:-8px}
+.learning-dialog.learning-edit{align-items:flex-end;padding:0}
+.learning-edit .learning-panel{max-width:540px;border-radius:28px 28px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+.learning-edit .learning-input{box-sizing:border-box;min-height:50px;width:100%;padding:0 12px;font-size:16px;background:var(--paper,#fffdf3);border:1px solid var(--line,#dbdfba);color:inherit;border-radius:16px}
+.learning-edit .learning-error{font-size:14px;color:var(--bad-ink,#964237)}
+.learning-head>text{flex:1;min-width:0;overflow-wrap:anywhere;font-size:19px;font-weight:800;line-height:1.4}
+.learning-copy{min-height:0;max-height:42vh;flex:auto;color:var(--ink,#25452e);font-size:16px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.learning-dialog .learning-actions button{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;min-height:52px;box-sizing:border-box;margin:0;line-height:1.35;font-size:16px;font-weight:750;white-space:normal;padding:8px;border-radius:19px;background:var(--paper,#fffdf3);color:inherit;border:1px solid var(--line,#dbdfba);box-shadow:0 3px 0 #52664c47}
+.learning-dialog .learning-actions .learning-accept{flex:1.35;background:var(--key,#a9cd65);color:var(--keyInk,#25452e);border:1px solid var(--base,#759748);box-shadow:0 4px 0 var(--base,#759748);font-size:18px}
+.learning-dialog .learning-actions button::after,button.ui-close::after{border:0}
+.learning-shade,.auth-mask,.invite-scrim,.deci-loading-mask,.deci-guide-shade,.checkin-scrim,.award-scrim,.sky-plot-shade,.pk-shade,.cr-rules-mask,.contest-shade,.course-award-shade,.course-match-words-overlay,.words-mask,.celebration-mask{
+  background:var(--veil,rgba(15,37,29,.48))!important
+}
+button.ui-close.ui-close{display:flex!important;align-items:center;justify-content:center;flex:none;width:var(--touch-size,44px)!important;min-width:44px;height:var(--touch-size,44px)!important;min-height:44px;box-sizing:border-box;margin:0;padding:0!important;border:0;border-radius:50%;color:var(--ink,#25452e);font-size:23px;font-weight:750;line-height:1;background:var(--paper,#fffdf3);box-shadow:0 2px 0 #25452e29}
+.ui-pop{animation:deci-pop-in var(--dialog-time,170ms) ease-out}
+.ui-rise{animation:deci-sheet-in var(--dialog-time,170ms) ease-out}
+@keyframes deci-pop-in{from{opacity:0;scale:.965}to{opacity:1;scale:1}}
+@keyframes deci-sheet-in{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+.sky-day button:not([disabled]),.learning-dialog button,.deci-guide button{transition:filter var(--press-time,130ms) ease,box-shadow var(--press-time,130ms) ease}
+.learning-dialog button:active,.deci-guide button:active{filter:brightness(.95)}
+.quiet .ui-pop,.quiet .ui-rise,.quiet button{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){
+ .ui-pop,.ui-rise,.sky-day button,.learning-dialog button,.deci-guide button{animation:none!important;transition:none!important}
+}
+.ui-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ui-panel-head .cr-rules-title{margin:0}
+.deci-guide .deci-guide-content{position:relative}
+.deci-guide-content .guide-close{position:absolute;top:10px;right:10px;z-index:1}
+.deci-guide-content .deci-guide-heading{padding:0 34px}
+.contest-sheet .contest-close{align-self:flex-end;margin:0 0 -44px auto;position:relative;z-index:1}
+.contest-sheet .contest-heading{padding-right:44px}
+@media(max-height:680px){.deci-guide-content .deci-guide-heading{padding:0 38px 0 0}.deci-guide-card .deci-guide-title{font-size:19px}}

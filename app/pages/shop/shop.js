@@ -14,9 +14,9 @@ register({
     if(this.data.ledgerOnly){const w=await api.get('/wallet');return {balance:w.balance,entries:ledgerRows(w.entries),plans:purchases(w.entries),cursor:w.next_cursor}}
     const [wallet,shop,clinic]=await Promise.all([api.get('/wallet'),api.get('/shop'),api.get('/clinic/preview')])
     const offer=clinic.offer
-    return {balance:wallet.balance,entries:ledgerRows(wallet.entries),plans:purchases(wallet.entries),cursor:wallet.next_cursor,goods:shop.items,summary:wallet.summary||null,collectibles:(shop.exchange||[]).map(item=>({...item,room:item.slot==='treehouse',missing:Math.max(0,item.price-wallet.balance)})),
+    return {balance:wallet.balance,entries:ledgerRows(wallet.entries),plans:purchases(wallet.entries),cursor:wallet.next_cursor,goods:shop.items.map(g=>({...g,missing:Math.max(0,g.price-wallet.balance)})),summary:wallet.summary||null,collectibles:(shop.exchange||[]).map(item=>({...item,room:item.slot==='treehouse',missing:Math.max(0,item.price-wallet.balance)})),
       refreshDay:shop.refresh_day||'',suggested:shop.suggested||null,focused:this.query.offer||'',
-      plan:offer,planWords:offer?.words.join('、')||'',planOwned:!!offer?.owned}
+      plan:offer,planWords:offer?.words.join('、')||'',planOwned:!!offer?.owned,planMissing:offer?Math.max(0,offer.price-wallet.balance):0}
   },
   async more(){
     const wallet=await api.get('/wallet',{cursor:this.data.cursor})
@@ -24,7 +24,9 @@ register({
     this.setData({balance:wallet.balance,entries,plans:purchases(entries),cursor:wallet.next_cursor})
   },
   async item(e){
-    const g=this.data.goods[e.currentTarget.dataset.i],path='/shop/'+encodeURIComponent(g.id)
+    const g=this.data.goods[e.currentTarget.dataset.i]
+    if(!g||this.data.refreshing||!g.owned&&g.missing)return
+    const path='/shop/'+encodeURIComponent(g.id)
     if(!g.owned){
       if(!await confirm('兑换'+g.title,'使用 '+g.price+' 金币解锁这个故事？','兑换'))return
       try{await api.post(path+'/redeem')}finally{await this.reload()}
@@ -40,6 +42,7 @@ register({
   close(){this.setData({reading:false});return this.reload()},
   async getPlan(){
     const plan=this.data.plan
+    if(!plan||this.data.refreshing||!plan.owned&&this.data.planMissing)return
     if(!plan.owned){
       if(!await confirm('兑换错词处方？',plan.words.join('、')+' · '+plan.price+' 金币','兑换'))return
       try{await api.post('/clinic/'+plan.plan_id+'/redeem')}finally{await this.reload()}
@@ -49,7 +52,7 @@ register({
   openPlan(e){wx.navigateTo({url:'/pages/clinic/clinic?id='+encodeURIComponent(e.currentTarget.dataset.id)})},
   async collect(e){
     const item=this.data.collectibles.find(x=>x.id===e.currentTarget.dataset.id)
-    if(!item)return
+    if(!item||this.data.refreshing||!item.owned&&item.missing)return
     const action=item.equipped?'unequip':item.owned?'equip':'redeem'
     if(action==='redeem'&&!await confirm('兑换'+item.title+'？','本次使用 '+item.price+' 金币。已收藏物品不会过期。','兑换'))return
     this.setData({exchanging:item.id})
@@ -65,7 +68,7 @@ register({
   suggestedOffer(){const id=this.data.suggested?.id;if(!id)return;this.setData({focused:id});wx.pageScrollTo?.({selector:'#offer-'+id,duration:this.data.motion==='quiet'?0:250})},
   viewLedger(){wx.pageScrollTo?.({selector:'#coin-ledger',duration:this.data.motion==='quiet'?0:250})},
   ledger(){if(!this.data.exchanging)wx.navigateTo({url:'/pages/shop/shop?view=ledger'})},
-  earn(){wx.switchTab({url:'/pages/home/home'})},
+  earn(){wx.navigateTo({url:require('../../lib/course-books').gamesPage})},
   lottery(){wx.navigateTo({url:'/pages/lottery/lottery'})},
   review(){getApp().globalData.libraryTab=2;wx.switchTab({url:'/pages/library/library'})}
 },["more", "getPlan", "item", "answer", "collect"])

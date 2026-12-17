@@ -2,13 +2,13 @@
 <import src="../../templates/pet-scene.wxml"/>
 <page-meta page-style="background:{{canvas}};{{guideCard?'overflow:hidden;':''}}"/>
 <wxs src="../../lib/image-assets.wxs" module="asset"/>
-<view class="deci-ui skin forest-club-game skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}} pet-scene-page deci-surface" style="{{palette}}" aria-hidden="{{!!guideCard}}">
-  <template is="forest-scene" data="{{name:'challenge',night:night}}"/>
+<view class="deci-ui skin forest-club-game skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}} pet-scene-page deci-surface {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}" aria-hidden="{{!!guideCard}}">
+  <template is="forest-scene" data="{{name:'challenge',night:night,shopTheme}}"/>
 <include src="../../templates/network.wxml"/>
 <view wx:if="{{!loading && !pageError && round}}" class="wrap arena">
   <view class="mission-board"><view class="mission-topline"><text>DECI / 词语闯关局</text><text class="mission-mode">{{title}}</text></view><view class="mission-headline">{{receipt?'任务完成，':'单词归位，'}}<view>{{receipt?'带上奖励出发！':'脑洞开场！'}}<text>✦</text></view></view><view class="mission-mascot" aria-hidden="true"><image src="{{ossAssets.image('/assets/themes/xiaode-reading.png')}}" mode="aspectFit"/></view><text class="mission-scribble">YOUR TURN ↙</text></view><view class="arena-head board-card"><view class="arena-progress-row">
     <view class="round-copy"><text class="round-count">已完成 {{round.done}} / {{round.total}}</text><text wx:if="{{round.module_id}}">{{round.module_title}}</text><text wx:elif="{{round.dictionary_slug}}">全册 {{round.pool_completed_before + round.done}} / {{round.pool_word_count}} 词</text></view>
-    <word-preview words="{{previewWords}}" title="本局词汇" label="预览词表" bind:open="stopAudio"/>
+    <word-preview class="word-preview-layer" words="{{previewWords}}" title="本局词汇" label="预览词表" bind:open="stopAudio"/>
   </view><view class="bar"><view style="width:{{round.total?round.done/round.total*100:0}}%"/></view></view>
   <block wx:if="{{round.status==='active' || round.status==='ready'}}">
     <include src="../../templates/mode-guide.wxml"/>

@@ -1,73 +1,174 @@
 <wxs src="../../lib/image-assets.wxs" module="ossAssets"/>
 <import src="../../templates/loading.wxml"/>
-<page-meta page-style="background:#accd88;overflow:hidden;"/>
+<import src="../../templates/companion.wxml"/>
+<import src="../../templates/sky-art.wxml"/>
+<page-meta page-style="background:#c0e3f5;overflow:hidden;"/>
 <template name="lobby-paw">
-  <view wx:if="{{icon==='map'}}" class="lobby-paw-icon lobby-map-icon" aria-hidden="true">
-    <view class="lobby-map-paper"><view/><view/><view/></view>
-    <view class="lobby-map-trail"/><view class="lobby-map-pin"/>
-  </view>
-  <view wx:else class="lobby-paw-icon lobby-paw-{{icon}}" aria-hidden="true">
-    <image wx:if="{{pawAtlas}}" src="{{pawAtlas}}" class="lobby-paw-sprite" mode="scaleToFill" binderror="pawAtlasFallback"/>
-    <image wx:else src="{{ossAssets.image(icon==='garden'?'/assets/tiles/garden.svg':'/assets/lobby/'+icon+'.svg')}}" class="lobby-paw-fallback" mode="aspectFit"/>
+  <view class="lobby-paw-icon lobby-paw-{{icon}}" aria-hidden="true">
+    <image wx:if="{{icon==='search'&&pawAtlas}}" class="lobby-paw-fallback" mode="aspectFit" src="{{ossAssets.image('/assets/sky/quick-lookup.png')}}"/>
+    <image wx:elif="{{pawAtlas}}" src="{{pawAtlas}}" class="lobby-paw-sprite" mode="scaleToFill" binderror="pawAtlasFallback"/>
+    <image wx:elif="{{icon==='profile'}}" class="lobby-paw-fallback" mode="aspectFit" src="{{ossAssets.image('/assets/brand/xiaode-avatar.png')}}"/>
+    <image wx:elif="{{icon==='map'||icon==='more'||icon==='headphones'}}" class="lobby-paw-fallback" mode="aspectFit" src="{{ossAssets.image('/assets/sky/'+icon+'.png')}}"/>
+    <image wx:else class="lobby-paw-fallback" mode="aspectFit" src="{{ossAssets.image(icon==='garden'?'/assets/tiles/garden.svg':'/assets/lobby/'+icon+'.svg')}}"/>
   </view>
 </template>
-<view class="pet-lobby skin {{lobbyCompact?'lobby-compact':''}} {{layoutEditing?'layout-editing':''}} {{motion==='quiet'?'quiet':''}} {{night?'lobby-night':''}}" style="{{palette}}">
-  <image class="lobby-world" src="{{ossAssets.image('/assets/themes/pet-lobby.jpg')}}" mode="aspectFill" aria-hidden="true"/>
-  <view class="lobby-top" style="top:{{studentNav.status+8}}px;right:{{studentNav.reserve}}px">
-    <button class="lobby-gear" bindtap="settings" aria-label="设置"><template is="lobby-paw" data="{{pawAtlas,icon:'settings'}}"/></button>
-    <button class="lobby-balance" bindtap="wallet" aria-label="{{me?'我的金币':'登录得词'}}"><template is="lobby-paw" data="{{pawAtlas,icon:'coin'}}"/><text>{{me?balance:'登录'}}</text><view class="lobby-plus" aria-hidden="true"/></button>
-  </view>
-  <button class="lobby-mascot {{mascotGreeting?'is-greeting':''}}" style="{{mascotStyle}}" bindtap="greetMascot" aria-label="和小得打招呼" disabled="{{layoutEditing}}"><view class="mascot-shadow"/><view class="mascot-viewport"><image class="mascot-sheet mascot-frame-{{mascotFrame}}" src="{{ossAssets.image('/assets/themes/xiaode-alive.png')}}" mode="scaleToFill" aria-hidden="true"/></view></button>
-  <view wx:if="{{!layoutEditing}}" class="mascot-speech" style="{{speechStyle}}" aria-label="{{catchphrase}}">
-    <text class="mascot-speech-words" aria-hidden="true">{{mascotSpeech}}<text wx:if="{{mascotSpeech!==catchphrase}}" class="mascot-speech-caret"/></text>
-  </view>
-  <view wx:if="{{pageError}}" class="lobby-retry"><text>学习数据暂未同步</text><button bindtap="reload">重试</button></view>
-  <button wx:for="{{lobbyEntries}}" wx:key="id" class="lobby-entry movable-entry {{item.bottom?'lobby-entry-bottom':''}} {{selectedEntry===item.id?'entry-selected':''}} {{dragId===item.id?'entry-dragging':''}}" style="{{item.style}}" data-id="{{item.id}}" bindtap="tapLobbyEntry" bindlongpress="beginLayoutEdit" bindtouchstart="beginLobbyDrag" catchtouchmove="moveLobbyIcon" bindtouchend="endLobbyDrag" bindtouchcancel="cancelLobbyDrag" aria-label="{{layoutEditing?'移动'+item.title:item.title}}"><view wx:if="{{item.id==='gift'&&lottery.can_draw}}" class="lobby-badge">可领</view><view wx:if="{{item.id==='checkin'&&checkIn.state!=='pending'&&checkIn.state}}" class="lobby-badge">{{checkIn.state==='claimed'?'已打卡':'可打卡'}}</view><block wx:if="{{item.id==='profile'}}">
-    <image wx:if="{{avatarArt}}" class="lobby-avatar" src="{{avatarArt}}" mode="aspectFit" binderror="avatarFallback" aria-hidden="true"/>
-    <view wx:elif="{{avatarSymbol}}" class="lobby-avatar lobby-avatar-symbol" aria-hidden="true">{{avatarSymbol}}</view>
-    <image wx:else class="lobby-avatar" src="{{ossAssets.image('/assets/brand/xiaode-avatar.png')}}" mode="aspectFit" aria-hidden="true"/>
-  </block>
-  <block wx:else><template is="lobby-paw" data="{{pawAtlas,icon:item.icon}}"/></block>
-  <text>{{item.title}}</text></button>
-  <view wx:if="{{dragId}}" class="lobby-entry drag-ghost {{dragOverlap?'drag-overlap':''}}" style="{{dragStyle}}"><block wx:if="{{dragId==='profile'}}">
-    <image wx:if="{{avatarArt||!avatarSymbol}}" class="lobby-avatar" src="{{ossAssets.image(avatarArt||'/assets/brand/xiaode-avatar.png')}}" mode="aspectFit" aria-hidden="true"/>
-    <view wx:else class="lobby-avatar lobby-avatar-symbol" aria-hidden="true">{{avatarSymbol}}</view>
-  </block>
-  <block wx:else><template is="lobby-paw" data="{{pawAtlas,icon:dragIcon}}"/></block>
-  <text>{{dragTitle}}</text></view>
-  <view class="lobby-course-actions {{courseProgress&&!layoutEditing?'has-progress':''}}" style="{{playStyle}}">
-    <button class="lobby-play" bindtap="continueCourse" disabled="{{layoutEditing}}" aria-label="{{courseProgress?'继续闯关，'+courseProgress.label+'，已完成 '+courseProgress.done+' / '+courseProgress.total+' 关，剩 '+courseProgress.left+' 关':'继续闯关'}}">
-      <text>继续闯关</text>
-      <view wx:if="{{courseProgress&&!layoutEditing}}" class="lobby-course-progress" aria-hidden="true">
-        <view class="lobby-course-progress-line"><text>{{courseProgress.label}}</text><text>{{courseProgress.percent}}%</text><text>剩 {{courseProgress.left}} 关</text></view>
-        <view class="lobby-course-progress-track"><view style="width:{{courseProgress.percent}}%"/></view>
+<template name="lobby-entry-art">
+  <image wx:if="{{item.id==='profile'&&avatarArt}}" class="lobby-avatar" src="{{avatarArt}}" mode="aspectFit" binderror="avatarFallback" aria-hidden="true"/>
+  <view wx:elif="{{item.id==='profile'&&avatarSymbol}}" class="lobby-avatar lobby-avatar-symbol" aria-hidden="true">{{avatarSymbol}}</view>
+  <template wx:else is="lobby-paw" data="{{pawAtlas,icon:item.icon}}"/>
+</template>
+<template name="xiaode">
+  <view class="mascot-viewport pose-{{pose||'idle'}}" style="--pose-duration:{{mascotDuration}}ms" aria-hidden="true">
+    <block wx:if="{{mascotArt}}">
+      <view class="mascot-tail"><image class="mascot-sheet" src="{{mascotArt}}" mode="scaleToFill"/></view>
+      <view class="mascot-body"><image class="mascot-sheet" src="{{mascotArt}}" mode="scaleToFill" bindload="mascotLoaded" binderror="mascotFallback"/></view>
+      <view class="mascot-head">
+        <view class="mascot-skull"><image class="mascot-sheet" src="{{mascotArt}}" mode="scaleToFill"/></view>
+        <view class="mascot-face"><image class="mascot-sheet" src="{{mascotArt}}" mode="scaleToFill"/></view>
       </view>
-    </button>
+      <view wx:if="{{pose==='read'}}" class="mascot-page"><image class="mascot-sheet" src="{{mascotArt}}" mode="scaleToFill"/></view>
+      <view class="mascot-paw mascot-left"><image class="mascot-sheet" src="{{mascotArt}}" mode="scaleToFill"/></view>
+      <view class="mascot-paw mascot-right"><image class="mascot-sheet" src="{{mascotArt}}" mode="scaleToFill"/></view>
+      <view wx:if="{{pose==='hello'||pose==='chase'}}" class="mascot-arm"><image class="mascot-sheet" src="{{mascotArt}}" mode="scaleToFill"/></view>
+      <view wx:if="{{pose==='chase'}}" class="mascot-fly"><view class="mascot-butterfly"><image class="mascot-sheet" src="{{mascotArt}}" mode="scaleToFill"/></view></view>
+      <view wx:if="{{pose==='wink'}}" class="mascot-heart"><image class="mascot-sheet" src="{{mascotArt}}" mode="scaleToFill"/></view>
+      <text wx:if="{{pose==='nap'}}" class="mascot-zzz">z Z</text>
+    </block>
+    <image wx:else class="mascot-still" src="{{ossAssets.image('/assets/themes/xiaode-reading.png')}}" mode="aspectFit"/>
+    <block wx:if="{{pose==='hello'}}">
+      <text class="mascot-hi">Hi!</text>
+      <view wx:if="{{mascotArt}}" class="mascot-motion-lines"/>
+    </block>
   </view>
-  <view wx:if="{{layoutEditing}}" class="lobby-hint" style="{{hintStyle}}">{{layoutMessage}}</view>
-  <button wx:else class="lobby-course-book" style="{{hintStyle}}" bindtap="openCoursePicker" aria-label="{{courseBook?'当前闯关教材，'+courseBook.title+'，切换教材':'选择闯关教材'}}">
-    <image src="{{ossAssets.image('/assets/lobby/books.svg')}}" mode="aspectFit" aria-hidden="true"/><text class="lobby-course-name">{{courseBook.title || '闯关教材'}}</text><text class="lobby-course-change">{{courseBook?'切换 ›':'选择 ›'}}</text>
-  </button>
-  <view wx:if="{{layoutEditing}}" class="lobby-editor" style="top:{{studentNav.height+2}}px"><text>自由排列</text><button bindtap="cancelLayoutEdit">取消</button><button bindtap="restoreLobbyLayout">恢复</button><button class="editor-done" bindtap="finishLayoutEdit">完成</button></view>
-  <view wx:if="{{openingGame||(!layoutEditing&&loading&&!pageError)}}" catchtouchmove="holdLobby">
-    <template is="deci-loading" data="{{mode:'cover',title:openingGame||'正在同步学习数据…',detail:openingGame?'小得正在准备…':'',motion,night}}"/>
+</template>
+<view class="pet-lobby skin {{!freeLayout&&!layoutEditing?'study-home':''}} {{!night&&!shopTheme?'sky-day':''}} {{lobbyCompact?'lobby-compact':''}} {{layoutEditing?'layout-editing':''}} {{authOpen||moreOpen||checkInOpen||inviteOpen||learningDialog||openingGame?'lobby-covered':''}} {{motion==='quiet'?'quiet':''}} {{night?'lobby-night':''}}" style="{{palette}}">
+  <image class="lobby-world" src="{{ossAssets.image('/assets/sky/meadow.png')}}" mode="scaleToFill" aria-hidden="true"/>
+  <view class="lobby-safe" style="{{lobbyStyle}}">
+    <view class="lobby-top {{lobbyHeaderClass}}">
+      <button class="lobby-gear" hover-class="lobby-pressed" hover-stay-time="90" bindtap="settings" aria-label="设置"><template is="lobby-paw" data="{{pawAtlas,icon:'settings'}}"/></button>
+      <button class="lobby-version" hover-class="lobby-pressed" hover-stay-time="90" bindtap="switchVersion" disabled="{{layoutEditing}}" aria-label="学生版，切换版本"><text>学生版</text><image class="lobby-down" src="{{ossAssets.image('/assets/sky/down.png')}}" aria-hidden="true"/></button>
+      <button class="lobby-balance" hover-class="lobby-pressed" hover-stay-time="90" bindtap="wallet" aria-label="{{me?'我的金币':'登录得词'}}"><template is="lobby-paw" data="{{pawAtlas,icon:'coin'}}"/><text>{{me?(balanceText||balance):'登录'}}</text><image class="lobby-plus" src="{{ossAssets.image('/assets/sky/plus.png')}}" aria-hidden="true"/></button>
+    </view>
+    <view wx:if="{{!freeLayout&&!layoutEditing}}" class="study-hero">
+      <view class="study-intro">
+        <image class="study-logo" src="{{ossAssets.image('/assets/sky/deci-logo.png')}}" mode="aspectFit" aria-label="得词"/>
+        <button wx:if="{{pageError||refreshError||courseSyncError}}" class="study-speech" bindtap="retryHome" disabled="{{loading||refreshing}}">{{refreshing?'同步中…':'数据未同步，点此重试'}}</button>
+        <view wx:else class="study-speech">
+          <block wx:if="{{courseProgress&&courseProgress.done<courseProgress.total}}">
+            <view>再过 <text>{{courseProgress.total-courseProgress.done}}</text> 关，</view>
+            <view>就学完这个单元啦！</view>
+          </block>
+          <block wx:elif="{{courseProgress&&courseProgress.done===courseProgress.total}}">这个单元学完啦！</block>
+          <block wx:else>{{catchphrase}}</block>
+        </view>
+      </view>
+      <button class="study-reader" bindtap="greetMascot" aria-label="和小得互动">
+        <template is="xiaode" data="{{mascotArt,pose:mascotAction,mascotDuration}}"/>
+      </button>
+      <text wx:if="{{!mascotAction}}" class="study-spark" aria-hidden="true">✦</text>
+    </view>
+    <block wx:else>
+      <image class="lobby-logo" style="{{logoStyle}}" src="{{ossAssets.image('/assets/sky/deci-logo.png')}}" mode="aspectFit" aria-label="得词"/>
+      <button class="lobby-mascot" style="{{mascotStyle}}" bindtap="greetMascot" aria-label="和小得互动" disabled="{{layoutEditing}}">
+        <template is="xiaode" data="{{mascotArt,pose:layoutEditing?'':mascotAction,mascotDuration}}"/>
+      </button>
+      <button wx:if="{{!layoutEditing&&(pageError||refreshError||courseSyncError)}}" class="lobby-retry" style="{{speechStyle}}" bindtap="retryHome" disabled="{{loading||refreshing}}">{{refreshing?'同步中…':'学习数据未同步 · 重试'}}</button>
+      <view wx:elif="{{!layoutEditing}}" class="mascot-speech" style="{{speechStyle}}" aria-label="{{catchphrase}}">
+        <text aria-hidden="true">{{catchphrase}}</text>
+      </view>
+      <button wx:for="{{lobbyEntries}}" wx:key="id" class="lobby-entry movable-entry {{item.bottom?'lobby-entry-bottom':''}} {{selectedEntry===item.id?'entry-selected':''}} {{dragId===item.id?'entry-dragging':''}}" hover-class="lobby-pressed" hover-stay-time="90" style="{{item.style}}" data-id="{{item.id}}" bindtap="tapLobbyEntry" bindlongpress="beginLayoutEdit" bindtouchstart="beginLobbyDrag" catchtouchmove="moveLobbyIcon" bindtouchend="endLobbyDrag" bindtouchcancel="cancelLobbyDrag" aria-label="{{layoutEditing?'移动'+item.title:item.id==='review'&&reviewBadge?item.title+'，'+reviewBadge:item.title}}"><view wx:if="{{item.id==='review'&&reviewBadge&&!layoutEditing}}" class="lobby-badge">{{reviewBadge}}</view><view wx:if="{{item.id==='gift'&&lottery.can_draw}}" class="lobby-badge">可领</view><view wx:if="{{item.id==='checkin'&&checkIn.state!=='pending'&&checkIn.state}}" class="lobby-badge">{{checkIn.state==='claimed'?'已打卡':'可打卡'}}</view><template is="lobby-entry-art" data="{{item,pawAtlas,avatarArt,avatarSymbol}}"/>
+      <text>{{item.title}}</text></button>
+      <view wx:if="{{dragId}}" class="lobby-entry drag-ghost {{dragOverlap?'drag-overlap':''}}" style="{{dragStyle}}">
+        <template is="lobby-entry-art" data="{{item:{id:dragId,icon:dragIcon},pawAtlas,avatarArt,avatarSymbol}}"/>
+        <text>{{dragTitle}}</text>
+      </view>
+    </block>
+    <view class="lobby-course-actions" style="{{freeLayout||layoutEditing?playStyle:''}}">
+      <view wx:if="{{layoutEditing}}" class="layout-instruction">{{layoutMessage}}</view>
+      <button wx:else class="lobby-course-book" hover-class="lobby-pressed" hover-stay-time="90" bindtap="openCoursePicker" aria-label="{{courseBook?'当前闯关教材，'+courseBook.title+'，切换教材':'选择闯关教材'}}">
+        <template is="lobby-paw" data="{{pawAtlas,icon:'books'}}"/>
+        <text class="lobby-course-name">{{courseBook.title || '闯关教材'}}</text>
+        <text class="lobby-course-change">{{courseBook?'换教材':'选择'}}</text>
+        <image src="{{ossAssets.image('/assets/sky/arrow.png')}}" aria-hidden="true"/>
+      </button>
+      <view wx:if="{{courseProgress}}" class="lobby-course-progress">
+        <view class="lobby-course-progress-line"><text>{{courseProgress.label}}</text><text>已完成 {{courseProgress.done}} / {{courseProgress.total}} 关</text></view>
+        <view class="lobby-course-progress-track" role="progressbar" aria-valuenow="{{courseProgress.done}}" aria-valuemax="{{courseProgress.total}}"><view style="width:{{courseProgress.percent}}%"/></view>
+      </view>
+      <view class="lobby-study">
+        <button class="lobby-play" bindtap="continueCourse" disabled="{{layoutEditing}}">
+          <text>{{!courseBook?'选择教材':!courseProgress||(!courseProgress.started&&!courseProgress.done)?'开始学习':courseProgress.left?'继续闯关':'复习巩固'}}</text>
+          <image src="{{ossAssets.image('/assets/sky/play.png')}}" mode="aspectFit" aria-hidden="true"/>
+        </button>
+        <button wx:if="{{layoutEditing||freeLayout}}" class="lobby-phonics" hover-class="lobby-pressed" hover-stay-time="90" bindtap="openPhonics" disabled="{{layoutEditing}}">
+          <template is="lobby-paw" data="{{pawAtlas,icon:'headphones'}}"/>自然拼读
+        </button>
+      </view>
+    </view>
+    <block wx:if="{{!freeLayout&&!layoutEditing}}">
+      <view class="study-pair">
+        <button class="study-tile" hover-class="lobby-pressed" hover-stay-time="90" bindtap="openPhonics">
+          <view>自然拼读<text>{{phonicsSeen?'已练 '+phonicsSeen+' 词':'听音学拼读'}}</text></view>
+          <template is="lobby-paw" data="{{pawAtlas,icon:'headphones'}}"/>
+        </button>
+        <button class="study-tile study-review" hover-class="lobby-pressed" hover-stay-time="90" bindtap="review">
+          <view>复习计划<text>{{reviewBadge==='继续'?'继续复习':reviewBadge?reviewBadge+' 词待复习':'查看计划'}}</text></view>
+          <template is="lobby-paw" data="{{pawAtlas,icon:'review'}}"/>
+        </button>
+      </view>
+      <view class="study-links">
+        <button wx:for="{{quickActions}}" wx:key="id" class="study-action" hover-class="lobby-pressed" hover-stay-time="90" data-id="{{item.id}}" bindtap="tapLobbyEntry" bindlongpress="beginLayoutEdit">
+          <template is="lobby-paw" data="{{pawAtlas,icon:item.icon}}"/><text>{{item.title}}</text>
+        </button>
+        <button class="study-action" hover-class="lobby-pressed" hover-stay-time="90" bindtap="openMore" aria-expanded="{{moreOpen}}">
+          <template is="lobby-paw" data="{{pawAtlas,icon:'more'}}"/>
+          <text>更多</text>
+          <view class="study-dot" wx:if="{{lottery.can_draw||checkIn.state==='ready'}}" aria-label="有奖励可领取"/>
+        </button>
+      </view>
+      <view class="study-dock">
+        <button wx:for="{{dockActions}}" wx:key="id" class="study-action study-dock-{{item.id}}" hover-class="lobby-pressed" hover-stay-time="90" data-id="{{item.id}}" bindtap="tapLobbyEntry" bindlongpress="beginLayoutEdit">
+          <template is="lobby-entry-art" data="{{item,pawAtlas,avatarArt,avatarSymbol}}"/><text>{{item.title}}</text>
+        </button>
+      </view>
+    </block>
+    <view wx:if="{{layoutEditing}}" class="lobby-editor"><text>自由排列</text><button bindtap="cancelLayoutEdit">取消</button><button bindtap="restoreLobbyLayout">恢复</button><button class="editor-done" bindtap="finishLayoutEdit">完成</button></view>
   </view>
-  <view wx:if="{{checkInOpen}}" class="checkin-overlay" role="dialog" aria-label="签到打卡">
+  <template wx:if="{{openingGame||(!layoutEditing&&loading&&!pageError)}}" is="deci-loading" data="{{title:openingGame||'正在同步学习数据…',detail:openingGame?'小得正在准备…':'',motion,night}}"/>
+  <view wx:if="{{moreOpen}}" class="study-overlay" role="dialog" aria-modal="true" aria-label="更多功能">
+    <view class="learning-shade" catchtap="closeMore" catchtouchmove="holdLobby"/>
+    <view class="study-panel {{motion==='quiet'?'':'ui-rise'}}">
+      <view class="study-panel-head">更多功能<button class="ui-close" bindtap="closeMore" aria-label="关闭更多功能">×</button></view>
+      <view class="study-links">
+        <button wx:for="{{moreActions}}" wx:key="id" data-id="{{item.id}}" class="study-action" hover-class="lobby-pressed" hover-stay-time="90" bindtap="tapLobbyEntry">
+          <template is="lobby-paw" data="{{pawAtlas,icon:item.icon}}"/><text>{{item.title}}</text>
+          <view class="lobby-badge" wx:if="{{item.id==='checkin'&&(checkIn.state==='ready'||checkIn.state==='claimed')}}">{{checkIn.state==='claimed'?'已打卡':'可打卡'}}</view>
+          <view class="lobby-badge" wx:if="{{item.id==='gift'&&lottery.can_draw}}">可领</view>
+        </button>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{checkInOpen}}" class="checkin-overlay" role="dialog" aria-modal="true" aria-label="签到打卡">
     <view class="checkin-scrim" bindtap="closeCheckIn" catchtouchmove="holdLobby"/>
-    <view class="checkin-panel">
+    <view class="checkin-panel {{motion==='quiet'?'':'ui-rise'}}">
       <view class="checkin-heading">
-        <view><text>签到打卡</text><text>{{checkIn.state==='claimed'?'今天已打卡':checkIn.state==='ready'?'学习达标，今天可以打卡':'完成一局「本课必练」后回来打卡'}}</text></view>
-        <button bindtap="closeCheckIn" aria-label="关闭签到打卡">×</button>
+        <view><text>签到打卡</text><text>{{checkIn.state==='claimed'?'今天已打卡':checkIn.state==='ready'?'学习达标，今天可以打卡':'完成一局教材游戏后回来打卡'}}</text></view>
+        <button class="ui-close" bindtap="closeCheckIn" aria-label="关闭签到打卡">×</button>
       </view>
       <scroll-view scroll-y class="checkin-body" show-scrollbar="{{false}}">
         <block wx:if="{{checkIn}}">
+          <template wx:if="{{checkIn.streak>0}}" is="companion" data="{{mood:'streak',motion}}"/>
+          <view wx:else class="sky-checkin-icon"><template is="lobby-paw" data="{{pawAtlas,icon:'calendar'}}"/></view>
           <view class="checkin-streak"><text>连续打卡</text><text>{{checkIn.streak}} <text>天</text></text></view>
           <view class="checkin-calendar" aria-label="最近七天打卡记录">
             <view wx:for="{{checkIn.calendar}}" wx:key="day" class="{{item.checked?'is-checked':''}} {{item.today?'is-today':''}}" aria-label="{{item.label+(item.checked?'已打卡':'未打卡')}}">
               <text class="checkin-mark">{{item.checked?'✓':'·'}}</text><text>{{item.today?'今天':item.label}}</text>
             </view>
           </view>
-          <view class="checkin-reward"><text>{{checkIn.state==='claimed'?'今日已领':'今日奖励'}}</text><text><text class="checkin-xp">+{{checkIn.reward}} 经验</text> · +{{checkIn.coin_reward}} 金币</text></view>
+          <view class="checkin-reward" aria-label="{{checkIn.state==='claimed'?'今日已领':'今日奖励'}}">
+            <view><text>+{{checkIn.reward}}</text>经验</view>
+            <view><text>+{{checkIn.coin_reward}}</text>金币</view>
+          </view>
           <view wx:if="{{checkIn.attendance.bonus_coins}}" class="checkin-earned">达成 {{checkIn.attendance.streak_days}} 天，额外获得 {{checkIn.attendance.bonus_coins}} 金币</view>
           <text class="checkin-milestone-title">连续打卡奖励</text>
           <view class="checkin-milestones">
@@ -88,4 +189,6 @@
     </view>
   </view>
   <include src="../../templates/auth-sheet.wxml"/>
+  <include src="../../templates/invitation.wxml"/>
 </view>
+<include src="../../templates/learning-dialog.wxml"/>

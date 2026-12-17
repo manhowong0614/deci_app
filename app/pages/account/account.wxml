@@ -2,11 +2,12 @@
 <page-meta page-style="background:{{canvas}};"/>
 <wxs src="../../lib/image-assets.wxs" module="asset"/>
 <import src="../../templates/compact-heading.wxml"/>
-<view class="deci-ui student-ui service-page {{view==='member'?'report-page':''}} skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} pet-scene-page deci-surface" style="{{palette}}">
-  <template is="forest-scene" data="{{name:'studio',night:night}}"/>
+<view class="deci-ui student-ui service-page {{view==='member'?'report-page':''}} skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} pet-scene-page deci-surface {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'studio',night:night,shopTheme}}"/>
   <include src="../../templates/network.wxml"/>
   <include src="../../templates/support-service.wxml"/>
-<view wx:if="{{!loading&&!pageError&&!newService}}" class="deci-page-heading {{title===studentNav.title&&title.length<13?'is-compact':''}}"><text class="deci-page-eyebrow">DECI · 橡果探险社</text><view wx:if="{{title!==studentNav.title||title.length>12}}" class="deci-page-title">{{title}}</view><view wx:if="{{intro}}" class="deci-page-description">{{intro}}</view></view>
+  <include src="partner.wxml"/>
+<view wx:if="{{!loading&&!pageError&&!newService}}" class="deci-page-heading {{title===studentNav.title&&title.length<13?'is-compact':''}}"><text class="deci-page-eyebrow">DECI · 晴空草地</text><view wx:if="{{title!==studentNav.title||title.length>12}}" class="deci-page-title">{{title}}</view><view wx:if="{{intro}}" class="deci-page-description">{{intro}}</view></view>
   <view wx:if="{{!loading && !pageError&&!newService}}" class="service-box">
     <text wx:for="{{paragraphs}}" wx:key="*this" class="paragraph">{{item}}</text>
     <button wx:if="{{view==='privacy'}}" class="service-soft" bindtap="wxPolicy">查看微信平台的隐私保护指引</button>
@@ -19,6 +20,17 @@
     </block>
     <button wx:elif="{{view==='close_account' && !receipt}}" class="service-danger" bindtap="closeAccount">申请注销账号</button>
     <block wx:elif="{{view==='member'}}">
+      <view wx:if="{{!report&&week}}" class="weekly-section">
+        <text class="form-label">{{displayName}} · 近 7 天打卡 {{visits}} 天</text>
+        <view class="family-week">
+          <view wx:for="{{week}}" wx:key="day" aria-label="{{item.label+(item.checked?'已打卡':'未打卡')}}">
+            <image wx:if="{{item.checked}}" src="{{asset.image('/assets/lobby/trophy.svg')}}" aria-hidden="true"/>
+            <text wx:else>·</text><text>{{item.label}}</text>
+          </view>
+        </view>
+        <text class="report-caption">打卡记录仅供参考，未打卡的日子也可能学过。</text>
+        <text class="form-label">今晚一起试试</text><text class="paragraph">{{familyTip}}</text>
+      </view>
       <block wx:if="{{remaining && report}}">
         <view class="weekly-hero"><view class="weekly-identity"><image src="{{asset.image((uiIcons)+'notebook'+(night?'-night':'')+'.svg')}}"/><view><text class="form-label">{{displayName}}的学习足迹</text><text class="report-caption">{{report.start}} 至 {{report.end}}</text></view></view><text class="report-caption">北京时间 · 含今天的最近 7 天 · 每次进步都算数</text></view>
         <view class="learning-stats">
@@ -55,8 +67,9 @@
         </view>
         <text class="report-caption">权益剩余 {{remaining}} 天 · 仅展示当前登录学员的汇总记录</text>
       </block>
-      <view wx:elif="{{used}}" class="weekly-section"><text class="form-label">7 天体验已结束</text><text class="paragraph">本账号已领取过体验。日常学习、基础错词本和复习仍可继续使用。</text><button class="service-soft" bindtap="weeklyStart">继续今天的学习</button></view>
-      <view wx:else class="weekly-section"><text class="form-label">陪孩子看见学习的变化</text><text class="paragraph">查看 7 天学习节奏、练习来源、待巩固词和复习建议。每位学员可领取一次 7 天免费体验。</text><text class="report-caption">沿用当前学员账号 · 暂未开通付费会员</text><button class="service-primary deci-action" disabled="{{activating}}" loading="{{activating}}" bindtap="activate">领取 7 天免费体验</button></view>
+      <view wx:elif="{{used}}" class="weekly-section"><text class="form-label">会员已到期</text><text class="paragraph">日常学习、基础错词本和复习仍可继续使用。</text><button class="service-soft" bindtap="weeklyStart">继续今天的学习</button></view>
+      <view wx:else class="weekly-section"><text class="form-label">陪孩子看见学习的变化</text><text class="paragraph">查看 7 天学习节奏、练习来源、待巩固词和复习建议。每位学员可领取一次 7 天免费体验。</text><text class="report-caption">仅展示当前登录学员的学习记录</text><button class="service-primary deci-action" disabled="{{activating}}" loading="{{activating}}" bindtap="activate">领取 7 天免费体验</button></view>
+      <button wx:if="{{!report||remaining<=3}}" class="service-soft" bindtap="membership">{{report||used?'查看续期方式':'会员权益与邀请码'}}</button>
     </block>
   </view>
 </view>

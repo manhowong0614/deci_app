@@ -1,0 +1,21 @@
+@import "../common.wxss";
+.ph-body .ph-logstats{padding:15px 15px 4px}
+.ph-stat{font-size:14px;margin:11px 0 14px;text-align:center}
+.ph-stat>view{flex:1}
+.ph-stat>view+view{border-left:1px solid var(--line)}
+.ph-stat>view>view{font-size:31px;font-weight:900}
+.ph-track{background:var(--ph-white);border-radius:15px;overflow:hidden}
+.ph-track view{height:10px;border-radius:15px;background:var(--base);box-shadow:inset 0 2px #fff4,inset 0 -2px #54683125}
+.ph-page .ph-sync{min-height:44px;width:100%;display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:14px;gap:5px}
+.ph-sync .ph-arrow{width:12px}
+.ph-body .ph-logs{padding:14px 14px 6px}
+.ph-page .ph-logitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 0}
+.ph-logitem+.ph-logitem{border-top:1px dashed var(--line)}
+.ph-cap{width:50px;height:50px;display:flex;align-items:center;justify-content:center;font-size:29px;background:var(--cool);border-radius:16px;box-shadow:0 3px var(--ph-blue)}
+.ph-cap.learnt{background:var(--ph-mark);box-shadow:0 3px var(--base)}
+.ph-desc{flex:1}
+.ph-desc .ph-minor{font-size:13px}
+.ph-logitem .ph-tag{font-size:12px;padding:6px 8px}
+@media(max-height:760px){.ph-page .ph-logitem{padding:8px 0}.ph-cap{width:43px;height:43px;font-size:24px}}
+@media(max-width:355px){.ph-page .ph-logitem{gap:6px}.ph-cap{width:40px;height:44px}.ph-desc{font-size:14px}.ph-desc .ph-minor{font-size:12px}}
+.ph-desc{min-width:0;overflow-wrap:anywhere}.ph-logitem .ph-tag,.ph-logitem .ph-cap{flex:none}

@@ -24,21 +24,27 @@ register({
       ?{book:query.book,lesson_id:lessonFromQuery(query.lesson),game:query.game}:null
   },
   async fetchView(){
-    let match=null,invitation=null
+    let match=null,invitation=null,full=false
     if(this.id) {
-      try{match=show((await api.get(root+'/'+this.id)).duel)}
+      try{
+        const entry=await api.get(root+'/'+this.id,{view:'entry'})
+        match=show(entry.duel)
+        invitation=show(entry.invitation)
+        full=!!entry.full
+      }
       catch(error){
         if(error.code!=='NOT_FOUND')throw error
+        // Earlier servers only provided a separate invitation endpoint.
         invitation=show(await api.get(root+'/'+this.id+'/invitation'))
       }
     }
-    const reportId=match?.report_id||invitation?.report_id||this.reportId
+    const reportId=this.id?match?.report_id||invitation?.report_id:this.reportId
     const [history,report]=await Promise.all([
       api.get(root),reportId?api.get('/course-reports/'+reportId):null
     ])
     const reportView=report?{...report,name:entries[report.game]?.name||'教材游戏',
       accuracy:report.answers_total?Math.round(report.answers_correct*100/report.answers_total):0}:null
-    return {match,history:history.items.map(show),cursor:history.next_cursor,invitation,joinNotice:'',report:reportView,
+    return {match,history:history.items.map(show),cursor:history.next_cursor,invitation,full,joinNotice:'',report:reportView,
       candidate:this.candidate?{...this.candidate,name:entries[this.candidate.game].name}:null}
   },
   onShow(){
@@ -52,6 +58,7 @@ register({
       await api.post(root+'/'+this.id+'/join')
       await this.reload()
     }catch(error){
+      if(error.code==='DUEL_FULL')return this.reload()
       if(!['PK_UNIT_INCOMPLETE','PK_NO_SHARED_LESSONS','PK_SHARED_MATERIAL_SHORT'].includes(error.code))throw error
       if(!this.disposed)this.setData({joinNotice:error.message})
     }

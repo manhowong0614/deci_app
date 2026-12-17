@@ -17,7 +17,7 @@
 .contest-link>view,.contest-card .contest-note{display:flex;flex:1;flex-direction:column}
 .contest-link>view text:first-child,.contest-heading{font-size:30rpx;font-weight:900;color:var(--contest-ink)}
 .contest-link>view text+text,.contest-note{font-size:23rpx;color:var(--contest-muted);line-height:1.5}
-.contest-link-small{flex:none;color:var(--contest-blue);padding:0 12rpx;min-height:44px;font-size:24rpx;font-weight:800}
+.contest-link-small{flex:none;color:var(--contest-blue);padding:0 12rpx;min-height:44px;font-size:13px;font-weight:800}
 .night .contest-link-small{color:#c6ceff}
 .contest-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8rpx;margin:8rpx 0 12rpx}
 .contest-calendar button{min-width:0;min-height:44px;border-radius:13rpx;background:var(--contest-soft);color:var(--contest-muted);font-weight:800}
@@ -29,8 +29,8 @@
 .student-ui.skin .daily-surface .contest-primary{min-height:49px;padding:14rpx 18rpx;width:100%;border-radius:40rpx;color:white;font-size:29rpx;font-weight:900;background:linear-gradient(120deg,var(--contest-blue),var(--contest-violet));border-bottom:5rpx solid #383eb1}
 .contest-primary[disabled]{opacity:.6}
 .contest-fineprint{color:var(--contest-muted);justify-content:center;font-size:22rpx;flex-wrap:wrap}
-.contest-shade{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:30rpx;background:#111e445f}
-.contest-sheet{box-sizing:border-box;max-height:calc(100vh - 80rpx);overflow:auto;width:100%;max-width:580rpx;padding:24rpx;border-radius:32rpx;background:var(--contest-paper);display:flex;flex-direction:column;gap:14rpx;text-align:center;box-shadow:0 9rpx 0 var(--contest-line)}
+.contest-shade{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:calc(var(--student-nav-height,98px) + 8px) 30rpx calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;background:#111e445f}
+.contest-sheet{box-sizing:border-box;max-height:100%;overflow:auto;width:100%;max-width:580rpx;padding:24rpx;border-radius:32rpx;background:var(--contest-paper);display:flex;flex-direction:column;gap:14rpx;text-align:center;box-shadow:0 9rpx 0 var(--contest-line)}
 .contest-grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8rpx}
 .contest-grades button,.contest-rule,.contest-warning{padding:12rpx;background:var(--contest-soft);color:var(--contest-ink);border-radius:16rpx;font-size:26rpx}
 .contest-grades button{min-height:44px;font-weight:800}.contest-grades .selected{background:var(--contest-blue);color:white}
@@ -44,3 +44,28 @@
 .skin .daily-playing .question .word,.skin .daily-playing .question .section{font-size:42rpx;margin:10rpx 0 18rpx}
 .skin .daily-playing .answers{display:grid;grid-template-columns:1fr;gap:10rpx}
 .skin .daily-playing .answer{background:var(--contest-soft);color:var(--contest-ink);border-color:var(--contest-line);font-size:31rpx;min-height:55px}
+.daily-page .dc-guide{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:8px;font-size:13px;line-height:1.5}
+.daily-page .dc-criteria{margin:10px 0;padding:12px 14px;font-size:13px;line-height:1.65;color:var(--ink);border-radius:16px}
+.daily-page .board-row .rank-number{font-weight:800;font-variant-numeric:tabular-nums}
+.daily-page .board-row.dc-self{background:var(--tint);border-radius:14px}
+.daily-page .board-player{min-width:0;overflow-wrap:anywhere}
+.daily-page .board-row{gap:8px}
+.daily-page .filters .chip{min-height:44px}
+.daily-page .dc-scopes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.daily-page .dc-scopes .chip{margin:0;padding:0 2px;font-size:13px;min-width:0;min-height:44px;line-height:1.4}
+.daily-page .dc-scopes .chip.on{background:#35654e;color:#fff;font-weight:800}
+.daily-page .picker-field{min-height:44px;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box}
+.sky-day.skin.student-ui .daily-page.daily-surface{background:transparent;--contest-ink:var(--ink);--contest-bg:var(--warm);--contest-blue:var(--key);--contest-paper:var(--paper);--contest-line:var(--line);padding:16px 18px 26px}
+.daily-surface .sky-day-tabs,.sky-test-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;margin:0 0 16px}
+.daily-surface .sky-day-tabs{background:var(--paper);padding:5px;border-radius:21px;box-shadow:0 2px 0 #52664c30}
+.daily-surface .sky-day-tabs button{border:none;background:none;line-height:1.35;font-size:15px;font-weight:800;color:var(--ink);width:100%;margin:0;padding:0;min-height:44px}
+.daily-surface .sky-day-tabs button.chosen{background:var(--key);color:var(--keyInk);border-radius:15px;box-shadow:0 2px 0 var(--base)}
+.sky-day .daily-surface .sky-intro{margin-bottom:16px}
+.daily-surface .sky-daily-heading{font-size:18px;font-weight:850}
+.daily-surface .sky-test-counts{margin:16px 0;text-align:center;font-size:13px}
+.sky-test-counts>view+view{border-left:1px solid var(--line)}
+.sky-test-counts text{display:block;font-size:22px;font-weight:900}
+.student-ui.skin .daily-page .contest-dock.sky-day-entry{position:static;display:block;margin:16px 0;padding:16px;border-radius:24px;box-shadow:var(--shadow);border:2.5px solid white;background:var(--warm);color:var(--ink)}
+.sky-day.skin.student-ui .daily-page .contest-dock .contest-primary{margin-bottom:14px;background:var(--key);color:var(--keyInk);border:1.5px solid var(--base);border-radius:18px;box-shadow:0 4px 0 var(--base);height:51px;font-size:18px;font-weight:850}
+.sky-day.skin.student-ui .daily-page .contest-card{border:2.5px solid white;border-radius:24px;box-shadow:var(--shadow);background:var(--paper);margin:15px 0}
+.sky-day .daily-surface .contest-note,.sky-day .daily-surface .contest-line,.sky-day .daily-surface .contest-heading{color:var(--ink)}

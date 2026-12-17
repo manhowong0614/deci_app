@@ -1,7 +1,7 @@
 const {image}=require('./image-assets')
 const names=require('./game-names')
 const activities = {
-  match: [names['match'],'消除词卡','点英文词卡，再点对应的中文卡。答对后两张卡一起消除。'],
+  match: [names['match'],'消除词卡','把英文和对应的中文配成一对，两张卡就会一起消除。'],
   maze: [names['maze'],'词义岔路','选对释义，找到下一段路。'],
   sorting: [names['sorting'],'分类屋','按题目提示，把单词分到正确的类别。'],
   courier: [names['courier'],'快递站','先听包裹上的单词，再把它送到正确的中文释义。'],
@@ -26,7 +26,7 @@ const activities = {
   'phrase-edit': [names['phrase-edit'],'搭配站','从常用介词里选一个，把教材词组接起来。'],
   'question-order': [names['question-order'],'问句小桥','根据中文，把教材词库里的完整问句排好。'],
   'sentence-translate': [names['sentence-translate'],'摆渡码头','读完英文，选能完整表达句意的中文。'],
-  'double-context': [names['double-context'],'故事门','读两个教材例句，写出它们共同缺少的词。'],
+  'double-context': [names['double-context'],'故事门','读两个例句，写出它们共同缺少的词。'],
 }
 
 const limitedGames = new Set(['listen-order','question-order','sentence-translate','double-context'])

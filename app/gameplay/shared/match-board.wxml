@@ -1,11 +1,14 @@
+<wxs src="../../lib/image-assets.wxs" module="boardAssets"/>
+<wxs src="./match-layout.wxs" module="layout"/>
 <template name="match-board">
-  <view class="match-grid {{compact?'match-grid-compact':''}} {{dense?'match-grid-dense':''}}" aria-label="消消乐词卡">
+  <view class="match-grid {{layout.widthClass(cards)}} {{compact?'match-grid-compact':''}} {{dense&&cards.length>12?'match-grid-dense':''}} {{cards.length>16?'match-grid-full':''}}" aria-label="消消乐词卡">
     <button wx:for="{{cards}}" wx:key="id"
       class="tile tile-{{item.side}} {{item.cleared||item.removed?'cleared':''}} {{selected===item.id?'selected':''}} {{marked[item.id]||(compassMarked[item.id]?'hinted':'')}} deci-choice"
       disabled="{{item.cleared||item.removed||pending}}" data-id="{{item.id}}" data-side="{{item.side}}"
       aria-label="{{item.cleared||item.removed?'已消除':item.label+(compassMarked[item.id]?'，罗盘提示':'')}}"
       aria-pressed="{{selected===item.id}}" bindtap="{{selectHandler}}">
-      <text wx:if="{{!item.cleared&&!item.removed}}">{{item.label}}</text>
+      <text lang="{{item.side}}" class="{{item.side==='zh'&&item.label.length>4?'match-long-meaning':''}}">{{item.label}}</text>
+      <image wx:if="{{selected===item.id}}" class="sky-picked" src="{{boardAssets.image('/assets/sky/check.png')}}" mode="aspectFit" aria-hidden="true"/>
     </button>
   </view>
 </template>

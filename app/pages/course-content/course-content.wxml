@@ -1,16 +1,23 @@
+<import src="../../templates/pet-scene.wxml"/>
 <import src="../../templates/loading.wxml"/>
+<import src="../../templates/companion.wxml"/>
+<import src="../../templates/sky-art.wxml"/>
 <page-meta page-style="background:{{canvas}};"/>
 <wxs src="../../lib/course-unit-label.wxs" module="courseUnit"/>
-<view class="skin course-route course-reader {{night?'night':''}} deci-surface" style="{{palette}}">
+<view class="skin course-route course-reader {{night?'night':''}} deci-surface {{!night&&!shopTheme?'sky-day':''}} pet-scene-page" style="{{palette}}">
+  <template wx:if="{{!night&&!shopTheme}}" is="forest-scene" data="{{name:'study',night:night,shopTheme}}"/>
   <include src="../../templates/student-nav.wxml"/>
   <template wx:if="{{loading}}" is="deci-loading" data="{{title:'正在加载教材内容…',motion,night}}"/>
   <view wx:elif="{{pageError}}" class="cr-box cr-status deci-card" role="status">
+    <template wx:if="{{!guestLocked}}" is="companion" data="{{mood:'offline',motion}}"/>
     <text>{{pageError}}</text><button class="cr-secondary deci-utility" bindtap="reload">再试一次</button>
   </view>
   <block wx:elif="{{view}}">
     <view wx:if="{{refreshError}}" class="cr-message" role="status">{{refreshError}}<button class="cr-link" bindtap="reload">重试</button></view>
     <view class="cr-box reader-heading deci-card">
       <image wx:if="{{cover && view.units}}" class="reader-cover" src="{{cover}}" mode="aspectFit" binderror="coverError" aria-hidden="true"/>
+      <template wx:elif="{{view.units}}" is="sky-art" data="{{icon:'reader'}}"/>
+      <template wx:elif="{{!night&&!shopTheme}}" is="sky-art" data="{{icon:'books'}}"/>
       <view>
         <view wx:if="{{view.unit || view.section}}" class="cr-label">{{view.book.title}}</view>
         <view wx:if="{{view.lesson}}" class="cr-label">{{courseUnit.label(view.book,view.unit.number)}} · 第 {{view.lesson.number}} {{view.book.label}}</view>
@@ -54,3 +61,4 @@
     <view wx:if="{{view.lesson && !view.words.length && !view.expressions.length && !view.pages.length}}" class="cr-box deci-card">本课学习资料待导入。</view>
   </block>
 </view>
+<include src="../../templates/learning-dialog.wxml"/>

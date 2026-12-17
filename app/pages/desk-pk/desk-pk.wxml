@@ -1,6 +1,8 @@
+<import src="../../templates/pet-scene.wxml"/>
 <wxs src="../../lib/image-assets.wxs" module="ossAssets"/>
 <page-meta page-style="background:{{canvas}};"/>
-<view class="deci-ui student-ui service-page skin deci-surface" style="{{palette}}">
+<view class="deci-ui student-ui service-page skin deci-surface {{night?'night':''}} {{!night&&!shopTheme?'sky-day':''}} pet-scene-page" style="{{palette}}">
+  <template wx:if="{{!night&&!shopTheme}}" is="forest-scene" data="{{name:'study',night:night,shopTheme}}"/>
   <include src="../../templates/network.wxml"/>
   <block wx:if="{{!loading&&!pageError}}">
     <view wx:if="{{report}}" class="service-box social-card pk-report">
@@ -23,7 +25,8 @@
     <view class="service-box social-card">
       <text class="service-title">{{match.name||invitation.name||'同桌 PK'}}</text>
       <text class="service-intro">{{match?match.book_title+(' · '+(match.scope_label||(match.scope==='book'?'全册题目':'Unit '+match.unit+' · 第 '+match.lesson+' 关'))):invitation?invitation.book_title+' · '+invitation.scope_label:'两人同题、同顺序、同倒计时。先比得分，同分比用时。'}}</text>
-      <block wx:if="{{match}}">
+      <text wx:if="{{full}}" class="paragraph">这场对局已有同桌应战。你可以发起一场新挑战。</text>
+      <block wx:elif="{{match}}">
         <text class="social-status">{{match.caption}}</text>
         <text wx:if="{{match.duration_minutes}}" class="paragraph">{{match.difficulty_label}}难度 · 发起邀请后 {{match.duration_label}}内双人完成</text>
         <text wx:if="{{match.waiting&&!match.expired}}" class="paragraph">同桌接受邀请后，按双方学习进度出题。</text>
@@ -46,12 +49,15 @@
       </block>
       <button wx:elif="{{candidate}}" class="service-primary" bindtap="choose">配置「{{candidate.name}}」对局</button>
       <button wx:else class="service-primary" bindtap="choose">选择教材和玩法</button>
-      <button wx:if="{{match&&(match.finished||match.expired||match.old_invite)}}" class="service-soft" bindtap="choose">发起新对局</button>
+      <button wx:if="{{full||match&&(match.finished||match.expired||match.old_invite)}}" class="service-soft" bindtap="choose">发起新对局</button>
     </view>
     </block>
     <view class="service-box social-card">
       <text class="service-title">PK 记录</text>
-      <text wx:if="{{!history.length}}" class="paragraph">第一场对局将在这里留下记录。</text>
+      <view wx:if="{{!history.length}}" class="deci-empty in-card">
+        <image src="{{ossAssets.image('/assets/lobby/friends.svg')}}" mode="aspectFit" aria-hidden="true"/>
+        <text>还没有对局</text><text>和同桌完成第一场 PK 后，可以在这里查看战报。</text>
+      </view>
       <button wx:for="{{history}}" wx:key="id" class="social-record" data-id="{{item.id}}" bindtap="pick">
         <view><text>{{item.name}}</text><text>{{item.book_title}}</text></view><text>{{item.caption}} ›</text>
       </button>

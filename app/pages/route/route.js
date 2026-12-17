@@ -74,7 +74,7 @@ register({
       ?'每局最多 8 词，优先练未掌握的词。独立答对或翻卡选择“记住了”计入掌握，掌握本关至少 80% 的词即可解锁下一关。'
       :this.data.nodes.some(n=>n.chapter_route)?'分关试点按教材顺序完成每个小关，最后一关通过后获得二星并解锁下一单元。其他单元继续沿用原规则。已开放的单元不会重锁。'
       :'二星解锁下一单元，三星是额外挑战。整单元与适用的易混、词族专项都达到 80%，获得二星。跨日换题巩固，已开放的单元不会重锁。'
-    wx.showModal({title:'关卡规则',content,showCancel:false})
+    require('../../lib/learning-dialog').show({title:'关卡规则',content,showCancel:false})
   },
   selectModule(e){
     const i=Number(e.currentTarget.dataset.i),node=this.data.nodes[i]
@@ -89,7 +89,7 @@ register({
       return
     }
     if(!node.unlocked){
-      wx.showModal({title:'这一关还未解锁',content:node.missing?'请先通关前面的关卡，还需掌握 '+node.missing+' 个词。':'请先完成前置关卡。',showCancel:false});return
+      require('../../lib/learning-dialog').show({title:'这一关还未解锁',content:node.missing?'请先通关前面的关卡，还需掌握 '+node.missing+' 个词。':'请先完成前置关卡。',showCancel:false});return
     }
     if(this.data.kind==='textbook'){
       wx.navigateTo({url:training.url('training',{book:this.data.bookId,unit:node.id})})

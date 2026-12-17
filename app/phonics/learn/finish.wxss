@@ -1,0 +1,31 @@
+@import "../common.wxss";
+.ph-celebrate{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;height:clamp(230px,39vh,334px)}
+.ph-confetti{position:absolute;left:0;width:100%;top:0;height:100%}
+.ph-bravo{font-size:clamp(34px,10.6vw,43px);color:#25452e;font-weight:900;line-height:1.35;text-shadow:0 4px #fff,3px 3px #fff,-3px 3px #fff,3px -3px #fff,-3px -3px #fff,0 7px #4a723b40;position:relative}
+.ph-stars{position:relative;gap:4px;z-index:1;transform:translateY(6px)}
+.ph-stars .sky-paw{width:42px;height:42px;transform:rotate(-14deg)}
+.ph-stars .sky-paw:nth-child(2){transform:scale(1.22) translateY(-4px)}
+.ph-stars .sky-paw:last-child{transform:rotate(14deg)}
+.ph-celebrate .ph-art{width:clamp(140px,24vh,215px);height:clamp(140px,24vh,215px)}
+.ph-summary{display:flex;flex-direction:column;gap:15px;text-align:center}
+.ph-stats{font-size:14px}
+.ph-stats>view{flex:1}
+.ph-stats>view+view{border-left:1px solid var(--line)}
+.ph-stats>view>view{font-size:26px;font-weight:900}
+.ph-summary .ph-three{padding-top:13px;border-top:1px dashed var(--line)}
+.ph-summary .ph-wide{min-width:0;width:100%;padding:0;gap:5px;border-radius:14px}
+.ph-summary .ph-audio{width:18px;height:18px}
+.ph-finish .ph-pair{margin-top:17px}
+@media(max-height:750px){.ph-summary{gap:10px}.ph-celebrate .ph-art{height:160px;width:160px}.ph-bravo{font-size:34px}}
+
+.ph-reviewlist .ph-wide{flex:1 0 auto;width:auto;padding:7px 11px;max-width:100%;overflow-wrap:anywhere}
+.ph-summary .ph-h2{font-size:17px;overflow-wrap:anywhere}
+
+.ph-review-scroll{display:block;width:100%;padding:3px 0 6px;box-sizing:border-box}
+.ph-review-scroll.bounded{height:clamp(110px,19vh,180px);overflow-y:auto}
+.ph-stats>view>view{font-size:clamp(19px,5.5vw,26px);overflow-wrap:anywhere}
+.ph-summary .ph-stats>view{min-width:0}
+.ph-celebrate.ph-compact{height:clamp(198px,28vh,245px)}
+.ph-celebrate.ph-compact .ph-art{width:clamp(105px,16vh,146px);height:clamp(105px,16vh,146px)}
+.ph-celebrate.ph-compact .ph-bravo{font-size:32px}
+.ph-celebrate.ph-compact .ph-stars .sky-paw{width:32px;height:32px}

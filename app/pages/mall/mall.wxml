@@ -1,16 +1,19 @@
+<import src="../../templates/sky-art.wxml"/>
 <wxs src="../../lib/image-assets.wxs" module="ossAssets"/>
 <import src="../../templates/pet-scene.wxml"/>
 <page-meta page-style="background:{{canvas}};"/>
 <import src="../../templates/mall-art.wxml"/>
 <import src="../../templates/mall-wallet.wxml"/>
-<view class="deci-ui student-ui skin mall boutique {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} pet-scene-page deci-surface" style="{{palette}}">
-  <template is="forest-scene" data="{{name:'market',night:night}}"/>
+<view class="deci-ui student-ui skin mall boutique {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} pet-scene-page deci-surface {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'market',night:night,shopTheme}}"/>
   <include src="../../templates/network.wxml"/>
   <view wx:if="{{!loading&&!pageError}}" class="boutique-body">
-    <template is="boutique-wallet" data="{{balance,showLedger:true}}"/>
-    <view class="boutique-shortcuts">
-      <button class="boutique-button is-secondary" bindtap="plusPage">超级会员</button>
-      <button class="boutique-button is-secondary" bindtap="purchaseHistory">购买记录</button>
+    <view class="sky-wallet">
+      <template is="boutique-wallet" data="{{balance,showLedger:true}}"/>
+      <view class="boutique-shortcuts">
+        <button class="boutique-button is-secondary" bindtap="plusPage"><image class="mall-shortcut-icon" mode="aspectFit" src="{{ossAssets.image('/assets/lobby/trophy.svg')}}" aria-hidden="true"/>超级会员</button>
+        <button class="boutique-button is-secondary" bindtap="purchaseHistory"><image class="mall-shortcut-icon" mode="aspectFit" src="{{ossAssets.image('/assets/lobby/review.svg')}}" aria-hidden="true"/>购买记录</button>
+      </view>
     </view>
     <view wx:if="{{featured}}" class="boutique-hero">
       <view class="boutique-hero-art tone-{{featured.id}}">
@@ -26,6 +29,10 @@
       </view>
     </view>
 
+    <view wx:else class="sky-intro sky-mall">
+      <view class="sky-intro-copy"><text>森林集市</text><view>小得的补给站</view><text>装扮头像，收集旅途道具。</text></view>
+      <template is="sky-art" data="{{icon:'shop'}}"/>
+    </view>
     <view class="boutique-tabs" role="group" aria-label="商城分类">
       <button wx:for="{{categories}}" wx:key="id" class="boutique-button boutique-tab {{category===item.id?'is-current':''}}" data-id="{{item.id}}" bindtap="switchCategory" aria-pressed="{{category===item.id}}">{{item.label}}</button>
     </view>

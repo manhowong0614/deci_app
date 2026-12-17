@@ -3,8 +3,8 @@
 <import src="../../templates/student-empty.wxml"/>
 <page-meta page-style="background:{{canvas}};"/>
 <wxs src="../../lib/image-assets.wxs" module="asset"/>
-<view class="deci-ui student-ui club-detail detail-notebook notebook-page skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} pet-scene-page deci-surface" style="{{palette}}">
-  <template is="forest-scene" data="{{name:'profile',night:night}}"/><include src="../../templates/network.wxml"/>
+<view class="deci-ui student-ui club-detail detail-notebook notebook-page skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} pet-scene-page deci-surface {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'profile',night:night,shopTheme}}"/><include src="../../templates/network.wxml"/>
 <template wx:if="{{!loading&&!pageError}}" is="club-detail-head" data="{{code:'06',headline:'把发现，装进口袋',caption:'',glyph:'!'}}"/>
   <view wx:if="{{!loading && !pageError}}" class="wrap">
     <view class="notebook-heading illustrated"><include src="../../templates/skin-scene.wxml"/><view class="notebook-heading-copy"><view class="heading">发现手册</view></view></view>

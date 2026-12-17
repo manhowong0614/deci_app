@@ -1,3 +1,4 @@
+const studentNav=require('../../lib/student-nav')
 const api = require('../../lib/api')
 const courseBooks = require('../../lib/course-books')
 const {image} = require('../../lib/image-assets')
@@ -5,9 +6,11 @@ const {cancelCheck,queueCheck,isCompleteText} = require('../../lib/answer-comple
 const {games} = require('../../lib/writing-games')
 const {games:textbook} = require('../../lib/textbook-games')
 const recorder = require('../shared/local-recorder')
+const score = require('../shared/game-score')
 const courseMission = require('../shared/course-mission')
 const courseMatch = require('../shared/course-match')
 const courseResult = require('../shared/course-result')
+const {openRecall,practiceCards}=require('../shared/recall')
 const auth = require('../../lib/auth-sheet')
 const {guidedPage} = require('../shared/game-guide')
 
@@ -23,7 +26,9 @@ const page={
 
   ...courseMission,
   ...courseMatch,
+  ...require('../shared/game-tools').methods,
   ...courseResult.methods,
+  openRecall,
 
   skipEntryGuide(options){return options.direct==='1'&&options.mission==='1'},
 
@@ -66,6 +71,7 @@ const page={
 
   onShow() {
     this.matchHidden=false
+    if(this.data.question&&!this.data.complete)score.start(this)
     if(this.mission){this.startMissionClock();return this.data.missionRound?this.syncMission():this.initialLoad}
     const id = this.pendingPracticeBook
     this.pendingPracticeBook = null
@@ -133,17 +139,21 @@ const page={
   },
 
   onAuthSuccess(){if(!this.mission)this.refreshStock();return this.retry()},
-  plusPage(){this.returningFromPlus=true;wx.navigateTo({url:'/pages/mall/detail?view=plus'})},
+  plusPage(){this.returningFromPlus=true;studentNav.membership(this)},
   async refreshStock(){
     try{const stock=await api.get('/shop/tools');if(!this.closed)this.setData({stock})}catch(_){/* Guests can play basic games. */}
   },
 
-  async startRound(level) {
+  async startRound(level,{replay=false}={}) {
     const book = this.data.books[this.data.bookIndex]
     const levelKey=`deci.practice.level:${api.base()}:${book.id}:${this.mode}`
-    this.resetMedia()
-    this.setData({loading:true, error:'', errorCode:'', remaining:null, submitError:'', items:[], question:null, index:0,
-      typed:'', feedback:null, review:[], complete:false, passed:false, correctCount:0, ...this.inputState()})
+    if(replay){
+      this.stopAudio()
+      this.setData({busy:true,submitError:''})
+    }else{
+      this.resetMedia()
+      this.setData({loading:true,error:'',errorCode:'',question:null,items:[]})
+    }
     try {
       const run = this.data.config.textbook ? api.textbookRound : api.writingRound
       const requestedLevel=level||wx.getStorageSync(levelKey)||1
@@ -154,10 +164,18 @@ const page={
       if (!items.length) throw new Error('这本教材的题量暂时不足。')
       if (!this.closed){
         wx.setStorageSync(levelKey,result.level)
-        this.setData({items, question:this.displayQuestion(items[0]), loading:false,level:result.level,totalLevels:result.total_levels,remaining:result.remaining??null})
+        if(replay)this.resetMedia()
+        this.setData({...this.inputState(),busy:false,submitError:'',index:0,feedback:null,review:[],recallCards:[],
+          recallDone:false,complete:false,passed:false,correctCount:0,items,question:this.displayQuestion(items[0]),
+          loading:false,level:result.level,totalLevels:result.total_levels,remaining:result.remaining??null},
+          ()=>{score.start(this);wx.pageScrollTo?.({scrollTop:0,duration:0})})
       }
     } catch (error) {
-      if (!this.closed) this.setData({loading:false, error:error.message, errorCode:error.code||''})
+      if(this.closed)return
+      if(replay){
+        this.setData({busy:false})
+        wx.showToast({title:error.message||'重玩失败，本局已保留',icon:'none'})
+      }else this.setData({loading:false,error:error.message,errorCode:error.code||''})
     }
   },
   nextLevel(){
@@ -173,7 +191,7 @@ const page={
   },
 
   inputState() {
-    return {typed:'',picked:[],marks:{},selected:'',playing:false,heard:{},recording:false,
+    return {gameTip:'',typed:'',picked:[],marks:{},selected:'',playing:false,heard:{},recording:false,
       starting:false,take:false,heardTake:false,checkFailed:false,toolHint:'',hiddenChip:null,retried:false,showAnswer:false}
   },
 
@@ -182,7 +200,8 @@ const page={
     const {answer_length:length,kind,chips=[],clips=[],stems=[]}=question
     const slots=kind==='typed'&&length>=1&&length<=12
       ?length:kind==='order'?chips.length:0
-    return {...question,chipCount:chips.length,clipCount:clips.length,stemCount:stems.length,
+    const options=chips.map(chip=>/[\u3400-\u9fff]/.test(chip.label)?{...chip,hasHan:true}:chip)
+    return {...question,chips:options,chipCount:chips.length,clipCount:clips.length,stemCount:stems.length,
       slotCount:slots,slots:Array.from({length:slots},(_,index)=>index)}
   },
 
@@ -222,7 +241,7 @@ const page={
   stopAudio() {
     const player = this.player
     this.player = null
-    if(player){player.stop();player.destroy()}
+    if(player){player.stop();player.destroy();score.release(this)}
     if(!this.closed) this.setData({playing:false,playingIndex:null})
   },
 
@@ -248,6 +267,7 @@ const page={
     if(!url) return
     if(!wx.createInnerAudioContext){this.setData({submitError:'当前环境无法播放录音。'});return}
     this.stopAudio()
+    score.silence(this)
     const player=this.player=wx.createInnerAudioContext()
     player.onEnded(()=>{
       if(player!==this.player) return
@@ -275,6 +295,7 @@ const page={
     const {question,starting,feedback} = this.data
     if(starting||feedback||question?.kind!=='speak'||question.modelFirst&&!this.requiredAudio()) return
     this.stopAudio()
+    score.silence(this)
     this.setData({starting:true,submitError:''})
     try{
       await new Promise((success,fail)=>wx.authorize({scope:'scope.record',success,fail}))
@@ -282,6 +303,7 @@ const page={
       recorder.start(this,{
         startedCallback:()=>{this.setData({starting:false,recording:true});if(this.mission)this.missionReady()},
         finish:clip=>{
+          score.release(this)
           if(this.closed || this.data.question?.ticket!==question.ticket){recorder.removeClip(clip?.tempFilePath);return}
           this.setData({starting:false,recording:false})
           if(!clip?.tempFilePath || clip.duration<500){recorder.removeClip(clip?.tempFilePath);this.setData({submitError:'这段录音太短，请读完一句再停。'});return}
@@ -289,9 +311,9 @@ const page={
           this.clip=clip.tempFilePath
           this.setData({take:true,heardTake:false})
         },
-        fail:()=>this.setData({starting:false,recording:false,submitError:'录音没有成功，请再试一次。'}),
+        fail:()=>{score.release(this);this.setData({starting:false,recording:false,submitError:'录音没有成功，请再试一次。'})},
       })
-    }catch(_){if(!this.closed)this.setData({starting:false,submitError:'请允许麦克风权限后再录。'})}
+    }catch(_){score.release(this);if(!this.closed)this.setData({starting:false,submitError:'请允许麦克风权限后再录。'})}
   },
 
   chooseChip(event) {
@@ -304,7 +326,7 @@ const page={
     if(question.kind==='choice') this.setData({selected:id})
     if(question.kind==='order'){
       const partial = picked.some(item=>item.id===id) ? picked.filter(item=>item.id!==id) : [...picked,chip]
-      this.setData({picked:partial,marks:Object.fromEntries(partial.map(item=>[item.id,true]))})
+      this.setData({picked:partial,marks:Object.fromEntries(partial.map(item=>[item.id,true])),gameTip:''})
     }
     if(question.kind==='mark'){
       const next = picked.length===1 && Number(id)>=Number(picked[0].id) ? [picked[0],chip] : [chip]
@@ -331,12 +353,17 @@ const page={
     const {question,typed,feedback,busy}=this.data
     if(this.closed||feedback||busy||!this.answerValue())return
     if(finished||(question.kind&&question.kind!=='typed'))return this.submit()
+    if(this.mode==='postcard')return
     if(isCompleteText(typed,question.answer_length))queueCheck(this,()=>{
       if(this.data.question?.ticket===question.ticket&&this.data.typed===typed)this.submit()
     })
   },
 
   async submit() {
+    if(this.mode==='postcard'&&(this.data.typed.match(/[A-Za-z]+(?:[-'’][A-Za-z]+)*/g)||[]).length<3){
+      this.setData({submitError:'请先写满三个英文单词。'})
+      return
+    }
     if(this.mission)return this.missionText()
     const {question, busy, feedback,config} = this.data
     const answer=this.answerValue()
@@ -369,9 +396,10 @@ const page={
     const correctCount=history.filter(item=>item.verdict==='correct'||item.verdict==='compare').length
     this.resetMedia()
     this.setData({review:history, index:nextIndex, question:this.displayQuestion(items[nextIndex]),
+      recallCards:nextIndex===items.length?practiceCards(history):[],
       ...this.inputState(), submitError:'', feedback:null, complete:nextIndex === items.length,
-      correctCount, passed:correctCount*5>=items.length*4})
-    if(nextIndex===items.length)this.playMatchSound('clap')
+      correctCount, passed:correctCount*5>=items.length*4},()=>wx.pageScrollTo?.({scrollTop:0,duration:0}))
+    if(nextIndex===items.length){score.leave(this);if(this.data.passed)this.playMatchSound('clap')}
   },
 }
 auth.attach(page)

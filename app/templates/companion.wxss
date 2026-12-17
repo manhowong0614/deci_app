@@ -1,0 +1,29 @@
+/* The two OSS sprite sheets have three reading frames and two clapping frames. */
+.companion{position:relative;width:86px;height:86px;flex:none;margin:0 auto;pointer-events:none}
+.companion .companion-window{position:absolute;inset:0;overflow:hidden;transform-origin:50% 85%}
+.companion .companion-window .companion-reader,.companion .companion-window .companion-clap{display:block;max-width:none;height:100%;width:300%;margin:0;border:0;border-radius:0;object-fit:fill}
+.companion .companion-window .companion-clap{width:200%}
+.mood-good .companion-reader{transform:translateX(-33.3333%)}
+.mood-hurry .companion-reader{transform:translateX(-66.6667%)}
+.companion .companion-alert,.companion .companion-signal,.companion .companion-flag{position:absolute;top:-3%;right:-9%;font-size:14px;line-height:1;color:#693911;font-weight:900}
+.companion .companion-alert{width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;background:#ffce67}
+.companion .companion-flag{top:7%;right:-6%;width:24%;height:48%;border-left:3px solid #8a582a;transform:rotate(12deg)}
+.companion-flag text{display:block;background:#ffca4d;padding:3px 4px;border-radius:0 5px 5px 0;font-size:12px}
+.companion .companion-signal{display:flex;align-items:flex-end;gap:2px;height:15px}
+.companion-signal>view{width:4px;height:35%;border-radius:2px;background:var(--muted,#52664c)}
+.companion-signal>view:nth-child(2){height:66%}
+.companion-signal>view:nth-child(3){height:100%}
+.companion .companion-coin{position:absolute;display:block;left:34%;bottom:15%;width:32%;height:32%;margin:0}
+.animated.mood-good .companion-window{animation:companion-nod var(--feedback-time,300ms) ease-out}
+.animated.mood-offline .companion-window,.animated.mood-think .companion-window{animation:companion-think .5s ease-out}
+.animated.mood-encourage .companion-clap{animation:companion-cheer .4s step-end 2}
+.animated .companion-flag{animation:companion-wave 1.2s ease-in-out;transform-origin:0 100%}
+.animated .companion-coin,.animated .companion-alert{animation:reward-pop var(--reward-time,600ms) ease-out}
+.animated .companion-signal{animation:companion-seek 1.2s steps(3,end) 2}
+@keyframes companion-nod{0%,100%{transform:rotate(0)}48%{transform:translateY(4px) rotate(5deg)}}
+@keyframes companion-think{0%,100%{transform:rotate(0)}55%{transform:rotate(-8deg)}}
+@keyframes companion-wave{0%,100%{transform:rotate(12deg)}30%,75%{transform:rotate(26deg)}55%{transform:rotate(0)}}
+@keyframes companion-seek{from{opacity:.3}to{opacity:1}}
+@keyframes companion-cheer{0%,80%,100%{transform:translateX(0)}25%{transform:translateX(-50%)}}
+@keyframes reward-pop{0%{opacity:0;transform:scale(.65)}58%{opacity:1;transform:scale(1.13)}100%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.animated.companion .companion-window,.animated.companion .companion-clap,.animated.companion .companion-flag,.animated.companion .companion-coin,.animated.companion .companion-alert,.animated.companion .companion-signal{animation:none}}

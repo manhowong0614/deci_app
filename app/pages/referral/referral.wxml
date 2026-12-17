@@ -1,7 +1,11 @@
+<import src="../../templates/pet-scene.wxml"/>
+<import src="../../templates/sky-art.wxml"/>
 <page-meta page-style="background:{{canvas}};"/>
-<view class="deci-ui student-ui service-page skin deci-surface" style="{{palette}}">
+<view class="deci-ui student-ui service-page skin deci-surface {{night?'night':''}} {{!night&&!shopTheme?'sky-day':''}} pet-scene-page" style="{{palette}}">
+  <template wx:if="{{!night&&!shopTheme}}" is="forest-scene" data="{{name:'study',night:night,shopTheme}}"/>
   <include src="../../templates/network.wxml"/>
   <view wx:if="{{!loading&&!pageError&&invite}}" class="service-box social-card">
+    <template is="sky-art" data="{{icon:'friends'}}"/>
     <text class="service-title">{{fromFriend?'同学邀请你来学英语':'邀请伙伴，一起得金币'}}</text>
     <text class="service-intro">{{fromFriend?(invite.welcome?'注册奖励已入账，去选一本教材开始吧。':'欢迎回来，一起学英语。'):'好友通过你的邀请首次注册，双方的金币会自动到账。'}}</text>
     <view class="social-stats">

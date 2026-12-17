@@ -1,11 +1,16 @@
 <import src="../../templates/pet-scene.wxml"/>
+<wxs src="../../lib/image-assets.wxs" module="inboxArt"/>
 <page-meta page-style="background:{{canvas}};"/>
-<view class="deci-ui student-ui skin inbox-page {{night?'night':''}} pet-scene-page deci-surface" style="{{palette}}">
-  <template is="forest-scene" data="{{name:'studio',night:night}}"/>
+<view class="deci-ui student-ui skin inbox-page {{night?'night':''}} pet-scene-page deci-surface {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'studio',night:night,shopTheme}}"/>
   <include src="../../templates/network.wxml"/>
   <view wx:if="{{!loading&&!pageError}}" class="inbox-wrap">
     <view class="inbox-head"><text>{{unread?'未读 '+unread+' 条':'全部消息'}}</text><button wx:if="{{unread}}" bindtap="readAll">全部已读</button></view>
-    <view wx:if="{{!items.length}}" class="inbox-row deci-card">暂无消息。学习进度和活动更新会在这里提醒你。</view>
+    <view wx:if="{{!items.length}}" class="deci-empty">
+      <image mode="aspectFit" src="{{inboxArt.image('/assets/tiles/message.svg')}}" aria-hidden="true"/>
+      <text>暂时没有新消息</text>
+      <text>学习进度和活动更新会在这里提醒你。</text>
+    </view>
     <view wx:for="{{items}}" wx:key="id" class="inbox-row {{item.unread?'is-unread':''}} deci-card">
       <button class="inbox-message" data-id="{{item.id}}" bindtap="read" aria-expanded="{{openId===item.id}}">
         <view><text wx:if="{{item.unread}}" class="inbox-dot"/><text>{{item.title}}</text></view>

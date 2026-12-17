@@ -1,63 +1,40 @@
 /* Separate character layer and phone-style editing, independent of the background. */
 .pet-lobby .movable-entry{position:absolute;z-index:3;padding:0;min-height:0;box-sizing:border-box;border-radius:16px;touch-action:none}
 .pet-lobby .movable-entry>image{position:relative;z-index:1;filter:drop-shadow(0 3px 1px #4c6c3c65)}
-.movable-entry::before{content:'';position:absolute;z-index:0;left:8%;right:8%;top:8px;height:48px;background:radial-gradient(ellipse,#fff9 0%,#fff2 55%,transparent 74%);border-radius:50%;pointer-events:none}
-.movable-entry>text{position:relative;z-index:1}.pet-lobby .lobby-entry-bottom>image{width:56px;height:60px}
+.movable-entry::before{content:'';position:absolute;z-index:0;left:8%;right:8%;top:7%;height:var(--lobby-icon);background:radial-gradient(ellipse,#fff9 0%,#fff2 55%,transparent 74%);border-radius:50%;pointer-events:none}
+.lobby-entry-bottom::before{height:var(--lobby-dock-icon)}
+.movable-entry>text{position:relative;z-index:1}
 .lobby-paw-icon{position:relative;z-index:1;flex:none;width:56px;height:56px;overflow:hidden}
 .lobby-paw-icon image{position:absolute;display:block;max-width:none}
 .lobby-paw-fallback{inset:0;width:100%;height:100%}
 .lobby-gear .lobby-paw-icon{width:46px;height:46px}
 .lobby-balance .lobby-paw-icon{width:29px;height:29px}
-/* Fit the 344-pixel icon windows inside the 1448 × 1086 OSS sprite. */
-.lobby-paw-sprite{width:420.93%;height:315.70%}
-.lobby-paw-books .lobby-paw-sprite,.lobby-paw-calendar .lobby-paw-sprite,.lobby-paw-friends .lobby-paw-sprite{left:-8.14%}
-.lobby-paw-search .lobby-paw-sprite,.lobby-paw-trophy .lobby-paw-sprite,.lobby-paw-shop .lobby-paw-sprite{left:-110.47%}
-.lobby-paw-review .lobby-paw-sprite,.lobby-paw-garden .lobby-paw-sprite,.lobby-paw-settings .lobby-paw-sprite{left:-210.17%}
-.lobby-paw-hint .lobby-paw-sprite,.lobby-paw-gift .lobby-paw-sprite,.lobby-paw-coin .lobby-paw-sprite{left:-311.92%}
-.lobby-paw-books .lobby-paw-sprite,.lobby-paw-search .lobby-paw-sprite,.lobby-paw-review .lobby-paw-sprite,.lobby-paw-hint .lobby-paw-sprite{top:-3.49%}
-.lobby-paw-calendar .lobby-paw-sprite,.lobby-paw-trophy .lobby-paw-sprite,.lobby-paw-garden .lobby-paw-sprite,.lobby-paw-gift .lobby-paw-sprite{top:-106.10%}
-.lobby-paw-friends .lobby-paw-sprite,.lobby-paw-shop .lobby-paw-sprite,.lobby-paw-settings .lobby-paw-sprite,.lobby-paw-coin .lobby-paw-sprite{top:-207.27%}
-@media(max-height:700px),(max-width:350px){.lobby-entry .lobby-paw-icon{width:46px;height:46px}}
+/* 4 × 4 atlas. All sixteen icons use the same outline, inset and optical size. */
+.lobby-paw-sprite{width:400%;height:400%;top:0;left:0}
+.lobby-paw-coin .lobby-paw-sprite,.lobby-paw-search .lobby-paw-sprite,.lobby-paw-shop .lobby-paw-sprite,.lobby-paw-gift .lobby-paw-sprite{left:-100%}
+.lobby-paw-books .lobby-paw-sprite,.lobby-paw-hint .lobby-paw-sprite,.lobby-paw-map .lobby-paw-sprite,.lobby-paw-friends .lobby-paw-sprite{left:-200%}
+.lobby-paw-headphones .lobby-paw-sprite,.lobby-paw-garden .lobby-paw-sprite,.lobby-paw-profile .lobby-paw-sprite,.lobby-paw-trophy .lobby-paw-sprite{left:-300%}
+.lobby-paw-review .lobby-paw-sprite,.lobby-paw-search .lobby-paw-sprite,.lobby-paw-hint .lobby-paw-sprite,.lobby-paw-garden .lobby-paw-sprite{top:-100%}
+.lobby-paw-more .lobby-paw-sprite,.lobby-paw-shop .lobby-paw-sprite,.lobby-paw-map .lobby-paw-sprite,.lobby-paw-profile .lobby-paw-sprite{top:-200%}
+.lobby-paw-calendar .lobby-paw-sprite,.lobby-paw-gift .lobby-paw-sprite,.lobby-paw-friends .lobby-paw-sprite,.lobby-paw-trophy .lobby-paw-sprite{top:-300%}
+.lobby-entry .lobby-paw-icon{width:var(--lobby-icon);height:var(--lobby-icon)}
+.lobby-entry-bottom .lobby-paw-icon{width:var(--lobby-dock-icon);height:var(--lobby-dock-icon)}
 
 .pet-lobby .lobby-mascot{position:absolute;z-index:1;left:25%;top:30%;width:50vw;height:50vw;border:0;border-radius:0;padding:0;background:transparent;overflow:visible}
-.mascot-viewport{position:relative;display:block;width:100%;height:100%;overflow:hidden;transform-origin:50% 85%;animation:xiaode-alive-breathe 4.6s ease-in-out infinite}
-.mascot-sheet{position:absolute;left:0;top:0;display:block;width:300%;height:100%;max-width:none;will-change:transform;pointer-events:none}
-.mascot-frame-0{transform:translateX(0)}.mascot-frame-1{transform:translateX(-33.333333%)}.mascot-frame-2{transform:translateX(-66.666667%)}
-.mascot-shadow{position:absolute;left:22%;right:22%;bottom:6%;height:10%;border-radius:50%;background:#466a3c3b;filter:blur(4px);animation:xiaode-alive-shadow 4.6s ease-in-out infinite}
-.is-greeting .mascot-viewport{animation:xiaode-alive-greet .85s ease-out 1}
-.mascot-speech{position:absolute;z-index:5;top:calc(30% - 42px);left:50%;transform:translateX(-50%);width:184px;max-width:calc(100% - 152px);box-sizing:border-box;padding:7px 12px;border:1px solid var(--line,#b7ce90);border-radius:15px;background:var(--paper,#fffced);color:var(--ink,#294b36);font-size:13px;font-weight:750;text-align:center;line-height:1.45;pointer-events:none;box-shadow:0 2px 0 #55724038}
+.mascot-speech{position:absolute;z-index:5;top:calc(30% - 42px);left:50%;transform:translateX(-50%);width:184px;max-width:calc(100% - 128px);box-sizing:border-box;padding:7px 12px;border:1px solid var(--line,#b7ce90);border-radius:15px;background:var(--paper,#fffced);color:var(--ink,#294b36);font-size:13px;font-weight:750;text-align:center;line-height:1.45;pointer-events:none;box-shadow:0 2px 0 #55724038}
 .mascot-speech::after{content:'';position:absolute;left:calc(50% - 5px);bottom:-5px;width:9px;height:9px;transform:rotate(45deg);background:var(--paper,#fffced);border-right:1px solid var(--line,#b7ce90);border-bottom:1px solid var(--line,#b7ce90)}
-.mascot-speech-words{display:block;min-height:1.45em;white-space:nowrap}
-.mascot-speech-caret{display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-1px;background:currentColor;animation:lobby-caret .54s step-end infinite}
-@keyframes lobby-caret{50%{opacity:0}}
-@media(max-width:350px){.mascot-speech{padding-left:10px;padding-right:10px;font-size:12px}}
-@keyframes xiaode-alive-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.015,1.025)}}
-@keyframes xiaode-alive-shadow{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(.94);opacity:.5}}
-@keyframes xiaode-alive-greet{0%,100%{transform:translateY(0) rotate(0)}22%{transform:translateY(-7px) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}75%{transform:translateY(-2px) rotate(-2deg)}}
-.layout-editing .lobby-top{visibility:hidden}.layout-editing .lobby-play{opacity:.5;pointer-events:none}.layout-editing .mascot-viewport,.layout-editing .mascot-shadow{animation:none}
+@media(prefers-reduced-motion:reduce){.layout-editing .movable-entry{animation:none!important}}
+.layout-editing .lobby-top{visibility:hidden}.layout-editing .lobby-play{opacity:.5;pointer-events:none}
 .layout-editing .movable-entry{animation:lobby-entry-wiggle .32s ease-in-out infinite alternate;outline:1px dashed #fff9;outline-offset:0}
 .layout-editing .entry-selected{outline:2px solid #fff7bd;background:#fff6b32c;z-index:4}
 .layout-editing .entry-dragging{opacity:.3;animation:none}
 .pet-lobby .drag-ghost{position:absolute;z-index:900;pointer-events:none;transform:scale(1.12);filter:drop-shadow(0 7px 3px #29442e55)}
 .pet-lobby .drag-overlap{outline:2px dashed #e7a247;border-radius:16px}
 .pet-lobby:not(.lobby-night) .lobby-world{filter:none}
-.pet-lobby:not(.lobby-night) .mascot-sheet{filter:none}
 .pet-lobby:not(.lobby-night) .editor-done{background:#ffdd58}
-.lobby-editor{position:absolute;z-index:901;left:10px;right:10px;display:flex;align-items:center;gap:6px;padding:4px 7px;box-sizing:border-box;min-height:40px;background:#fffbed;border:2px solid #728b53;border-bottom-width:4px;border-radius:13px;color:#4d6639;font-size:12px}
+.lobby-editor{position:absolute;z-index:901;top:0;left:10px;right:var(--lobby-reserve,104px);display:flex;align-items:center;gap:6px;padding:4px 7px;box-sizing:border-box;min-height:40px;background:#fffbed;border:2px solid #728b53;border-bottom-width:4px;border-radius:13px;color:#4d6639;font-size:12px}
 .lobby-editor>text{flex:1;min-width:0;font-weight:600;white-space:nowrap}.pet-lobby .lobby-editor>button{display:flex;align-items:center;justify-content:center;min-height:30px;padding:4px 9px;font-size:12px;border:1px solid #adbf8b;border-radius:8px;background:#edf3da;color:#4b663b;font-weight:600}
 .pet-lobby .lobby-editor>.editor-done{background:#ffdf7b;border-color:#ad9657}
 @keyframes lobby-entry-wiggle{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
-.quiet .mascot-viewport,.quiet .mascot-shadow{animation:none}
 .lobby-compact .lobby-hint{display:none}
-@media(prefers-reduced-motion:reduce){.mascot-viewport,.mascot-shadow,.layout-editing .movable-entry,.is-greeting .mascot-viewport{animation:none}}
-@media(max-width:350px){.pet-lobby .lobby-entry-bottom>image{width:48px;height:52px}.lobby-editor{gap:4px}.pet-lobby .lobby-editor>button{padding-left:7px;padding-right:7px}}
-@media(max-height:700px){.pet-lobby .lobby-entry-bottom>image{width:43px;height:47px}}
-
-.lobby-map-icon{isolation:isolate}
-.lobby-map-paper{position:absolute;left:10%;right:10%;top:40%;bottom:19%;display:flex;transform:rotate(-7deg);filter:drop-shadow(0 2px 0 #638b524f)}
-.lobby-map-paper>view{flex:1;border:2px solid #634938;border-radius:2px;background:#fff2c5;transform:skewY(-12deg)}
-.lobby-map-paper>view:nth-child(2){background:#b8d690;transform:skewY(12deg);margin:0 -1px}
-.lobby-map-paper>view:last-child{background:#ffe394}
-.lobby-map-trail{position:absolute;left:28%;top:55%;width:39%;height:14%;border-bottom:2px dashed #3b7a57;border-radius:50%;transform:rotate(-20deg)}
-.lobby-map-pin{position:absolute;top:10%;left:50%;width:30%;height:30%;box-sizing:border-box;border:2px solid #634938;border-radius:50% 50% 50% 0;background:#f9aa72;transform:translateX(-50%) rotate(-45deg)}
-.lobby-map-pin::after{content:'';position:absolute;inset:24%;border-radius:50%;background:#fff8df;border:1px solid #634938}
+@media(max-width:430px){.lobby-editor>text{display:none}.lobby-editor{gap:4px;justify-content:space-evenly}.pet-lobby .lobby-editor>button{flex:1;min-width:0;padding:4px 0}}

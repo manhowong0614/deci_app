@@ -29,3 +29,11 @@
 @import "../../templates/club-detail-pages.wxss";
 @import "../../templates/deci-system.wxss";
 @import "../../templates/student-experience.wxss";
+.sky-day .journal .sky-intro{margin-bottom:14px}
+.sky-day.skin .journal .shelves{padding:5px;gap:5px;border:none;box-shadow:0 2px 0 #4562332e;background:#ffffffd9;border-radius:20px}
+.sky-day.skin .journal .shelves .shelf{border:0;box-shadow:none;background:transparent;border-radius:15px;min-height:62px;font-size:13px;line-height:1.35}
+.sky-day.skin .journal .shelves .shelf.current{background:var(--key);box-shadow:0 2px 0 var(--base)}
+.sky-day.skin .journal .shelf-value{font-size:20px;color:var(--ink);font-weight:850}
+.sky-day.skin .journal .library-tools button{border-radius:16px;gap:6px;min-height:46px;font-size:14px}
+.sky-day.skin .journal .search-field{padding:2px 12px;border-radius:16px;background:white}
+.sky-day.skin .journal .student-empty-action{border-radius:var(--radius-control);font-size:15px;font-weight:800;box-shadow:0 3px 0 var(--base)}

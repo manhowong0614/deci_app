@@ -1,0 +1,65 @@
+<import src="../../templates/sky-art.wxml"/>
+<import src="../../templates/pet-scene.wxml"/>
+<wxs src="../../lib/image-assets.wxs" module="art"/>
+<page-meta page-style="background:{{canvas}};"/>
+<view class="skin deci-surface family {{night?'night':''}} {{!night&&!shopTheme?'sky-day':''}} pet-scene-page" style="{{palette}}">
+  <template wx:if="{{!night&&!shopTheme}}" is="forest-scene" data="{{name:'study',night:night,shopTheme}}"/>
+  <include src="../../templates/network.wxml"/>
+  <view class="fam" wx:if="{{!loading&&!pageError&&active}}">
+    <view class="perk-owner">
+      <template is="sky-art" data="{{icon:'reader'}}"/>
+      <view><text class="fm-heading">{{owner}} · #{{id}}</text>
+        <text class="fm-small">{{plus?until+' 到期（北京时间）':until?'会员已到期，学习记录保留':'当前为普通学员'}}</text>
+      </view>
+    </view>
+    <view class="fm-sheet">
+      <view class="fam-line"><text class="fm-heading">{{active.title}}</text><text class="fm-tag">{{plus?'已生效':'特权说明'}}</text></view>
+      <view class="perk-compare">
+        <view><text class="fm-small">普通学员</text><text>{{active.free}}</text></view>
+        <view><text class="fm-small">超级会员</text><text>{{active.plus}}</text></view>
+      </view>
+      <text class="fm-small">{{active.note}}</text>
+      <block wx:if="{{plus}}">
+        <block wx:if="{{active.id==='trend'}}">
+          <view class="perk-week" wx:for="{{weeks}}" wx:key="start">
+            <view class="fam-line"><text>{{item.dates}}</text><text>{{item.active}} 天 · {{item.observed}} 次作答</text></view>
+            <view class="perk-meter"><view style="width:{{item.pct}}%"/></view>
+            <text class="fm-small">作答 {{item.total?item.correct+'/'+item.total:'暂无'}} · 隔天复测 {{item.recall_total?item.recall_correct+'/'+item.recall_total:'暂无'}}</text>
+          </view>
+          <text class="fm-small">进度条表示一周内有练习的天数。题数按「答对 / 已判定」显示。</text>
+        </block>
+        <block wx:elif="{{active.id==='coach'||active.id==='weak'}}">
+          <block wx:if="{{card}}">
+            <view class="perk-card">
+              <text class="fm-small">{{position+1}} / {{count}} · {{active.id==='coach'?'试着说出英文':'先想一想词义'}}</text>
+              <text class="perk-word">{{active.id==='coach'?card.zh:card.en}}</text>
+              <text wx:if="{{showAnswer}}" class="fm-heading">{{active.id==='coach'?card.en:card.zh}}</text>
+            </view>
+            <button wx:if="{{!showAnswer}}" class="fm-primary" bindtap="reveal">翻卡核对</button>
+            <view wx:else class="fm-row">
+              <button bindtap="answer" data-retry="yes">还想再练</button><button class="fm-primary" bindtap="answer">想起来了</button>
+            </view>
+          </block>
+          <block wx:elif="{{completed}}">
+            <text class="fm-tip">本轮完成 {{count}} 张{{remaining?'，还有 '+remaining+' 张想再练。':'，明天再试试！'}}</text>
+            <button bindtap="again">{{remaining?'只练刚才没记住的':'再练一轮'}}</button>
+          </block>
+          <text wx:else class="fm-tip">{{active.id==='weak'?'暂时没有符合条件的易错词。':'还没有可用的教材词卡。'}}完成一局认词或拼词练习后再来看看。</text>
+          <text class="fm-small">翻卡自评仅供本轮练习，不改变掌握度、复习安排或排名。</text>
+        </block>
+        <button wx:elif="{{active.url&&(!guardian||active.id==='report')}}" class="fm-primary" bindtap="use">{{active.action}}</button>
+        <text wx:elif="{{guardian&&active.id!=='coins'}}" class="fm-small">由孩子在自己的学生版使用。</text>
+      </block>
+      <text wx:elif="{{guardian}}" class="fm-small">权益跟随孩子。体验与邀请码在孩子的学生版「我的 → 超级会员」领取。正式售卖暂未开放。</text>
+      <button wx:else class="fm-primary" bindtap="openMembership">{{until?'查看续期与邀请码':'查看体验与邀请码'}}</button>
+    </view>
+    <text class="fm-heading">全部特权 · 点选查看</text>
+    <view class="perk-grid">
+      <button wx:for="{{items}}" wx:key="id" bindtap="select" data-id="{{item.id}}" class="{{active.id===item.id?'perk-picked':''}}" aria-pressed="{{active.id===item.id}}">
+        <image src="{{art.image('/assets/lobby/'+item.icon+'.svg')}}" aria-hidden="true"/>
+        <view><text>{{item.title}}</text><text class="fm-small">{{item.plus}}</text></view>
+      </button>
+    </view>
+    <text class="fm-small">到期后恢复普通额度。基础学习、到期复测和错题巩固保留，会员不影响比赛计分。</text>
+  </view>
+</view>

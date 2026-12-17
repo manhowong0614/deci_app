@@ -196,3 +196,56 @@
 .orchard-task-mark.done { color: var(--paper); background: var(--accent); }
 .orchard-reward { margin-top: 14rpx; padding: 11rpx; border-radius: 13rpx; background: var(--warm); }
 .orchard-visit-time { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+
+.orchard .orchard-body button { min-height:44px; }
+.orchard .orchard-tabs button,.orchard .orchard-switch button,.orchard .orchard-market-nav button,
+.orchard .orchard-primary,.orchard .orchard-secondary,.orchard .orchard-link { font-size:13px; }
+.orchard .orchard-wallet,.orchard .orchard-sub,.orchard .orchard-gain { font-size:12px; line-height:1.45; }
+.orchard .orchard-name,.orchard .orchard-title { font-size:14px; }
+.orchard .orchard-trade { flex-wrap:wrap; }
+.orchard .orchard-trade-buttons { margin-left:auto; }
+.sky-day.orchard .orchard-body{padding:16px 18px calc(30px + env(safe-area-inset-bottom));gap:15px}
+.sky-day.orchard .orchard-top{justify-content:space-between;align-items:center;gap:6px;padding:11px 15px;min-height:66px}
+.sky-day .orchard-top .orchard-wallet{align-items:center;font-size:14px;font-weight:750}
+.sky-day .orchard-top .orchard-wallet-value{font-size:16px;font-weight:850}
+.sky-day.orchard .orchard-field{padding:0;border:none;background:none;box-shadow:none;overflow:visible}
+.sky-day .orchard-scene{min-height:40px;height:auto;background:none;display:flex;align-items:center;justify-content:space-between;margin:0 0 9px;padding:0;gap:6px}
+.sky-day .orchard-scene .orchard-scenery,.sky-day .orchard-scene .orchard-scene-shade,.sky-day .orchard-soil{display:none}
+.sky-day .orchard-scene-copy{position:static;padding:0;color:var(--ink)}
+.sky-day .orchard-scene-copy .orchard-scene-name{font-size:17px}
+.sky-day .orchard-overview{border:0;background:none;margin:0 0 8px;padding:0;gap:7px}
+.sky-day .orchard-overview button{border-radius:14px}
+.sky-day .orchard-field .orchard-plots{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px 8px;background:none;padding:0}
+.sky-day .orchard-plots .orchard-plot{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;min-width:0;padding:8px 3px;min-height:110px;border:1px solid #cbb789;border-radius:17px;background:#edf2c8;box-shadow:0 4px 0 #b99c71}
+.sky-day .orchard-plots .stage-empty{background:#f6e5c6}
+.sky-day .orchard-plots .orchard-plot.selected{border:2px solid var(--ink);box-shadow:0 4px 0 var(--base)}
+.sky-day .orchard-plot .orchard-plant{order:-1;height:49px;display:flex;justify-content:center;align-items:center}
+.sky-day .orchard-plant .sky-paw{width:46px;height:46px}
+.sky-day .orchard-plot .orchard-plot-meta,.sky-day .orchard-plot .orchard-plot-footer{gap:3px;justify-content:center;text-align:center;display:flex;flex-wrap:wrap;font-size:11px;line-height:1.4;color:var(--ink)}
+.sky-day .orchard-plot .orchard-stage{padding:0 2px;font-size:11px}
+.sky-day .orchard-body .orchard-panel{padding:15px}
+.sky-day .orchard-switch{padding:4px;border-radius:17px;background:var(--paper)}
+.sky-day .orchard-switch button.on{border-radius:14px;background:var(--tint)}
+.sky-plot-mask,.sky-plot-shade{position:fixed;inset:0}
+.sky-plot-mask{z-index:190;display:flex;align-items:flex-end;justify-content:center}
+.sky-plot-shade{background:var(--veil)}
+.sky-plot-sheet{position:relative;box-sizing:border-box;background:var(--paper);border-radius:28px 28px 0 0;padding:10px 20px calc(26px + env(safe-area-inset-bottom));width:100%;max-width:530px;max-height:calc(100vh - var(--student-nav-height,88px));overflow-y:auto}
+.sky-plot-sheet::before{display:block;content:'';height:5px;width:44px;border-radius:6px;margin:0 auto 12px;background:var(--line)}
+.sky-plot-head{display:flex;align-items:center;justify-content:space-between;font-size:21px;font-weight:850}
+.sky-plot-head button{margin:0;border:none;border-radius:50%;width:40px;height:40px;background:var(--tint);color:var(--ink);padding:0;line-height:40px;font-size:23px}
+.sky-plot-icon{display:flex;justify-content:center;margin:12px 0}
+.sky-plot-icon .sky-paw{width:80px;height:80px}
+.sky-plot-sheet .orchard-action-panel .orchard-title{font-size:18px}
+.orchard .orchard-body .sky-plot-sheet .orchard-panel{background:transparent;padding:2px;border:0;box-shadow:none}
+.sky-day.orchard .orchard-shortcuts{display:flex;flex-direction:column;gap:0;background:var(--warm);box-shadow:var(--shadow);border:2.5px solid white;border-radius:22px;padding:4px 14px}
+.sky-day.orchard .orchard-shortcuts .orchard-shortcut{background:transparent;width:100%;display:flex;align-items:center;gap:9px;min-height:61px;border:0;box-shadow:none;padding:6px}
+.sky-day .orchard-shortcut .sky-paw image{width:420.93%;height:315.7%}
+.sky-day .orchard-shortcuts .orchard-shortcut+.orchard-shortcut{border-radius:0;border-top:1px solid var(--line)}
+.sky-plot-sheet .orchard-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.sky-plot-sheet .orchard-buttons button{flex:1;margin:0;min-width:110px}
+.sky-plot-sheet .orchard-panel .orchard-line{justify-content:center;gap:9px}
+.sky-plot-sheet .orchard-action-panel>.orchard-sub{text-align:center}
+.sky-plot-sheet .orchard-line .orchard-word{overflow:visible}
+
+.orchard .orchard-shortcuts .orchard-shortcut>.sky-paw{flex:0 0 36px;width:36px;height:36px}
+.orchard .orchard-plant .sky-paw{flex:none}

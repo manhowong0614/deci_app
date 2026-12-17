@@ -1,0 +1,48 @@
+<import src="../../templates/pet-scene.wxml"/>
+<import src="../../templates/sky-art.wxml"/>
+<import src="../parts.wxml"/>
+<wxs src="../../lib/image-assets.wxs" module="ph"/>
+<page-meta page-style="background:{{canvas}};{{authOpen?'overflow:hidden;':''}}"/>
+<view class="skin ph-page ph-lesson pet-scene-page {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'study',night,shopTheme}}"/>
+  <include src="../../templates/student-nav.wxml"/>
+  <view class="ph-body">
+    <block wx:if="{{fromBook}}">
+    <template is="phonics-steps" data="{{wordCount,current:item.index,label:course.label}}"/>
+    <view class="ph-panel ph-warm ph-reading">
+      <image class="ph-lesson-cat" src="{{item.picture}}" mode="aspectFit" aria-hidden="true"/>
+      <view class="ph-wordline ph-abc {{item.word.length>10?'long':''}}">{{item.surface}}</view>
+      <view class="ph-meaning">{{item.zh}}</view>
+      <button bindtap="playWord" class="ph-wide {{playing===item.word?'ph-hearing':''}}"><image class="ph-audio" src="{{ph.image('/assets/sky/sound.png')}}" mode="aspectFit"/>/{{item.ipa}}/<template is="phonics-wave"/></button>
+      <view class="ph-clusters"><button wx:for="{{item.parts}}" wx:key="index" data-index="{{index}}" class="ph-chunk ph-abc {{index===partIndex?'chosen':''}}" bindtap="sample">{{item.letter}}</button></view>
+      <view class="ph-tip"><image src="{{ph.image('/assets/brand/xiaode-avatar.png')}}" mode="aspectFit"/><view><view>{{currentPart.ruleName}} · {{currentPart.letter}} {{currentPart.ipa?' /'+currentPart.ipa+'/':''}}</view>{{currentPart.tip}}</view></view>
+    </view>
+    <view class="ph-pair ph-word-nav">
+      <button class="ph-soft" bindtap="previousWord" disabled="{{!item.index}}">上一个</button>
+      <picker range="{{wordLabels}}" value="{{item.index}}" bindchange="pickWord"><view class="ph-jump">选词 ⌄</view></picker>
+      <button class="ph-soft" bindtap="nextWord">{{item.index===wordCount-1?'去练习':'下一个'}}</button>
+    </view>
+    </block>
+    <block wx:else>
+    <template is="phonics-vowels" data="{{courses,course,playing,tab:true}}"/>
+    <view class="ph-panel ph-warm ph-big">
+      <view class="ph-between"><text class="ph-tag">短元音 {{course.letter}}</text><text class="ph-minor">0{{course.id+1}} / 05</text></view>
+      <text class="ph-spark a" aria-hidden="true">✦</text><text class="ph-spark b" aria-hidden="true">✦</text><text class="ph-spark c" aria-hidden="true">✦</text>
+      <view class="ph-giant ph-abc">{{course.upper}}<text>{{course.letter}}</text></view>
+      <button bindtap="playVowel" aria-label="播放短元音 {{course.letter}}" class="ph-wide {{playing===course.sound?'ph-hearing':''}}"><image class="ph-audio" src="{{ph.image('/assets/sky/sound.png')}}" mode="aspectFit" aria-hidden="true"/><text class="ph-ipa">/{{course.ipa}}/</text><template is="phonics-wave"/></button>
+      <view class="ph-tip"><image src="{{ph.image('/assets/brand/xiaode-avatar.png')}}" mode="aspectFit" aria-hidden="true"/>{{course.tip}}</view>
+    </view>
+    <view class="ph-panel ph-examples">
+      <view class="ph-between"><text class="ph-h3">听听例词</text><text class="ph-minor">点卡片听发音</text></view>
+      <view class="ph-three">
+        <button wx:for="{{examples}}" wx:key="word" data-index="{{index}}" bindtap="example" aria-label="听 {{item.word}}，{{item.zh}}" class="ph-example {{playing===item.word?'ph-hearing':''}}">
+          <image src="{{item.picture}}" mode="aspectFit" aria-hidden="true"/>
+          <view class="ph-fullword ph-abc" lang="en">{{item.parts[0].letter}}<text class="ph-orange">{{course.letter}}</text>{{item.parts[2].letter}}</view>
+          <text class="ph-minor">{{item.zh}}</text>
+        </button>
+      </view>
+    </view>
+    </block>
+    <button class="ph-btn ph-bottom" data-view="blend" bindtap="go">去拼读<image class="ph-tiny" src="{{ph.image('/assets/sky/play.png')}}" mode="aspectFit" aria-hidden="true"/></button>
+  </view>
+</view>

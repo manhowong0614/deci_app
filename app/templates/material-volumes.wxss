@@ -8,7 +8,12 @@
 .skin .material-book{display:flex;flex-direction:column;align-items:center;width:100%;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--ink);line-height:1.4;overflow:visible;text-align:center}
 .material-cover{position:relative;width:100%;height:282rpx;box-sizing:border-box;overflow:hidden;border-radius:10rpx;background:var(--bg);border:2rpx solid var(--line)}
 .material-cover>image{width:100%;height:100%;display:block}
-.material-cover-missing{display:flex;align-items:center;justify-content:center;height:100%;padding:16rpx;color:var(--muted);font-size:22rpx;line-height:1.5}
+.material-cover-missing{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;height:100%;box-sizing:border-box;padding:6px 6px 6px 9px;border-left:4px solid var(--edge);background:linear-gradient(160deg,var(--cool) 45%,var(--warm) 46%);color:var(--ink);font-size:11px;line-height:1.35;font-weight:800}
+.material-cover-missing .sky-reader{display:block;width:72%;height:46%;min-height:0;flex-shrink:1}
+.material-cover-missing text{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.material-edition-title{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:15px;font-weight:800;line-height:1.4;margin-bottom:14px;overflow-wrap:anywhere}
+.material-edition-title>text+text,.material-book-count{flex:none;font-size:12px;color:var(--muted);font-weight:600}
+.material-book-count{margin-top:2px}
 .material-book-caption{display:block;margin-top:11rpx;font-size:24rpx;line-height:1.55;overflow-wrap:anywhere;max-width:100%}
 .material-book-check{position:absolute;right:7rpx;top:7rpx;z-index:5;width:36rpx;height:36rpx;line-height:36rpx;border-radius:50%;background:var(--accent);color:var(--on);font-size:23rpx;font-weight:750}
 .material-book.picked .material-cover{border:4rpx solid var(--accent)}.material-book.picked .material-book-caption{color:var(--accent);font-weight:700}
@@ -22,3 +27,17 @@
 .material-directory-tabs>.material-stage-tabs{flex:1;min-width:0}.material-directory-tabs .material-stage-tabs>button{min-width:88rpx;padding-left:10rpx;padding-right:10rpx}.material-extra-goals{display:flex;flex-wrap:wrap;gap:12rpx;padding:0 10rpx 16rpx}.skin .material-extra-goals>button{margin:0;padding:13rpx 20rpx;border-radius:18rpx;background:var(--paper);color:var(--ink);font-size:24rpx;line-height:1.4}.skin .material-extra-goals>.selected{background:var(--accent);color:var(--on)}
 .night .material-cover{filter:brightness(.85)}
 @media(max-width:350px){.material-versions{width:220rpx;flex-basis:220rpx}.skin .material-version{font-size:28rpx;padding:22rpx 18rpx}.material-books{padding:22rpx 18rpx}.material-book-grid{gap:24rpx 20rpx}.material-cover{height:276rpx}.material-book-caption{font-size:25rpx}}
+.sky-day.skin .material-browser{background:var(--paper);border:2.5px solid white;box-shadow:var(--shadow);border-radius:var(--radius-card);box-sizing:border-box}
+.sky-day.skin .material-versions{width:29%;flex:0 0 29%;background:var(--cool)}
+.sky-day.skin .material-version{padding:13px 6px;justify-content:center;min-height:53px;color:var(--muted);font-size:13px;line-height:1.45;font-weight:650;border:none;border-radius:0;text-align:center;box-shadow:none}
+.sky-day.skin .material-version.selected{background:var(--key);color:var(--ink);font-weight:850}
+.sky-day .material-version.selected:before,.sky-day.skin .material-version::after,.sky-day.skin .material-book::after{display:none}
+.sky-day .material-books{padding:15px 12px}
+.sky-day.skin .material-book-grid{gap:20px 12px}
+.sky-day.skin .material-book{background:transparent;box-shadow:none;white-space:normal}
+.sky-day .material-cover{height:auto;aspect-ratio:3 / 4;border-radius:4px 9px 9px 4px;background:var(--paper);box-shadow:0 3px 0 #d9ddb6,0 5px 9px #3c461226}
+.sky-day .material-cover>image{position:absolute;inset:0;object-fit:contain}
+.sky-day.skin .material-book-caption{margin-top:10px;font-size:13px;font-weight:800;color:var(--ink)}
+.sky-day .material-book-check{background:var(--key);color:var(--ink);border:1px solid white}
+@media(min-width:520px){.sky-day .material-book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:350px){.sky-day .material-books{padding:12px 8px}.sky-day.skin .material-book-grid{gap:16px 8px}.sky-day.skin .material-book-caption{font-size:12px}}

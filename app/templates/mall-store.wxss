@@ -48,7 +48,7 @@
 .boutique-wallet{display:flex;align-items:center;justify-content:space-between;gap:10rpx;padding:10rpx 12rpx 10rpx 20rpx;min-height:86rpx}
 .boutique-wallet-value{display:flex;align-items:center;flex-wrap:wrap;gap:7rpx 10rpx;min-width:0;font-size:25rpx;font-weight:670;color:var(--shop-muted)}
 .boutique-wallet-number{color:var(--shop-ink);font-size:34rpx;font-weight:850;font-variant-numeric:tabular-nums}
-.boutique-wallet .boutique-button{min-width:100rpx;flex:none}
+.student-ui.skin.boutique .boutique-wallet .boutique-button{min-width:44px;min-width:max(44px,100rpx);flex:none}
 .boutique-shortcuts,.boutique-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12rpx}
 .boutique-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6rpx;padding:6rpx;border-radius:26rpx;background:var(--shop-soft)}
 .deci-ui.student-ui.skin.boutique .boutique-tab{color:var(--shop-ink);background:transparent;padding-inline:4rpx}

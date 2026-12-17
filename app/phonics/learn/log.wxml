@@ -1,0 +1,27 @@
+<import src="../../templates/pet-scene.wxml"/>
+<import src="../../templates/sky-art.wxml"/>
+<import src="../parts.wxml"/>
+<wxs src="../../lib/image-assets.wxs" module="ph"/>
+<page-meta page-style="background:{{canvas}};{{authOpen?'overflow:hidden;':''}}"/>
+<view class="skin ph-page ph-log pet-scene-page {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'study',night,shopTheme}}"/>
+  <include src="../../templates/student-nav.wxml"/>
+  <include src="../../templates/auth-sheet.wxml"/>
+  <view class="ph-body">
+    <view class="ph-panel ph-warm ph-logstats">
+      <view class="ph-between"><view class="ph-line ph-h2"><template is="sky-art" data="{{icon:'review'}}"/>我的拼读足迹</view><view class="ph-tag">{{fromBook?'教材':'短元音'}}</view></view>
+      <view class="ph-mid ph-stat"><view><view>{{fromBook?total-seen:count+' / '+rows.length}}</view>{{fromBook?'待练单词':'接触过的音'}}</view><view><view>{{seen}} / {{total}}</view>练过的单词</view></view>
+      <view class="ph-track" role="progressbar" aria-label="练过的单词占比" aria-valuenow="{{percent}}" aria-valuemax="100"><view style="width:{{percent}}%"/></view>
+      <button class="ph-sync" bindtap="sync" disabled="{{authBusy}}" aria-label="{{guest?'登录并同步访客学习记录':note}}">{{note}}{{guest?' · 登录并同步':''}}<image class="ph-arrow" src="{{ph.image('/assets/sky/arrow.png')}}" mode="aspectFit" aria-hidden="true"/></button>
+    </view>
+    <view class="ph-panel ph-logs">
+      <view class="ph-between"><text class="ph-h3">{{fromBook?'单词明细':'短元音学习记录'}}</text><text class="ph-minor">点击学习</text></view>
+      <button class="ph-logitem" wx:for="{{rows}}" wx:key="id" data-i="{{item.index}}" data-v="{{item.id}}" data-view="lesson" bindtap="go">
+        <view class="ph-cap ph-abc {{item.status==='已练完'||item.status==='已练'?'learnt':''}}">{{item.letter}}</view>
+        <view class="ph-desc"><view>{{fromBook?item.label:'短元音 '+item.letter+'　/'+item.ipa+'/'}}</view><view class="ph-minor">{{item.examples}}</view></view>
+        <view class="ph-tag {{!item.count?'ph-gold':''}}">{{item.status}}</view><image class="ph-arrow" src="{{ph.image('/assets/sky/arrow.png')}}" mode="aspectFit" aria-hidden="true"/>
+      </button>
+    </view>
+    <button bindtap="go" data-view="home" class="ph-btn ph-bottom">自由选学<image class="ph-tiny" src="{{ph.image('/assets/sky/play.png')}}" mode="aspectFit" aria-hidden="true"/></button>
+  </view>
+</view>

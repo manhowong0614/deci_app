@@ -1,3 +1,24 @@
 @import "../../templates/mall-store.wxss";
 @import "../../templates/deci-system.wxss";
 @import "../../templates/student-experience.wxss";
+.member-entry{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:var(--tint);font-size:13px;line-height:1.6}
+.member-entry input{display:block;margin:0;width:100%;box-sizing:border-box;padding:0 12px;border-radius:12px;border:1px solid var(--line);min-height:46px;background:var(--paper);color:var(--ink);font-size:16px}
+.member-note{line-height:1.6;color:var(--muted);font-size:13px}
+.member-lead{font-size:14px;font-weight:700;line-height:1.6;color:var(--accent)}
+.member-page .member-benefit{font-size:16px;font-weight:800;line-height:1.5}
+.boutique .member-page .member-note,.member-page .member-terms{font-size:14px;line-height:1.6;color:var(--muted)}
+.member-page .member-terms{background:var(--tint);border-radius:14px;padding:9px 12px;color:var(--ink)}
+.boutique .boutique-body.member-page .member-link{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%;min-height:48px;height:auto;padding:8px 0;box-sizing:border-box;margin:0;background:none;box-shadow:none;border:none;border-radius:0;color:var(--ink);font-size:15px;font-weight:750;line-height:1.45}
+.boutique .boutique-body.member-page .member-link::after{border:0}
+.boutique .boutique-body.member-page .member-links .member-link+.member-link{border-top:1px solid var(--line)}
+.member-link .ui-arrow{flex:none;margin-right:3px}
+.member-link .ui-arrow-up{transform:rotate(-45deg)}
+.boutique .member-page .boutique-button.is-primary{min-height:52px;font-size:18px;border-radius:19px}
+.sky-day.boutique .member-page{padding:14px 18px calc(24px + env(safe-area-inset-bottom));gap:16px;display:flex;flex-direction:column;box-sizing:border-box}
+.sky-day.boutique .member-page .boutique-member-banner,.sky-day.boutique .member-page .boutique-panel{padding:15px;border-radius:24px;box-shadow:var(--shadow);border:2px solid white;color:var(--ink);background:var(--warm)}
+.sky-day.boutique .member-page .boutique-panel{background:var(--paper);gap:8px}
+.sky-day.boutique .member-page .boutique-panel.member-links{gap:0;padding:5px 16px}
+.sky-day.boutique .member-page .boutique-hero-title{font-size:19px}
+.sky-day.boutique .member-page .boutique-status{font-size:14px}
+.sky-day.boutique .member-page .boutique-button.is-primary{font-size:18px;border-radius:19px;margin:3px 0 4px;background:var(--key);color:var(--keyInk);box-shadow:0 4px var(--base)}
+@media(max-width:350px){.sky-day.boutique .member-page .boutique-hero-title{font-size:17px}.sky-day.boutique .member-page{padding:12px 14px calc(20px + env(safe-area-inset-bottom))}}

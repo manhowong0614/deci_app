@@ -4,8 +4,8 @@
 <wxs src="../../lib/image-assets.wxs" module="asset"/>
 <import src="../../templates/economy.wxml"/>
 <import src="../../templates/mall-wallet.wxml"/>
-<view class="deci-ui student-ui club-detail detail-shop shop-page skin {{ledgerOnly?'boutique':''}} look-{{themeId}} skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}} {{!loading&&!pageError&&!reading&&!ledgerOnly?'store-open':''}} pet-scene-page deci-surface" style="{{palette}}">
-  <template is="forest-scene" data="{{name:'market',night:night}}"/>
+<view class="deci-ui student-ui club-detail detail-shop shop-page skin {{ledgerOnly?'boutique':''}} look-{{themeId}} skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{loading?'':'arrived'}} {{!loading&&!pageError&&!reading&&!ledgerOnly?'store-open':''}} pet-scene-page deci-surface {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'market',night:night,shopTheme}}"/>
   <include src="../../templates/network.wxml"/>
 <template wx:if="{{!loading&&!pageError&&!ledgerOnly}}" is="club-detail-head" data="{{code:'07',headline:'努力，换点小美好',caption:'',glyph:'★'}}"/>
   <view wx:if="{{ledgerOnly&&!loading&&!pageError}}" class="boutique-body">
@@ -65,14 +65,14 @@
       <view class="block">
         <view class="section">故事与徽章</view>
         <view class="sub">兑换故事，阅读并解开谜题，收集属于你的徽章。</view>
-        <button class="soft btn-link {{focused===item.id?'learning-focus':''}}" wx:for="{{goods}}" wx:key="id" id="offer-{{item.id}}" data-i="{{index}}" bindtap="item">{{item.title}}　{{item.equipped?'已佩戴':item.owned?'去阅读':item.price+' 金币'}}</button>
+        <button class="soft btn-link {{focused===item.id?'learning-focus':''}}" wx:for="{{goods}}" wx:key="id" id="offer-{{item.id}}" data-i="{{index}}" disabled="{{refreshing||(!item.owned&&item.missing>0)}}" bindtap="item">{{item.title}}　{{item.equipped?'已佩戴':item.owned?'去阅读':item.missing?'还差 '+item.missing+' 金币':item.price+' 金币'}}</button>
       </view>
       <view class="block">
         <view class="section">错词专题</view>
         <view class="sub">基础错词回练免费。可选专题提供有语境的拼写训练。</view>
         <button class="soft btn-link" bindtap="review">打开免费错词本</button>
         <view wx:if="{{plan}}" class="note">{{planWords}}</view>
-        <button wx:if="{{plan}}" class="cta" bindtap="getPlan">{{planOwned?'再练一次':'兑换本组专题 · '+plan.price+' 金币'}}</button>
+        <button wx:if="{{plan}}" class="cta" bindtap="getPlan" disabled="{{refreshing||(!planOwned&&planMissing>0)}}">{{planOwned?'再练一次':planMissing?'还差 '+planMissing+' 金币':'兑换本组专题 · '+plan.price+' 金币'}}</button>
         <view wx:else class="small note">积累 3 个有例句的易错词后，可兑换专题练习。</view>
         <button class="soft btn-link" wx:for="{{plans}}" wx:key="id" data-id="{{item.id}}" bindtap="openPlan">{{item.date}} 专题 · 重测</button>
       </view>
@@ -80,7 +80,7 @@
         <view class="section">最近金币明细</view>
         <view wx:for="{{entries}}" wx:key="id" class="spread entry"><view><text>{{item.label}}</text><view class="small">{{item.date}}</view></view><text>{{item.amount>0?'+':''}}{{item.amount}}</text></view>
         <button wx:if="{{cursor}}" class="soft" bindtap="more">加载更多</button>
-        <view wx:if="{{!entries.length}}" class="empty">今天从一小局练习开始，赚取第一笔金币。</view>
+        <view wx:if="{{!entries.length}}" class="empty">首次通过教材关卡，就能获得金币。</view>
       </view>
     </block>
     <view wx:else class="block"><view class="section">{{story.title}}</view><view class="note">{{story.passage}}</view><view class="strong">{{story.question}}</view><button class="soft" wx:for="{{story.choices}}" wx:key="id" data-i="{{index}}" bindtap="answer">{{item.label}}</button><view class="sub">{{feedback}}</view><button class="cta" bindtap="close">返回小铺</button></view>

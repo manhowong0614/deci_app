@@ -1,55 +1,123 @@
+const studentNav=require('../../lib/student-nav')
 const {register,api}=require('../../lib/screen')
 const published=require('../../lib/published-games'),overlay=require('../../lib/page-overlay'),personal=require('../../lib/personal')
 const editor=require('../../lib/lobby-editor')
-const studentNav=require('../../lib/student-nav')
+const {entries}=require('../../lib/lobby-layout')
+const progressKey=require('../../lib/phonics-progress-key')
 const courseBooks=require('../../lib/course-books')
+const versions=require('../../lib/versions')
 const {image}=require('../../lib/image-assets')
 const has=(record,key)=>Object.prototype.hasOwnProperty.call(record,key)
-const catchphrase='“每日一词，日有所得。”'
-const pawAtlas=image('/assets/atlas/lobby-paw.png')+'?x-oss-process=image/resize,w_640'
+const catchphrase='每日一词，日有所得。'
+const pawAtlas=image('/assets/sky/home-icons.png')
+const mascotArt=image('/assets/sky/xiaode-actions.png')
+const shortcuts=(...ids)=>ids.map(id=>entries.find(e=>e.id===id))
+function practiced(learner,book){
+ if(!book)return []
+ try{
+  const saved=wx.getStorageSync(progressKey(learner,book))
+  return Array.isArray(saved)?saved:[]
+ }catch{return []}
+}
 register({
- data:{lobbyMode:true,layoutEditing:false,lobbyEntries:[],mascotFrame:0,catchphrase,mascotSpeech:catchphrase,openingGame:'',pawAtlas,guestPreview:true,me:null,balance:0,courseBook:null,courseProgress:null,checkInOpen:false,checkInBusy:false,checkInError:''},
- onLoad(){editor.init(this)},
+ data:{lobbyMode:true,layoutEditing:false,lobbyEntries:[],mascotArt,mascotAction:'',mascotDuration:0,catchphrase,openingGame:'',pawAtlas,guestPreview:true,me:null,balance:0,courseBook:null,courseProgress:null,checkInOpen:false,checkInBusy:false,checkInError:'',
+  quickActions:shortcuts('dictionary','daily','garden'),dockActions:shortcuts('shop','tools','profile'),
+  moreActions:shortcuts('checkin','gift','share','records'),moreOpen:false,phonicsSeen:0},
+ onLoad(q){editor.init(this);this.restoreVersion=!q?.preview},
+ switchVersion(){if(!this.data.layoutEditing)versions.open()},
  onReady(){
+  editor.measure(this)
   // DevTools starts the main package first. Enter the game's subpackage by navigation.
   if(this.query?.preview&&api.coursePreviewEnabled()&&has(published.previews,this.query.preview))this.openGame(published.previews[this.query.preview])
  },
- onShow(){editor.refresh(this);overlay.sync(this);this.startMascot()},
- onResize(){studentNav.refresh(this,true);this.cancelLobbyDrag();editor.refresh(this)},
- onHide(){this.cancelLobbyDrag();this.stopMascot();this.clearOpeningGame()},onUnload(){this.stopMascot();this.clearOpeningGame()},
+ onShow(){this.syncLobby()},
+ syncLobby(){
+  if(this.disposed||this.appearanceVisible===false||this.data.leavingHome)return
+  editor.measure(this)
+  overlay.sync(this)
+  this.lobbyReady=true
+  this.welcomeOnce()
+  this.refreshPhonics()
+  this.refreshReviewBadge()
+  this.refreshRewardBadges()
+ },
+ async refreshPhonics(){
+  const book=this.data.courseBook?.id,learner=this.data.me?.learner_id
+  const sequence=this.sequence,local=practiced(learner,book)
+  this.setData({phonicsSeen:new Set(local).size})
+  if(!learner||!book||this.data.freeLayout)return
+  try{
+   const state=await api.get('/me/phonics/'+encodeURIComponent(book))
+   if(!this.appearanceVisible||this.disposed||this.sequence!==sequence||state.learner_id!==learner||!Array.isArray(state.words))return
+   this.setData({phonicsSeen:new Set([...local,...state.words]).size})
+  }catch{ /* Offline learners can still start with their local progress. */ }
+ },
+ openMore(){
+  if(!this.data.layoutEditing&&!this.data.authOpen&&Date.now()>=(this.ignoreLobbyTapUntil||0))this.setData({moreOpen:true})
+ },
+ closeMore(){if(this.data.moreOpen)this.setData({moreOpen:false})},
+ refreshRewardBadges(){
+  if(!this.data.me)return
+  const version=this.sequence,checkInVersion=this.checkInVersion
+  const badge=(url,key)=>api.get(url).then(value=>{
+   if(!this.appearanceVisible||this.disposed||this.sequence!==version)return
+   if(key==='checkIn'&&(this.checkInVersion!==checkInVersion||this.data.checkInBusy))return
+   this.setData({[key]:value})
+  }).catch(()=>{}) // Opening either feature refreshes its own data.
+  badge('/check-in/today','checkIn')
+  badge('/lottery','lottery')
+ },
+ async retryHome(){
+  if(this.data.loading||this.data.refreshing)return
+  await this.reload()
+  if(this.appearanceVisible&&!this.data.pageError&&!this.data.refreshError)this.syncLobby()
+ },
+ async refreshReviewBadge(){
+  const sequence=this.sequence
+  if(!this.data.me)return
+  try{
+   const plan=await api.get('/spaced-review')
+   if(this.disposed||sequence!==this.sequence)return
+   const reviewBadge=plan.active?'继续':plan.due>0?(plan.due>99?'99+':plan.due):''
+   this.setData({reviewBadge})
+  }catch{ /* The review shortcut still works when the count is unavailable. */ }
+ },
+ onResize(event){this.cancelLobbyDrag();editor.measure(this,event?.size)},
+ onHide(){this.lobbyReady=false;this.closeMore();this.cancelLobbyDrag();this.stopMascot();this.clearOpeningGame()},onUnload(){this.stopMascot();this.clearOpeningGame()},
  ...editor.methods,
- startMascot(){this.stopMascot();this.typeCatchphrase();if(this.data.motion==='quiet')return;this.blinkInterval=setInterval(()=>{if(this.data.layoutEditing||this.data.mascotFrame===2)return;this.setData({mascotFrame:1});this.blinkTimeout=setTimeout(()=>{if(!this.disposed)this.setData({mascotFrame:0})},170)},5500)},
- stopMascot(){clearInterval(this.blinkInterval);clearTimeout(this.blinkTimeout);clearTimeout(this.greetingTimeout);clearTimeout(this.speechTimeout);if(!this.disposed)this.setData({mascotFrame:0,mascotSpeech:catchphrase,mascotGreeting:false})},
- typeCatchphrase(){
-  clearTimeout(this.speechTimeout)
-  if(this.data.motion==='quiet'){this.setData({mascotSpeech:catchphrase});return}
-  let count=0
-  const type=()=>{
-   if(this.disposed)return
-   this.setData({mascotSpeech:catchphrase.slice(0,++count)})
-   if(count<catchphrase.length)this.speechTimeout=setTimeout(type,85)
-  }
-  type()
- },
- greetMascot(){
-  if(this.data.layoutEditing)return
-  this.typeCatchphrase()
-  if(this.data.motion==='quiet')return
-  clearTimeout(this.blinkTimeout);clearTimeout(this.greetingTimeout)
-  this.setData({mascotFrame:2,mascotGreeting:true})
-  this.greetingTimeout=setTimeout(()=>{if(!this.disposed)this.setData({mascotFrame:0,mascotGreeting:false})},1400)
- },
+ ...require('./mascot'),
  async fetchView(){
-  let me;try{me=await api.get('/me')}catch(e){if(e.code!=='LOGIN_REQUIRED')throw e;return {guestPreview:true,me:null,avatarArt:'',avatarSymbol:'',balance:0,book:null,courseBook:null,courseProgress:null,bookTitle:'选择正在学的教材',checkIn:null,lottery:null}}
-  const [books,checkIn,lottery,courseBook]=await Promise.all([api.get('/books'),api.get('/check-in/today').catch(()=>null),api.get('/lottery').catch(()=>null),courseBooks.current({progress:1}).catch(()=>null)])
-  const book=books.items.find(b=>b.id===me.book_id)
+  let courseSyncError=false
+  const course=courseBooks.current({progress:1}).catch(()=>{courseSyncError=true;return null})
+  let me;try{me=await api.get('/me')}catch(e){if(e.code!=='LOGIN_REQUIRED')throw e;return {guestPreview:true,me:null,avatarArt:'',avatarSymbol:'',balance:0,book:null,courseBook:courseBooks.guestSelection(),courseProgress:null,courseSyncError:false,bookTitle:'选择正在学的教材',checkIn:null,lottery:null,reviewBadge:'',phonicsSeen:0}}
+  if(this.restoreVersion&&this.appearanceVisible){
+   this.restoreVersion=false
+   const version=versions.preference(me.learner_id)
+   if(version!=='child'&&wx.reLaunch){
+    wx.reLaunch({url:versions.url(version),fail:()=>{if(!this.disposed)this.reload()}})
+    return {leavingHome:true}
+   }
+  }
+  const sameLearner=this.data.me?.learner_id===me.learner_id
+  const current=await course
+  const courseBook=courseSyncError&&sameLearner?this.data.courseBook:current
   const avatar=personal.avatar(me.avatar)
   const progress=courseBook?.progress
   const courseProgress=progress?.total?{...progress,percent:Math.floor(100*progress.done/progress.total),left:progress.total-progress.done}:null
-  return {guestPreview:false,me,avatarArt:me.avatar_url?api.resource(me.avatar_url):'',avatarSymbol:avatar.id==='kingfisher'?'':avatar.icon,
-   balance:me.balance,book:book||null,courseBook,courseProgress,bookTitle:me.source_book?.title_zh||(book?[book.edition,book.grade,book.volume].filter(Boolean).join(' · '):'选择正在学的教材'),checkIn,lottery}
+  return {leavingHome:false,guestPreview:false,me,avatarArt:me.avatar_url?api.resource(me.avatar_url):'',avatarSymbol:avatar.id==='kingfisher'?'':avatar.icon,
+   balance:me.balance,balanceText:String(me.balance??0).replace(/\B(?=(\d{3})+(?!\d))/g,','),courseBook,courseProgress,courseSyncError,
+   ...(sameLearner?{}:{checkIn:null,lottery:null,reviewBadge:''})}
  },
- continueCourse(){if(!this.data.layoutEditing)wx.navigateTo({url:courseBooks.gamesPage,fail:()=>wx.showToast({title:'游戏列表没打开，请重试',icon:'none'})})},
+ openPhonics(){
+  if(this.data.layoutEditing)return
+  const id=this.data.courseBook?.id
+  studentNav.open(this,'/phonics/learn/home'+(id?'?book='+encodeURIComponent(id):''))
+ },
+ continueCourse(){
+  if(this.data.layoutEditing)return
+  const url=this.data.courseBook?courseBooks.gamesPage:courseBooks.pickerPage
+  studentNav.open(this,url,()=>wx.showToast({title:'学习页面没打开，请重试',icon:'none'}))
+ },
  openCourseMap(){if(!this.data.layoutEditing)wx.navigateTo({url:courseBooks.mapPage})},
  openCoursePicker(){if(!this.data.layoutEditing)wx.navigateTo({url:courseBooks.pickerPage})},
  openGame(id){
@@ -64,7 +132,7 @@ register({
     if(this.disposed||this.data.openingGame!==game.name)return
     this.clearOpeningGame()
     wx.showToast({title:'游戏没打开，请重试',icon:'none'})
-   }}),this.data.motion==='quiet'?0:240)
+   }}),0)
   })
   return true
  },
@@ -75,18 +143,18 @@ register({
  requireAccount(){if(this.data.me)return true;this.openSignin();return false},
  holdLobby(){},
  settings(){if(!this.data.layoutEditing)wx.navigateTo({url:'/pages/settings/settings'})},
- wallet(){if(this.requireAccount())wx.navigateTo({url:'/pages/mall/mall'})},
+ wallet(){if(this.requireAccount())studentNav.open(this,'/pages/mall/mall')},
  profile(){wx.navigateTo({url:'/pages/profile/profile'})},
  avatarFallback(){this.setData({avatarArt:''})},
  pawAtlasFallback(){if(this.data.pawAtlas)this.setData({pawAtlas:''})},
  dictionary(){wx.navigateTo({url:'/pages/dictionary/dictionary?view=words'})},
  review(){if(this.requireAccount())wx.navigateTo({url:'/pages/spaced-review/spaced-review'})},
  garden(){if(this.requireAccount())wx.navigateTo({url:'/pages/garden/garden'})},
- inviteFriends(){if(!this.data.layoutEditing)wx.navigateTo({url:'/pages/referral/referral'})},
  lottery(){if(this.requireAccount())wx.navigateTo({url:'/pages/lottery/lottery'})},
- records(){if(this.requireAccount())wx.navigateTo({url:'/pages/daily/daily?view=leaderboard'})},
- contest(){if(!this.data.layoutEditing&&this.requireAccount())wx.navigateTo({url:'/pages/daily/daily'})},
+ records(){if(this.requireAccount())wx.navigateTo({url:'/pages/daily/daily?view=leaderboard&suggest='+Number(this.data.courseBook?.grade||0)})},
+ contest(){if(!this.data.layoutEditing&&this.requireAccount())wx.navigateTo({url:'/pages/daily/daily?suggest='+Number(this.data.courseBook?.grade||0)})},
  async checkIn(){
+  this.checkInVersion=(this.checkInVersion||0)+1
   if(!this.requireAccount())return
   this.setData({checkInOpen:true,checkInError:'',checkInBusy:true})
   try{
@@ -125,5 +193,5 @@ register({
    if(!this.disposed)this.setData({checkInBusy:false})
   }
  },
- onShareAppMessage:personal.share
+ ...require('../../lib/invitation').methods
 })

@@ -1,0 +1,20 @@
+.invite-overlay,.invite-scrim{position:fixed;inset:0}
+.invite-overlay{z-index:990;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.invite-scrim{background:var(--veil,rgba(15,37,29,.48))}
+.skin .invite-panel{position:relative;width:100%;max-width:338px;max-height:86vh;overflow-y:auto;box-sizing:border-box;padding:18px 20px 24px;border:3px solid var(--edge);border-radius:var(--radius-sheet,28px);background:var(--warm);box-shadow:var(--shadow);text-align:center;color:var(--ink);font-family:var(--font-ui);line-height:1.5}
+.sky-day.skin .invite-panel{border-color:#fff;box-shadow:0 6px 0 #30422148,0 20px 46px #25452e32}
+.skin .invite-panel .invite-close{position:absolute;top:10px;right:10px;margin:0;display:flex;justify-content:center;align-items:center;padding:0;width:44px;height:44px;border:0;background:var(--paper);color:var(--ink);border-radius:50%;font-size:25px;font-weight:700;line-height:1;box-shadow:0 2px 0 var(--line)}
+.skin .invite-panel button::after{border:none}
+.invite-panel>.sky-paw{width:86px;height:86px}
+.invite-title{font-size:23px;font-weight:900;margin:3px 0}
+.invite-note,.invite-total{font-size:14px;color:var(--muted);font-weight:600;overflow-wrap:anywhere}
+.invite-note{padding:0 8px;margin:5px auto}
+.invite-rewards{display:flex;align-items:center;margin:16px 0 10px;padding:13px 2px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
+.invite-rewards>view{flex:1;font-size:13px;font-weight:700}
+.invite-rewards>view+view{border-left:1px solid var(--line)}
+.invite-rewards>view>view{display:flex;justify-content:center;align-items:center;gap:4px;font-size:23px;font-weight:900}
+.invite-rewards .sky-paw{width:27px;height:27px}
+.invite-total{font-size:13px}
+.skin .invite-panel .invite-primary{display:flex;align-items:center;justify-content:center;width:100%;margin:17px 0 0;padding:10px 0;min-height:52px;box-sizing:border-box;border-radius:var(--radius-control,19px);border:1.5px solid var(--base);background:var(--key);color:var(--keyInk);font-family:inherit;font-size:18px;font-weight:850;line-height:1.4;box-shadow:0 4px 0 var(--base),inset 0 2px 0 #ffffff52}
+.skin .invite-panel .invite-primary:active{transform:translateY(3px);box-shadow:0 1px 0 var(--base)}
+@media(max-height:560px){.invite-panel>.sky-paw{width:54px;height:54px}.skin .invite-panel{padding-top:10px}}

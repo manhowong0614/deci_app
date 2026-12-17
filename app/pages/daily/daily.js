@@ -14,30 +14,58 @@ function roundData(round){
 register({
   data:{panel:'home',grades:daily.gradeNames,gradeIndex:0,boardGradeIndex:0,upgradeIndex:0,scopes,scope:'day',shareScore:false,shareTime:false,shareText:'',pending:false,preloading:false,wrongOnly:false,history:[],review:[],boardCalendar:[],upgrades:[],round:null,question:null,board:null},
   onLoad(q){
+    this.suggestion=/^[1-9]$/.test(q.suggest||'')?Number(q.suggest):0
+    if(this.suggestion)this.setData({gradeIndex:this.suggestion-1})
     if(q.view==='leaderboard'){
-      this.directBoard=true
       this.setData({panel:'boards'})
     }else if(q.view==='board'&&/^\d{4}-\d{2}-\d{2}$/.test(q.day||'')&&/^[1-9]$/.test(q.grade||'')){
-      this.directBoard=true
-      this.setData({panel:'boards',boardDay:q.day,boardGradeIndex:Number(q.grade)-1,boardGradeSet:true})
+      this.setData({panel:'boards',boardExplicit:true,boardDay:q.day,boardGradeIndex:Number(q.grade)-1,boardGradeSet:true})
     }
   },
-  onShow(){if(this.directBoard){this.directBoard=false;return this.loadBoard()}},
+  onShow(){if(this.data.panel==='boards')return this.loadBoardData()},
   async fetchView(){
     this.visible=true
+    const sequence=this.sequence
     const home=await api.get('/daily')
     const baseGrade=home.grade_change?.grade||home.grade||0
     const upgrades=Array.from({length:9-baseGrade},(_,i)=>({grade:baseGrade+i+1,label:daily.gradeNames[baseGrade+i]}))
     const [month,day]=home.day.slice(5).split('-')
     const patch={home,dateTitle:Number(month)+'月'+Number(day)+'日',recent:(home.recent||[]).map(row=>({...row,label:Number(row.day.slice(-2))})),stateName:daily.states[home.state],phaseName:home.phase==='final'?'决赛周':'资格期',finalName:daily.finals[home.final_status],gradeName:daily.gradeNames[home.grade-1]||'未选择',upgrades,
-      boardDay:this.data.boardDay||home.day,historyMonth:this.data.historyMonth||home.month,boardGradeIndex:this.data.boardGradeSet?this.data.boardGradeIndex:(home.grade||1)-1}
+      boardDay:this.data.boardExplicit?this.data.boardDay:home.day,historyMonth:this.data.historyMonth||home.month,boardGradeIndex:this.data.boardGradeSet?this.data.boardGradeIndex:(home.grade||this.suggestion||1)-1}
     if(this.query.id){
       const round=await api.get(daily.roundPath(this.query.id),this.data.wrongOnly?{filter:'wrong'}:{})
       if(round.state==='active'&&this.visible&&!this.disposed)audioSettings.enter(this)
       this.syncClock(round);Object.assign(patch,roundData(round),{panel:'round'})
     }
-    if(!this.disposed&&this.visible)this.startClock()
+    if(!this.disposed&&this.visible&&sequence===this.sequence){
+      this.startClock()
+      this.scheduleIssue(home)
+    }
     return patch
+  },
+  scheduleIssue(home){
+    clearTimeout(this.issueTimer)
+    if(!home.refresh_at_ms||!home.server_now_ms)return
+    const midnight=Math.max(1000,home.refresh_at_ms-home.server_now_ms+1500)
+    const waiting=home.state==='maintenance'&&!home.maintenance_reason
+    const delay=waiting?Math.min(midnight,midnight>86340000?5000:60000):midnight
+    this.issueTimer=setTimeout(()=>this.refreshIssue(),delay)
+    this.issueTimer.unref?.()
+  },
+  async refreshIssue(){
+    if(!this.visible||this.disposed)return
+    if(this.working||this.pendingWrite||this.data.refreshing||this.data.round?.state==='active'){
+      this.issueTimer=setTimeout(()=>this.refreshIssue(),5000)
+      this.issueTimer.unref?.()
+      return
+    }
+    clearTimeout(this.issueTimer)
+    await this.reload()
+    if(!this.visible||this.disposed)return
+    if(this.data.refreshError||this.data.pageError){
+      this.issueTimer=setTimeout(()=>this.refreshIssue(),60000)
+      this.issueTimer.unref?.()
+    }else if(this.data.panel==='boards')await this.loadBoardData()
   },
   startClock(){
     clearInterval(this.timer)
@@ -119,6 +147,10 @@ register({
       if(e.code==='DAILY_ALREADY_STARTED'){const h=await api.get('/daily');if(h.round_id)return this.acceptRound(await api.get(daily.roundPath(h.round_id)))}
       throw e
     }
+    if(pack.day!==this.data.home.day||pack.grade!==this.data.home.grade){
+      await this.reload()
+      throw new Error('场次或年级已更新，请核对后重新开始。未消耗机会。')
+    }
     this.setData({preloading:true})
     try{
       const media=await Promise.all(pack.audio.map(daily.preload))
@@ -181,23 +213,49 @@ register({
     if(this.pendingWrite)throw new Error('请先重试尚未确认的操作')
     this.stopAudio();delete this.query.id
     const panel=e.currentTarget.dataset.panel
-    this.setData({panel,round:null,question:null,shareText:'',wrongOnly:false})
+    const today=panel==='boards'&&this.data.panel==='home'
+    this.setData({panel,round:null,question:null,shareText:'',wrongOnly:false,
+      ...(today?{scope:'day',boardDay:this.data.home.day,boardExplicit:false,
+        boardGradeIndex:(this.data.home.grade||this.suggestion||1)-1,boardGradeSet:false}:{})})
     if(panel==='boards')return this.loadBoardData()
     if(panel==='history')return this.loadHistoryData()
     return this.reload()
   },
-  boardGrade(e){this.setData({boardGradeIndex:Number(e.detail.value),boardGradeSet:true})},
-  boardDay(e){this.setData({boardDay:e.detail.value})},
-  scope(e){this.setData({scope:e.currentTarget.dataset.id})},
+  updateBoard(patch){
+    this.setData({...patch,board:null,boardHint:''})
+    return this.loadBoardData()
+  },
+  todayBoard(){
+    return this.updateBoard({boardExplicit:false,boardDay:this.data.home.day,scope:'day',
+      boardGradeIndex:(this.data.home.grade||this.suggestion||1)-1,boardGradeSet:false})
+  },
+  boardGrade(e){return this.updateBoard({boardGradeIndex:Number(e.detail.value),boardGradeSet:true})},
+  boardDay(e){return this.updateBoard({boardExplicit:e.detail.value!==this.data.home.day,boardDay:e.detail.value})},
+  scope(e){return this.updateBoard({scope:e.currentTarget.dataset.id})},
   historyMonth(e){this.setData({historyMonth:e.detail.value})},
   async loadBoardData(){
-    const board=await api.get('/daily/boards',{day:this.data.boardDay,grade:this.data.boardGradeIndex+1,scope:this.data.scope})
+    const token=this.boardToken=(this.boardToken||0)+1
+    const {boardDay:day,scope,boardGradeIndex}=this.data
+    const [year,month,num]=day.split('-').map(Number)
+    const finalDay=new Date(year,month,0).getDate()-6
+    if(scope==='final_day'&&num<finalDay){
+      this.setData({board:null,boardLoading:false,boardHint:'决赛日榜仅显示每月最后 7 天，请选决赛日期。'})
+      return
+    }
+    this.setData({board:null,boardHint:'',boardLoading:true})
+    let board
+    try{board=await api.get('/daily/boards',{day,grade:boardGradeIndex+1,scope})}
+    catch(error){
+      if(!this.disposed&&token===this.boardToken)this.setData({boardHint:error.message||'榜单加载失败，请重试',boardLoading:false})
+      return
+    }
+    if(this.disposed||token!==this.boardToken)return
     const row=r=>r?{...r,hasScore:Number.isFinite(r.correct),seconds:daily.seconds(r.elapsed_ms)}:null
-    this.setData({board:{...board,items:board.items.map(row),me:row(board.me),champion:row(board.champion),qualification_line:row(board.qualification_line)},boardState:daily.boardStates[board.state],boardReason:daily.reasons[board.reason]||'',boardCalendar:board.calendar.map(d=>({...d,label:daily.boardStates[d.state]||d.state}))})
+    this.setData({boardLoading:false,board:{...board,items:board.items.map(row),me:row(board.me),champion:row(board.champion),qualification_line:row(board.qualification_line)},boardState:daily.boardStates[board.state],boardReason:daily.reasons[board.reason]||'',boardCalendar:board.calendar.map(d=>({...d,label:daily.boardStates[d.state]||d.state}))})
   },
   loadBoard(){return this.loadBoardData()},
   async loadHistoryData(){const history=await api.get('/daily/history',{month:this.data.historyMonth});this.setData({history:history.items.map(r=>({...r,gradeName:daily.gradeNames[r.grade-1],label:daily.states[r.state],seconds:daily.seconds(r.result?.elapsed_ms)}))})},
   loadHistory(){return this.loadHistoryData()},
-  onHide(){this.visible=false;audioSettings.leave(this);clearInterval(this.timer);this.stopAudio()},
-  onUnload(){this.visible=false;audioSettings.leave(this);clearInterval(this.timer);this.stopAudio()}
+  onHide(){this.visible=false;audioSettings.leave(this);clearTimeout(this.issueTimer);clearInterval(this.timer);this.stopAudio()},
+  onUnload(){this.visible=false;audioSettings.leave(this);clearTimeout(this.issueTimer);clearInterval(this.timer);this.stopAudio()}
 },['enroll','upgrade','start','toggleReminder','retry','loadRound','next','choose','key','listen','abandon','filterReview','share','tab','loadBoard','loadHistory'])

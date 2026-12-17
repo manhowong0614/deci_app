@@ -1,0 +1,66 @@
+<import src="../../templates/sky-art.wxml"/>
+<view wx:if="{{view==='partner'&&!loading&&!pageError}}" class="partner">
+  <view class="partner-hero">
+    <view><view class="partner-heading">和得词一起，让学习更有趣</view>
+      <text>欢迎家长社群、教育内容创作者和学校机构加入。</text>
+    </view>
+    <template is="sky-art" data="{{icon:'reader'}}"/>
+  </view>
+  <view class="partner-panel partner-intro">
+    <view class="partner-row">
+      <template is="sky-art" data="{{icon:'friends'}}"/>
+      <text class="partner-title">合作流程</text>
+      <button class="partner-link" bindtap="toggleProgram" aria-expanded="{{!!programOpen}}">{{programOpen?'收起':'合作说明'}}<text class="ui-arrow {{programOpen?'ui-arrow-up':'ui-arrow-down'}}" aria-hidden="true"/></button>
+    </view>
+    <view class="partner-steps">
+      <view wx:for="{{['提交资料','资料审核','运营联系','确认合作']}}" wx:key="*this"><text>{{index+1}}</text>{{item}}</view>
+    </view>
+    <view class="partner-note">免费申请，无需购买会员或缴纳保证金。</view>
+    <view wx:if="{{programOpen}}" class="partner-tip">资料审核通过后，运营会联系你确认具体内容、执行和结算安排。合作以双方确认的协议为准。</view>
+    <button class="partner-primary" bindtap="scrollForm">{{receipt?'查看申请进度':'免费申请加入'}}<text class="ui-arrow ui-arrow-down" aria-hidden="true"/></button>
+  </view>
+  <view id="partner-application" class="partner-panel">
+    <view wx:if="{{receipt}}" class="partner-receipt">
+      <view class="partner-row"><template is="sky-art" data="{{icon:'review'}}"/><text class="partner-title">申请进度</text></view>
+      <view class="partner-tip" role="status">
+        <view class="partner-status">{{receipt.status==='resolved'?'审核已处理':receipt.status==='processing'?'审核中':'申请已受理'}}</view>
+        <text selectable>编号 {{receipt.id}}</text>
+        <view wx:if="{{receipt.reply}}"><text selectable>{{receipt.reply}}</text></view>
+      </view>
+    </view>
+    <block wx:if="{{!receipt||receipt.status==='resolved'}}">
+      <view class="partner-row"><template is="sky-art" data="{{icon:'books'}}"/><text class="partner-title">{{receipt?'再次申请':'填写申请资料'}}</text></view>
+      <text class="partner-note">资料仅供审核和联系，不向其他学员展示。</text>
+      <text class="partner-label">联系人姓名或称呼</text>
+      <input data-key="name" value="{{plan.name}}" bindinput="planInput" maxlength="40" placeholder="怎么称呼你？" aria-label="联系人姓名或称呼" cursor-spacing="28"/>
+      <text class="partner-label">本人微信号</text>
+      <input data-key="wechat" value="{{plan.wechat}}" bindinput="planInput" maxlength="80" placeholder="请输入微信号，请勿填写昵称" aria-label="本人微信号" cursor-spacing="28"/>
+      <text class="partner-label">主要推广渠道<text>可多选</text></text>
+      <view class="partner-channels">
+        <button wx:for="{{channels}}" wx:key="id" class="{{selectedChannels[item.id]?'chosen':''}}" data-id="{{item.id}}" bindtap="channel" aria-pressed="{{!!selectedChannels[item.id]}}">
+          <view class="partner-box" aria-hidden="true"/>{{item.label}}
+        </button>
+      </view>
+      <text class="partner-label">个人微信名片码<text>选填</text></text>
+      <view wx:if="{{photos.length}}" class="partner-row">
+        <button class="partner-photo" data-index="0" bindtap="previewPhoto" aria-label="预览名片码"><image src="{{photos[0]}}" mode="aspectFit"/></button>
+        <button class="partner-link" data-index="0" bindtap="removePhoto">移除名片码</button>
+      </view>
+      <button wx:else class="partner-upload" bindtap="choosePhotos">＋ 选择名片码</button>
+      <text class="partner-note">请勿上传收款码或群码，图片不超过 1 MB。</text>
+      <text class="partner-label">合作说明<text>选填</text></text>
+      <textarea data-key="note" value="{{plan.note}}" bindinput="planInput" maxlength="500" placeholder="你准备怎样介绍得词？" aria-label="合作说明，选填" cursor-spacing="28"/>
+      <text class="partner-label">联系电话<text>选填</text></text>
+      <input data-key="phone" value="{{plan.phone}}" bindinput="planInput" maxlength="40" type="tel" placeholder="微信无法联系时使用" aria-label="联系电话，选填" cursor-spacing="28"/>
+      <text class="partner-label">所在省市<text>选填</text></text>
+      <input data-key="region" value="{{plan.region}}" bindinput="planInput" maxlength="60" placeholder="无需填写详细地址" aria-label="所在省市，选填" cursor-spacing="28"/>
+      <button class="partner-check {{adult?'chosen':''}}" bindtap="agreement" data-key="adult" aria-pressed="{{adult}}"><view class="partner-box" aria-hidden="true"/>我已年满 18 周岁，以本人身份申请</button>
+      <view class="partner-consent">
+        <button class="partner-check {{terms?'chosen':''}}" bindtap="agreement" data-key="terms" aria-pressed="{{terms}}"><view class="partner-box" aria-hidden="true"/>我已阅读并同意</button>
+        <button class="partner-link" bindtap="toggleTerms" aria-expanded="{{!!termsOpen}}">《资料使用说明》</button>
+      </view>
+      <view wx:if="{{termsOpen}}" class="partner-tip">得词运营会使用以上资料审核本次申请、联系申请人并留存处理记录。申请不会自动创建推广账户、开启付费服务或产生扣款。若需更正，可通过意见反馈联系我们。</view>
+      <button class="partner-primary" disabled="{{!adult||!terms||submitting}}" loading="{{submitting}}" bindtap="send">{{submitting?'正在提交':'提交申请资料'}}</button>
+    </block>
+  </view>
+</view>

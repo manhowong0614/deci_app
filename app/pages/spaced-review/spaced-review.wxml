@@ -1,7 +1,10 @@
+<import src="../../templates/sky-art.wxml"/>
+<import src="../../templates/pet-scene.wxml"/>
 <wxs src="../../lib/image-assets.wxs" module="ossAssets"/>
 <page-meta page-style="background:{{canvas}};"/>
 <wxs src="../../lib/image-assets.wxs" module="asset"/>
-<view class="deci-ui student-ui skin spaced-page {{night?'night':''}} deci-surface" style="{{palette}}">
+<view class="deci-ui student-ui skin spaced-page {{night?'night':''}} deci-surface {{!night&&!shopTheme?'sky-day':''}} pet-scene-page" style="{{palette}}">
+  <template wx:if="{{!night&&!shopTheme}}" is="forest-scene" data="{{name:'study',night:night,shopTheme}}"/>
   <include src="../../templates/network.wxml"/>
   <view wx:if="{{!loading && !pageError && plan}}" class="spaced-wrap">
     <block wx:if="{{round}}">
@@ -22,7 +25,7 @@
           <view class="sr-gloss">{{round.card.zh}}</view>
           <view wx:if="{{round.card.phonetic || round.card.audio_url}}" class="sr-reading">
             <text wx:if="{{round.card.phonetic}}" class="sr-phonetic">/{{round.card.phonetic}}/</text>
-            <pronounce wx:if="{{round.card.audio_url}}" src="{{round.card.audio_url}}" term="{{round.card.en}}"/>
+            <pronounce icon-only="{{true}}" wx:if="{{round.card.audio_url}}" src="{{round.card.audio_url}}" term="{{round.card.en}}"/>
           </view>
         </view>
         <view wx:else class="sr-thinking">想一想它的意思，准备好再翻开。</view>
@@ -42,13 +45,13 @@
     </block>
     <block wx:elif="{{result}}">
       <view class="sr-hero sr-complete">
-        <view class="sr-orbit" aria-hidden="true"><view class="sr-ring"/><view class="sr-ring sr-ring-mid"/><view class="sr-ring sr-ring-inner"/><view class="sr-orbit-dot"/></view>
+        <template is="sky-art" data="{{icon:'reader'}}"/>
         <view class="sr-hero-main">
           <view class="sr-complete-top"><view class="sr-check" aria-hidden="true"/><text>本组已保存</text></view>
           <view class="sr-hero-title">完成了 <text class="sr-complete-count">{{result.total}}</text> 词</view>
           <view class="sr-recap"><text><text class="sr-recap-count">{{result.remembered}}</text> 记得</text><text><text class="sr-recap-count">{{result.forgotten}}</text> 需要再练</text></view>
           <button wx:if="{{plan.due>0}}" class="sr-button sr-hero-button" disabled="{{busy}}" bindtap="start"><text>继续下一组</text><text class="sr-button-aside">还有 {{plan.due}} 词<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></text></button>
-          <button wx:else class="sr-button sr-hero-button" disabled="{{busy}}" bindtap="planAgain"><text>返回复习计划</text><text class="sr-button-aside ui-arrow ui-arrow-right" aria-hidden="true" aria-hidden="true"></text></button>
+          <button wx:else class="sr-button sr-hero-button" disabled="{{busy}}" bindtap="planAgain"><text>返回复习计划</text><text class="sr-button-aside ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
         </view>
       </view>
       <view class="sr-panel sr-results">
@@ -60,20 +63,12 @@
       </view>
     </block>
     <block wx:else>
-      <view class="sr-plan-head">
-        <view class="sr-title">今日复习</view>
-        <view class="sr-date"><text>{{schedule.dayLabel}}</text><text>{{schedule.weekday}}</text></view>
-      </view>
-      <view class="sr-plan-links">
-        <button class="sr-button sr-secondary" bindtap="textbookReview">教材复习</button>
-        <button class="sr-button sr-secondary" bindtap="wrongWords">我的错词</button>
-      </view>
       <view class="sr-hero">
-        <view class="sr-orbit" aria-hidden="true"><view class="sr-ring"/><view class="sr-ring sr-ring-mid"/><view class="sr-ring sr-ring-inner"/><view class="sr-orbit-dot"/></view>
+        <template is="sky-art" data="{{icon:'reader'}}"/>
         <view class="sr-hero-main">
           <block wx:if="{{plan.due}}">
-            <text class="sr-hero-label">现在可以复习</text>
-            <view class="sr-amount"><text class="sr-amount-count">{{plan.due}}</text><text class="sr-amount-unit">词</text></view>
+            <text class="sr-hero-label">今日复习</text>
+            <view class="sr-amount">还有 <text class="sr-amount-count">{{plan.due}}</text><text class="sr-amount-unit"> 个词</text></view>
             <text class="sr-hero-detail">{{plan.overdue?'含 '+plan.overdue+' 个逾期词，优先复习。':'先想词义，再翻开答案。'}}</text>
             <button class="sr-button sr-hero-button" disabled="{{busy}}" loading="{{busy}}" bindtap="start"><text>开始复习</text><text class="sr-button-aside">每组最多 {{plan.session_limit}} 词<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></text></button>
           </block>
@@ -81,13 +76,13 @@
             <text class="sr-hero-label">任务状态</text>
             <view class="sr-hero-title">暂时没有到期词</view>
             <text class="sr-hero-detail">{{schedule.nextLabel?'下次复习 · '+schedule.nextLabel:'有新的任务时，会在这里显示。'}}</text>
-            <button class="sr-button sr-hero-button" loading="{{refreshing}}" disabled="{{refreshing}}" bindtap="reload"><text>刷新计划</text><text class="sr-button-aside ui-arrow ui-arrow-right" aria-hidden="true" aria-hidden="true"></text></button>
+            <button class="sr-button sr-hero-button" loading="{{refreshing}}" disabled="{{refreshing}}" bindtap="reload"><text>刷新计划</text><text class="sr-button-aside ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
           </block>
           <block wx:else>
-            <image class="student-memory-buddy" src="{{ossAssets.image('/assets/themes/xiaode-reading.png')}}" mode="aspectFit" aria-hidden="true"/><text class="sr-hero-label">建立你的记忆计划</text>
+            <text class="sr-hero-label">建立你的记忆计划</text>
             <view class="sr-hero-title">先学几个词吧</view>
             <text class="sr-hero-detail">练习过的词会自动加入复习计划。</text>
-            <button class="sr-button sr-hero-button" bindtap="learn"><text>去练单词</text><text class="sr-button-aside ui-arrow ui-arrow-right" aria-hidden="true" aria-hidden="true"></text></button>
+            <button class="sr-button sr-hero-button" bindtap="learn"><text>去练单词</text><text class="sr-button-aside ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
           </block>
         </view>
       </view>
@@ -108,6 +103,10 @@
           <view wx:else class="sr-calendar-empty">这七天暂时没有计划。</view>
         </view>
       </block>
+      <view class="sr-plan-links">
+        <button class="sr-button sr-secondary" bindtap="textbookReview">教材复习</button>
+        <button class="sr-button sr-secondary" bindtap="wrongWords">我的错词</button>
+      </view>
       <view class="sr-rules">
         <button class="sr-rule-button" bindtap="toggleRules" aria-expanded="{{rulesOpen}}"><text>复习间隔说明</text><text class="sr-rule-icon {{rulesOpen?'is-open':''}}" aria-hidden="true"/></button>
         <view wx:if="{{rulesOpen}}" class="sr-rule-detail">记得就逐步延长间隔（{{intervalText}} 天），忘了约 {{plan.retry_minutes}} 分钟后再练。自评不影响地图星级或金币。</view>

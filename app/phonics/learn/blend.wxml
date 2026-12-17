@@ -1,0 +1,32 @@
+<import src="../../templates/pet-scene.wxml"/>
+<import src="../../templates/sky-art.wxml"/>
+<import src="../parts.wxml"/>
+<wxs src="../../lib/image-assets.wxs" module="ph"/>
+<page-meta page-style="background:{{canvas}};{{authOpen?'overflow:hidden;':''}}"/>
+<view class="skin ph-page ph-blend pet-scene-page {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'study',night,shopTheme}}"/>
+  <include src="../../templates/student-nav.wxml"/>
+  <view class="ph-body">
+    <template is="phonics-steps" data="{{wordCount,current:item.index,label:fromBook?course.label:'短元音 '+course.letter}}"/>
+    <view class="ph-show">
+      <text class="ph-spark" aria-hidden="true">✦</text><text class="ph-spark" aria-hidden="true">✦</text>
+      <view class="ph-art {{item.word==='cat'?'cat':''}}"><template is="phonics-art" data="{{word:item.word,picture:item.picture,motion,cheer:true}}"/></view>
+      <text class="ph-bubble">{{item.short||item.zh}}</text>
+    </view>
+    <view class="ph-panel ph-warm ph-blender">
+      <view class="ph-mid"><view wx:if="{{!fromBook}}" class="ph-fullword ph-abc" lang="en">{{item.parts[0].letter}}<text class="ph-orange">{{course.letter}}</text>{{item.parts[2].letter}}</view><view wx:else class="ph-bookword ph-abc">{{item.surface}}</view><button class="ph-sound {{playing===item.word?'ph-hearing':''}}" bindtap="playWord" aria-label="听单词 {{item.word}}"><image class="ph-audio" src="{{ph.image('/assets/sky/sound.png')}}" mode="aspectFit" aria-hidden="true"/></button></view>
+      <view class="{{fromBook?'ph-clusters':'ph-three'}}">
+        <button wx:for="{{item.parts}}" wx:key="index" data-index="{{index}}" bindtap="part" class="ph-tile {{(fromBook?index===partIndex:index===1)?'v':''}} {{lit===index?'lit':''}}" aria-label="听 {{item.letter}} 的音">
+          <text class="ph-abc">{{item.letter}}</text><text class="ph-ipa">{{item.ipa?'/'+item.ipa+'/':'不发音'}}</text>
+        </button>
+      </view>
+      <view class="ph-slider {{draggingNow?'dragging':''}}" bindtouchstart="startSlide" catchtouchmove="slide" bindtouchend="endSlide" bindtouchcancel="cancelSlide" aria-label="向右拖动小爪子，或点听合读">
+        <view class="ph-rail"><view class="ph-thumb" style="left:{{cursor}}%"><template is="sky-art" data="{{icon:'calendar'}}"/></view></view>
+        <image class="ph-arrow" src="{{ph.image('/assets/sky/arrow.png')}}" mode="aspectFit" aria-hidden="true"/>
+      </view>
+      <view class="ph-minor">向右拖动小爪子，连起来读</view>
+      <button bindtap="blend" class="ph-btn"><image class="ph-audio" src="{{ph.image('/assets/sky/sound.png')}}" mode="aspectFit" aria-hidden="true"/>听合读</button>
+    </view>
+    <view class="ph-pair ph-bottom {{fromBook?'ph-word-nav':''}}"><button wx:if="{{fromBook}}" class="ph-soft" bindtap="previousWord" disabled="{{!item.index||recording||starting}}">上一个</button><button class="ph-soft" bindtap="go" data-view="speak"><template is="phonics-mic"/>我来读</button><button class="{{fromBook?'ph-btn':'ph-soft'}}" bindtap="nextWord" disabled="{{starting||recording}}">{{item.index===wordCount-1?'去练习':'下一个'}}<image class="ph-arrow" src="{{ph.image('/assets/sky/arrow.png')}}" mode="aspectFit" aria-hidden="true"/></button></view>
+  </view>
+</view>

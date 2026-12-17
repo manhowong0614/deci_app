@@ -42,7 +42,7 @@ function timeOfVisit(at){
 }
 
 register({
-  data:{garden:null,tab:'field',market:'orders',area:'own',plots:[],selected:null,friend:null,invite:null,shareInvite:null,
+  data:{garden:null,plotOpen:false,tab:'field',market:'orders',area:'own',plots:[],selected:null,friend:null,invite:null,shareInvite:null,
     inviteError:'',notice:'',busy:false,scenery},
   onLoad(query){
     this.client=api
@@ -50,14 +50,17 @@ register({
   },
   ownPatch(garden){
     this.ownClock=Date.now()-garden.at*1000
+    const reserved={}
     const orders=garden.orders.map(order=>{
       const items=order.items.map(item=>({...item,missing:Math.max(0,item.needed-item.stock)}))
+      if(!order.done)for(const item of items)reserved[item.crop]=(reserved[item.crop]||0)+item.needed
       const missing=items.filter(item=>item.missing).map(item=>item.name+' '+item.missing+' 份').join('、')
       return {...order,items,missing}
     })
     return {garden:{...garden,orders,readyOrders:orders.filter(order=>order.ready).length,
       fruit:garden.goods.reduce((sum,item)=>sum+item.stock,0),
-      goods:garden.goods.map(item=>({...item,saleTotal:item.stock*item.sale_price})),
+      goods:garden.goods.map(item=>({...item,saleTotal:item.stock*item.sale_price,
+        reserved:reserved[item.id]||0,spare:Math.max(0,item.stock-(reserved[item.id]||0))})),
       visits:garden.visits.map(visit=>({...visit,...visitDetails[visit.action],date:timeOfVisit(visit.at)}))}}
   },
   async fetchView(){
@@ -96,6 +99,13 @@ register({
   },
   display(){
     const {friend,garden,selected,tab,area,shareInvite}=this.data
+    if(garden&&!this.working&&!this.data.refreshing&&Date.now()>(this.retryDayAt||0)){
+      const today=new Date(Date.now()-this.ownClock+28800000).toISOString().slice(0,10)
+      if(today!==garden.daily.day){
+        this.retryDayAt=Date.now()+30000
+        return this.reload()
+      }
+    }
     if(shareInvite&&shareInvite.expires_at*1000<=Date.now()-this.ownClock)this.setData({shareInvite:null})
     if(tab!=='field')return
     const source=friend||(area==='own'&&garden)
@@ -115,7 +125,7 @@ register({
   onPullDownRefresh(){return this.reload().finally(()=>wx.stopPullDownRefresh?.())},
   tabTo(e){
     const {tab,market}=e.currentTarget.dataset
-    this.setData({tab,notice:'',...(market?{market}:{})})
+    this.setData({tab,plotOpen:false,notice:'',...(market?{market}:{})})
     wx.pageScrollTo?.({scrollTop:0,duration:0})
     this.display()
   },
@@ -130,19 +140,21 @@ register({
     const own=shown(this.data.garden,this.ownClock)
     const target=own.plots.find(plot=>plot.status===(id==='planted'?'empty':'ready'))
     const notice=target?'':id==='planted'?'先收完一块地，就可以播种。':'有作物成熟后，就可以收获。'
-    this.setData({...own,area:'own',friend:null,tab:'field',notice,selected:target||own.selected})
+    this.setData({...own,area:'own',friend:null,tab:'field',notice,selected:target||own.selected,plotOpen:!!target})
   },
   areaTo(e){
     if(this.working)return
     const area=e.currentTarget.dataset.area
     this.friendId=''
-    this.setData({area,friend:null,notice:'',...shown(this.data.garden,this.ownClock)})
+    this.setData({area,plotOpen:false,friend:null,notice:'',...shown(this.data.garden,this.ownClock)})
   },
   select(e){
     const {index,status}=e.currentTarget.dataset
     const plot=this.data.plots.find(item=>status?item.status===status:item.index===Number(index))
-    if(plot)this.setData({selected:plot,notice:''})
+    if(plot)this.setData({selected:plot,plotOpen:true,notice:''})
   },
+  closePlot(){if(!this.data.busy)this.setData({plotOpen:false})},
+  holdPlot(){},
   async openFriend(id){
     const friend=await this.client.get(root+'/friends/'+id)
     this.friendId=id
@@ -179,11 +191,25 @@ register({
         add_weeds:'杂草已放下，对方可以除草恢复收成。',steal:'偷摘 1 份收成，已放进收成篮。',
         harvest:'收获 '+result.harvested+' 份作物，空地可以再播种。'}
       this.applyResult(result,notices[action])
+      this.setData({plotOpen:false})
     }catch(error){await this.actionError(error)}
     finally{this.setData({busy:false})}
   },
   async marketAction(e){
     const {action,crop,count}=e.currentTarget.dataset
+    const {garden,refreshing}=this.data
+    if(!garden||refreshing)return
+    if(action==='sell'){
+      const good=garden.goods.find(item=>item.id===crop)
+      const qty=Number(count)
+      if(!good||!Number.isInteger(qty)||qty<1||qty>good.stock)return
+      const warning=qty>good.spare?'今日未交订单还需 '+good.reserved+' 份，卖出后需要补种。':''
+      if((warning||qty>1)&&!await confirm('确认卖出收成？',
+        good.name+' '+qty+' 份可得 '+qty*good.sale_price+' 金币，剩余 '+(good.stock-qty)+' 份。'+warning,'确认卖出'))return
+    }
+    if(action==='expand'&&!await confirm('确认开垦新地？',
+      '本次使用 '+garden.land_price+' 金币，开垦后剩 '+(garden.balance-garden.land_price)+' 金币。','确认开垦'))return
+    if(this.disposed||garden!==this.data.garden)return
     this.setData({busy:true,notice:''})
     try{
       const body={action,...(crop?{crop}:{}),...(count?{count:Number(count)}:{})}

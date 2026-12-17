@@ -1,0 +1,42 @@
+@import './family.wxss';
+
+.family.pet-scene-page:not(.sky-day){background:var(--bg)!important}
+.family .fam.ver-list{
+  max-width:520px;gap:clamp(16px,2.6vh,24px);
+  padding:clamp(12px,4vh,44px) 16px calc(28px + env(safe-area-inset-bottom))
+}
+.ver-brand{
+  display:block;align-self:center;flex:none;width:48%;height:clamp(108px,18vh,176px);
+  margin-bottom:clamp(4px,1.4vh,16px);filter:drop-shadow(0 4px #31573a24)
+}
+.family .fam button.ver-choice{
+  width:100%;min-height:clamp(110px,15.4vh,145px);gap:clamp(9px,3vw,18px);
+  padding:14px clamp(12px,4vw,20px) 14px 10px;text-align:left;color:var(--ink);
+  border-radius:var(--radius-card);box-shadow:var(--surface-shadow);line-height:1.35
+}
+.family .fam button.ver-choice.ver-selected{background:var(--warm);border-color:var(--base)}
+.sky-day.family .fam button.ver-choice.ver-selected{border-color:white}
+.family .fam button.ver-pressed{transform:translateY(2px)}
+.ver-art{
+  position:relative;flex:none;overflow:hidden;
+  width:clamp(72px,23vw,112px);height:clamp(72px,23vw,112px)
+}
+.ver-art image{display:block;width:100%;height:100%}
+.ver-art .ver-pair{width:200%;max-width:none}
+.ver-parent .ver-pair{transform:translateX(-50%)}
+.ver-copy{flex:1;min-width:0}
+.ver-copy .ver-title{display:block;font-size:clamp(20px,5.6vw,24px);font-weight:850}
+.ver-purpose{display:block;margin-top:6px;color:var(--muted);font-weight:600;font-size:clamp(13px,3.6vw,16px)}
+.ver-state{
+  display:flex;align-items:center;justify-content:center;gap:6px;flex:none;box-sizing:border-box;
+  min-width:84px;min-height:36px;padding:6px 11px;border-radius:20px;
+  background:var(--key);color:var(--keyInk);box-shadow:0 3px var(--base);font-weight:800;font-size:14px
+}
+.ver-selected .ver-state{background:var(--hero);color:var(--heroInk);box-shadow:none}
+.ver-check{width:10px;height:5px;border-left:2px solid;border-bottom:2px solid;transform:translateY(-1px) rotate(-45deg)}
+.ver-arrow{width:6px;height:6px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg)}
+@media(max-width:359px){
+  .family .fam.ver-list{padding-left:12px;padding-right:12px}
+  .family .fam button.ver-choice{gap:7px;padding-left:7px;padding-right:10px}
+  .ver-state{min-width:72px;font-size:13px;padding:5px 7px;gap:4px}
+}

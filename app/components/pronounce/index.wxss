@@ -2,3 +2,8 @@
 .sound::after{border:0}.sound text{font-size:20rpx}
 
 @import "../../templates/deci-components.wxss";
+.sound.sound-icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:0;margin:0;border:1px solid var(--edge,#9cbd78);border-radius:50%;background:var(--tint,#edf5d9);box-shadow:0 2px 0 var(--edge,#9cbd78)}
+.sound-icon image{display:block;width:22px;height:22px;padding:1px;border-radius:50%;background:#edf5d9}
+.sound-icon.is-playing{background:var(--key,#a9cd65);border-color:var(--base,#74974d);box-shadow:0 2px 0 var(--base,#74974d)}
+.sound-icon .sound-stop{width:15px;height:15px;background:var(--keyInk,#25452e);border-radius:4px}
+.sound-icon:active{transform:translateY(2px);box-shadow:none}

@@ -1,6 +1,9 @@
+const score=require('../shared/game-score')
 const practiceCatalog=require('../../lib/practice-catalog')
 const courseBooks=require('../../lib/course-books')
 const api=require('../../lib/api')
+const {selectCard}=require('../../lib/match-selection')
+const {openRecall,matchCards}=require('../shared/recall')
 const auth=require('../../lib/auth-sheet')
 const {image}=require('../../lib/image-assets')
 const personal=require('../../lib/personal')
@@ -15,6 +18,7 @@ const bookPreference='deci.match.book'
 const gardenPage='/pages/garden/garden'
 const gardenPractice='/garden/practice'
 const clapArt=image('/assets/atlas/xiaode-clap.png')
+const localCues={correct:'/assets/match.wav',incorrect:'/assets/retry.wav',clear:'/assets/match.wav',clap:'/assets/match.wav'}
 
 function compassHighlight(round,ids){
   const active=ids.length===2&&ids.every(id=>round.cards.some(card=>card.id===id&&!card.cleared))
@@ -22,20 +26,22 @@ function compassHighlight(round,ids){
 }
 
 const matchPage={
-  data:{loading:true,error:'',top:20,bar:44,navReserve:96,round:null,lesson:null,lessonNo:1,openLessons:[],selected:'',marked:{},pending:false,wordsOpen:false,
+  openRecall,
+  data:{loading:true,error:'',top:54,bar:44,navReserve:104,round:null,lesson:null,lessonNo:1,openLessons:[],selected:'',marked:{},pending:false,wordsOpen:false,
     sound:true,percent:0,time:'00:00',celebrationOpen:false,
     clapArt:clapArt&&clapArt+'?x-oss-process=image/resize,w_680',clapArtReady:false,clapArtFailed:false,
-    notice:'先点一张英文卡，再找它的中文意思。',
+    notice:'找出意思相同的两张词卡',
     textbook:false,books:[],bookIndex:0,compassCount:0,compassState:'loading',compassActive:false,compassMarked:{}},
-  prepareGuide(){
-    const {status,body,reserve}=studentNav.readGeometry()
-    this.setData({top:status,bar:body,navReserve:Math.max(96,reserve)})
+  prepareGuide(size){
+    this.studentNavLayout=studentNav.readGeometry(size)
+    const {status,body,reserve}=this.studentNavLayout
+    this.setData({top:status,bar:body,navReserve:reserve})
   },
-  onResize(){this.prepareGuide()},
+  onResize(event){this.prepareGuide(event?.size)},
   onLoad(query={}){
     this.open=true
     const appearance=wx.getStorageSync('deci.ui.appearance')
-    this.setData({night:appearance?.light==='night',celebrationQuiet:appearance?.motion==='quiet',sound:personal.cache().game_sound})
+    this.setData({night:appearance?.light==='night',celebrationQuiet:appearance?.motion==='quiet',sound:personal.cache().game_sound||personal.cache().background_music})
     this.storageRoot='deci.course.match:'+api.base()
     if(query.mode==='garden'){
       this.setData({textbook:true,gardenPractice:true})
@@ -70,9 +76,12 @@ const matchPage={
   sync(round,playCelebration=false){
     if(!this.open)return
     this.syncedAt=Date.now()
+    if(this.data.round?.id!==round.id)this.missedCards=new Set()
     const justCompleted=round.complete&&(!this.data.round?.complete||this.data.round.id!==round.id)
     if(this.data.textbook&&!this.data.gardenPractice)wx.setStorageSync(this.storageKey,round.token)
     this.setData({round,time:textTime(round.elapsed),percent:round.total?Math.round(round.matched*100/round.total):0,
+      recallCards:round.complete?matchCards(this.data.lesson.words,round.cards,this.missedCards):[],
+      hasMisses:this.missedCards.size>0,recallDone:false,
       celebrationOpen:justCompleted?true:round.complete?this.data.celebrationOpen:false,
       ...compassHighlight(round,Object.keys(this.data.compassMarked))},()=>{
       if(justCompleted&&playCelebration&&this.data.celebrationOpen&&this.data.round?.id===round.id)
@@ -132,7 +141,7 @@ const matchPage={
     if(!this.open)return
     this.prepareCues(result.lesson.sounds)
     this.setData({lesson:result.lesson,selected:'',marked:{},wordsOpen:false,compassState:'loading',
-      compassActive:false,compassMarked:{},notice:'任意选一对英文和中文卡，答对就会消除。'})
+      compassActive:false,compassMarked:{},notice:'找出意思相同的两张词卡'})
     this.sync(result.round)
     if(!this.data.gardenPractice){
       if(result.round.complete)this.saveRecall(result.round.token)
@@ -160,7 +169,7 @@ const matchPage={
     if(!round||round.complete||pending||compassActive||compassState==='loading')return
     if(compassState==='guest'){this.openSignin();return}
     if(compassState==='error')return this.refreshCompass()
-    if(!compassCount){wx.navigateTo({url:'/pages/mall/detail?view=item&id=match_hint&from=match'});return}
+    if(!compassCount){studentNav.open(this,'/pages/mall/detail?view=item&id=match_hint&from=match');return}
     this.compassRequest++
     this.setData({pending:true,wordsOpen:false,selected:''})
     try{
@@ -211,7 +220,7 @@ const matchPage={
     if(!this.open)return
     wx.setStorageSync(this.storageKey,round.id)
     this.startKey=null
-    this.setData({selected:'',marked:{},wordsOpen:false,notice:'找出一个英文和它的中文意思。'})
+    this.setData({selected:'',marked:{},wordsOpen:false,notice:'找出意思相同的两张词卡'})
     this.sync(round)
     this.music()
   },
@@ -223,6 +232,17 @@ const matchPage={
     return this.load(no)
   },
   repeat(){return this.nextRound()},
+  toggleMatchSound(){return this.toggleSound()},
+  gameHint(){return this.hint()},
+  async replayGame(){
+    const round=this.data.round
+    if(!round||round.complete||this.data.pending||this.loading||this.replayConfirming)return
+    this.replayConfirming=true
+    try{
+      if(await require('../../lib/screen').confirm('重玩本局？','本局会重新计时，已消除的词卡将恢复。','重玩')&&
+         this.open&&round.id===this.data.round?.id&&!this.data.round.complete)return await this.nextRound()
+    }finally{this.replayConfirming=false}
+  },
   async nextRound(){
     if(this.data.pending||this.loading)return
     if(this.data.gardenPractice)return this.loadGarden()
@@ -250,7 +270,7 @@ const matchPage={
   },
   showRoundRules(){
     const count=this.data.books[this.data.bookIndex]?.pair_count
-    wx.showModal({title:'分局规则',content:`这册有 ${count} 对可用词汇。按教材课次分组，前几局逐步加量，每局最多 12 对。卡片随机排列，同一轮各局用词互不重复。`,showCancel:false})
+    require('../../lib/learning-dialog').show({title:'分局规则',content:`这册有 ${count} 对可用词汇。15 对以内同局呈现，超过 15 对按教材课次分局。卡片随机排列，同一轮各局用词互不重复。`,showCancel:false})
   },
   async move(ids){
     if(!this.data.round||this.data.pending||this.data.round.complete)return
@@ -264,8 +284,9 @@ const matchPage={
         this.data.textbook ? await api.updateMatchBoard(this.data.round.token,ids) :
         await api.coursePreview('POST',`${root}/${before}/actions`,{request_key:key(),kind:'match',ids})
       if(!this.open||this.data.round.id!==before)return
+      if(data.verdict==='incorrect')this.missedCards.add(ids[0])
       ids.forEach(id=>{marked[id]=data.verdict==='correct'?'correct':'wrong'})
-      this.setData({marked:{...marked},notice:data.verdict==='correct'?'配对成功！':'不是这一对，再找找。'})
+      this.setData({marked:{...marked},notice:data.verdict==='correct'?'配对成功！':'还不对，换一张试试'})
       if(data.round.complete)this.stopAudio()
       if(!data.round.complete)this.cue(data.verdict)
       if(!data.round.complete&&data.verdict==='correct'&&this.data.sound){
@@ -295,28 +316,33 @@ const matchPage={
   tapCard(event){
     const r=this.data.round,id=event.currentTarget.dataset.id
     if(!r||r.complete||this.data.pending||this.data.wordsOpen)return
-    const next=r.cards.find(c=>c.id===id&&!c.cleared)
-    if(!next)return
+    const move=selectCard(r.cards,this.data.selected,id)
+    if(!move)return
     this.music()
-    const old=r.cards.find(c=>c.id===this.data.selected&&!c.cleared)
-    if(old?.id===id){this.setData({selected:''});return}
-    if(!old||old.side===next.side){this.setData({selected:id});return}
-    return this.move([old.id,id])
+    if(move.parts)return this.move(move.parts)
+    this.setData({selected:move.selected,notice:move.prompt||'找出意思相同的两张词卡'})
   },
-  hint(){if(this.data.lesson?.words?.length)this.setData({wordsOpen:true,selected:''})},
+  hint(){if(!this.data.pending&&this.data.lesson?.words?.length)this.setData({wordsOpen:true,selected:'',notice:'找出意思相同的两张词卡'})},
   closeWords(){this.setData({wordsOpen:false})},
   keepWordsOpen(){},
   toggleSound(){
     const sound=!this.data.sound
     this.setData({sound})
-    if(sound)this.music()
-    else this.stopAudio()
+    if(sound){
+      this.musicFailed=false
+      this.enableCues=true
+      this.music()
+    }else{
+      clearTimeout(this.speechDelay)
+      for(const [id,player] of Object.entries(this.channels||{}))if(id!=='voice')player.stop()
+      score.close(this)
+    }
   },
   stopAudio(){
     clearTimeout(this.speechDelay)
     clearTimeout(this.duckTimer)
     for(const audio of Object.values(this.channels||{}))audio.stop()
-    this.musicRunning=false
+    score.leave(this)
   },
   channel(name){
     if(!wx.createInnerAudioContext)return null
@@ -324,21 +350,30 @@ const matchPage={
     if(!this.channels[name]){
       const audio=wx.createInnerAudioContext()
       audio.onError(()=>{
-        if(name==='music')this.musicRunning=false
-        if(this.open&&name==='voice'&&!this.quietAudio)this.setData({notice:'暂时无法播放这段读音。'})
+        if(!this.open)return
+        if(name==='voice')score.release(this)
+        if(localCues[name]&&!this.localEffects[name]){
+          this.localEffects[name]=true
+          audio.src=localCues[name]
+        }
+        if(this.visible&&name==='voice'&&!this.quietAudio)
+          wx.showToast({title:'读音暂时无法播放，请重试',icon:'none'})
       })
+      if(name==='voice')audio.onEnded?.(()=>score.release(this))
       this.channels[name]=audio
     }
     return this.channels[name]
   },
   prepareCues(sounds){
+    this.localEffects=this.localEffects||{}
+    this.musicFailed=false
     for(const name of ['correct','incorrect','clear','clap']){
-      if(!sounds?.[name])continue
+      if(!score.track('match',name)&&!sounds?.[name])continue
       const audio=this.channel(name)
       if(!audio)continue
       audio.loop=false
-      audio.volume=name==='incorrect'?.95:name==='clap'?.8:.65
-      audio.src=api.resource(sounds[name])
+      audio.volume=name==='incorrect' ? .32 : name==='clap' ? .46 : .38
+      audio.src=this.localEffects[name]?localCues[name]:score.track('match',name)||api.resource(sounds[name])
     }
   },
   playAudio(channel,path,options={}){
@@ -352,39 +387,31 @@ const matchPage={
     return true
   },
   music(){
-    if(!this.data.sound||this.musicRunning||!this.data.round||this.data.round.complete)return
-    this.musicRunning=this.playAudio('music',this.data.lesson?.sounds?.music,{loop:true,volume:.18})
+    if(this.data.round)score.start(this)
   },
   cue(name){
-    if(!this.data.sound||!this.open||!this.visible)return
+    if(!this.data.sound||(!this.enableCues&&!personal.cache().game_sound)||!this.open||!this.visible||this.voiceBusy)return
     const audio=this.channels?.[name]
     if(!audio?.src)return
-    if(name==='incorrect'){
-      this.channels.voice?.stop()
-      this.channels.correct?.stop()
-      const music=this.channels.music
-      if(music&&this.musicRunning){
-        music.volume=.035
-        clearTimeout(this.duckTimer)
-        this.duckTimer=setTimeout(()=>{if(this.open&&this.visible&&this.data.sound)music.volume=.18},570)
-      }
-    }
-    if(audio.currentTime>0)audio.seek?.(0)
+    for(const [id,player] of Object.entries(this.channels))if(id!=='voice')player.stop()
     audio.play()
   },
   play(path,quiet=false){
+    if(!this.visible||!this.open||!path)return
     this.quietAudio=quiet
-    this.playAudio('voice',path,{volume:.85})
+    for(const [id,player] of Object.entries(this.channels||{}))if(id!=='voice')player.stop()
+    score.silence(this)
+    if(!this.playAudio('voice',path,{volume:.85}))score.release(this)
   },
   wordAudio(e){this.play(e.currentTarget.dataset.audio)},
   returnGarden(){
     if(this.data.pending)return
     const previous=typeof getCurrentPages==='function'?getCurrentPages().slice(-2,-1)[0]:null
     if(previous?.route==='pages/garden/garden'){
-      wx.navigateBack({delta:1,fail:()=>wx.redirectTo({url:gardenPage})})
+      studentNav.leave(this,gardenPage)
     }else wx.redirectTo({url:gardenPage})
   },
-  goBack(){if(this.data.gardenPractice)this.returnGarden();else if(getCurrentPages().length>1)wx.navigateBack();else this.home()},
+  goBack(){return studentNav.back(this)},
   home(){wx.switchTab({url:'/pages/home/home'})},
 }
 auth.attach(matchPage)

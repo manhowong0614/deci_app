@@ -1,11 +1,14 @@
+<import src="../../templates/sky-art.wxml"/>
+<import src="../../templates/pet-scene.wxml"/>
 <wxs src="../../lib/image-assets.wxs" module="ossAssets"/>
-<page-meta page-style="background:{{canvas}};"/>
-<view class="deci-ui student-ui skin orchard deci-surface {{night?'night':''}}" style="{{palette}}">
+<page-meta page-style="background:{{canvas}};{{plotOpen?'overflow:hidden;':''}}"/>
+<view class="deci-ui student-ui skin orchard deci-surface {{night?'night':''}} {{!night&&!shopTheme?'sky-day':''}} pet-scene-page" style="{{palette}}">
+  <template wx:if="{{!night&&!shopTheme}}" is="forest-scene" data="{{name:'study',night:night,shopTheme}}"/>
   <include src="../../templates/network.wxml"/>
   <view wx:if="{{!loading&&!pageError&&garden}}" class="orchard-body">
     <view class="orchard-top">
-      <view class="orchard-wallet"><image class="orchard-coin" src="{{ossAssets.image('/assets/lobby/coin.svg')}}" mode="aspectFit" aria-hidden="true"/><text>金币</text><text class="orchard-wallet-value">{{garden.balance}}</text></view>
-      <view class="orchard-wallet"><text class="orchard-wallet-icon" aria-hidden="true">🧺</text><text>收成</text><text class="orchard-wallet-value">{{garden.fruit}} 份</text></view>
+      <view class="orchard-wallet"><template is="sky-art" data="{{icon:'coin'}}"/><text class="orchard-wallet-value">{{garden.balance}} 金币</text></view>
+      <view class="orchard-wallet"><template is="sky-art" data="{{icon:'garden'}}"/><text>收成</text><text class="orchard-wallet-value">{{garden.fruit}} 份</text></view>
     </view>
     <view class="orchard-tabs" role="tablist" aria-label="农场导航">
       <button class="{{tab==='field'?'on':''}}" data-tab="field" bindtap="tabTo" role="tab" aria-selected="{{tab==='field'}}">田地</button>
@@ -55,7 +58,8 @@
               <view class="orchard-plant">
                 <view class="orchard-soil"/>
                 <view wx:if="{{item.status==='empty'&&!friend}}" class="orchard-plant-add" aria-hidden="true">+</view>
-                <text wx:elif="{{item.status!=='empty'}}" class="orchard-crop-art" aria-hidden="true">{{item.status==='ready'?item.icon:'🌱'}}</text>
+                <block wx:elif="{{item.status==='ready'}}"><template is="sky-art" data="{{icon:'gift'}}"/></block>
+                <block wx:elif="{{item.status!=='empty'}}"><template is="sky-art" data="{{icon:'garden'}}"/></block>
                 <text wx:if="{{item.weeds}}" class="orchard-weed" aria-label="有杂草">🌿</text>
               </view>
               <view class="orchard-plot-footer"><text class="orchard-crop">{{item.name||'空地'}}</text>
@@ -64,41 +68,49 @@
           </view>
         </view>
 
-        <view wx:if="{{selected.status==='empty'&&!friend}}" class="orchard-panel orchard-action-panel">
-          <view class="orchard-line"><text class="orchard-title">第 {{selected.index}} 块 · 选种播种</text><button class="orchard-link" data-tab="market" data-market="supplies" bindtap="tabTo">去买种子 ›</button></view>
-          <view class="orchard-seeds">
-            <button wx:for="{{garden.goods}}" wx:key="id" class="orchard-seed" disabled="{{busy||!item.seeds}}" data-action="plant" data-crop="{{item.id}}" bindtap="plotAction">
-              <text class="orchard-seed-icon" aria-hidden="true">{{item.icon}}</text><text>{{item.name}}</text><text class="orchard-sub">{{item.seeds}} 颗种子</text>
-            </button>
-          </view>
-        </view>
-        <view wx:elif="{{selected.status==='empty'}}" class="orchard-panel"><text class="orchard-title">这块地还空着</text><text class="orchard-sub">看看好友的其他地块。</text></view>
-        <view wx:else class="orchard-panel orchard-action-panel">
-          <view class="orchard-line"><text class="orchard-title">{{selected.name}}{{selected.status==='ready'?'熟了':'正在生长'}}</text><text class="orchard-word">{{selected.word}} · {{selected.meaning}}</text></view>
-          <text class="orchard-sub">第 {{selected.index}} 块 · {{selected.status==='ready'?'可收 '+selected.count+' 份':selected.countdown+' 后成熟'}}</text>
-          <text wx:if="{{selected.weeds}}" class="orchard-sub orchard-warn">有杂草，预计少收 1 份。</text>
-          <view class="orchard-buttons">
-            <block wx:if="{{selected.status==='ready'}}">
-              <button wx:if="{{!friend}}" class="orchard-primary" disabled="{{busy}}" data-action="harvest" bindtap="plotAction">收获 {{selected.count}} 份</button>
-              <button wx:else class="orchard-primary" disabled="{{busy||!selected.can_steal}}" data-action="steal" bindtap="plotAction">{{selected.can_steal?'偷摘 1 份':'这茬暂不可摘'}}</button>
-            </block>
-            <block wx:else>
-              <button class="orchard-primary" disabled="{{busy||selected.watered}}" data-action="water" bindtap="plotAction">{{selected.watered?'已浇水':friend?'帮忙浇水':'浇水'}}<text wx:if="{{!selected.watered}}"> −{{garden.water_seconds}} 秒</text></button>
-              <button wx:if="{{!friend}}" class="orchard-secondary" disabled="{{busy||selected.fertilized||!garden.fertilizer}}" data-action="fertilize" bindtap="plotAction">{{selected.fertilized?'已施肥':'施肥 · '+garden.fertilizer+' 份'}}</button>
-              <button wx:elif="{{selected.count>1}}" class="orchard-secondary" disabled="{{busy||selected.weed_placed}}" data-action="add_weeds" bindtap="plotAction">放一撮杂草</button>
-            </block>
-            <button wx:if="{{selected.weeds}}" class="orchard-secondary" disabled="{{busy}}" data-action="weed" bindtap="plotAction">{{friend?'帮忙除草':'除草'}}</button>
-          </view>
-        </view>
+        <view wx:if="{{plotOpen&&selected}}" class="sky-plot-mask" role="dialog" aria-modal="true" aria-label="田地管理">
+          <view class="sky-plot-shade" bindtap="closePlot" catchtouchmove="holdPlot"/>
+          <view class="sky-plot-sheet {{motion==='quiet'?'':'ui-rise'}}">
+            <view class="sky-plot-head"><text>田地管理</text><button class="ui-close" aria-label="关闭田地管理" bindtap="closePlot" disabled="{{busy}}">×</button></view>
+            <view class="sky-plot-icon"><template is="sky-art" data="{{icon:selected.status==='ready'?'gift':'garden'}}"/></view>
+            <view wx:if="{{notice}}" class="orchard-note" role="status">{{notice}}</view>
+            <view wx:if="{{selected.status==='empty'&&!friend}}" class="orchard-panel orchard-action-panel">
+              <view class="orchard-line"><text class="orchard-title">第 {{selected.index}} 块 · 选种播种</text><button class="orchard-link" data-tab="market" data-market="supplies" bindtap="tabTo">去买种子 ›</button></view>
+              <view class="orchard-seeds">
+                <button wx:for="{{garden.goods}}" wx:key="id" class="orchard-seed" disabled="{{busy||!item.seeds}}" data-action="plant" data-crop="{{item.id}}" bindtap="plotAction">
+                  <text class="orchard-seed-icon" aria-hidden="true">{{item.icon}}</text><text>{{item.name}}</text><text class="orchard-sub">{{item.seeds}} 颗种子</text>
+                </button>
+              </view>
+            </view>
+            <view wx:elif="{{selected.status==='empty'}}" class="orchard-panel"><text class="orchard-title">这块地还空着</text><text class="orchard-sub">看看好友的其他地块。</text></view>
+            <view wx:else class="orchard-panel orchard-action-panel">
+              <view class="orchard-line"><text class="orchard-title">{{selected.name}}{{selected.status==='ready'?'熟了':'正在生长'}}</text><text class="orchard-word">{{selected.word}} · {{selected.meaning}}</text></view>
+              <text class="orchard-sub">第 {{selected.index}} 块 · {{selected.status==='ready'?'可收 '+selected.count+' 份':selected.countdown+' 后成熟'}}</text>
+              <text wx:if="{{selected.weeds}}" class="orchard-sub orchard-warn">有杂草，预计少收 1 份。</text>
+              <view class="orchard-buttons">
+                <block wx:if="{{selected.status==='ready'}}">
+                  <button wx:if="{{!friend}}" class="orchard-primary" disabled="{{busy}}" data-action="harvest" bindtap="plotAction">收获 {{selected.count}} 份</button>
+                  <button wx:else class="orchard-primary" disabled="{{busy||!selected.can_steal}}" data-action="steal" bindtap="plotAction">{{selected.can_steal?'偷摘 1 份':'这茬暂不可摘'}}</button>
+                </block>
+                <block wx:else>
+                  <button class="orchard-primary" disabled="{{busy||selected.watered}}" data-action="water" bindtap="plotAction">{{selected.watered?'已浇水':friend?'帮忙浇水':'浇水'}}<text wx:if="{{!selected.watered}}"> −{{garden.water_seconds}} 秒</text></button>
+                  <button wx:if="{{!friend}}" class="orchard-secondary" disabled="{{busy||selected.fertilized||!garden.fertilizer}}" data-action="fertilize" bindtap="plotAction">{{selected.fertilized?'已施肥':'施肥 · '+garden.fertilizer+' 份'}}</button>
+                  <button wx:elif="{{selected.count>1}}" class="orchard-secondary" disabled="{{busy||selected.weed_placed}}" data-action="add_weeds" bindtap="plotAction">放一撮杂草</button>
+                </block>
+                <button wx:if="{{selected.weeds}}" class="orchard-secondary" disabled="{{busy}}" data-action="weed" bindtap="plotAction">{{friend?'帮忙除草':'除草'}}</button>
+              </view>
+            </view>
 
+          </view>
+        </view>
         <view wx:if="{{!friend}}" class="orchard-shortcuts">
           <button class="orchard-shortcut orchard-work" data-tab="daily" bindtap="tabTo">
-            <image class="orchard-shortcut-icon" src="{{ossAssets.image('/assets/lobby/calendar.svg')}}" mode="aspectFit" aria-hidden="true"/>
+            <template is="sky-art" data="{{icon:'books'}}"/>
             <view><text class="orchard-name">今日农事</text><text class="orchard-sub">{{garden.daily.claimed?'奖励已领':garden.daily.complete+' / '+garden.daily.tasks.length+' 项完成'}}</text></view>
             <text aria-hidden="true">›</text>
           </button>
           <button class="orchard-shortcut orchard-orders-link" data-tab="market" data-market="orders" bindtap="tabTo">
-            <image class="orchard-shortcut-icon" src="{{ossAssets.image('/assets/lobby/shop.svg')}}" mode="aspectFit" aria-hidden="true"/>
+            <template is="sky-art" data="{{icon:'shop'}}"/>
             <view><text class="orchard-name">集市订单</text><text wx:if="{{garden.readyOrders}}" class="orchard-sub">{{garden.readyOrders}} 份可交付</text></view>
             <text aria-hidden="true">›</text>
           </button>
@@ -152,9 +164,10 @@
         <text class="orchard-title">卖出收成</text>
         <text wx:if="{{!garden.fruit}}" class="orchard-sub">收获或偷摘的作物会放在这里。</text>
         <block wx:for="{{garden.goods}}" wx:key="id"><view wx:if="{{item.stock}}" class="orchard-trade">
-          <view><text class="orchard-name">{{item.icon}} {{item.name}} · {{item.stock}} 份</text><text class="orchard-sub">每份 {{item.sale_price}} 金币</text></view>
+          <view><text class="orchard-name">{{item.icon}} {{item.name}} · {{item.stock}} 份</text><text class="orchard-sub">每份 {{item.sale_price}} 金币</text><text wx:if="{{item.reserved}}" class="orchard-sub">今日订单还需 {{item.reserved}} 份</text></view>
           <view class="orchard-trade-buttons">
-            <button wx:if="{{item.stock>1}}" class="orchard-secondary" disabled="{{busy}}" data-action="sell" data-crop="{{item.id}}" data-count="1" bindtap="marketAction" aria-label="卖 1 份{{item.name}}">卖 1 份</button>
+            <button wx:if="{{item.reserved&&item.spare}}" class="orchard-secondary" disabled="{{busy}}" data-action="sell" data-crop="{{item.id}}" data-count="{{item.spare}}" bindtap="marketAction">卖多余 {{item.spare}} 份</button>
+            <button wx:elif="{{item.stock>1}}" class="orchard-secondary" disabled="{{busy}}" data-action="sell" data-crop="{{item.id}}" data-count="1" bindtap="marketAction" aria-label="卖 1 份{{item.name}}">卖 1 份</button>
             <button class="orchard-primary" disabled="{{busy}}" data-action="sell" data-crop="{{item.id}}" data-count="{{item.stock}}" bindtap="marketAction" aria-label="卖掉所有{{item.name}}">{{item.stock>1?'全卖 +':'卖出 +'}}{{item.saleTotal}}</button>
           </view>
         </view></block>

@@ -1,0 +1,35 @@
+<import src="../../templates/pet-scene.wxml"/>
+<import src="../../templates/sky-art.wxml"/>
+<import src="../parts.wxml"/>
+<wxs src="../../lib/image-assets.wxs" module="ph"/>
+<page-meta page-style="background:{{canvas}};{{authOpen?'overflow:hidden;':''}}"/>
+<view class="skin ph-page ph-spell pet-scene-page {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'study',night,shopTheme}}"/>
+  <include src="../../templates/student-nav.wxml"/>
+  <view class="ph-body">
+    <template is="phonics-steps" data="{{wordCount,current:round,label:fromBook?course.label:'短元音 '+course.letter,canEnd:fromBook&&answered&&answered<wordCount}}"/>
+    <view class="ph-panel ph-warm ph-prompt {{fromBook&&pool.length>5?'ph-compact':''}}">
+      <view class="ph-h2">听一听，拼出这个词</view>
+      <image src="{{target.picture}}" mode="aspectFit" aria-hidden="true"/>
+      <button class="ph-wide {{playing===target.word?'ph-hearing':''}}" bindtap="playWord" data-word="{{target.word}}" aria-label="听单词发音"><image class="ph-audio" src="{{ph.image('/assets/sky/sound.png')}}" mode="aspectFit" aria-hidden="true"/><template is="phonics-wave"/></button>
+    </view>
+    <view class="ph-panel ph-work {{fromBook?'ph-flexible':''}}">
+      <view class="ph-between"><text class="ph-h3">{{fromBook?'按顺序拼出单词':'按顺序点字母'}}</text><button class="ph-clear" bindtap="clear" disabled="{{finished||!picks.length}}">清空</button></view>
+      <view class="ph-mid ph-slots">
+        <button wx:for="{{positions}}" wx:key="*this" class="ph-abc ph-slot {{slots[index]?'filled':''}} {{wrong&&slots[index].letter!==pieces[index]?'miss':''}}"
+          bindtap="remove" data-index="{{index}}" aria-label="{{slots[index]?'移除 '+slots[index].letter:'第 '+(index+1)+' 格'}}">{{slots[index].letter||''}}</button>
+      </view>
+      <view class="ph-mid ph-pool">
+        <button wx:for="{{pool}}" wx:key="id" class="ph-abc ph-piece {{item.used?'used':''}}" data-id="{{item.id}}" bindtap="fill" disabled="{{finished||item.used}}" aria-label="{{item.used?'已选择':item.letter}}">{{item.used?'':item.letter}}</button>
+      </view>
+      <view class="ph-between ph-tools">
+        <button bindtap="playWord" data-word="{{target.word}}"><image class="ph-audio" src="{{ph.image('/assets/sky/sound.png')}}" mode="aspectFit" aria-hidden="true"/>听音</button>
+        <button bindtap="hint" disabled="{{finished}}"><image src="{{ph.image('/assets/sky/hint.png')}}" mode="aspectFit" aria-hidden="true"/>提示</button>
+        <button bindtap="restart"><image src="{{ph.image('/assets/sky/replay.png')}}" mode="aspectFit" aria-hidden="true"/>重玩</button>
+      </view>
+    </view>
+    <template is="phonics-aside" data="{{tip}}"/>
+    <button wx:if="{{finished}}" bindtap="advance" class="ph-btn ph-bottom">{{round===wordCount-1?'查看小结':'下一题'}}<image class="ph-tiny" src="{{ph.image('/assets/sky/play.png')}}" mode="aspectFit" aria-hidden="true"/></button>
+    <button wx:else class="ph-btn ph-bottom" disabled="{{picks.length!==pieces.length}}" bindtap="check">检查拼写 ✓</button>
+  </view>
+</view>

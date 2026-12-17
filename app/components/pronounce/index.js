@@ -5,6 +5,7 @@ Component({
   properties: {
     src: {type: String, value: '', observer() { this.stopAudio() }},
     term: String,
+    iconOnly: Boolean,
     label: {type: String, value: '听发音'}
   },
   data: {playing: false},

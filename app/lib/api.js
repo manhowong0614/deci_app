@@ -1,11 +1,11 @@
-// Both wx.request and the audio player use the same server.
-const defaultBase='http://127.0.0.1:9004/deci/v1'
+const {publicUrl}=require('./image-assets')
+const defaultBase='https://wenhao.ciyouji.cn/deci/v1'
 function base(){
   const config=wx.getExtConfigSync?wx.getExtConfigSync():null
-  return ((config&&config.apiBase)||defaultBase).replace(/\/+$/,'')
+  return config?.apiBase?config.apiBase.replace(/\/+$/,''):defaultBase
 }
 function resource(path){
-  if(typeof path==='string' && /^https:\/\/[^/\s]+\//i.test(path))return path
+  if(typeof path==='string' && /^https:\/\/[^/\s]+\//i.test(path))return publicUrl(path)
   if(typeof path!=='string'||!path.startsWith('/deci/'))throw new Error('音频地址无效')
   return base().replace(/\/deci\/v1$/,'')+path
 }
@@ -22,7 +22,13 @@ function request(options){
       if(!body || typeof body!=='object')body={}
       const err=new Error(labels[body.code]||body.message||('学习服务请求失败（'+res.statusCode+'）'))
       reject(Object.assign(err,body,{message:err.message,status:res.statusCode}))
-    },fail:()=>reject(Object.assign(new Error('无法连接学习服务，请检查网络和服务地址'),{network:true}))}))
+    },fail(){
+      // On a phone, loopback reaches the phone itself. Don't wait through a second timeout.
+      const localDevice=/^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?\//i.test(options.url)&&
+        ['ios','android','ohos'].includes(wx.getDeviceInfo?.()?.platform)
+      const message=localDevice?'真机无法访问电脑本地服务，请配置可用的 HTTPS 服务地址':'无法连接学习服务，请检查网络和服务地址'
+      reject(Object.assign(new Error(message),{network:true,localDevice}))
+    }}))
 }
 Object.assign(labels,{NOT_ENROLLED:'请先报名本月赛事',DAILY_MAINTENANCE:'今日赛事暂未开放，不消耗机会',DAILY_ALREADY_STARTED:'今日已经开局，请恢复原局',DAILY_PACK_CHANGED:'题包已更新，请重新检查音频后开局',AUDIO_NOT_READY:'全部音频准备好后才能开始',GRADE_CAN_ONLY_RISE:'年级只能上调',GRADE_CHANGE_CLOSED:'本月年级调整已结束',FINAL_FORFEIT_CONFIRM:'此次调整会放弃决赛席位，请重新确认',CONFIRM_REQUIRED:'请先确认操作',KEY_REUSED:'提交标识冲突，请重新加载进度'})
 Object.assign(labels,{STATION_ACTIVE:'小得还有一轮未完成，请先恢复原进度',STATION_ATTEMPTS:'今天的故事尝试已用完，下一个成长日再来',CONTENT_PAUSED:'内容暂时维护，已保留原进度',NO_ELIGIBLE_ITEM:'暂时没有匹配当前已学词义和本领的内容，可先回教材学习',DAY_ALREADY_COUNTED:'今天的这项机会已使用，原进度不变',SESSION_STALE:'进度已更新，请返回树屋重新查看'})
@@ -42,6 +48,10 @@ function rememberReferral(code){
 function consent(){
   const saved=wx.getStorageSync(consentKey)
   return saved?.version===agreement && saved.base===base()?saved:null
+}
+// Expose only the current learner ID, never a bearer token or a previous login.
+function learner(){
+  return session?.learner_id|| (consent()?'pending':null)
 }
 function loginRequired(){return Object.assign(new Error('请先登录得词 · 闯词关'),{code:'LOGIN_REQUIRED',status:401})}
 function wxCode(){
@@ -119,10 +129,12 @@ function isLocalDevelopment(){
   return device.platform==='devtools' && /^http:\/\/(127\.0\.0\.1|localhost):\d+\/deci\/v1$/.test(base())
 }
 const pending=new Map()
+const reads=new Map()
 function newKey(){return 'deci-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2)}
 async function call(method,path,data,options={}){
   const revision=authRevision
   const write=method!=='GET'
+  if(write)reads.clear()
   const signature=write && JSON.stringify([method,path,data])
   const key=write && (pending.get(signature)||newKey())
   if(write)pending.set(signature,key)
@@ -135,7 +147,8 @@ async function call(method,path,data,options={}){
     try{
       const result=await request({url:base()+path,method,header,data,...options})
       if(revision!==authRevision)throw loginRequired()
-      if(write)pending.delete(signature)
+      if((path==='/me'||path==='/me/phonics'||path.startsWith('/me/phonics/'))&&session?.access_token===auth&&result?.learner_id)session.learner_id=result.learner_id
+      if(write){pending.delete(signature);reads.clear()}
       return result
     }catch(e){
       if(e.status===401&&!renewed){
@@ -144,14 +157,25 @@ async function call(method,path,data,options={}){
         if(!consent())throw loginRequired()
         continue
       }
-      if(e.network&&!retried&&!(write&&path.startsWith('/training/rounds'))){retried=true;continue}
+      if(e.network&&!e.localDevice&&!retried&&!(write&&path.startsWith('/training/rounds'))){retried=true;continue}
       if(write && e.status && e.status<500)pending.delete(signature)
       throw e
     }
   }
 }
-const get=(path,params={})=>{const qs=query(params);return call('GET',path+(qs?'?'+qs:''))}
-const post=(path,body={})=>call('POST',path,body)
+// Share only simultaneous reads. Never reuse a settled response or cross a write/login boundary.
+function get(path,params={}){
+  const qs=query(params),url=path+(qs?'?'+qs:'')
+  const key=JSON.stringify([base(),authRevision,url])
+  if(reads.has(key))return reads.get(key).then(data=>data&&typeof data==='object'?JSON.parse(JSON.stringify(data)):data)
+  const read=call('GET',url).finally(()=>{if(reads.get(key)===read)reads.delete(key)})
+  reads.set(key,read)
+  return read
+}
+function post(path,body={},params={}){
+  const qs=query(params)
+  return call('POST',path+(qs?'?'+qs:''),body)
+}
 const put=(path,body)=>call('PUT',path,body)
 async function all(path,params={},field='items'){
   const items=[]
@@ -193,11 +217,15 @@ function coursePreviewEnabled(){
 async function coursePreview(method,path,data){
   const isMap=method==='GET'&&/^\/course-map(?:\?book=[\w-]{1,120})?$/.test(path)
   const isContent=method==='GET'&&/^\/book-content\?book=[\w-]{1,120}(?:&unit=[0-9]{1,3}(?:&lesson=[0-9]{1,3})?|&section=[a-z_]{1,64})?$/.test(path)
-  if(!isMap&&!isContent&&!/^\/(lessons|lesson(?:\?lesson=[0-9]{1,2})?|(?:(?:practice|maze|sorting)\/)?rounds(?:\/[\w-]{16,96}(?:\/actions)?)?)$/.test(path))throw new Error('无效的教材试练地址')
+  const isPhonics=method==='GET'&&/^\/phonics\?book=[a-z0-9-]{1,120}$/.test(path)
+  if(!isPhonics&&!isMap&&!isContent&&!/^\/(lessons|lesson(?:\?lesson=[0-9]{1,2})?|(?:(?:practice|maze|sorting)\/)?rounds(?:\/[\w-]{16,96}(?:\/actions)?)?)$/.test(path))throw new Error('无效的教材试练地址')
   const url=base()+'/course-preview'+path
   const options={url,method,data}
   let response
-  try{response=await request(options)}catch(e){if(!e.network)throw e;response=await request(options)}
+  try{response=await request(options)}catch(e){
+    if(!e.network||e.localDevice)throw e
+    response=await request(options)
+  }
   // Restored preview rounds can still contain previous authored character labels.
   return path.startsWith('/practice/rounds')?require('./companion-copy').labels(response):response
 }
@@ -216,4 +244,4 @@ const matchBooks = () => request({url:base()+'/writing/match-books',method:'GET'
 const newMatchBoard = book => request({url:base()+'/writing/match-board?'+query({book}),method:'GET'})
 const updateMatchBoard = (token,ids) => request({url:base()+'/writing/match-board',method:'POST',data:ids?{token,ids}:{token}})
 const continueMatchBoard = (token,action) => request({url:base()+'/writing/match-board',method:'POST',data:{token,action}})
-module.exports={rememberReferral,signIn,signOut,wxCode,agreement,staffWriter,query,base,resource,get,post,put,all,roundUrl,audio,coursePreview,coursePreviewEnabled,writingBooks,writingRound,writingCheck,textbookRound,textbookCheck,matchBooks,newMatchBoard,updateMatchBoard,continueMatchBoard}
+module.exports={rememberReferral,signIn,signOut,wxCode,agreement,staffWriter,query,base,resource,get,post,put,all,roundUrl,audio,coursePreview,coursePreviewEnabled,writingBooks,writingRound,writingCheck,textbookRound,textbookCheck,matchBooks,newMatchBoard,updateMatchBoard,continueMatchBoard,learner}

@@ -1,3 +1,4 @@
+@import "partner.wxss";
 @import "../../templates/visual-rhythm.wxss";
 .service-page{min-height:100vh;padding:28rpx 28rpx calc(40rpx + env(safe-area-inset-bottom));box-sizing:border-box;color:var(--ink)}
 .service-box{display:flex;flex-direction:column;gap:24rpx;padding:28rpx;border:2rpx solid var(--line);border-radius:32rpx;background:var(--paper);box-shadow:var(--surface-shadow)}
@@ -24,3 +25,6 @@
 .support-muted,.support-line,.support-path{font-size:25rpx;color:var(--support-note)}.support-path,.support-reply{padding:12rpx 15rpx;border-radius:16rpx;background:var(--support-soft);color:var(--support-text)}
 .support-reply{display:flex;flex-direction:column;gap:6rpx}.support-photo{position:relative;width:110rpx;height:110rpx}.support-photo image{width:100%;height:100%;border-radius:12rpx}.support-photo button{position:absolute;top:0;right:0;color:#fff;background:#242832bb;border-radius:20rpx;min-width:44rpx;min-height:44rpx;line-height:44rpx}
 .support-add{display:flex;align-items:center;flex-direction:column;justify-content:center;border:1rpx dashed var(--support-accent);min-height:110rpx}.support-add text{font-size:34rpx}.support-record{display:flex;flex-direction:column;gap:9rpx;border-bottom:1rpx solid var(--support-line);padding-bottom:16rpx}.support-record>view{display:flex;justify-content:space-between}.support-chip{background:var(--support-soft);padding:0 12rpx;border-radius:22rpx;color:var(--support-text);font-size:24rpx;font-weight:800}
+.family-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.family-week view{display:flex;align-items:center;flex-direction:column;gap:5px;font-size:11px;color:var(--muted)}
+.family-week image,.family-week view>text:first-child{height:26px;width:26px;line-height:26px;font-size:22px;text-align:center}

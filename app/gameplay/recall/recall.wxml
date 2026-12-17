@@ -1,0 +1,49 @@
+<import src="../../templates/pet-scene.wxml"/>
+<page-meta page-style="background:{{deciCanvas}}"/>
+<view class="recall {{deciNight?'night':''}} {{!deciNight&&!shopTheme?'sky-day':''}} pet-scene-page" style="{{deciPalette}}">
+  <template wx:if="{{!deciNight&&!shopTheme}}" is="forest-scene" data="{{name:'study',night:deciNight,shopTheme}}"/>
+  <include src="../../templates/student-nav.wxml"/>
+  <view class="recall-body">
+    <view wx:if="{{!total}}" class="recall-card recall-start">
+      <image src="{{mascot}}" mode="aspectFit" aria-hidden="true"/>
+      <text>请从本局结算页进入回忆练习。</text>
+      <button class="recall-action" bindtap="studentBack">返回</button>
+    </view>
+    <block wx:elif="{{!done}}">
+      <view class="recall-top"><text>看中文，写出教材里的英文</text><text>{{index+1}} / {{total}}</text></view>
+      <view class="recall-track"><view style="width:{{progress}}%"/></view>
+      <view class="recall-card">
+        <view class="recall-prompt"><image src="{{mascot}}" mode="aspectFit" aria-hidden="true"/><text>{{meaning}}</text></view>
+        <text wx:if="{{hint}}" class="recall-hint" role="status">{{hint}}</text>
+        <block wx:if="{{!answer}}">
+          <textarea wx:if="{{multiline}}" class="recall-input" value="{{typed}}" maxlength="{{limit}}" auto-height bindinput="type" placeholder="写出完整的英文"/>
+          <input wx:else class="recall-input" value="{{typed}}" maxlength="{{limit}}" confirm-type="done" bindinput="type" bindconfirm="check" placeholder="想一想，再写下来"/>
+          <button class="recall-action" bindtap="check" disabled="{{!typed}}">核对答案</button>
+          <view class="recall-options">
+            <button bindtap="hint" disabled="{{!!hint}}">{{hint?'已给提示':'提示首字母'}}</button>
+            <button bindtap="reveal">想不起来</button>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="recall-feedback" role="status">
+            <text>{{correct?(hint?'提示后写对了':'独立写对了！'):revealed?'读一遍，下一轮再回忆':'对照一下教材写法'}}</text>
+            <text wx:if="{{typed&&!correct}}" class="recall-muted">你的答案 · {{typed}}</text>
+            <text class="recall-answer">{{answer}}</text>
+          </view>
+          <button class="recall-action" bindtap="next">{{index+1===total?'查看结果':'下一题'}}</button>
+        </block>
+      </view>
+      <view class="recall-note">写错、看过提示或查看答案的内容，可以在最后单独再练。</view>
+    </block>
+    <view wx:else class="recall-card">
+      <view class="recall-top"><text>本轮独立写对</text><text>{{independent}} / {{total}}</text></view>
+      <view class="recall-track"><view style="width:{{100*independent/total}}%"/></view>
+      <text class="recall-answer">{{remaining.length?'还有 '+remaining.length+' 项可以再练':'这次都写对了！'}}</text>
+      <text class="recall-muted">{{remaining.length?'试试不看提示，自己写出来。':'明天再回忆一次，看看还记不记得。'}}</text>
+      <button wx:if="{{remaining.length}}" class="recall-action" bindtap="repeat">只练这 {{remaining.length}} 项</button>
+      <button class="{{remaining.length?'recall-back':'recall-action'}}" bindtap="studentBack">返回本局</button>
+      <view wx:for="{{remaining}}" wx:key="index" class="recall-row"><text>{{item.meaning}}</text><text>{{item.line}}</text></view>
+    </view>
+    <view wx:if="{{total}}" class="recall-note">本次补练不消耗次数，不改变闯关成绩。</view>
+  </view>
+</view>

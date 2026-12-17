@@ -1,65 +1,123 @@
+<import src="../../templates/sky-art.wxml"/>
 <import src="../../templates/pet-scene.wxml"/>
-<import src="../../templates/club-detail-head.wxml"/>
 <import src="../../templates/student-empty.wxml"/>
 <page-meta page-style="background:{{canvas}};"/>
-<wxs src="../../lib/image-assets.wxs" module="asset"/>
-<import src="../../templates/compact-heading.wxml"/>
-<view class="deci-ui student-ui club-detail detail-dictionary dictionary-page skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{view==='words'?'lookup-surface':'pet-scene-page'}} deci-surface" style="{{palette}}">
-  <template wx:if="{{view!=='words'}}" is="forest-scene"  data="{{name:'study',night:night}}"/><include src="../../templates/network.wxml"/>
-<template wx:if="{{!loading&&!pageError&&view==='books'}}" is="club-detail-head" data="{{code:'04',headline:'选一本词书',caption:'找到适合自己的词书。',glyph:'Aa'}}"/>
-<view wx:if="{{!loading && !pageError}}" class="wrap {{view==='books'?'material-directory':view==='words'?'dictionary-lookup':''}}">
-<block wx:if="{{view==='detail'}}"><view class="compact-heading dictionary-term">
-  <image class="compact-icon" src="{{asset.image((uiIcons)+'book'+(night?'-night':'')+'.svg')}}" mode="aspectFit" aria-hidden="true"/>
-  <view class="compact-copy"><text class="compact-title">{{detail.headword}}</text><view class="dictionary-phonetics"><text wx:if="{{detail.phonetic_uk}}">英 /{{detail.phonetic_uk}}/</text><text wx:if="{{detail.phonetic_us}}">美 /{{detail.phonetic_us}}/</text></view></view>
-  <pronounce class="entry-audio" wx:if="{{detail.audio_url}}" src="{{detail.audio_url}}" term="{{detail.headword}}"/>
+<view class="deci-ui student-ui club-detail detail-dictionary dictionary-page skin skin-{{skinCountry}} {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} pet-scene-page {{view==='words'?'lookup-surface':''}} deci-surface {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'study',night:night,shopTheme}}"/>
+  <include src="../../templates/network.wxml"/>
+  <view wx:if="{{!loading && !pageError}}" class="wrap {{view==='books'?'material-directory':'dictionary-lookup'}} {{view==='detail'?'word-detail':''}}">
+    <block wx:if="{{view==='detail'}}">
+      <view class="lookup-intro dictionary-term">
+        <view class="term-head">
+          <text class="term-name" lang="en" selectable>{{detail.headword}}</text>
+          <pronounce icon-only="{{true}}" class="entry-audio" wx:if="{{detail.audio_url}}" src="{{detail.audio_url}}" term="{{detail.headword}}"/>
+        </view>
+        <view wx:if="{{detail.phonetic_uk||detail.phonetic_us||detail.sense_id}}" class="term-foot">
+          <view class="dictionary-phonetics"><text wx:if="{{detail.phonetic_uk}}">英 /{{detail.phonetic_uk}}/</text><text wx:if="{{detail.phonetic_us}}">美 /{{detail.phonetic_us}}/</text></view>
+          <button wx:if="{{detail.sense_id}}" class="term-save {{detail.saved?'saved':''}}" aria-pressed="{{!!detail.saved}}" aria-label="{{detail.saved?'取消收藏':'收藏单词'}}" bindtap="bookmark" disabled="{{savingWord||refreshing}}">{{savingWord?'同步中…':detail.saved?'★ 已收藏':'☆ 收藏'}}</button>
+        </view>
+        <view wx:if="{{bookmarkError}}" class="term-error" role="alert">{{bookmarkError}}<button bindtap="bookmark" disabled="{{savingWord||refreshing}}">重试</button></view>
+      </view>
+      <view wx:for="{{sections}}" wx:key="key" class="block dictionary-section terms-{{item.key}}">
+        <view class="section">{{item.title}}<text wx:if="{{item.rows.length>1}}" class="term-count">{{item.rows.length}}</text></view>
+        <view wx:for="{{item.rows}}" wx:for-item="line" wx:key="id" class="entry">
+          <view wx:if="{{item.key==='translations'}}" class="student-word-meaning">
+            <text>{{line.sense ? line.sense+'. ' : ''}}{{line.pos}}</text><view>{{line.zh}}</view>
+          </view>
+          <view wx:if="{{line.source}}" class="dictionary-phonetics">{{line.source}}<text wx:if="{{line.sense}}"> · 义项 {{line.sense}}</text><text wx:if="{{line.form}}"> · {{line.form}}</text><text wx:if="{{line.page}}"> · PDF 第 {{line.page}} 页</text></view>
+          <view wx:if="{{line.en}}" class="spread term-english">
+            <text selectable lang="en" class="{{item.key==='translations'?'student-definition-en':''}}">{{item.key==='translations'||!line.pos?line.en:(line.pos+' '+line.en)}}</text>
+            <pronounce icon-only="{{true}}" class="entry-audio" wx:if="{{line.audio_url}}" src="{{line.audio_url}}" term="{{line.en}}"/>
+          </view>
+          <view wx:if="{{item.key!=='translations'&&line.zh}}" class="term-translation">{{line.zh}}</view>
+        </view>
+      </view>
+      <view wx:if="{{detail.memory_hint}}" class="banner">{{detail.memory_hint}}</view>
+    </block>
+    <block wx:else>
+      <view wx:if="{{view==='textbook'}}" class="lookup-intro">
+        <template is="sky-art" data="{{icon:'books'}}"/>
+        <view class="lookup-scope"><text class="lookup-title">{{listTitle||(hasUnit?'本单元词表':'本册词表')}}</text><text class="lookup-scope-note">查看释义，听单词发音</text></view>
+        <button wx:if="{{hasUnit}}" class="lookup-book-link" bindtap="quizOptions" aria-expanded="{{quizOpen}}">{{quizOpen?'收起小测':'词义小测'}}</button>
+      </view>
+      <view wx:if="{{hasUnit&&quizOpen}}" class="block dictionary-quiz"><picker range="{{quizGroups}}" value="{{quizIndex}}" bindchange="quizGroup"><view>{{quizGroups[quizIndex]}}<text class="ui-arrow ui-arrow-down" aria-hidden="true"></text></view></picker><button class="soft deci-utility" bindtap="startQuiz">开始小测</button></view>
+      <block wx:if="{{view==='books'}}">
+        <view wx:if="{{goals.length}}" class="dictionary-shelf">
+          <view class="lookup-intro">
+            <template is="sky-art" data="{{icon:'books'}}"/>
+            <view class="lookup-scope"><text class="lookup-title">教材词典</text><text class="lookup-scope-note">已收录 {{bookCount}} 册教材</text></view>
+            <button class="lookup-book-link" bindtap="words" aria-label="搜索全部词书"><template is="sky-art" data="{{icon:'search'}}"/>搜单词</button>
+          </view>
+          <view class="material-stage-tabs">
+            <button wx:for="{{schoolGoals}}" wx:key="id" data-id="{{item.id}}" bindtap="choose" class="{{goal===item.id?'selected':''}}" aria-pressed="{{goal===item.id}}">{{item.label}}</button>
+            <button wx:if="{{moreGoals.length}}" class="material-more {{moreOpen?'selected':''}}" bindtap="toggleGoals" aria-expanded="{{moreOpen}}">更多<text class="ui-arrow ui-arrow-down" aria-hidden="true"></text></button>
+          </view>
+          <view wx:if="{{moreOpen}}" class="material-extra-goals"><button wx:for="{{moreGoals}}" wx:key="id" data-id="{{item.id}}" bindtap="choose" class="{{goal===item.id?'selected':''}}">{{item.name}}</button></view>
+          <block wx:if="{{goal}}"><include src="../../templates/material-volumes.wxml"/></block>
+        </view>
+        <view wx:else class="empty">当前还没有收录词书。</view>
+      </block>
+      <block wx:else>
+        <view wx:if="{{view==='words'}}" class="lookup-intro">
+          <template is="sky-art" data="{{icon:'search'}}"/>
+          <view class="lookup-scope"><text class="lookup-title">{{bookSlug?(listTitle||'当前词书'):'教材词库'}}</text><text class="lookup-scope-note">{{bookSlug?'搜索范围为本册':'全部已发布教材'+(editions===null?'':' · '+editions+' 册')}}</text></view>
+          <button class="lookup-book-link" bindtap="browseBooks">词典 <text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
+        </view>
+        <form bindsubmit="search">
+          <view class="lookup-search">
+            <view class="lookup-lens" aria-hidden="true"/>
+            <input name="keyword" value="{{draft}}" maxlength="80" bindinput="type" bindconfirm="search" confirm-type="search" aria-label="{{view==='words'?'输入英文词或词组的开头':'搜索教材词条'}}" placeholder="{{view==='words'?'输入英文单词或词组':'搜索教材词条'}}"/>
+            <button wx:if="{{draft}}" class="lookup-clear" bindtap="clearSearch" aria-label="清除查词内容">×</button>
+            <button class="lookup-submit" form-type="submit">搜索</button>
+          </view>
+        </form>
+        <view wx:if="{{bookSlug}}" class="lookup-book-actions"><button class="lookup-book-link" bindtap="words">查全部教材</button><button class="lookup-book-link" bindtap="selectBook">用本册训练</button></view>
+        <view wx:if="{{lookupStart}}" class="lookup-results lookup-initials">
+          <view class="lookup-results-header"><text>按首字母查词</text><text>全部教材</text></view>
+          <view class="lookup-letters">
+            <button wx:for="{{initials}}" wx:key="*this" bindtap="byInitial" data-letter="{{item}}" aria-label="{{'查找以 '+item+' 开头的词'}}">{{item}}</button>
+            <button class="lookup-all" bindtap="browseAll">浏览全部</button>
+          </view>
+        </view>
+        <view wx:elif="{{refreshing&&!rows.length}}" class="lookup-status" role="status">{{term?'正在搜索 “'+term+'”…':'正在读取词表…'}}</view>
+        <block wx:elif="{{rows.length}}">
+          <block wx:if="{{view==='words'}}">
+            <view class="lookup-results-header">
+              <text>{{term?'“'+term+'” 的结果':'收录词条'}}</text>
+              <button wx:if="{{!term&&!bookSlug}}" class="lookup-book-link" bindtap="clearSearch">按首字母查词</button>
+              <text wx:elif="{{total!==null}}">{{total}} 条</text>
+            </view>
+            <view class="lookup-results">
+              <view wx:for="{{rows}}" wx:key="word_id" class="lookup-row">
+                <button class="lookup-word" data-id="{{item.word_id}}" bindtap="detail" aria-label="{{item.headword+'，查看详情'}}">
+                  <view class="lookup-word-title"><text>{{item.headword}}</text><text wx:if="{{item.phonetic_us}}" class="lookup-ipa">/{{item.phonetic_us}}/</text></view>
+                  <text wx:if="{{item.gloss_zh}}" class="lookup-gloss">{{item.gloss_zh}}</text>
+                  <text wx:if="{{!bookSlug&&item.book_title}}" class="lookup-source">{{item.book_title}}</text>
+                </button>
+                <pronounce icon-only="{{true}}" class="lookup-audio" wx:if="{{item.audio_url}}" src="{{item.audio_url}}" term="{{item.headword}}"/>
+                <text wx:else class="ui-arrow ui-arrow-right lookup-no-audio" aria-hidden="true"></text>
+              </view>
+            </view>
+          </block>
+          <block wx:else>
+            <view class="lookup-results">
+              <view wx:for="{{rows}}" wx:key="entry_id" class="lookup-row">
+                <button class="lookup-word" data-id="{{item.source_word_id}}" bindtap="detail" disabled="{{!item.source_word_id}}">
+                  <view class="lookup-word-title"><text>{{item.en}}</text><text wx:if="{{item.phonetic}}" class="lookup-ipa">{{item.audio_locale==='en-US'?'美':'英'}} /{{item.phonetic}}/</text></view>
+                  <text class="lookup-gloss">{{item.zh}}</text>
+                  <text wx:if="{{item.pronunciations.length && item.pronunciations[0].ipa!==item.phonetic}}" class="lookup-source">{{item.pronunciations[0].label}} /{{item.pronunciations[0].ipa}}/</text>
+                  <text wx:if="{{item.spoken_text && item.spoken_text!==item.en}}" class="lookup-source">示例读法 {{item.spoken_text}}</text>
+                  <text wx:if="{{item.source_word_id}}" class="lookup-source">词条详情 ›</text>
+                </button>
+                <pronounce icon-only="{{true}}" class="entry-audio" wx:if="{{item.audio_url}}" src="{{item.audio_url}}" term="{{item.spoken_text||item.en}}"/>
+              </view>
+            </view>
+          </block>
+        </block>
+        <template wx:elif="{{!refreshError}}" is="student-empty" data="{{title:'这个词，换个方式找找看',description:term?'试试更短的英文开头，或清空搜索查看当前词表。':'当前词表暂时没有收录记录，可以换一本词书看看。',action:term?'clearSearch':'browseBooks',label:term?'清空搜索':'换一本词书'}}"/>
+        <button wx:if="{{cursor}}" class="soft deci-utility" bindtap="more" disabled="{{paging||refreshing}}">{{paging?'加载中…':'加载更多'}}</button>
+      </block>
+    </block>
+  </view>
+  <view wx:if="{{view==='detail'||view==='textbook'}}" class="support">—— 深圳市泽帆宸科技提供技术支持 ——</view>
 </view>
-<view wx:for="{{sections}}" wx:key="key" class="block"><view class="section">{{item.title}}</view><view wx:for="{{item.rows}}" wx:for-item="line" wx:key="index" class="entry"><view wx:if="{{item.key==='translations'}}" class="student-word-meaning"><text>{{line.pos}}</text><view>{{line.zh}}</view></view><view class="spread"><text class="{{item.key==='translations'?'student-definition-en':''}}">{{item.key==='translations'?line.en:(line.pos+' '+line.en)}}</text><pronounce class="entry-audio" wx:if="{{line.audio_url}}" src="{{line.audio_url}}" term="{{line.en}}" label="听例句"/></view><view wx:if="{{item.key!=='translations'}}">{{line.zh}}</view></view></view>
-<view wx:if="{{detail.memory_hint}}" class="banner">{{detail.memory_hint}}</view></block>
-<block wx:else><template wx:if="{{view==='textbook'&&listTitle}}" is="compact-heading" data="{{uiIcons,night,icon:'book',headline:listTitle}}"/>
-<view wx:if="{{view==='textbook'}}" class="dictionary-search"><input value="{{draft}}" bindinput="type" bindconfirm="search" confirm-type="search" placeholder="搜索教材词条"/><button class="board-soft" bindtap="search">搜索</button></view>
-<view wx:if="{{hasUnit}}" class="block"><button class="btn-link" bindtap="quizOptions" aria-expanded="{{quizOpen}}">{{quizOpen?'收起词义小测':'词义小测 '}}<text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button><view wx:if="{{quizOpen}}" class="spread"><picker range="{{quizGroups}}" value="{{quizIndex}}" bindchange="quizGroup"><view>{{quizGroups[quizIndex]}}<text class="ui-arrow ui-arrow-down" aria-hidden="true"></text></view></picker><button class="soft deci-utility" bindtap="startQuiz">开始小测</button></view></view>
-<block wx:if="{{view==='books'}}">
-  <view wx:if="{{goals.length}}">
-    <view class="material-directory-tabs"><view class="material-stage-tabs"><button wx:for="{{schoolGoals}}" wx:key="id" data-id="{{item.id}}" bindtap="choose" class="{{goal===item.id?'selected':''}}" aria-pressed="{{goal===item.id}}">{{item.label}}</button><button wx:if="{{moreGoals.length}}" class="material-more {{moreOpen?'selected':''}}" bindtap="toggleGoals" aria-expanded="{{moreOpen}}">更多<text class="ui-arrow ui-arrow-down" aria-hidden="true"></text></button></view><button class="material-lookup" bindtap="words" aria-label="在全部词书中查词">⌕</button></view>
-    <view wx:if="{{moreOpen}}" class="material-extra-goals"><button wx:for="{{moreGoals}}" wx:key="id" data-id="{{item.id}}" bindtap="choose" class="{{goal===item.id?'selected':''}}">{{item.name}}</button></view>
-    <block wx:if="{{goal}}"><include src="../../templates/material-volumes.wxml"/></block>
-  </view>
-  <view wx:else class="empty">当前还没有收录词书。</view>
-</block>
-<block wx:elif="{{view==='words'}}">
-  <view class="lookup-intro">
-    <view class="lookup-scope"><text class="lookup-title">{{bookSlug?(listTitle||'当前词书'):'教材词库'}}</text><text class="lookup-scope-note">{{bookSlug?'搜索范围为本册':'搜索全部已发布教材'+(editions===null?'':' · '+editions+' 册')}}</text></view>
-    <button class="lookup-book-link" bindtap="browseBooks">词书分类 <text class="ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
-  </view>
-  <view class="lookup-search">
-    <view class="lookup-lens" aria-hidden="true"/>
-    <input value="{{draft}}" maxlength="80" bindinput="type" bindconfirm="search" confirm-type="search" aria-label="输入英文词或词组的开头" placeholder="输入英文词或词组的开头"/>
-    <button wx:if="{{draft}}" class="lookup-clear" bindtap="clearSearch" aria-label="清除查词内容">×</button>
-    <button class="lookup-submit" bindtap="search">搜索</button>
-  </view>
-  <view class="lookup-results-header"><text>{{term?'“'+term+'” 的结果':'收录词条'}}</text><text wx:if="{{total!==null}}">{{total}} 条</text></view>
-  <view wx:if="{{rows.length}}" class="lookup-results">
-    <view wx:for="{{rows}}" wx:key="word_id" class="lookup-row">
-      <button class="lookup-word" data-id="{{item.word_id}}" bindtap="detail" aria-label="{{item.headword+'，查看详情'}}">
-        <view class="lookup-word-title"><text>{{item.headword}}</text><text wx:if="{{item.phonetic_us}}" class="lookup-ipa">/{{item.phonetic_us}}/</text></view>
-        <text wx:if="{{item.gloss_zh}}" class="lookup-gloss">{{item.gloss_zh}}</text>
-        <text wx:if="{{!bookSlug&&item.book_title}}" class="lookup-source">{{item.book_title}}</text>
-      </button>
-      <pronounce class="lookup-audio" wx:if="{{item.audio_url}}" src="{{item.audio_url}}" term="{{item.headword}}" label="听音"/>
-      <text wx:else class="ui-arrow ui-arrow-right lookup-no-audio" aria-hidden="true"></text>
-    </view>
-  </view>
-  <view wx:if="{{bookSlug}}" class="lookup-book-actions"><button class="lookup-book-link" bindtap="words">查全部教材</button><button class="lookup-book-link" bindtap="selectBook">用本册训练</button></view>
-</block>
-<block wx:else>
-  <view wx:for="{{rows}}" wx:key="entry_id" class="entry">
-    <view class="spread"><text>{{item.en}} · {{item.zh}}</text><pronounce class="entry-audio" wx:if="{{item.audio_url}}" src="{{item.audio_url}}" term="{{item.spoken_text||item.en}}"/></view>
-    <view wx:if="{{item.phonetic}}" class="dictionary-phonetics"><text>{{item.audio_locale==='en-US'?'美式参考':'英式参考'}} /{{item.phonetic}}/</text></view>
-    <view wx:if="{{item.pronunciations.length && item.pronunciations[0].ipa!==item.phonetic}}" class="dictionary-phonetics"><text>{{item.pronunciations[0].label}} /{{item.pronunciations[0].ipa}}/</text></view>
-    <view wx:if="{{item.spoken_text && item.spoken_text!==item.en}}" class="small">示例读法 {{item.spoken_text}}</view>
-    <button wx:if="{{item.source_word_id}}" class="muted-btn" data-id="{{item.source_word_id}}" bindtap="detail">查词</button>
-  </view>
-</block>
-<template wx:if="{{view!=='books' && !rows.length}}" is="student-empty" data="{{title:'这个词，换个方式找找看',description:term?'试试更短的英文开头，或清空搜索查看当前词表。':'当前词表暂时没有收录记录，可以换一本词书看看。',action:term?'clearSearch':'browseBooks',label:term?'清空搜索':'换一本词书'}}"/>
-<button wx:if="{{cursor}}" class="soft deci-utility" bindtap="more">加载更多</button></block>
-</view><view wx:if="{{view!=='words'}}" class="support">—— 深圳市泽帆宸科技提供技术支持 ——</view></view>

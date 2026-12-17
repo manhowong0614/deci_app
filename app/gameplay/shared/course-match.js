@@ -1,28 +1,45 @@
+const studentNav=require('../../lib/student-nav')
 const api=require('../../lib/api')
 const personal=require('../../lib/personal')
 const {confirm}=require('../../lib/screen')
+const score=require('./game-score')
 
-const volumes={correct:.65,incorrect:.9,clear:.65,clap:.8}
+const volumes={correct:.38,incorrect:.32,clear:.42,clap:.46}
+const localCue=effect=>effect==='incorrect'?'/assets/retry.wav':'/assets/match.wav'
 
 const matchMethods={
   initMatchControls(){
-    this.setData({matchSound:personal.cache().game_sound})
+    const prefs=personal.cache()
+    this.effectsEnabled=prefs.game_sound
+    this.setData({matchSound:prefs.game_sound||prefs.background_music})
   },
   toggleMatchSound(){
     const matchSound=!this.data.matchSound
     this.setData({matchSound})
-    if(!matchSound)this.stopMatchSound()
+    if(!matchSound){this.stopMatchSound();score.close(this)}
+    else{
+      this.effectsEnabled=true
+      this.musicFailed=false
+      score.start(this)
+    }
   },
   playMatchSound(effect){
-    if(!this.data.matchSound||this.matchHidden||!wx.createInnerAudioContext)return
+    if(!this.data.matchSound||this.effectsEnabled===false||this.matchHidden||this.data.playing||
+      this.data.recording||this.data.starting||!wx.createInnerAudioContext)return
     this.stopMatchSound()
     try{
       const audio=wx.createInnerAudioContext()
       this.matchAudio=audio
       const stop=()=>{if(this.matchAudio===audio)this.stopMatchSound()}
       audio.onEnded?.(stop)
-      audio.onError?.(stop)
-      audio.src=api.resource('/deci/v1/course-preview/media/fx-'+effect)
+      audio.onError?.(()=>{
+        if(this.matchAudio!==audio)return
+        if(this.localEffects){stop();return}
+        this.localEffects=true
+        audio.src=localCue(effect)
+        audio.play()
+      })
+      audio.src=this.localEffects?localCue(effect):score.track(this.mode,effect)||api.resource('/deci/v1/course-preview/media/fx-'+effect)
       audio.volume=volumes[effect]
       audio.play()
     }catch{this.stopMatchSound()}
@@ -41,13 +58,14 @@ const matchMethods={
   },
   hideMatchControls(){
     this.matchHidden=true
+    score.leave(this)
     clearTimeout(this.matchGroupTimer)
     this.stopMatchSound()
     if(!this.closed)this.setData({matchTransition:null,matchWordsOpen:false})
   },
   openMatchWords(){
     if(this.missionInput()&&this.data.question.review_words?.length)
-      this.setData({matchWordsOpen:true,missionPair:'',matchMarks:{}})
+      this.setData({matchWordsOpen:true,missionPair:'',matchMarks:{},missionFeedback:''})
   },
   closeMatchWords(){this.setData({matchWordsOpen:false})},
   holdMatchWords(){},
@@ -56,7 +74,7 @@ const matchMethods={
     const question=this.data.question
     if(question.compass_pair?.length)return
     if(!question.compass_stock){
-      wx.navigateTo({url:'/pages/mall/detail?view=item&id=match_hint&from=match'})
+      studentNav.open(this,'/pages/mall/detail?view=item&id=match_hint&from=match')
       return
     }
     return this.sendMission('compass')

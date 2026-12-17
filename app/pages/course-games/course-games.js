@@ -1,3 +1,4 @@
+const studentNav=require('../../lib/student-nav')
 const {register,api,confirm}=require('../../lib/screen')
 const books=require('../../lib/course-books')
 const {groups,entries}=require('../../lib/published-games')
@@ -7,12 +8,24 @@ const {games:writing}=require('../../lib/writing-games')
 
 function catalogue(mission){
   const available=new Map((mission?.groups||[]).flatMap(group=>group.games.map(game=>[game.id,{group,game}])))
-  return groups.map(group=>({...group,games:group.games.map(entry=>{
+  const menu=groups.map(group=>({...group,games:group.games.map(entry=>{
     const selection=available.get(entry.id)
     const {game,group:skill}=selection||{}
     const brief=entry.id==='match'?'把词卡和对应释义配对，消除整组卡片。':(writing[entry.id]||textbook[entry.id])?.brief
-    return {...entry,brief,cover:image(entry.cover)||entry.cover,...books.gameOption(mission,skill,game,entry.id)}
-  })})).filter(group=>group.games.length)
+    const option=books.gameOption(mission,skill,game,entry.id)
+    return {...entry,brief,cover:image(entry.cover)||entry.cover,...option,extension:!!game?.extension,
+      skill:skill?.id||'',skillLabel:skill?.label||'',selfCheck:!!game?.comparison,wholeBook:!!game?.book_practice}
+  }).filter(Boolean)})).filter(group=>group.games.length)
+  const visible=menu.flatMap(group=>group.games)
+  for(const item of mission?.recommendations||[]){
+    const eligible=visible.filter(g=>g.skill===item.skill&&g.allowed&&g.advances&&!g.selfCheck&&!g.active)
+    const best=eligible.find(g=>!g.wholeBook)||eligible[0]
+    if(!best)continue
+    best.recommended='建议先练 · '+best.skillLabel
+    best.reason='近期首答 '+item.correct+'/'+item.total+'，一起巩固'
+    break
+  }
+  return menu
 }
 
 function browse(groups, category, query){
@@ -20,40 +33,65 @@ function browse(groups, category, query){
   const matches=groups.map(group=>({
     id:group.id,title:group.lobbyLabel,
     games:group.games.filter(game=>{
-      const text=[game.name,game.brief,group.label,group.lobbyLabel].join(' ').toLowerCase()
+      const text=[game.name,game.brief,game.skillLabel,group.label,group.lobbyLabel,group.id==='listen'?'听写 听力':group.id==='recognize'?'识词':''].join(' ').toLowerCase()
       return terms.every(term=>text.includes(term))
     })
   }))
-  const all={id:'all',title:'全部',games:matches.flatMap(group=>group.games)}
+  const priority=game=>game.active?0:!game.allowed?5:game.recommended?1:game.advances?2:3
+  for(const group of matches)group.games.sort((a,b)=>priority(a)-priority(b))
+  const all={id:'all',title:'全部',games:matches.flatMap(group=>group.games).sort((a,b)=>priority(a)-priority(b))}
   const selected=matches.find(group=>group.id===category)||all
   const categories=[all,...matches].map(group=>({id:group.id,title:group.title,count:group.games.length}))
   return {categories,results:selected.games,heading:selected.title}
 }
 
+function bookHeading(title=''){
+  // Keep the grade and volume together when a publisher takes a second line.
+  const suffix=title.match(/(?:[一二三四五六七八九十0-9]+年级|[初高][一二三])(?:[上下全]册|[（(][上下][)）]|[上下])?$/)
+  const volumeTitle=suffix?.[0]||''
+  return {editionTitle:volumeTitle?title.slice(0,-volumeTitle.length):title,volumeTitle}
+}
+function previousTitle(requested){
+  const source=typeof getCurrentPages==='function'&&getCurrentPages().slice(-2,-1)[0]
+  const book=source?.route==='pages/home/home'?source.data.courseBook:
+    source?.route==='pages/course-route/course-route'?source.data.course?.book:null
+  return book&&(!requested||book.id===requested)?book.title:''
+}
 const initial=catalogue()
 const sources=[{id:'learned',label:'已学范围'},{id:'unit',label:'整单元'}]
 const difficulties=[{id:'easy',label:'轻松'},{id:'normal',label:'标准'},{id:'hard',label:'进阶'}]
 const deadlines=[{value:10,label:'10 分钟'},{value:30,label:'30 分钟'},{value:60,label:'1 小时'}]
 register({
-  data:{groups:initial,book:null,mission:null,guest:false,opening:false,notice:'',
+  data:{inlineLoading:true,groups:initial,book:null,editionTitle:'',volumeTitle:'',mission:null,guest:false,opening:false,notice:'',
     category:'all',query:'',listTop:0,...browse(initial,'all',''),
     pkOpen:false,pkBook:null,pkLesson:null,pkUnits:[],pkUnit:null,pkUnitIndex:0,pkScope:'learned',pkSourceNote:'',
     pkRules:false,pkGames:[],pkGame:null,pkNotice:'',pkLoading:false,pkBusy:false,
     pkDifficulty:'normal',pkMinutes:30,sources,difficulties,deadlines},
   onLoad(query){
     this.requestedBook=books.lessonFromQuery(query.book)
+    // Only borrow the title. Permissions, progress and the active lesson come from this page's request.
+    const title=previousTitle(this.requestedBook)
+    const focus=groups.some(group=>group.id===query.focus)?query.focus:''
+    if(title||focus)this.setData({...bookHeading(title),...(focus?{category:focus,...browse(initial,focus,'')}:{})})
     this.openPkInitially=query.mode==='pk'
     if(this.openPkInitially&&query.book&&query.lesson)this.pkContext={book:books.lessonFromQuery(query.book),
       lesson:books.lessonFromQuery(query.lesson),unit:books.lessonFromQuery(query.unit),game:query.game,report:query.report}
   },
   withFilters(mission, view){
     const games=catalogue(mission)
-    const run=mission?.run
-    const previousGame=run?.status==='active'&&!games.some(group=>group.games.some(game=>game.id===run.game))
-      ?entries[run.game]:null
-    return {...view,mission,previousGame,groups:games,...browse(games,this.data.category,this.data.query)}
+    const tip=!mission?'':mission.completed?'本册已通关，任选游戏巩固':mission.ready?
+      '任选一款「达标过关」游戏，达到 '+mission.pass_percent+'% 并通过重点题':'本关题目待补，可先巩固'
+    const run=books.activeRun(mission)
+    const previousGame=run&&!games.some(group=>group.games.some(game=>game.active))
+      ?{...entries[run.game],mode:run.mode}:null
+    const category=!this.focusRequired&&games.some(g=>g.id===this.data.category)?this.data.category:'all'
+    const query=this.focusRequired?'':this.data.query
+    const title=view.book?.title||''
+    const heading=title===this.data.editionTitle+this.data.volumeTitle?{}:bookHeading(title)
+    return {...view,...heading,mission,tip,category,query,previousGame,groups:games,...browse(games,category,query)}
   },
   applyFilters(category, query){
+    this.focusRequired=false
     const listTop=this.listOffset||0
     this.setData({category,query,listTop,...browse(this.data.groups,category,query)},()=>{
       if(listTop)this.setData({listTop:0})
@@ -63,14 +101,25 @@ register({
     const id=e.currentTarget.dataset.id
     if(this.data.categories.some(category=>category.id===id))this.applyFilters(id,this.data.query)
   },
-  search(e){this.applyFilters('all',e.detail.value)},
+  search(e){
+    const query=e.detail.value
+    if(query!==this.data.query)this.applyFilters('all',query)
+  },
+  searchAll(){this.applyFilters('all',this.data.query)},
   clearSearch(){this.applyFilters(this.data.category,'')},
+  blurSearch(){this.setData({searchOpen:false})},
+  focusSearch(){this.setData({searchOpen:false},()=>this.setData({searchOpen:true}))},
+  continueFree(e){return this.pick(e,true)},
   recordListOffset(e){this.listOffset=e.detail.scrollTop},
   async fetchView(){
     try{
-      const book=books.resolved(await books.shelf(),this.requestedBook)
+      const version=this.sequence
+      const list=await books.shelf({catalogue:1,book:this.requestedBook,
+        current:this.requestedBook||books.guestSelection()?undefined:1})
+      if(version!==this.sequence)return
+      const book=books.pageBook(this,list)
       if(!book)return this.withFilters(null,{book:null,guest:false,notice:'暂无已发布的教材。'})
-      const mission=await api.get(books.root(book.id)+'/mission',{context:'catalogue'})
+      const mission=list.catalogue?.book===book.id?list.catalogue:await api.get(books.root(book.id)+'/mission',{context:'catalogue'})
       return this.withFilters(mission,{book,guest:false,notice:''})
     }catch(error){
       if(error.code!=='LOGIN_REQUIRED'&&error.code!=='SESSION_EXPIRED')throw error
@@ -78,7 +127,11 @@ register({
     }
   },
   async onShow(){
-    this.setData({opening:false})
+    if(this.data.opening)this.setData({opening:false})
+    if(this.focusRequired){
+      this.focusRequired=false
+      if(this.listOffset)this.setData({listTop:this.listOffset},()=>this.setData({listTop:0}))
+    }
     if(this.openPkInitially){this.openPkInitially=false;return this.togglePk()}
     if(this.pendingPkBook){
       const id=this.pendingPkBook
@@ -86,7 +139,14 @@ register({
       if(this.data.pkOpen)return this.loadPk(id)
     }
   },
-  openMap(){wx.navigateTo({url:books.mapPage+'&'+api.query({book:this.data.book?.id})})},
+  openMap(){
+    if(this.data.refreshing)return
+    const url=books.mapPage+'&'+api.query({book:this.data.book?.id})
+    const previous=typeof getCurrentPages==='function'&&getCurrentPages().slice(-2,-1)[0]
+    if(previous?.route==='pages/course-route/course-route'&&previous.bookId===this.data.book?.id){
+      studentNav.leave(this,url)
+    }else studentNav.open(this,url)
+  },
   togglePk(){
     if(this.data.loading||this.data.refreshing||this.data.opening||this.data.pkOpen)return
     if(this.data.guest){this.openSignin();return}
@@ -199,27 +259,37 @@ register({
       if(!this.disposed)this.setData({pkBusy:false,pkNotice:error.message||'对局创建失败，请重试。'})
     }
   },
-  resumeLegacy(){wx.navigateTo({url:'/pages/course-route/course-route?resume=1&book='+encodeURIComponent(this.data.book.id)})},
+  resumeLegacy(){studentNav.open(this,'/pages/course-route/course-route?resume=1&book='+encodeURIComponent(this.data.book.id))},
   resumePrevious(){
     const {book,mission,previousGame}=this.data
-    if(!previousGame||!mission?.run?.lesson||!book)return
-    wx.navigateTo({url:'/gameplay/writing-desk/writing-desk?'+api.query({
-      mission:1,direct:1,book:book.id,lesson:mission.run.lesson.id,game:previousGame.id,attempt:mission.run.mode
-    })})
+    if(!previousGame||!mission?.lesson||!book)return
+    studentNav.open(this,'/gameplay/writing-desk/writing-desk?'+api.query({
+      mission:1,direct:1,book:book.id,lesson:mission.lesson.id,game:previousGame.id,attempt:previousGame.mode
+    }))
   },
-  async pick(e){
+  async pick(e,freeAlternative=false){
     if(this.data.opening||this.data.refreshing)return
     if(this.data.guest){this.openSignin();return}
     const {book,mission}=this.data
     const game=this.data.groups.flatMap(group=>group.games).find(game=>game.id===e.currentTarget.dataset.id)
-    if(game?.memberOffer){
-      wx.navigateTo({url:'/pages/mall/detail?view=plus'})
+    if(game?.quotaBlocked&&book&&!mission.legacy_active){
+      if(game.memberOffer&&!freeAlternative){
+        studentNav.membership(this,'practice')
+        return
+      }
+      if(mission.can_review){
+        wx.navigateTo({url:'/pages/course-review/course-review?'+api.query({book:book.id})})
+      }else{
+        this.applyFilters('all','')
+        if(!this.data.results.some(item=>item.allowed))this.openMap()
+      }
       return
     }
     if(!game?.allowed||!mission?.lesson||mission.legacy_active)return
     this.setData({opening:true,notice:''})
-    const switchRound=mission.run?.status==='active'&&!game.active
-    if(switchRound&&mission.run.charged&&!await confirm('切换玩法','当前一局已开始，切换会结束本局。已达标的成绩会保留。','切换游戏')){
+    const run=books.activeRun(mission)
+    const switchRound=!!run&&!game.active
+    if(switchRound&&run.charged&&!await confirm('切换玩法','将结束「'+(entries[run.game]?.name||'当前玩法')+'」，已用次数不退。已达标的成绩会保留。','切换游戏')){
       this.setData({opening:false})
       return
     }

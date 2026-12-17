@@ -32,3 +32,82 @@
 .deci-surface .deci-coin-icon{width:20px;height:20px;flex:none;display:block}
 .deci-surface .boutique-balance-icon{width:31px;height:31px;flex:none}
 .deci-surface .boutique-price,.deci-surface .boutique-wallet-value,.deci-surface .boutique-amount{font-variant-numeric:tabular-nums}
+/* Shared surfaces for reading, progress, rewards and account pages. */
+.skin.deci-surface{
+  --paper-edge:var(--line,#b6cf94);--paper-shadow:0 3px 0 rgba(48,78,36,.09),inset 0 2px 0 #ffffff45;
+  --action-shadow:0 3px 0 var(--base,#66834c),inset 0 2px 0 #ffffff60;
+  box-sizing:border-box;color:var(--ink,#2e4933)
+}
+.skin.deci-surface.night{--paper-shadow:0 3px 0 rgba(0,0,0,.18);--action-shadow:0 3px 0 var(--base)}
+.skin.deci-surface button{box-sizing:border-box;vertical-align:middle;min-width:0}
+.skin.deci-surface button::after{border:0}
+.skin.deci-surface .deci-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;width:100%;box-sizing:border-box;
+  padding:30px 20px;text-align:center;font-size:14px;line-height:1.55;background:var(--paper);border:1.5px solid var(--paper-edge);
+  color:var(--ink);border-radius:22px;box-shadow:var(--paper-shadow)
+}
+.skin.deci-surface .deci-empty.in-card{border:0;box-shadow:none;padding:17px 8px}
+.deci-empty>image{display:block;width:74px;height:74px;margin-bottom:4px}
+.deci-empty>text:nth-child(2),.deci-empty .section{font-size:17px;font-weight:800}
+.deci-empty>text:nth-child(3),.deci-empty .sub{font-size:14px;line-height:1.55;color:var(--muted)}
+.deci-empty>button{min-width:150px;margin:7px auto 0;min-height:44px}
+.skin.deci-surface .service-box,.skin.deci-surface .profile-learning,.skin.deci-surface .profile-guest,
+.skin.deci-surface .profile-identity,.skin.deci-surface .profile-section,.skin.deci-surface .profile-service,
+.skin.deci-surface .social-card,.skin.deci-surface .settings-card,.skin.deci-surface .book-progress,
+.skin.deci-surface .deci-card,.skin.deci-surface .garden-block,.skin.deci-surface .cr-shelf-current,
+.skin.deci-surface .journal-card,.skin.deci-surface .daily-card,.skin.deci-surface .cr-study,
+.skin.deci-surface .sr-card,.skin.deci-surface .boutique-good,.skin.deci-surface .boutique-wallet{
+  box-sizing:border-box;border:1.5px solid var(--paper-edge);border-bottom-width:3px;border-radius:20px;box-shadow:var(--paper-shadow)
+}
+.skin.deci-surface .profile-service,.skin.deci-surface .profile-section,.skin.deci-surface .service-box,
+.skin.deci-surface .social-card,.skin.deci-surface .book-progress{background:var(--paper);color:var(--ink)}
+.deci-surface.skin .service-title,.deci-surface.skin .inbox-head,.deci-surface.skin .profile-name,
+.deci-surface.skin .compact-title{font-size:18px;font-weight:800;line-height:1.4;color:var(--ink)}
+.deci-surface.skin .service-intro,.deci-surface.skin .profile-secondary,.deci-surface.skin .compact-description,
+.deci-surface.skin .inbox-detail,.deci-surface.skin .social-card .paragraph{line-height:1.6;font-size:14px;color:var(--muted)}
+.deci-surface.skin .service-primary,.deci-surface.skin button.deci-action,.deci-surface.skin button.cta,
+.deci-surface.skin button.primary-action,.deci-surface.skin button.garden-main,.deci-surface.skin .boutique-button.is-primary,
+.deci-surface.skin button.primary,.deci-surface.skin .lottery-start{
+  box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;
+  min-height:46px;gap:7px;padding:9px 14px;line-height:1.35;font-size:15px;font-weight:800;
+  border:2px solid var(--base);border-radius:15px;box-shadow:var(--action-shadow);
+  background:var(--key);color:var(--keyInk)
+}
+.deci-surface.skin button.deci-utility,.deci-surface.skin button.soft,.deci-surface.skin button.service-secondary,
+.deci-surface.skin .boutique-shortcuts button,.deci-surface.skin .cr-map-links button{
+  display:flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box;gap:6px;
+  border-radius:14px;border:1px solid var(--paper-edge);background:var(--paper);box-shadow:0 2px 0 var(--paper-edge);
+  line-height:1.32;text-align:center;color:var(--ink);font-weight:750
+}
+.deci-surface.skin button.deci-action[disabled],.deci-surface.skin .service-primary[disabled],.deci-surface.skin button.cta[disabled]{
+  opacity:.8;box-shadow:none;background:var(--tint);color:var(--muted);border-color:var(--line)
+}
+.deci-surface.skin button.deci-action:active,.deci-surface.skin .service-primary:active,.deci-surface.skin button.cta:active{transform:translateY(2px);box-shadow:none}
+.skin.deci-surface .mall-shortcut-icon{flex:none;width:24px;height:24px}
+.skin.deci-surface .boutique-hero{border:1.5px solid var(--paper-edge);border-radius:21px;box-shadow:var(--paper-shadow)}
+.skin.deci-surface .boutique-offer-action{display:flex;align-items:center;justify-content:center;min-height:44px}
+.skin.deci-surface .map-progress-track{height:8px;border-radius:8px;background:var(--tint);overflow:hidden}
+.skin.deci-surface .map-progress-track>view{background:var(--accent);border-radius:inherit}
+.skin.deci-surface .cr-map-links{gap:8px;margin:12px 0}
+.skin.deci-surface .cr-map-links button{padding:6px 4px;font-size:14px}
+.skin.deci-surface .cr-map-links button image{flex:none;width:24px;height:24px}
+.skin.deci-surface .cr-shelf-book{min-width:0}
+.skin.deci-surface .cr-shelf-caption{white-space:normal;line-height:1.35}
+.skin.deci-surface .profile-person>view,.skin.deci-surface .fam-line>view,.skin.deci-surface .social-record>view{min-width:0;overflow-wrap:anywhere}
+.skin.deci-surface .profile-service,.skin.deci-surface .profile-guest{padding:14px 16px}
+.skin.deci-surface .profile-identity{background:linear-gradient(120deg,var(--paper),var(--tint))}
+.skin.deci-surface .profile-portrait{border:2px solid var(--paper-edge);box-shadow:var(--paper-shadow)}
+.skin.deci-surface .profile-service>image{flex:none;width:38px;height:38px}
+.skin.deci-surface.profile-page .profile-secondary{line-height:1.4}
+.skin.deci-surface .service-box{padding:16px}
+.skin.deci-surface .social-card{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.skin.deci-surface .social-card .service-title,.skin.deci-surface .social-card .service-intro{margin:0}
+.skin.deci-surface .social-card .service-primary{margin:4px 0}
+@media(max-width:359px){
+  .skin.deci-surface .cr-map-links button{font-size:13px;gap:3px;padding:6px 2px}
+  .skin.deci-surface .cr-map-links button image{width:20px;height:20px}
+  .skin.deci-surface .cr-map-links{gap:5px}
+  .skin.deci-surface .service-box{padding:13px}
+  .skin.deci-surface .boutique-shortcuts button{padding:6px 4px;font-size:14px}
+  .skin.deci-surface .boutique-shortcuts .mall-shortcut-icon{width:20px;height:20px}
+}

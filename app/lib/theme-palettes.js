@@ -1,11 +1,11 @@
 // Shared character art; each world has its own complete day/night UI palette.
 const forest={
-  bg:'#f6fbe9',paper:'#fffef7',ink:'#294b36',muted:'#52664b',line:'#b7ce90',
-  tint:'#e7f4cf',accent:'#2e713f',key:'#ffdd58',keyInk:'#354b29',base:'#729452',
-  warm:'#fff3c4',cool:'#e1f8ef',brass:'#96613a',trim:'#657c53',keyWash:'#fff4c9',gold:'#81531c',
-  hero:'#28734e',heroMid:'#3d8656',heroEdge:'#559b64',heroInk:'#ffffff',heroMuted:'#f0ffe5',
-  sky:'#dff3c9',hill:'#a8d781',hillBack:'#c5e69f',pop:'#ffcc54',berry:'#fae4d2',
-  shadow:'none'
+  bg:'#c0e3f5',paper:'#fffdf3',ink:'#25452e',muted:'#52664c',line:'#d9ddb6',
+  tint:'#edf5d9',accent:'#37642e',key:'#a9cd65',keyInk:'#25452e',base:'#74974d',
+  warm:'#fcf5d2',cool:'#e6f4fb',brass:'#96613a',trim:'#657c53',keyWash:'#fcf5d2',gold:'#81531c',
+  hero:'#315b39',heroMid:'#3d7851',heroEdge:'#559b64',heroInk:'#ffffff',heroMuted:'#f0ffe5',
+  sky:'#c0e3f5',hill:'#a9cd65',hillBack:'#c5e69f',pop:'#ffcc54',berry:'#fae4d2',
+  shadow:'0 4px 0 rgba(57,79,35,.2),0 6px 16px rgba(57,79,35,.06)'
 }
 function atNight(p){return {...p,
   bg:'#17221e',paper:'#22312a',ink:'#edf3ed',muted:'#b5c5b9',line:'#3e5145',
@@ -22,7 +22,7 @@ Object.assign(forest,require('./ui-tokens'),{
  'hint-bg':'#fff0bc','hint-ink':'#624b17','hint-line':'#b2944a'
 })
 const collections=[
-  {id:'green',name:'橡果探险社',symbol:'✿',motto:'把每一小步，种成大大的进步',day:forest,night:{...atNight(forest),sun:'#66582d',coral:'#754d3d',mint:'#3c573c',aqua:'#2c5552',edge:'#8bb196','good-bg':'#294836','good-ink':'#c6efd1','good-line':'#73a982','bad-bg':'#4f352d','bad-ink':'#ffd4ba','bad-line':'#bb8a71','hint-bg':'#4c4329','hint-ink':'#fce9a7','hint-line':'#a38d4b'}}
+  {id:'green',name:'晴空草地',symbol:'✿',motto:'把每一小步，种成大大的进步',day:forest,night:{...atNight(forest),sun:'#66582d',coral:'#754d3d',mint:'#3c573c',aqua:'#2c5552',edge:'#8bb196','good-bg':'#294836','good-ink':'#c6efd1','good-line':'#73a982','bad-bg':'#4f352d','bad-ink':'#ffd4ba','bad-line':'#bb8a71','hint-bg':'#4c4329','hint-ink':'#fce9a7','hint-line':'#a38d4b'}}
 ]
 const shopSkins={
   dawn:{name:'晨曦手帐',

@@ -11,8 +11,11 @@
 .course-route .cr-main,.course-route .cr-secondary{min-height:79rpx;display:flex;align-items:center;justify-content:center;gap:6rpx;padding:14rpx 20rpx;font-size:26rpx;color:#fff;background:var(--cr-leaf);box-shadow:0 5rpx 0 var(--cr-edge)}
 .course-route .cr-secondary{color:#365643;background:#edf4e1;border:2rpx solid #c3d6b3;box-shadow:0 4rpx 0 #dce9c2}
 .course-route .cr-link{min-height:66rpx;display:inline-flex;align-items:center;justify-content:center;padding:10rpx;color:#315c43;background:transparent;border-radius:12rpx;font-size:24rpx}
-.course-route .cr-other{margin:12rpx auto;display:flex}
+.course-route .cr-other{margin:12rpx auto;display:flex;min-height:44px}
 .course-route .journey-map{margin-top:18rpx}
+.cr-map-cover{flex:none;width:42px;height:58px;border-radius:4px}
+.cr-map-title{flex:1;min-width:0;overflow-wrap:anywhere}
+.skin.course-route .cr-map-title .cr-label{color:var(--muted)}
 .course-route.night{background:var(--bg)}
 .course-route.book-picker-open{background:var(--bg);padding-left:14px;padding-right:14px}
 .cr-book-picker{display:grid;gap:13px;box-sizing:border-box;width:100%;max-width:620px;margin:12px auto 0;color:var(--ink)}
@@ -51,7 +54,13 @@
 .course-route .cr-map-actions .map-text-button{flex:1;width:auto;min-height:75rpx;padding:12rpx 0}
 .course-route .node-selected{border-color:var(--accent)}
 .course-route .node-title-line{font-size:26rpx;line-height:1.25}
-.course-route .journey-node-card{padding:14rpx 19rpx}
+.course-route .journey-node-card{padding:14rpx 19rpx;min-height:44px}
+.course-route .journey-pin{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}
+@media(max-width:375px){
+  .course-route .journey-pin{left:9%}
+  .course-route .side-right .journey-pin{left:auto;right:9%}
+  .course-route .book-progress-name .cr-switch-book image{display:none}
+}
 .course-route .node-caption{margin-top:8rpx;font-size:22rpx}
 .course-route .node-title-line>text:first-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .cr-round-bar .cr-link{flex:none}
@@ -87,20 +96,23 @@
 .cr-mission-play text{display:block;overflow-wrap:anywhere}
 .cr-mission-play[disabled]{opacity:.55}
 
-.skin.course-route .book-progress-name .cr-switch-book{display:flex;align-items:center;gap:5px;min-height:38px;padding:0 9px;border:1px dashed var(--accent);border-radius:22px;background:var(--paper);color:var(--accent);font-size:12px;line-height:1;white-space:nowrap}
+.skin.course-route .book-progress-name .cr-switch-book{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 9px;border:1px dashed var(--accent);border-radius:22px;background:var(--paper);color:var(--accent);font-size:12px;line-height:1;white-space:nowrap}
 .cr-switch-book image{width:15px;height:17px}
 .cr-map-links{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:7px;margin:8px 0 14px}
-.course-route .cr-map-links button{display:flex;align-items:center;gap:6px;min-height:39px;margin:0;padding:0 11px;border:0;border-radius:9px;background:var(--paper);color:var(--accent);font-size:12px;font-weight:800;white-space:nowrap}
-.cr-map-link-symbol{color:var(--accent);font-size:15px}
+.course-route .cr-map-links button{display:flex;align-items:center;gap:4px;flex:1;min-width:0;justify-content:center;min-height:44px;margin:0;padding:0 3px;border:0;border-radius:9px;background:var(--paper);color:var(--accent);font-size:12px;font-weight:800;white-space:nowrap}
+.cr-map-links image{width:23px;height:23px;flex:none}
+@media(max-width:360px){.course-route .cr-map-links button{font-size:12px;gap:2px}.cr-map-links image{width:19px;height:19px}}
 .course-route .cr-review-bubble{position:relative;display:flex;align-items:center;justify-content:center;flex:none;min-height:29px;margin:0;padding:0 8px;border:0;border-radius:12px;background:var(--key);color:var(--keyInk);font-size:11px;font-weight:800;white-space:nowrap;line-height:1}
 .course-route .cr-review-bubble::before{content:'';position:absolute;bottom:-3px;left:12px;width:7px;height:7px;background:var(--key);transform:rotate(45deg)}
-.course-route .cr-node-review{position:absolute;top:-17px;right:8%;z-index:2}
-.course-route .side-right .cr-node-review{right:auto;left:8%}
-.cr-rules-overlay{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+.course-route .cr-has-review .journey-node-card{width:calc(66% - 49px)}
+.course-route .cr-node-review{position:absolute;top:0;right:7%;width:44px;min-height:44px;padding:0;font-size:12px}
+.course-route .cr-node-review::before{display:none}
+.course-route .side-right .cr-node-review{right:30%}
+.cr-rules-overlay{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;padding:calc(var(--student-nav-height,98px) + 8px) 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}
 .cr-rules-mask{position:absolute;inset:0;background:#20312688}
-.cr-rules-dialog{position:relative;display:flex;flex-direction:column;gap:14px;width:100%;max-width:360px;padding:19px 17px 17px;border-radius:18px;box-sizing:border-box;background:var(--paper);color:var(--ink)}
+.cr-rules-dialog{position:relative;display:flex;flex-direction:column;gap:14px;width:100%;max-width:360px;max-height:100%;overflow:auto;padding:19px 17px 17px;border-radius:18px;box-sizing:border-box;background:var(--paper);color:var(--ink)}
 .cr-rules-title{text-align:center;font-size:20px;font-weight:850}
-.cr-rules-scroll{max-height:56vh;overflow-y:auto}
+.cr-rules-scroll{min-height:0;max-height:56vh;overflow-y:auto}
 .cr-rule-row{display:flex;align-items:flex-start;gap:10px;padding:7px 0 10px}
 .cr-rule-row>view:last-child{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
 .cr-rule-row>view:last-child>text:first-child{font-size:15px;font-weight:820}
@@ -108,4 +120,49 @@
 .cr-rule-icon{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--tint);color:var(--accent);font-size:18px;font-weight:800}
 .cr-rule-icon.rule-star{background:#fff0b9;color:#865920}
 .cr-rule-icon.rule-score{background:#deeee8;color:#2d6a54}
-.cr-rules-dialog .cr-main{width:100%;min-height:43px}
+.cr-rules-dialog .cr-main{width:100%;flex:none;min-height:44px}
+.course-route .cr-study{color:var(--cr-secondary);font-size:13px;padding:0 14px;line-height:1.65;margin-top:10px;border:1px solid var(--cr-line);border-radius:16px}
+.course-route .cr-study button{padding:0;background:transparent;color:var(--cr-ink);font-size:14px;display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:8px;margin:0;line-height:1.4;text-align:left;border:0}
+.course-route .cr-study button text:first-child{font-weight:800;flex-shrink:0}
+.cr-study-info{padding:6px 0 12px;font-size:12px}
+.cr-study-metrics{display:flex;flex-wrap:wrap;gap:6px 12px;font-weight:700;color:var(--cr-leaf)}
+.cr-study-words{overflow-wrap:anywhere}
+.sky-day.course-route .cr-book-picker{gap:16px;margin-top:16px;grid-template-columns:minmax(0,1fr)}
+.sky-day.course-route .cr-shelf{display:block;background:var(--paper);padding:14px 16px;min-width:0;overflow:visible}
+.sky-day.course-route .cr-shelf-editions{display:flex;flex-flow:row wrap;gap:6px;width:100%;border:0;padding:0 0 6px;background:none}
+.sky-day.course-route .cr-shelf-editions button{width:auto;border-radius:13px;border:1px solid var(--line);padding:0 10px;min-height:44px;color:var(--ink);font-weight:750}
+.sky-day.course-route .cr-shelf-volumes{padding:0;margin:0;width:100%;border:none;overflow:visible}
+.sky-day.course-route .cr-shelf-grid{display:block}
+.sky-day.course-route .cr-shelf-count{color:var(--muted);font-size:12px;margin:4px 0}
+.sky-day.course-route .cr-shelf-book{display:flex;flex-direction:row;align-items:center;gap:10px;text-align:left;min-height:66px;padding:6px 0;background:none;border-bottom:1px solid var(--line)}
+.sky-day.course-route .cr-shelf-book:last-child{border-bottom:0}
+.sky-day.course-route .cr-shelf-caption{font-size:16px;font-weight:800;line-height:1.5;color:var(--ink);flex:1;min-width:0;text-align:left;white-space:normal}
+.sky-day .cr-shelf-book:not(.current) .sky-tag{padding:0;background:none;font-size:22px}
+.sky-day.course-route .journey-map{margin-top:16px}
+.sky-day.course-route .book-progress{background:var(--warm);color:var(--ink);padding:16px;border-radius:24px;border:2.5px solid white;box-shadow:var(--shadow)}
+.sky-day .book-progress-name .cr-map-title{display:flex;flex-direction:column-reverse;gap:3px;font-size:16px;color:var(--ink)}
+.sky-day .cr-map-title .cr-label{font-size:13px;color:var(--muted)}
+.sky-day .book-progress-name .cr-switch-book{border-radius:16px;min-width:56px;padding:0 10px;background:var(--paper);border:1px solid var(--line)}
+.sky-day.course-route .cr-map-links{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.sky-day.course-route .cr-map-links button{flex:1;min-width:64px;min-height:44px;border-radius:14px;background:var(--paper);box-shadow:0 2px 0 #52723b35;color:var(--ink);font-weight:750;padding:0 3px;text-align:center;font-size:13px}
+.sky-day.course-route .cr-map-links image{display:none}
+.sky-day .chapter-landscape{border:3px solid white;border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+.sky-day .journey-node .journey-pin,.sky-day .journey-node .journey-node-card{border-radius:18px;background:var(--warm);border:2px solid white;color:var(--ink);box-shadow:var(--shadow)}
+.sky-day .journey-node .journey-pin{border-radius:50%}
+.sky-day .node-current .journey-pin{border-color:var(--ink);background:var(--key)}
+.sky-day .node-locked .journey-pin{background:#dae3d4;color:#51614a}
+.sky-day .journey-map .map-sticky-footer{border:none;background:none;padding:3px 0 7px}
+.sky-path-title{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:850;line-height:1.4;gap:10px}
+.sky-path-title button{min-height:44px;font-size:14px;padding:0 13px;margin:0;background:var(--paper);border-radius:15px;flex:none;font-weight:750}
+.sky-path-field{position:relative;box-sizing:border-box;margin:14px 0;width:100%;height:clamp(272px,83vw,440px);border-radius:24px;border:3px solid white;box-shadow:var(--shadow);background:var(--tint)}
+.sky-path-field .sky-path-land{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:21px}
+.sky-path .sky-path-field .sky-level{box-sizing:border-box;display:grid;place-items:center;position:absolute;transform:translate(-50%,-50%);margin:0;padding:0;width:clamp(46px,14vw,64px);height:clamp(46px,14vw,64px);border-radius:50%;font-size:19px;font-weight:850;line-height:1.3;background:var(--warm);color:var(--ink);border:3px solid white;box-shadow:0 4px 0 #769652,0 6px 12px #25452e44;overflow:visible}
+.sky-path-field .sky-level::after{border:0}
+.sky-path-field .sky-level text+text{position:absolute;bottom:-11px;font-size:15px;letter-spacing:1px;color:#ffce50;text-shadow:0 1px 2px #805739}
+.sky-path .sky-path-field .level-locked{background:#dbe6d7;color:#506346;box-shadow:0 4px 0 #89a476}
+.sky-path .sky-path-field .level-current{background:var(--key);border:3px solid var(--ink);box-shadow:0 0 0 3px white,0 6px 0 var(--base)}
+.sky-day.course-route .cr-map-title+.cr-switch-book{border:1px solid var(--line);border-radius:14px}
+.sky-day.course-route .cr-shelf-cover{width:46px;height:61px;flex:none;border:1px solid var(--line);border-radius:4px 7px 7px 4px;box-shadow:0 2px 0 var(--line);background:var(--warm)}
+.sky-day.course-route .cr-shelf-book{padding:10px 0}
+.course-route .cr-shelf-cover .sky-reader{width:100%;height:100%}
+.sky-day.course-route .cr-shelf-stages .selected::before,.sky-day.course-route .cr-shelf-edition.selected::before{display:none}

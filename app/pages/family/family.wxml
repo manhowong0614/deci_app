@@ -1,0 +1,142 @@
+<import src="../../templates/sky-art.wxml"/>
+<import src="../../templates/pet-scene.wxml"/>
+<wxs src="../../lib/image-assets.wxs" module="art"/>
+<page-meta page-style="background:{{canvas}};"/>
+<view class="skin deci-surface family {{night?'night':''}} {{!night&&!shopTheme?'sky-day':''}} pet-scene-page" style="{{palette}}">
+  <template wx:if="{{!night&&!shopTheme}}" is="forest-scene" data="{{name:'study',night:night,shopTheme}}"/>
+  <include src="../../templates/network.wxml"/>
+  <view class="fam" wx:if="{{!loading&&!pageError}}">
+    <view wx:if="{{!viaTeacher}}" class="fam-line fam-tools">
+      <button bindtap="switchVersion"><image class="fm-icon" src="{{art.image('/assets/lobby/'+(tab==='teacher'?'books':tab==='parent'?'profile':'review')+'.svg')}}" aria-hidden="true"/>切换版本</button>
+      <button wx:if="{{tab==='child'}}" class="fm-link" bindtap="recommendations">老师的推荐</button>
+      <button wx:else class="fm-link" bindtap="settings"><image class="fm-icon" mode="aspectFit" src="{{art.image('/assets/lobby/settings.svg')}}" aria-hidden="true"/>账号与设置</button>
+    </view>
+    <block wx:if="{{tab!=='teacher'}}">
+      <view class="fam-line"><text class="fm-small">我的账号 #{{id}}</text><button class="fm-link" bindtap="refresh">刷新关联</button></view>
+      <block wx:for="{{links}}" wx:key="id">
+        <view wx:if="{{item.state==='pending'}}" class="fm-sheet">
+          <text class="fm-heading">{{tab==='child'?'家长':'孩子'}} #{{item.peer}} · 等待确认</text>
+          <text class="fm-small">{{tab==='child'?'请和家长当面核对账号，陌生人请拒绝。':'请在孩子端打开「我的进步」，刷新关联并确认。申请 10 分钟有效。'}}</text>
+          <view class="fm-row">
+            <button wx:if="{{tab==='child'}}" class="fm-primary" data-action="approve" data-peer="{{item.peer}}" data-link="{{item.id}}" bindtap="link">确认是家长</button>
+            <button data-action="remove" data-peer="{{item.peer}}" data-link="{{item.id}}" bindtap="link">{{tab==='child'?'拒绝':'撤回申请'}}</button>
+          </view>
+        </view>
+      </block>
+      <block wx:if="{{tab==='parent'}}">
+        <view class="fm-chips">
+          <button wx:for="{{children}}" wx:key="peer" class="{{selected===item.peer?'fm-chosen':''}}" bindtap="select" data-id="{{item.peer}}">{{item.nickname}} #{{item.peer}}</button>
+          <button bindtap="toggleJoin" wx:if="{{children.length}}">{{showJoin?'收起':'+ 绑定孩子'}}</button>
+        </view>
+        <view class="fm-sheet family-join" wx:if="{{!children.length||showJoin}}">
+          <view class="fm-row sky-family-banner">
+            <template is="sky-art" data="{{icon:'reader'}}"/>
+            <view><text class="fm-heading">和孩子一起看进步</text>
+              <text class="fm-small">请使用与孩子不同的账号。</text>
+            </view>
+          </view>
+          <view class="join-step"><text>1</text><view>请孩子在学生版「我的 → 我的进步」生成家庭码。</view></view>
+          <view class="join-step"><text>2</text><view>输入完整家庭码。孩子确认后，就能查看进度、设置目标。</view></view>
+          <view class="family-code-input"><input placeholder="学员编号-家庭码" value="{{joinText}}" bindinput="type" maxlength="25" aria-label="家庭码"/></view>
+          <button class="fm-primary" bindtap="join" disabled="{{!joinText}}">申请绑定</button>
+        </view>
+      </block>
+      <block wx:if="{{progress}}">
+        <view class="sky-intro">
+          <view class="sky-intro-copy"><text>{{tab==='parent'?report.nickname:'学生版'}}</text><view>近 7 天学习了 {{progress.active}} 天</view><text>{{progress.goalLabel}}</text></view>
+          <template is="sky-art" data="{{icon:'reader'}}"/>
+        </view>
+        <view class="fm-sheet">
+          <view class="fam-line"><text class="fm-heading">{{tab==='parent'?report.nickname+'的练习':'我的练习'}}</text><text class="fm-tag">近 7 天</text></view>
+          <view class="fam-line"><view><text class="fm-big">{{progress.active}}</text> / {{progress.goal}} 天</view><text class="fm-small">{{progress.goalLabel}} · {{progress.comparison}}</text></view>
+          <view class="fm-week">
+            <view wx:for="{{progress.days}}" wx:key="day" class="fm-bar">
+              <text>{{item.observed}}</text><view class="fm-pillar" style="height:{{item.height+4}}px;opacity:{{item.observed?1:0.25}}"/><text>{{item.label}}</text>
+            </view>
+          </view>
+          <text class="fm-small">每天有效作答次数 · 只打卡不计入练习天数</text>
+          <view class="fm-rule"/>
+          <view class="fam-line"><text>已判定的作答</text><text>{{progress.total?progress.correct+' / '+progress.total+' 答对':'暂无样本'}}</text></view>
+          <view class="fam-line"><text>隔天再测</text><text>{{progress.recall_total?progress.recall_correct+' / '+progress.recall_total+' 答对':'等待复测'}}</text></view>
+          <text class="fm-small">复测只统计到期的认词和拼词题。同一进度重复提交只记一次。</text>
+          <view class="fam-line" wx:if="{{progress.recall_total}}"><text>本周通过三轮复测</text><text>{{progress.confirmed}} 词</text></view>
+          <view class="fm-tip">{{progress.tip}}</view>
+          <button bindtap="privileges" data-focus="trend"><image class="fm-icon" src="{{art.image('/assets/lobby/calendar.svg')}}" aria-hidden="true"/>28 天趋势与会员特权</button>
+          <view wx:if="{{tab==='child'}}" class="fm-row"><button class="fm-primary" bindtap="practice">开始练习</button><button bindtap="review">教材复习</button></view>
+        </view>
+        <view wx:if="{{progress.prior}}" class="fm-sheet">
+          <text class="fm-heading">复测记录</text>
+          <text class="fm-small">{{progress.prior.total?'前 7 天已判定 '+progress.prior.total+' 题，答对 '+progress.prior.correct+' 题。题目难度可能不同。':'前 7 天暂无可比较的作答。'}}</text>
+          <view class="fam-line" wx:for="{{progress.examples}}" wx:key="index">
+            <view><text class="fm-word">{{item.word}}</text><text class="fm-small">{{item.day}} · {{item.skill}} · 间隔 {{item.gap}} 天</text></view>
+            <text class="fm-tag">{{item.correct?'答对':'再练练'}}</text>
+          </view>
+          <text class="fm-small" wx:if="{{!progress.examples.length}}">完成教材闯关后，按 1、3、7 天的间隔复测。这里会展示最近 6 次记录。</text>
+        </view>
+      </block>
+      <view class="fm-sheet" wx:if="{{tab==='child'}}">
+        <text class="fm-heading">让家长陪我学</text>
+        <text class="fm-small">家庭码只能交给自己的家长。10 分钟内可使用一次，新码会替换旧码。</text>
+        <text wx:if="{{code}}" class="fm-code" user-select="true">{{code}}</text>
+        <button bindtap="generate">{{code?'重新生成':'生成家庭码'}}</button>
+      </view>
+      <block wx:if="{{tab==='parent'}}">
+        <block wx:if="{{report}}">
+          <view class="fm-sheet">
+            <text class="fm-heading">和孩子约定练习目标</text>
+            <text class="fm-small">最近 7 天里，抽几天完成练习？目标同步到孩子的「我的进步」。</text>
+            <view class="fm-row fm-goals"><button wx:for="{{goals}}" wx:key="*this" bindtap="goal" data-id="{{item}}" class="{{progress.goal===item?'fm-chosen':''}}" aria-label="{{item}}天">{{item}}</button></view>
+          </view>
+          <view class="fm-sheet">
+            <text class="fm-heading">{{report.plus?'会员有效至 '+plusDate:'了解超级会员'}}</text>
+            <text class="fm-small">特权跟随学员 #{{report.id}}。可以一起用教材词卡陪练，回看四周学习情况。</text>
+            <button bindtap="privileges" data-focus="coach">{{report.plus?'开始亲子陪练':'查看孩子的会员特权'}}</button>
+            <button wx:if="{{report.offers.length}}" class="fm-primary" bindtap="orders" data-checkout="yes">内部验收 · 模拟{{report.plus?'续期':'开通'}}</button>
+            <block wx:else>
+              <text class="fm-small">暂未开放售卖。您愿意为上述权益每月花多少钱？回答自愿，可随时撤回。</text>
+              <button bindtap="interest">{{report.budget?'已选 '+report.budget+' · 修改':'填写每月预算'}}</button>
+              <button wx:if="{{report.budget}}" class="fm-link" data-withdraw="yes" bindtap="interest">撤回回答</button>
+            </block>
+          </view>
+        </block>
+        <button bindtap="orders">查看家庭订单</button>
+      </block>
+      <view class="fam-line" wx:for="{{children}}" wx:key="peer">
+        <text class="fm-small">{{tab==='child'?'家长':'孩子'}} · {{item.nickname}} #{{item.peer}}</text>
+        <button class="fm-link" data-action="remove" data-peer="{{item.peer}}" data-link="{{item.id}}" bindtap="link">解除绑定</button>
+      </view>
+    </block>
+    <block wx:elif="{{teacher}}">
+      <view class="fm-sheet" wx:if="{{viaTeacher&&(invite||teacher.joined)}}">
+        <text class="fm-heading">{{teacher.joined?'已接受老师推荐':'老师邀请你一起练习'}}</text>
+        <text wx:if="{{queryFocus}}" class="fm-tip">推荐练习 · {{focus.label}}。{{task}}</text>
+        <text class="fm-small">接受后，老师只看到推荐人数和 7 天内参与练习的人数，看不到姓名或成绩。随时可以退出。</text>
+        <button wx:if="{{!teacher.joined}}" class="fm-primary" bindtap="accept">同意参加匿名统计</button>
+        <button bindtap="practice">{{teacher.joined?'开始练习':'直接练习，不参加统计'}}</button>
+        <button wx:if="{{teacher.joined}}" class="fm-link" bindtap="leave">退出推荐统计</button>
+      </view>
+      <view wx:if="{{viaTeacher&&!invite&&!teacher.joined}}" class="fm-sheet">
+        <text class="fm-heading">还没有参加推荐统计</text>
+        <text class="fm-small">打开老师分享的链接即可查看练习任务。参加统计由你决定。</text>
+        <button bindtap="practice">自主练习</button>
+      </view>
+      <view class="fm-sheet" wx:if="{{!viaTeacher}}">
+        <view class="fm-row sky-family-banner">
+          <template is="sky-art" data="{{icon:'reader'}}"/>
+          <view><text class="fm-heading">推荐课堂练习</text>
+            <text class="fm-small">选一个方向，学生用自己的教材练习。</text>
+          </view>
+        </view>
+        <text class="fm-small">分享推荐不会为学生开通会员。</text>
+        <view class="fm-focuses"><button wx:for="{{focuses}}" wx:key="id" class="{{focus.id===item.id?'fm-chosen':''}}" data-id="{{item.id}}" bindtap="chooseFocus">{{item.label}}</button></view>
+        <view class="fm-tip">{{task}}</view>
+        <button bindtap="copyTask">复制课堂任务</button>
+        <text class="fm-small">教师工具免费使用。只统计自愿参与的人数，不展示学生姓名、成绩和会员状态。</text>
+        <view class="fam-line"><text>接受推荐</text><text>{{teacher.accepted}} 人</text></view>
+        <view class="fam-line"><text>7 天内完成练习</text><text>{{teacher.activated===null?'满 5 人后可见':teacher.activated+' 人'}}</text></view>
+        <button wx:if="{{teacher.code}}" class="fm-primary" open-type="share">分享「{{focus.label}}」给学生</button>
+        <button bindtap="toggleShare">{{teacher.code?'停用推荐链接':'创建推荐链接'}}</button>
+      </view>
+    </block>
+  </view>
+</view>

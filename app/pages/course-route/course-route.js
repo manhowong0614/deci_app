@@ -6,9 +6,10 @@ const studentNav=require('../../lib/student-nav')
 const {entries}=require('../../lib/published-games')
 const {image}=require('../../lib/image-assets')
 const {cancelCheck,queueCheck}=require('../../lib/answer-completion')
+const {selectCard}=require('../../lib/match-selection')
 const statuses={passed:'已通过',current:'可闯关',locked:'未解锁'}
 const scenes={
- match:{skill:'认词',cover:'match'},
+ match:{skill:'识词',cover:'match'},
  spell:{skill:'拼写',cover:'word-vault'},
  phrase:{skill:'词组',cover:'claw'},
  sentence:{skill:'句子',cover:'camera'},
@@ -20,6 +21,20 @@ function units(view){
  return view.units.map(unit=>({...unit,label:view.book.unit_labels?.[unit.number]||`Unit ${unit.number}`,
    statusText:statuses[unit.status],lessons:unit.lessons.map(l=>({...l,statusText:statuses[l.status]}))}))
 }
+// The scenic path shows one unit. The chapter index below still reaches
+// every unit, including books with more than eight lessons per unit.
+function lessonPath(unit){
+ if(!unit?.lessons?.length)return null
+ const pins=[[16,81],[37,74],[64,82],[84,66],[64,53],[37,54],[19,34],[44,17]]
+ const rows=[]
+ unit.lessons.forEach((lesson,index)=>{
+   const slot=index%pins.length
+   if(!slot)rows.push({key:lesson.id,nodes:[]})
+   const [left,top]=pins[slot]
+   rows[rows.length-1].nodes.push({...lesson,position:'left:'+left+'%;top:'+top+'%'})
+ })
+ return {unit,rows}
+}
 function mapView(page,course,guest){
  const records=units(course)
  const current=course.next?.unit_id||''
@@ -30,11 +45,13 @@ function mapView(page,course,guest){
    const first=section.nodes[0],last=section.nodes[section.nodes.length-1]
    return {...section,title:first===last?first.label:first.label+' – '+last.label}
  })
- const focus=page.focusUnit||page.data.selectedUnit?.id
- const chapter=sections.find(s=>s.id===page.data.expandedChapter)||sections.find(s=>s.nodes.some(n=>n.id===(page.focusUnit||current)))||sections[0]
+ const sameBook=page.data.bookId===course.book.id
+ const focus=page.focusUnit||(sameBook&&page.data.selectedUnit?.id)
+ const chapter=(sameBook&&sections.find(s=>s.id===page.data.expandedChapter))||sections.find(s=>s.nodes.some(n=>n.id===(page.focusUnit||current)))||sections[0]
  const selectedUnit=records.find(u=>u.id===focus&&chapter?.nodes.some(n=>n.id===u.id))||null
  page.focusUnit=null
- return {units:records,sections,expandedChapter:chapter?.id||'',selectedUnit,current,bookSummaryCover:books.bookCover(course.book),mapPercent:course.total?Math.round(course.done*100/course.total):0,
+ const path=lessonPath(records.find(u=>u.id===current)||records.find(u=>u.status==='current')||records[records.length-1])
+ return {lessonPath:path,units:records,sections,expandedChapter:chapter?.id||'',selectedUnit,current,bookSummaryCover:books.bookCover(course.book),mapPercent:course.total?Math.round(course.done*100/course.total):0,
    totalStars:records.reduce((sum,unit)=>sum+(unit.star_count||0),0)}
 }
 function present(run){
@@ -52,7 +69,9 @@ register({
  onLoad(query){
    this.task=query.task==='trial'?'trial':query.task==='1'?'formal':''
    this.setData({task:this.task})
-   this.wantPlay=query.resume==='1';this.wantBooks=query.picker==='1';this.bookId=query.book||''
+   this.wantPlay=query.resume==='1';this.wantBooks=query.picker==='1'
+   this.requestedBook=books.lessonFromQuery(query.book)||''
+   this.bookId=this.requestedBook
    this.focusUnit=books.lessonFromQuery(query.unit)
    if(this.wantBooks&&['match','writing','pk'].includes(query.source)){
      this.practiceSource=query.source
@@ -60,16 +79,19 @@ register({
      this.setData({practicePicker:true,pkBookPicker:query.source==='pk',bookMenu:true})
    }
  },
- onShow(){if(this.wantBooks&&this.data.books.length){this.wantBooks=false;this.showBookMenu()}else if(this.data.missionOpen&&!this.data.bookMenu&&!this.data.guestMap)return this.showMissions()},
+ onShow(){if(this.wantBooks&&this.data.books.length){this.wantBooks=false;this.showBookMenu(true)}else if(this.data.missionOpen&&!this.data.bookMenu&&!this.data.guestMap)return this.showMissions()},
  onHide(){cancelCheck(this)},
  onUnload(){cancelCheck(this)},
- async previewMap(){
-   const view=await books.preview(this.bookId)
+ async previewMap(version){
+   const guest=books.guestSelection()
+   const view=await books.preview(this.requestedBook||guest?.id)
+   if(version!==this.sequence)return
    this.bookId=view.course.book.id;this.attempt=null
-   return {course:view.course,books:view.books,bookId:this.bookId,guestMap:true,mapError:'',playing:false,
+   return {course:view.course,books:view.books,bookId:this.bookId,guestMap:true,mapError:'',playing:false,missionOpen:false,missionView:null,missionLoading:false,
      balance:0,pending:false,notice:'',...mapView(this,view.course,true),...present(null)}
  },
  async fetchView(){
+   const version=this.sequence
    if(this.practiceSource){
      const [catalog,match]=await Promise.all([
        this.practiceSource==='pk'?books.shelf():api.writingBooks(), this.practiceSource==='match'?api.matchBooks():null,
@@ -85,24 +107,34 @@ register({
    try{list=await books.shelf()}
    catch(e){
      if(!canPreview(e))throw e
-     return this.previewMap()
+     return this.previewMap(version)
    }
-   const book=books.resolved(list,this.bookId)
+   if(version!==this.sequence)return
+   const book=books.pageBook(this,list)
    if(!book)throw new Error('暂时没有可闯关的教材。')
-   this.bookId=book.id
+   const changed=!!this.data.bookId&&this.data.bookId!==book.id
+   const reset=changed?{missionOpen:false,missionView:null,missionLoading:false,rulesOpen:false,bookMenu:false,learningOpen:false}:{}
    let course
    try{
-     if(this.pendingGuestBook===book.id){await books.choose(book.id);this.pendingGuestBook=''}
      course=await api.get(books.root(book.id))
+     if(version!==this.sequence)return
+     if(course.book.id!==book.id)throw new Error('教材已变化，请刷新地图。')
    }catch(e){
-     if(canPreview(e))return this.previewMap()
-     return {course:null,books:list.items,bookId:book.id,units:[],sections:[],guestMap:false,mapError:e.message||'暂时无法加载这本教材的地图。',
+     if(version!==this.sequence)return
+     if(canPreview(e))return this.previewMap(version)
+     this.bookId=book.id
+     return {...reset,course:null,books:list.items,bookId:book.id,units:[],sections:[],guestMap:false,mapError:e.message||'暂时无法加载这本教材的地图。',
        playing:false,expandedChapter:'',selectedUnit:null,balance:0,pending:false,notice:'',...present(null)}
    }
+   this.bookId=book.id
+   if(changed)this.wantPlay=false
    const run=course.round
    this.attempt=null
    let missionPatch={}
-   if(this.openAfterLogin){
+   if(this.openAfterLogin&&this.task!=='trial'){
+     this.openAfterLogin=false
+     studentNav.open(this,books.gamesPage+'?book='+encodeURIComponent(book.id))
+   }else if(this.openAfterLogin){
      this.openAfterLogin=false
      try{
        const response=await api.get(books.root(book.id)+'/mission',this.missionParams())
@@ -110,9 +142,18 @@ register({
      }catch(e){missionPatch={notice:e.message}}
    }
    const playing=!!(this.wantPlay&&run?.status==='active')
-   return {course,books:list.items,bookId:book.id,guestMap:false,mapError:'',playing,balance:course.balance,pending:false,notice:'',...mapView(this,course,false),...present(run),...missionPatch}
+   return {...reset,course,books:list.items,bookId:book.id,guestMap:false,mapError:'',playing,balance:course.balance,pending:false,notice:'',...mapView(this,course,false),...present(run),...missionPatch}
  },
  toggleChapter(e){this.setData({expandedChapter:e.currentTarget.dataset.id,selectedUnit:null})},
+ openPathLesson(e){
+   const {lessonId,unitId}=e.currentTarget.dataset
+   const unit=this.data.units.find(u=>u.id===unitId)
+   const lesson=unit?.lessons.find(l=>l.id===lessonId)
+   if(!lesson||this.data.busy||this.data.refreshing)return
+   if(this.data.guestMap||lesson.status==='current')return this.startNext()
+   if(lesson.status==='passed')return this.openReview(e)
+   this.setData({notice:'先通过前面的关卡，再来挑战这一关。'})
+ },
  selectModule(e){
    const unit=this.data.units[Number(e.currentTarget.dataset.i)]
    if(!unit)return
@@ -120,6 +161,21 @@ register({
    this.setData({selectedUnit},()=>{if(selectedUnit)wx.pageScrollTo?.({selector:'#checkpoint-detail',duration:this.data.motion==='quiet'?0:180})})
  },
  ruleHelp(){if(this.data.course)this.setData({rulesOpen:true})},
+ openGames(){
+   if(!this.bookId)return
+   if(this.data.guestMap){this.openAfterLogin=true;this.openSignin();return}
+   const url=books.gamesPage+'?book='+encodeURIComponent(this.bookId)
+   const previous=typeof getCurrentPages==='function'&&getCurrentPages().slice(-2,-1)[0]
+   if(previous?.route==='pages/course-games/course-games'&&previous.data.book?.id===this.bookId){
+     previous.focusRequired=true
+     studentNav.leave(this,url)
+   }else studentNav.open(this,url)
+ },
+ toggleLearning(){this.setData({learningOpen:!this.data.learningOpen})},
+ reviewBook(){
+   if(this.bookId&&!this.data.guestMap&&!this.data.refreshing)
+     wx.navigateTo({url:'/pages/course-review/course-review?'+api.query({from:'route',book:this.bookId})})
+ },
  closeRules(){this.setData({rulesOpen:false})},
  holdRules(){},
  openOldMap(){wx.navigateTo({url:'/pages/route/route?view=material'})},
@@ -145,7 +201,8 @@ register({
  },
  openGrowth(){if(!this.data.busy)wx.navigateTo({url:'/pages/profile/profile'})},
  openCompanion(){if(!this.data.busy)wx.switchTab({url:'/pages/station/station'})},
- showBookMenu(){
+ showBookMenu(direct=false){
+   this.directPicker=direct===true
    this.setData({bookMenu:true,...books.picker(this.data.books,this.bookId)},()=>{
      studentNav.refresh(this)
      wx.pageScrollTo?.({scrollTop:0,duration:0})
@@ -174,15 +231,16 @@ register({
      if(!channel?.emit)return
      this.setData({busy:true,notice:''})
      channel.emit('practiceBookSelected',{id})
-     wx.navigateBack({delta:1,fail:()=>this.setData({busy:false,notice:'暂时无法返回练习，请重试。'})})
+     studentNav.leave(this,undefined,()=>this.setData({busy:false,notice:'暂时无法返回练习，请重试。'}))
      return
    }
-   if(this.bookId===id){this.closeBookMenu();if(this.task)return this.openTask();return}
+   if(this.bookId===id&&(this.data.guestMap?books.guestSelection()?.id===id:this.shelfSelection===id)){this.closeBookMenu();if(this.task)return this.openTask();return}
    this.setData({busy:true,notice:''})
    try{
-     if(this.data.guestMap)this.pendingGuestBook=id
+     if(this.data.guestMap)books.rememberGuest(selected)
      else await books.choose(id)
      if(this.disposed)return
+     this.requestedBook=''
      this.bookId=id;this.wantPlay=false;this.attempt=null;this.hasView=false
      this.setData({bookMenu:false,expandedChapter:'',selectedUnit:null,course:null,units:[],sections:[],round:null,playing:false,missionOpen:false,missionView:null,missionLoading:false})
      await this.reload()
@@ -226,6 +284,7 @@ register({
    return this.showMissions()
  },
  async showMissions(){
+   if(this.task!=='trial')return this.openGames()
    if(!this.bookId||this.data.missionLoading)return
    const book=this.bookId
    const opening=!this.data.missionOpen
@@ -246,17 +305,14 @@ register({
    }finally{if(!this.disposed&&this.bookId===book)this.setData({missionLoading:false})}
  },
  presentMissions(response){
-     const groups=response.groups.map(group=>({...group,games:group.games.map(game=>{
-       const mode=this.task==='trial'?'trial':game.comparison||!group.required||group.passed?'practice':group.needs_repair?'repair':'formal'
-       const current=response.run?.status==='active'&&response.run.game===game.id&&response.run.mode===mode
-       const allowed=mode==='trial'?response.trial_count>0||current:current||(mode==='practice'?game.practice_left:mode==='repair'?group.repair_remaining&&game.repair_available:group.remaining)
-       const {quotaBlocked,memberOffer}=books.missionQuota(response,group,game,mode,current)
-       const entry=entries[game.id]
-       return {...game,mode,current,quotaBlocked,memberOffer,allowed:!!allowed&&(response.ready||['practice','trial'].includes(mode)),name:entry?.name||game.id,
-         cover:image(entry?.cover)||entry?.cover,
-         caption:current?'继续上次':mode==='trial'?'使用体验券':mode==='repair'?'补错':mode==='practice'?'练一练':'开始挑战'}
-     })}))
-     return {...response,groups}
+   const groups=response.groups.map(group=>({...group,games:group.games.map(game=>{
+     const entry=entries[game.id]
+     const run=books.activeRun(response,game.id)
+     const current=run?.mode==='trial'
+     return {...game,mode:'trial',current,allowed:current||response.trial_count>0,name:entry?.name||game.id,
+       cover:image(entry?.cover)||entry?.cover,caption:current?'继续上次':'使用体验券'}
+   })}))
+   return {...response,groups}
  },
  closeMissions(){
    const task=this.query?.task
@@ -266,14 +322,11 @@ register({
  async pickMission(e){
    const view=this.data.missionView
    const chosen=view?.groups.flatMap(group=>group.games).find(game=>game.id===e.currentTarget.dataset.id)
-   if(chosen?.memberOffer){
-     wx.navigateTo({url:'/pages/mall/detail?view=plus'})
-     return
-   }
    if(!chosen?.allowed||!view.lesson||this.data.missionLoading||this.data.busy)return
-   const active=view.run?.status==='active'&&!chosen.current
-   const replace=active&&view.run.charged
-   if(replace&&!await confirm('切换玩法','切换会结束已计时的本局，已通过的能力和已记录的错题会保留。','确认切换'))return
+   const run=books.activeRun(view)
+   const active=!!run&&!chosen.current
+   const replace=active&&run.charged
+   if(replace&&!await confirm('切换玩法','切换会结束已计时的本局，学习记录会保留。','确认切换'))return
    if(!replace&&!chosen.current&&this.task&&!await confirm(chosen.name,chosen.mode==='trial'?'开始后使用 1 张游戏体验券。':'确认进入这一课的玩法？',chosen.mode==='trial'?'使用并开始':'开始挑战'))return
    const query=api.query({mission:1,book:this.bookId,lesson:view.lesson.id,game:chosen.id,attempt:chosen.mode,replace:active?1:0})
    wx.navigateTo({url:'/gameplay/writing-desk/writing-desk?'+query,
@@ -296,13 +349,12 @@ register({
    }finally{if(!this.disposed)this.setData({busy:false})}
  },
  canAct(){return this.data.playing&&this.data.round?.status==='active'&&!this.data.busy&&!this.data.pending&&!this.data.refreshing},
- pickEnglish(e){
-   if(this.canAct())this.setData({selected:e.currentTarget.dataset.id,notice:''})
- },
- pickChinese(e){
-   if(!this.canAct())return
-   if(!this.data.selected){this.setData({notice:'先点一张英文词卡。'});return}
-   return this.submit('match',{cards:[this.data.selected,e.currentTarget.dataset.id]})
+ pickMatchCard(e){
+   if(!this.canAct()||this.data.round.item?.kind!=='match')return
+   const move=selectCard(this.data.round.item.cards,this.data.selected,e.currentTarget.dataset.id)
+   if(!move)return
+   if(move.parts)return this.submit('match',{cards:move.parts})
+   this.setData({selected:move.selected,notice:move.prompt})
  },
  type(e){
    if(!this.canAct())return this.data.typed

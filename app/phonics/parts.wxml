@@ -1,0 +1,29 @@
+<wxs src="../lib/image-assets.wxs" module="phAssets"/>
+<template name="phonics-vowels">
+  <view class="ph-vowels {{tab?'ph-tabs':''}}">
+    <button wx:for="{{courses}}" wx:key="id" class="ph-vowel ph-abc {{item.id===course.id?'ph-active':''}} {{playing===item.sound?'ph-hearing':''}}" bindtap="selectVowel" data-v="{{item.id}}" aria-label="短元音 {{item.letter}}" aria-pressed="{{item.id===course.id}}">{{item.letter}}</button>
+  </view>
+</template>
+<template name="phonics-steps">
+  <view class="ph-steps {{canEnd?'ph-pausable':''}}">
+    <text>{{label}}</text>
+    <view class="ph-progress"><view style="width:{{(current+1)*100/wordCount}}%"/></view>
+    <text>{{current+1}} / {{wordCount}}</text>
+    <button wx:if="{{canEnd}}" class="ph-end" bindtap="endPractice">结束练习</button>
+  </view>
+</template>
+<template name="phonics-art">
+  <view wx:if="{{word==='cat'}}" class="ph-clap {{cheer&&motion!=='quiet'?'ph-cheer':''}}" aria-hidden="true">
+    <image src="{{phAssets.image('/assets/atlas/xiaode-clap.png')}}" mode="scaleToFill"/>
+  </view>
+  <image wx:else class="ph-illustration" mode="aspectFit" src="{{picture}}" aria-hidden="true"/>
+</template>
+<template name="phonics-wave">
+  <view class="ph-wave" aria-hidden="true"><view/><view/><view/><view/><view/><view/><view/></view>
+</template>
+<template name="phonics-aside">
+  <view class="ph-aside" role="status"><image src="{{phAssets.image('/assets/brand/xiaode-avatar.png')}}" mode="aspectFit" aria-hidden="true"/><text>{{tip}}</text></view>
+</template>
+<template name="phonics-mic">
+  <view class="ph-mic"><view/></view>
+</template>

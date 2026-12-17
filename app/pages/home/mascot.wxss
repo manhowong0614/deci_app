@@ -1,0 +1,190 @@
+/* The shared 700 × 420 sheet is drawn at 1.6x. Clip in a 350 × 350 stage.
+   The eye strip is relative to the head. The paws pivot at the book edge. */
+.mascot-viewport{position:relative;width:100%;height:100%;pointer-events:none;transform-origin:50% 87%}
+.mascot-viewport view,.mascot-sheet,.mascot-still{position:absolute;display:block;overflow:hidden;max-width:none}
+.mascot-viewport .mascot-head{width:100%;height:60%;left:0;top:0;overflow:visible;transform-origin:50% 90%}
+.mascot-skull,.mascot-still,.mascot-butterfly{inset:0;width:100%;height:100%}
+.mascot-skull .mascot-sheet,.mascot-body .mascot-sheet{width:200%;height:200%;left:0;top:0}
+.mascot-body{left:0;top:40%;width:100%;height:60%}
+.mascot-body .mascot-sheet{top:-100%}
+.mascot-face{left:25%;top:46.6667%;width:50%;height:33.3333%}
+.mascot-face .mascot-sheet,.mascot-page .mascot-sheet{width:400%;height:600%;left:-200%;top:0}
+.mascot-page{left:25.4286%;top:50%;width:50%;height:20%;transform-origin:44% 93%;opacity:0}
+.mascot-page .mascot-sheet{top:-500%}
+.mascot-paw,.mascot-heart{width:20%;height:20%}
+.mascot-paw .mascot-sheet,.mascot-heart .mascot-sheet{width:1000%;height:600%;top:0;left:-900%}
+.mascot-left{left:22.2857%;top:49.4286%;transform:rotate(7deg)}
+.mascot-right{left:54.5714%;top:49.4286%;transform:rotate(-7deg)}
+.mascot-arm{left:55.1429%;top:32.5714%;width:30%;height:40%;transform-origin:29.5238% 65%;opacity:0}
+.mascot-arm .mascot-sheet{left:-500%;top:0;width:666.6667%;height:300%}
+.mascot-tail{left:67.1429%;top:58%;width:30%;height:30%;transform-origin:28% 65%}
+.mascot-tail .mascot-sheet,.mascot-butterfly .mascot-sheet{left:-500%;top:-133.3333%;width:666.6667%;height:400%}
+.mascot-viewport .mascot-fly{left:0;top:0;width:22%;height:22%;overflow:visible;opacity:0}
+.mascot-butterfly .mascot-sheet{top:-233.3333%}
+.mascot-heart{left:77%;top:27%;opacity:0}
+.mascot-heart .mascot-sheet{top:-100%}
+.mascot-hi,.mascot-zzz{
+  position:absolute;left:-1%;top:6%;font:italic 900 clamp(18px,6.1vw,30px)/1.1 Arial,sans-serif;
+  letter-spacing:-1px;color:#275538;transform:rotate(-12deg);transform-origin:100% 100%;
+  text-shadow:-2px -2px white,0 -3px white,2px -2px white,3px 0 white,2px 2px white,0 3px white,-2px 2px white,-3px 0 white,0 5px #31573a40
+}
+.lobby-mascot .mascot-hi{left:2%;top:3%;font-size:clamp(17px,5.5vw,26px)}
+.mascot-zzz{left:78%;top:16%;font-size:clamp(14px,4.8vw,26px);color:#446b94;opacity:0}
+.mascot-motion-lines{left:84%;top:42%;width:9%;height:12%;transform:rotate(-18deg)}
+.mascot-viewport .mascot-motion-lines{overflow:visible}
+.mascot-motion-lines::before,.mascot-motion-lines::after{content:'';display:block;width:90%;height:16%;border-radius:5px;background:#ffab2d;box-shadow:0 0 0 1.5px #fffbea}
+.mascot-motion-lines::after{width:65%;margin:36% 0 0 8%;transform:rotate(30deg)}
+
+/* Only the moving parts animate. Keep the book and feet planted. */
+.mascot-viewport view,.mascot-viewport text,.mascot-face .mascot-sheet{animation-duration:var(--pose-duration);animation-timing-function:ease-in-out;animation-fill-mode:both}
+.mascot-viewport .mascot-face .mascot-sheet{animation-timing-function:step-end}
+.mascot-viewport .mascot-tail{animation:xd-tail 5.9s ease-in-out infinite}
+.pose-idle .mascot-head{animation:xd-rest 5.4s ease-in-out infinite}
+.pose-idle .mascot-face .mascot-sheet{animation:xd-blink 9.7s step-end infinite}
+@keyframes xd-tail{0%,30%,72%,100%{transform:rotate(0)}40%,60%{transform:rotate(14deg)}49%{transform:rotate(-7deg)}}
+@keyframes xd-rest{0%,100%{transform:translateY(0)}44%{transform:translateY(-1.4%) rotate(-1deg)}78%{transform:translateY(.6%)}}
+@keyframes xd-blink{0%,38%,84%,87%,100%{top:0}36.5%,82.6%,85.8%{top:-200%}}
+
+.pose-hello .mascot-head{animation-name:xd-hello}
+.pose-hello .mascot-face .mascot-sheet{top:-100%}
+.pose-hello .mascot-arm{opacity:1;animation-name:xd-wave}
+.pose-hello .mascot-right{opacity:0;animation-name:xd-lift}
+.pose-hello .mascot-hi{animation-name:xd-hi}
+.pose-hello .mascot-motion-lines{animation:xd-lines .55s ease-in-out 4 both}
+@keyframes xd-hello{0%,100%{transform:none}15%{transform:translateY(-2%) rotate(-5deg)}37%{transform:rotate(3deg)}64%{transform:translateY(-1%) rotate(-3deg)}}
+@keyframes xd-wave{
+  0%,100%{opacity:0;transform:translate(-7%,7%) rotate(48deg) scale(.45)}
+  6%,94%{opacity:1}
+  15%,40%,65%{transform:rotate(-18deg)}
+  27%,52%,77%{transform:rotate(20deg)}
+  88%{transform:rotate(-5deg)}
+}
+@keyframes xd-lift{0%,100%{opacity:1}6%,94%{opacity:0}}
+@keyframes xd-hi{0%,100%{opacity:0;transform:scale(.5) rotate(8deg)}15%{opacity:1;transform:scale(1.12) rotate(-16deg)}24%,88%{opacity:1;transform:rotate(-12deg)}}
+@keyframes xd-lines{0%,100%{opacity:0}35%,70%{opacity:1}}
+
+/* Look across the page, move the paw inward and turn at the spine. */
+.pose-read .mascot-head{animation-name:xd-follow-line}
+.pose-read .mascot-face{animation-name:xd-read}
+.pose-read .mascot-right{animation-name:xd-reach}
+.pose-read .mascot-left{animation-name:xd-catch}
+.pose-read .mascot-page{animation-name:xd-turn}
+@keyframes xd-follow-line{
+  0%,100%{transform:none}
+  20%{transform:translate(-2%,4%) rotate(-5deg)}
+  48%{transform:translate(2%,4%) rotate(4deg)}
+  68%{transform:translateY(-2%) rotate(2deg)}
+  83%{transform:translate(-1%,3%) rotate(-3deg)}
+}
+@keyframes xd-read{
+  0%,100%{transform:none}
+  12%,32%{transform:translate(-5%,14%)}
+  43%,56%{transform:translate(6%,15%)}
+  74%,88%{transform:translate(-5%,12%)}
+}
+@keyframes xd-reach{
+  0%,43%,82%,100%{transform:rotate(-7deg)}
+  52%{transform:translate(16%,-18%) rotate(12deg)}
+  66%{transform:translate(-54%,-27%) rotate(-25deg)}
+}
+@keyframes xd-catch{0%,62%,85%,100%{transform:rotate(7deg)}76%{transform:translate(-10%,-26%) rotate(18deg)}}
+@keyframes xd-turn{
+  0%,52%,84%,100%{transform:scaleY(.08);opacity:0}
+  58%{transform:scale(1,.68);opacity:1}
+  68%{transform:scale(.08,1.25);opacity:1}
+  78%{transform:scale(-1,.68);opacity:1}
+  83%{transform:scale(-1,.12);opacity:0}
+}
+
+/* The gaze leads the head. Only the butterfly passes beyond the square stage. */
+.pose-chase .mascot-fly{animation-name:xd-flight}
+.pose-chase .mascot-butterfly{animation:xd-flap .24s ease-in-out infinite alternate}
+.pose-chase .mascot-head{animation-name:xd-track}
+.pose-chase .mascot-face{animation-name:xd-watch}
+.pose-chase .mascot-face .mascot-sheet{animation-name:xd-surprise}
+.pose-chase .mascot-arm{animation-name:xd-pat}
+.pose-chase .mascot-right{animation-name:xd-prepare}
+.pose-chase .mascot-tail{animation:xd-tail 1.75s ease-in-out infinite}
+@keyframes xd-flight{
+  0%{opacity:0;transform:translate(-40%,115%) rotate(-30deg) scale(.2)}
+  11%{opacity:1;transform:translate(0%,26%) rotate(-18deg) scale(.73)}
+  26%{transform:translate(115%,-20%) rotate(24deg) scale(.8)}
+  42%{transform:translate(318%,25%) rotate(12deg) scale(.93)}
+  55%{transform:translate(367%,126%) rotate(-15deg) scale(.87)}
+  64%{transform:translate(309%,153%) rotate(5deg) scale(.83)}
+  74%{transform:translate(365%,90%) rotate(20deg) scale(.95)}
+  84%{opacity:1;transform:translate(305%,10%) rotate(-20deg) scale(.77)}
+  100%{opacity:0;transform:translate(90%,-12%) rotate(-25deg) scale(.12)}
+}
+@keyframes xd-flap{from{transform:scaleX(.45) rotate(-7deg)}to{transform:scaleX(1) rotate(6deg)}}
+@keyframes xd-watch{
+  0%,100%{transform:none}
+  8%,18%{transform:translate(-6%,-5%)}
+  25%{transform:translate(-2%,-12%)}
+  39%{transform:translate(5%,-9%)}
+  53%,65%{transform:translate(6%,4%)}
+  74%,83%{transform:translate(5%,-10%)}
+  93%{transform:translate(-2%,-8%)}
+}
+@keyframes xd-track{
+  0%,100%{transform:none}
+  17%{transform:translate(-4%,1%) rotate(-9deg)}
+  33%{transform:translateY(-2%) rotate(-4deg)}
+  48%{transform:translate(3%,0) rotate(7deg)}
+  60%{transform:translateY(3%) rotate(6deg)}
+  69%{transform:translate(3%,-2%) rotate(-6deg)}
+  82%{transform:translate(1%,-1%) rotate(5deg)}
+}
+@keyframes xd-surprise{0%,93%{top:0}10%,73%{top:-400%}54%{top:-100%}68%{top:-200%}}
+@keyframes xd-pat{
+  0%,54%,86%,100%{opacity:0;transform:translate(-5%,8%) scale(.45) rotate(50deg)}
+  58%,82%{opacity:1;transform:rotate(32deg) scale(.9)}
+  68%{transform:translate(5%,-7%) scale(1.09) rotate(8deg)}
+  76%{transform:rotate(-9deg)}
+}
+@keyframes xd-prepare{0%,54%,86%,100%{opacity:1}58%,82%{opacity:0}}
+
+.pose-wink .mascot-head{animation-name:xd-tilt}
+.pose-wink .mascot-face .mascot-sheet{animation-name:xd-wink}
+.pose-wink .mascot-heart{animation-name:xd-pop}
+@keyframes xd-tilt{0%,100%{transform:none}12%{transform:translateY(3%)}28%,69%{transform:translate(-2%,-1%) rotate(-10deg)}85%{transform:rotate(2deg)}}
+@keyframes xd-wink{0%,86%{top:0}11%,74%{top:-200%}21%{top:-300%}}
+@keyframes xd-pop{
+  0%,19%{opacity:0;transform:translate(-60%,25%) scale(.18)}
+  37%{opacity:1;transform:translate(-10%,-32%) scale(1.16) rotate(14deg)}
+  54%{transform:translate(-4%,-60%) scale(.92) rotate(-6deg)}
+  69%{opacity:1;transform:translate(0,-80%) scale(1.03) rotate(8deg)}
+  91%,100%{opacity:0;transform:translate(8%,-118%) scale(.48)}
+}
+
+.pose-nap .mascot-head{animation-name:xd-nod}
+.pose-nap .mascot-face .mascot-sheet{animation-name:xd-doze}
+.pose-nap .mascot-zzz{animation-name:xd-zzz}
+@keyframes xd-nod{
+  0%,100%{transform:none}
+  16%,63%{transform:translate(-1%,5%) rotate(-8deg)}
+  38%{transform:translate(-2%,2%) rotate(-6deg)}
+  70%{transform:translate(-2%,7%) rotate(-11deg)}
+  78%{transform:translateY(-3%) rotate(3deg)}
+  88%{transform:translateY(2%)}
+}
+@keyframes xd-doze{
+  0%,92%{left:-200%;top:0}
+  11%{left:-300%;top:-500%}
+  74%{left:-200%;top:-400%}
+  89%{left:-200%;top:-200%}
+}
+@keyframes xd-zzz{
+  0%,14%{opacity:0;transform:translate(-35%,24%) scale(.4)}
+  39%{opacity:1;transform:translate(-5%,-32%) rotate(9deg)}
+  60%{opacity:1;transform:translate(6%,-63%) rotate(-8deg)}
+  72%,100%{opacity:0;transform:translate(12%,-95%) scale(.66)}
+}
+
+/* An overlay suspends ambient motion. Quiet mode still allows a static hello. */
+.lobby-covered .mascot-viewport view,.lobby-covered .mascot-viewport text,.lobby-covered .mascot-face .mascot-sheet,
+.quiet .mascot-viewport view,.quiet .mascot-viewport text,.quiet .mascot-face .mascot-sheet,
+.layout-editing .mascot-viewport view,.layout-editing .mascot-face .mascot-sheet{animation:none}
+@media(prefers-reduced-motion:reduce){
+  .mascot-viewport view,.mascot-viewport text,.mascot-viewport .mascot-face .mascot-sheet{animation:none!important}
+}

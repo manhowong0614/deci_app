@@ -1,36 +1,39 @@
-.deci-loading {
+.deci-loading-card {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 19px;
+  gap: 12px;
   box-sizing: border-box;
-  min-height: clamp(230px, 54vh, 560px);
   padding: 24px 18px;
   color: var(--ink, #274735);
 }
 .deci-loading-stage {
   position: relative;
-  display: grid;
-  place-items: center;
+  overflow: hidden;
   flex: none;
-  width: 132px;
-  height: 132px;
+  width: 120px;
+  height: 100px;
 }
 .deci-loading-glow {
   position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   border-radius: 50%;
   background: radial-gradient(circle, #fff2b5bc 0%, #f9efc13b 57%, transparent 73%);
 }
 .deci-loading-mascot {
-  position: relative;
-  width: 100%;
+  /* One horizontal strip, 16 frames of 240 × 200. Keep frame zero for quiet mode. */
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1600%;
+  max-width: none;
   height: 100%;
-  filter: drop-shadow(0 7px 8px #34523927);
-  animation: deci-loading-breathe 2.1s ease-in-out infinite;
+  animation: deci-loading-run .68s steps(16,end) infinite;
 }
 .deci-loading-status {
   position: relative;
@@ -38,7 +41,7 @@
   flex-direction: column;
   align-items: stretch;
   gap: 9px;
-  width: min(70vw, 260px);
+  width: 100%;
   max-width: 100%;
   text-align: center;
 }
@@ -46,58 +49,50 @@
 .deci-loading-detail { color: inherit; opacity: .8; font-size: 12px; font-weight: 650; }
 .deci-loading-track {
   position: relative;
-  height: 13px;
+  height: 10px;
   box-sizing: border-box;
   padding: 2px;
   border-radius: 999px;
   overflow: hidden;
-  background: #fff7db;
-  border: 1px solid #7a8b59;
+  background: var(--paper,#fffdf3);
+  border: 1px solid var(--edge,#9cbd78);
 }
 .deci-loading-fill {
   width: 44%;
   height: 100%;
   border-radius: inherit;
-  background: repeating-linear-gradient(130deg,#ffd875 0,#ffd875 8px,#f5bf53 8px,#f5bf53 16px);
+  background: var(--key,#a9cd65);
+  box-shadow: inset 0 -2px 0 var(--base,#74974d);
   animation: deci-loading-travel 1.22s cubic-bezier(.43,.08,.42,.93) infinite alternate;
 }
-.deci-loading--cover {
-  position: fixed;
-  inset: 0;
-  z-index: 1100;
-  justify-content: flex-end;
-  gap: 0;
-  padding: max(55px, env(safe-area-inset-top)) 20px calc(30px + env(safe-area-inset-bottom));
-  background: #accb86;
-  color: #243e2c;
-  overflow: hidden;
+.deci-loading--modal {
+  position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+  padding:20px;box-sizing:border-box;
 }
-.deci-loading--cover .deci-loading-world { position: absolute; inset: 0; width: 100%; height: 100%; }
-.deci-loading--cover::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  background: linear-gradient(180deg, #f9f1cc10 10%, transparent 48%, #d9e7b7dd 100%);
-  pointer-events: none;
+.deci-loading-mask{position:absolute;inset:0;background:var(--veil,rgba(15,37,29,.48))}
+/* A slow fetch must never trap the student behind the loading mask. */
+.student-nav.nav-while-loading,.match-page .match-nav.nav-while-loading{z-index:1001}
+.deci-loading--modal .deci-loading-card{
+  width:min(66vw,236px);max-height:86vh;overflow:hidden;padding:19px 22px 24px;
+  background:var(--warm,#fcf5d2);border:3px solid var(--edge,#fff);border-radius:var(--radius-sheet,28px);
+  box-shadow:0 5px 0 #20392142,0 12px 32px #233c2d28;pointer-events:none;
 }
-.deci-loading--cover .deci-loading-stage { z-index: 1; flex: 1; min-height: 0; width: min(64vw, 260px); }
-.deci-loading--cover .deci-loading-glow { aspect-ratio: 1; height: auto; max-height: 100%; }
-.deci-loading--cover .deci-loading-mascot { height: min(59vw, 38vh); }
-.deci-loading--cover .deci-loading-status { z-index: 1; gap: 10px; width: min(80vw, 300px); }
-.deci-loading--cover .deci-loading-title { font-size: 19px; }
-.deci-loading--night .deci-loading-glow { opacity: .42; }
-.deci-loading--cover.deci-loading--night { color: #fff6d8; background: #284336; }
-.deci-loading--cover.deci-loading--night::before { background: linear-gradient(180deg,#203a4155,#20393030 40%,#233c2df7 100%); }
+.sky-day .deci-loading--modal .deci-loading-card{border-color:#fff}
+.deci-loading--night .deci-loading-glow{opacity:.42}
 .deci-loading--quiet .deci-loading-fill { animation: none; transform: translateX(64%); }
 .deci-loading--quiet .deci-loading-mascot { animation: none; }
 @keyframes deci-loading-travel { from { transform: translateX(0); } to { transform: translateX(126%); } }
-@keyframes deci-loading-breathe { 50% { transform: translateY(-3px); } }
+@keyframes deci-loading-run { from { transform: translate3d(0,0,0); } to { transform: translate3d(-100%,0,0); } }
 @media (prefers-reduced-motion: reduce) {
   .deci-loading-fill { animation: none; transform: translateX(64%); }
   .deci-loading-mascot { animation: none; }
 }
-.deci-loading--compact { min-height: 128px; padding: 14px 10px; gap: 8px; }
-.deci-loading--compact .deci-loading-stage { width: 53px; height: 53px; }
+.deci-loading--compact .deci-loading-card { min-height: 128px; padding: 14px 10px; gap: 8px; }
+.deci-loading--compact .deci-loading-stage { width: 72px; height: 60px; }
 .deci-loading--compact .deci-loading-title { font-size: 13px; }
 .deci-loading--compact .deci-loading-track { height: 9px; }
+/* The loading state lasts exactly as long as the request. Suppress short flashes without timers. */
+.deci-loading--modal{animation:deci-loading-show .3s steps(1,end) both}
+.deci-loading-slow{display:block;max-height:0;overflow:hidden;opacity:0;margin-top:-9px;font-size:14px;line-height:1.5;animation:deci-loading-still 3s steps(1,end) forwards}
+@keyframes deci-loading-show{from{opacity:0}to{opacity:1}}
+@keyframes deci-loading-still{from{max-height:0;opacity:0;margin-top:-9px}to{max-height:54px;opacity:1;margin-top:0}}

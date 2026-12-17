@@ -1,29 +1,70 @@
 const layout=require('./lobby-layout')
+const navigation=require('./student-nav')
 function point(e){const p=e?.touches?.[0]||e?.changedTouches?.[0];return p&&Number.isFinite(p.clientX??p.pageX)&&Number.isFinite(p.clientY??p.pageY)?{x:p.clientX??p.pageX,y:p.clientY??p.pageY}:null}
-function refresh(page){
- const info=wx.getWindowInfo?.()||wx.getSystemInfoSync?.()||{}
- const width=info.windowWidth||375,height=info.windowHeight||720,safe=Math.max(0,(info.screenHeight||height)-(info.safeArea?.bottom||info.screenHeight||height))
- page.lobbyViewport=layout.viewport(width,height,safe,page.data.studentNav?.height||68)
- if(!page.lobbyPositions)page.lobbyPositions=layout.resolve(page.savedLobbyLayout,page.lobbyViewport,page.legacyLobbyOrder)
- else{const defaults=layout.defaults(page.lobbyViewport);for(const id of layout.defaultIds)if(page.lobbyPositions[id]?.free===false)page.lobbyPositions[id]=defaults[id]}
- const available=height-safe,short=available<=700
- const playHeight=Math.round(Math.min(54,Math.max(44,Math.min(width*.125,available*.08)))),bookHeight=34
- const progressSpace=page.data.courseProgress?26:0
- const play=Math.min(available*(short?.69:.7),available-(short?80:96)-6-playHeight-bookHeight-5-progressSpace)
- const mascotTop=available*.3,mascotSize=Math.min(width*.5,Math.max(0,play-mascotTop-8))
- page.setData({lobbyEntries:layout.place(page.lobbyPositions,page.lobbyViewport),lobbyCompact:available<610,
-  playStyle:'top:'+play+'px;--lobby-play-height:'+playHeight+'px',hintStyle:'top:'+(play+playHeight+5+progressSpace)+'px',
-  mascotStyle:'top:'+mascotTop+'px;left:'+((width-mascotSize)/2)+'px;width:'+mascotSize+'px;height:'+mascotSize+'px',
-  speechStyle:'top:'+Math.max((page.data.studentNav?.height||68)+8,mascotTop-42)+'px'})
+const positive=n=>Number.isFinite(n)&&n>0
+function windowMetrics(size){
+ const {width,height,nav,bottom,menuLeft}=navigation.windowMetrics(size)
+ return {width,height,top:nav.status,bottom,menuLeft}
 }
-function init(page){try{page.savedLobbyLayout=wx.getStorageSync(layout.storageKey);page.legacyLobbyOrder=wx.getStorageSync(layout.legacyStorageKey)}catch{}refresh(page)}
+
+function refresh(page){
+ const v=layout.viewport(page.frame.width,page.frame.height,0,46,!!page.data.courseProgress)
+ page.lobbyViewport=v
+ if(!page.lobbyPositions)page.lobbyPositions=layout.resolve(page.savedLobbyLayout,v,page.legacyLobbyOrder)
+ const {menuLeft}=page.windowMetrics
+ const reserve=menuLeft>v.width/2&&menuLeft<v.width?Math.max(96,Math.ceil(v.width-menuLeft+8)):104
+ const headerWidth=v.width-reserve
+ const centerY=y=>(100*y/v.height).toFixed(4)+'%'
+ const mascot={x:(v.width-v.artSize)/2,y:v.artTop,width:v.artSize,height:v.artSize}
+ page.setData({
+  freeLayout:Object.values(page.lobbyPositions).some(p=>p.free),
+  lobbyEntries:layout.place(page.lobbyPositions,v),lobbyCompact:v.height<610,
+  lobbyHeaderClass:headerWidth<254?'header-compact header-narrow':headerWidth<315?'header-compact':'',
+  lobbyStyle:'--lobby-top:'+page.windowMetrics.top+'px;--lobby-bottom:'+page.windowMetrics.bottom+'px;'+
+   '--lobby-reserve:'+reserve+'px;--lobby-label:'+v.label+'px;--lobby-icon:'+v.entryIcon+'px;--lobby-dock-icon:'+v.bottomIcon+'px',
+  logoStyle:'top:'+centerY(v.navHeight-7)+';height:'+v.logoHeight+'px',
+  playStyle:'top:'+centerY(v.cardTop)+';height:'+v.cardHeight+'px;--lobby-play-height:'+v.playHeight+'px',
+  mascotStyle:layout.style(mascot,v),
+  speechStyle:'top:'+centerY(v.speechTop)+';width:'+v.speechWidth+'px;height:'+v.speechHeight+'px'
+ })
+}
+
+// Window APIs may still describe the previous simulator or split-screen size.
+// Measure the rendered safe area after the view layer has applied its insets.
+function measure(page,size){
+ const seq=page.measureSequence=(page.measureSequence||0)+1
+ const info=page.windowMetrics=windowMetrics(size)
+ const previous=page.frame
+ page.frame={width:info.width||previous?.width||375,
+  height:info.height?info.height-info.top-info.bottom:previous?.height||674}
+ refresh(page)
+ const read=()=>{
+  if(page.disposed||page.measureSequence!==seq)return
+  const query=page.createSelectorQuery?.()||wx.createSelectorQuery?.()
+  if(!query)return
+  query.select('.lobby-safe').boundingClientRect(rect=>{
+   if(page.disposed||page.measureSequence!==seq||!positive(rect?.width)||!positive(rect.height))return
+   const width=Math.round(rect.width),height=Math.round(rect.height)
+   if(width===page.frame.width&&height===page.frame.height)return
+   page.frame={width,height}
+   refresh(page)
+  })
+  query.exec()
+ }
+ if(wx.nextTick)wx.nextTick(read)
+ else read()
+}
+function init(page){
+ try{page.savedLobbyLayout=wx.getStorageSync(layout.storageKey);page.legacyLobbyOrder=wx.getStorageSync(layout.legacyStorageKey)}catch{}
+ measure(page)
+}
 function clearDrag(page){page.dragState=null;page.setData({dragId:'',dragOverlap:false,selectedEntry:''})}
 const methods={
  beginLayoutEdit(e){
-  if(this.data.authOpen||this.data.layoutEditing)return
+  if(this.data.authOpen||this.data.moreOpen||this.data.layoutEditing)return
   this.editBackup=layout.snapshot(this.lobbyPositions);this.ignoreLobbyTapUntil=Date.now()+450
   this.setData({layoutEditing:true,selectedEntry:'',dragId:'',dragOverlap:false,layoutMessage:'自由拖动图标，松手放在喜欢的位置'})
-  if(e?.currentTarget?.dataset?.id)this.beginLobbyDrag(e)
+  if(this.data.freeLayout&&e?.currentTarget?.dataset?.id)this.beginLobbyDrag(e)
  },
  cancelLayoutEdit(){clearDrag(this);this.lobbyPositions=layout.resolve(this.editBackup,this.lobbyViewport);refresh(this);this.setData({layoutEditing:false});this.ignoreLobbyTapUntil=Date.now()+300},
  finishLayoutEdit(){
@@ -31,12 +72,12 @@ const methods={
   try{wx.setStorageSync(layout.storageKey,layout.snapshot(this.lobbyPositions));this.setData({layoutEditing:false,selectedEntry:''});this.editBackup=null;this.ignoreLobbyTapUntil=Date.now()+300;wx.showToast({title:'首页布局已保存',icon:'none'})}
   catch{this.setData({layoutMessage:'布局暂未保存，请重试'})}
  },
- restoreLobbyLayout(){clearDrag(this);this.lobbyPositions=layout.defaults(this.lobbyViewport);refresh(this);this.setData({layoutMessage:'已恢复默认，点完成保存'})},
+ restoreLobbyLayout(){clearDrag(this);this.lobbyPositions=layout.defaults(this.lobbyViewport);refresh(this);this.setData({layoutMessage:'点完成恢复学习优先首页'})},
  tapLobbyEntry(e){
   if(Date.now()<(this.ignoreLobbyTapUntil||0))return
   const id=e.currentTarget.dataset.id,entry=layout.entries.find(row=>row.id===id);if(!entry)return
   if(this.data.layoutEditing){this.setData({selectedEntry:id,layoutMessage:'拖动这个图标到任意位置'});return}
-  if(entry.action==='share')return
+  if(this.data.moreOpen)this.closeMore()
   const action=this[entry.action];if(typeof action==='function')return action.call(this)
  },
  beginLobbyDrag(e){
@@ -58,4 +99,4 @@ const methods={
  },
  cancelLobbyDrag(){clearDrag(this)}
 }
-module.exports={init,refresh,methods}
+module.exports={init,measure,refresh,methods}

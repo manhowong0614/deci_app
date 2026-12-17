@@ -4,9 +4,11 @@ register({
   onHide(){cancelCheck(this)},
   onUnload(){cancelCheck(this)},
   async fetchView(){
+    if(!this.query.id)return {items:[],total:0}
     const plan=await api.get('/clinic/'+encodeURIComponent(this.query.id))
     return {items:plan.items,total:plan.items.length}
   },
+  review(){wx.navigateTo({url:'/pages/spaced-review/spaced-review'})},
   type(e){
     if(this.working||this.data.report)return
     this.answers=this.answers||{}

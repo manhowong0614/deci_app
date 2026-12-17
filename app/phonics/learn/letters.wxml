@@ -1,0 +1,31 @@
+<import src="../../templates/pet-scene.wxml"/>
+<import src="../../templates/sky-art.wxml"/>
+<import src="../parts.wxml"/>
+<wxs src="../../lib/image-assets.wxs" module="ph"/>
+<page-meta page-style="background:{{canvas}};{{authOpen?'overflow:hidden;':''}}"/>
+<view class="skin ph-page ph-letters pet-scene-page {{night?'night':''}} {{motion==='quiet'?'quiet':'lively'}} {{!night&&!shopTheme?'sky-day':''}}" style="{{palette}}">
+  <template is="forest-scene" data="{{name:'study',night,shopTheme}}"/>
+  <include src="../../templates/student-nav.wxml"/>
+  <view class="ph-body">
+    <view class="ph-panel ph-warm ph-letterhero">
+      <view>
+        <view class="ph-abc">{{letter.upper}}<text>{{letter.lower}}</text></view>
+        <button class="ph-wide {{playing==='abc-'+letter.lower?'ph-hearing':''}}" bindtap="letterName"><image class="ph-audio" src="{{ph.image('/assets/sky/sound.png')}}" mode="aspectFit" aria-hidden="true"/>听字母名</button>
+      </view>
+      <image class="ph-reader" src="{{ph.image('/assets/themes/xiaode-reading.png')}}" mode="aspectFit" aria-hidden="true"/>
+    </view>
+    <view wx:if="{{fromBook}}" class="ph-panel ph-words">
+      <view class="ph-h3">{{letter.upper}} 开头的教材词 · {{names.length}}</view>
+      <scroll-view wx:if="{{names.length}}" scroll-x class="ph-namebar"><button wx:for="{{names}}" wx:key="*this" data-word="{{item}}" bindtap="playWord" class="ph-wide {{playing===item?'ph-hearing':''}}">{{item}}</button></scroll-view>
+      <view wx:else class="ph-minor">当前范围没有这个字母开头的词，试试其他字母。</view>
+    </view>
+    <view class="ph-panel ph-alphabet">
+      <view class="ph-between"><view class="ph-h3">选个字母听一听</view><text class="ph-minor">{{night||shopTheme?'元音 a e i o u':'蓝色为元音字母'}}</text></view>
+      <view class="ph-lettergrid">
+        <button wx:for="{{letters}}" wx:key="lower" bindtap="letterName" data-index="{{item.id}}" aria-pressed="{{item.id===letter.id}}" class="ph-abc ph-letter {{item.v>=0?'vowel':''}} {{item.id===letter.id?'selected':''}}">{{item.upper}}{{item.lower}}</button>
+        <view class="ph-minor">字母名和它在词里的发音会不同</view>
+      </view>
+    </view>
+    <button class="ph-btn ph-bottom" bindtap="shortVowel">{{fromBook?(names.length?'去拼读例词':'听下一个字母'):letter.v>=0?'学 '+letter.lower+' 的短元音':'听下一个字母'}}<image class="ph-tiny" src="{{ph.image('/assets/sky/play.png')}}" mode="aspectFit" aria-hidden="true"/></button>
+  </view>
+</view>

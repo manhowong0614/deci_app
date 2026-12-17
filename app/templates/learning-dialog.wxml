@@ -1,0 +1,18 @@
+<view wx:if="{{learningDialog}}" class="learning-dialog {{night||deciNight?'night':''}} {{learningDialog.editable?'learning-edit':''}}" style="{{deciPalette||palette}}" role="dialog" aria-modal="true" aria-label="{{learningDialog.title}}">
+  <view class="learning-shade" catchtap="dismissDialog" catchtouchmove="holdDialog"/>
+  <view class="learning-panel {{motion==='quiet'?'':learningDialog.editable?'ui-rise':'ui-pop'}}">
+    <view class="learning-head">
+      <text>{{learningDialog.title}}</text>
+      <button class="ui-close" aria-label="关闭弹窗" bindtap="dismissDialog">×</button>
+    </view>
+    <block wx:if="{{learningDialog.editable}}">
+      <input class="learning-input" value="{{dialogDraft}}" placeholder="请输入昵称，最多 30 个字" maxlength="60" cursor-spacing="96" bindinput="inputDialog" bindconfirm="acceptDialog" confirm-type="done" aria-label="新昵称"/>
+      <text wx:if="{{dialogError}}" role="alert" class="learning-error">{{dialogError}}</text>
+    </block>
+    <scroll-view wx:else scroll-y class="learning-copy"><text>{{learningDialog.content}}</text></scroll-view>
+    <view class="learning-actions">
+      <button wx:if="{{learningDialog.showCancel}}" bindtap="dismissDialog">取消</button>
+      <button class="learning-accept" bindtap="acceptDialog">{{learningDialog.confirmText}}</button>
+    </view>
+  </view>
+</view>

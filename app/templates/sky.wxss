@@ -1,0 +1,236 @@
+/* 晴空草地 01-5. One daytime surface for main pages and the gameplay package.
+   Night mode and purchased skins keep their own contrast pairs. */
+.sky-day.pet-scene-page{position:relative;isolation:isolate;z-index:0;min-height:100vh;box-sizing:border-box;background:transparent!important;color:var(--ink);font-family:var(--font-ui);font-weight:600}
+.sky-day .sky-meadow,.sky-day .sky-mist{position:fixed;left:0;top:0;width:100%;height:100vh;pointer-events:none;z-index:-2}
+.sky-day .sky-mist{z-index:-1;background:linear-gradient(#c0e3f500 5%,#d9eff4a6 32%,#f3f7d9ec 70%,#fbf4d299)}
+.sky-day.pet-scene-page .student-nav,.sky-day.pet-scene-page .match-nav{background:var(--sky);border:none;box-shadow:none;color:var(--ink)}
+.sky-day .nav-canopy{display:none}
+.sky-day.pet-scene-page .student-nav .student-nav-title,.sky-day .match-nav .nav-title{font-size:var(--font-nav,19px);line-height:1.35;font-weight:850;color:var(--ink);text-shadow:none}
+.sky-day .student-nav-row .student-nav-back,.sky-day .nav-row .match-nav-button{left:11px;display:flex;align-items:center;justify-content:center;padding:5px;box-sizing:border-box;width:44px;height:44px;background:transparent;box-shadow:none;border:0}
+.sky-day .student-nav-row .student-nav-back::before,.sky-day .match-nav-button::before{content:'';display:block;position:absolute;inset:5px;border-radius:50%;background:#ffffffd6;box-shadow:0 2px 0 #31513b22;border:0}
+.sky-day .student-nav-back .sky-back,.sky-day .match-nav .match-nav-button image{position:relative;width:21px;height:21px}
+.sky-day .student-nav-back::after,.sky-day .match-nav-button::after{border:0}
+.sky-day button{font-family:inherit}
+.sky-day button:not([disabled]):active{filter:brightness(.96)}
+.sky-day button[disabled]{cursor:default}
+.sky-paw{position:relative;display:inline-block;flex:none;width:34px;height:34px;overflow:hidden;vertical-align:middle}
+.sky-paw image{display:block;position:absolute;width:420.93%;height:315.7%;max-width:none}
+.sky-paw-books image,.sky-paw-calendar image,.sky-paw-friends image{left:-8.14%}
+.sky-paw-search image,.sky-paw-trophy image,.sky-paw-shop image{left:-110.47%}
+.sky-paw-review image,.sky-paw-garden image,.sky-paw-settings image{left:-210.17%}
+.sky-paw-hint image,.sky-paw-gift image,.sky-paw-coin image{left:-311.92%}
+.sky-paw-books image,.sky-paw-search image,.sky-paw-review image,.sky-paw-hint image{top:-3.49%}
+.sky-paw-calendar image,.sky-paw-trophy image,.sky-paw-garden image,.sky-paw-gift image{top:-106.1%}
+.sky-paw-friends image,.sky-paw-shop image,.sky-paw-settings image,.sky-paw-coin image{top:-207.27%}
+
+/* Panels, headings and controls */
+.sky-day.pet-scene-page.sky-day .block,
+.sky-day.pet-scene-page.sky-day .card,
+.sky-day.pet-scene-page.sky-day .service-box,
+.sky-day.pet-scene-page.sky-day .deci-card,
+.sky-day.pet-scene-page.sky-day .journal-card,
+.sky-day.pet-scene-page.sky-day .journal-head,
+.sky-day.pet-scene-page.sky-day .profile-section,
+.sky-day.pet-scene-page.sky-day .profile-guest,
+.sky-day.pet-scene-page.sky-day .profile-identity,
+.sky-day.pet-scene-page.sky-day .settings-card,
+.sky-day.pet-scene-page.sky-day .appearance-card,
+.sky-day.pet-scene-page.sky-day .inbox-row,
+.sky-day.pet-scene-page.sky-day .boutique-panel,
+.sky-day.pet-scene-page.sky-day .boutique-good,
+.sky-day.pet-scene-page.sky-day .boutique-wallet,
+.sky-day.pet-scene-page.sky-day .contest-card,
+.sky-day.pet-scene-page.sky-day .contest-hero,
+.sky-day.pet-scene-page.sky-day .orchard-panel,
+.sky-day.pet-scene-page.sky-day .orchard-top,
+.sky-day.pet-scene-page.sky-day .sr-hero,
+.sky-day.pet-scene-page.sky-day .sr-panel,
+.sky-day.pet-scene-page.sky-day .fm-sheet,
+.sky-day.pet-scene-page.sky-day .ver-choice,
+.sky-day.pet-scene-page.sky-day .cr-box,
+.sky-day.pet-scene-page.sky-day .cr-shelf-current,
+.sky-day.pet-scene-page.sky-day .cr-shelf,
+.sky-day.pet-scene-page.sky-day .cg-bookbar,
+.sky-day.pet-scene-page.sky-day .lookup-intro,
+.sky-day.pet-scene-page.sky-day .lookup-results,
+.sky-day.pet-scene-page.sky-day .library-tools,
+.sky-day.pet-scene-page.sky-day .mission-board,
+.sky-day.pet-scene-page.sky-day .wheel-card,
+.sky-day.pet-scene-page.sky-day .recall-card,
+.sky-day.pet-scene-page.sky-day .writing-card,
+.sky-day.pet-scene-page.sky-day .cr-rules-dialog,
+.sky-day.pet-scene-page.sky-day .words-sheet,
+.sky-day.pet-scene-page.sky-day .course-match-words-sheet,
+.sky-day.pet-scene-page.sky-day .award-dialog,
+.sky-day.pet-scene-page.sky-day .odds-panel{
+  box-sizing:border-box;border:2.5px solid white;border-radius:var(--radius-card);background:var(--paper);box-shadow:var(--shadow);color:var(--ink)
+}
+.sky-day.pet-scene-page.sky-day.skin .profile-identity,
+.sky-day.pet-scene-page.sky-day.skin .profile-guest,
+.sky-day.pet-scene-page.sky-day.skin .cr-shelf-current,
+.sky-day.pet-scene-page.sky-day.skin .cg-bookbar,
+.sky-day.pet-scene-page.sky-day.skin .sr-hero,
+.sky-day.pet-scene-page.sky-day.skin .contest-hero,
+.sky-day.pet-scene-page.sky-day.skin .orchard-top,
+.sky-day.pet-scene-page.sky-day.skin .boutique-wallet,
+.sky-day.pet-scene-page.sky-day.skin .journal-head,
+.sky-day.pet-scene-page.sky-day.skin .mission-board,
+.sky-day.pet-scene-page.sky-day.skin .lookup-intro,
+.sky-day.pet-scene-page.sky-day.skin .deci-game-hud{background:var(--warm);color:var(--ink)}
+.sky-day.pet-scene-page .cr-title,
+.sky-day.pet-scene-page .cg-title,
+.sky-day.pet-scene-page .lookup-title,
+.sky-day.pet-scene-page .profile-name,
+.sky-day.pet-scene-page .ver-title,
+.sky-day.pet-scene-page .fm-heading,
+.sky-day.pet-scene-page .contest-title,
+.sky-day.pet-scene-page .sr-hero-title,
+.sky-day.pet-scene-page .mission-headline,
+.sky-day.pet-scene-page .deci-page-title,
+.sky-day.pet-scene-page .journal-title,
+.sky-day.pet-scene-page .section,
+.sky-day.pet-scene-page .profile-section-title,
+.sky-day.pet-scene-page .service-title,
+.sky-day.pet-scene-page .heading,
+.sky-day.pet-scene-page .boutique-hero-title,
+.sky-day.pet-scene-page .orchard-title,
+.sky-day.pet-scene-page .lottery-title,
+.sky-day.pet-scene-page .writing-card-title{font-weight:850;color:var(--ink);letter-spacing:0;line-height:1.35}
+.sky-day.pet-scene-page.sky-day .deci-action,
+.sky-day.pet-scene-page.sky-day .primary,
+.sky-day.pet-scene-page.sky-day .primary-action,
+.sky-day.pet-scene-page.sky-day .cta,
+.sky-day.pet-scene-page.sky-day .raised-key,
+.sky-day.pet-scene-page.sky-day .map-primary,
+.sky-day.pet-scene-page.sky-day .boutique-button.is-primary,
+.sky-day.pet-scene-page.sky-day .boutique-button.is-inverse,
+.sky-day.pet-scene-page.sky-day .service-primary,
+.sky-day.pet-scene-page.sky-day .cr-main,
+.sky-day.pet-scene-page.sky-day .recall-action,
+.sky-day.pet-scene-page.sky-day .writing-main,
+.sky-day.pet-scene-page.sky-day .contest-primary,
+.sky-day.pet-scene-page.sky-day .course-result-primary,
+.sky-day.pet-scene-page.sky-day .orchard-primary,
+.sky-day.pet-scene-page.sky-day .fm-primary,
+.sky-day.pet-scene-page.sky-day .pk-primary,
+.sky-day.pet-scene-page.sky-day .award-confirm,
+.sky-day.pet-scene-page.sky-day .draw-button,
+.sky-day.pet-scene-page.sky-day .profile-primary,
+.sky-day.pet-scene-page.sky-day .sr-button.primary ,
+.sky-day .auth-sheet .auth-submit,.sky-day .checkin-panel .checkin-footer button{
+  min-height:var(--action-height,52px);box-sizing:border-box;border-radius:var(--radius-control);border:1.5px solid var(--base);background:var(--key);color:var(--keyInk);font-size:var(--font-button,18px);font-weight:850;line-height:1.3;box-shadow:0 4px 0 var(--base),inset 0 3px 0 #ffffff54;text-shadow:none
+}
+.sky-day.pet-scene-page.sky-day .deci-utility,
+.sky-day.pet-scene-page.sky-day .service-soft,
+.sky-day.pet-scene-page.sky-day .muted-btn,
+.sky-day.pet-scene-page.sky-day .cr-secondary,
+.sky-day.pet-scene-page.sky-day .orchard-secondary,
+.sky-day.pet-scene-page.sky-day .boutique-button.is-secondary,
+.sky-day.pet-scene-page.sky-day .course-result-secondary,
+.sky-day.pet-scene-page.sky-day .profile-link,
+.sky-day.pet-scene-page.sky-day .fm-link{
+  box-sizing:border-box;border-radius:16px;background:var(--paper);border:1px solid #c3caa1;color:var(--ink);box-shadow:0 3px 0 #52664c47;font-weight:750
+}
+.sky-day .deci-action:not([disabled]):active,.sky-day .lobby-play:not([disabled]):active,.sky-day .course-result-primary:not([disabled]):active{transform:translateY(3px);box-shadow:0 1px 0 var(--base)}
+.sky-day .deci-action[disabled],.sky-day .course-result-primary[disabled]{opacity:.58}
+.sky-day.pet-scene-page .boutique-tabs,
+.sky-day.pet-scene-page .orchard-tabs,
+.sky-day.pet-scene-page .cr-shelf-stages,
+.sky-day.pet-scene-page .material-stage-tabs,
+.sky-day.pet-scene-page .material-directory-tabs,
+.sky-day.pet-scene-page .segmented{background:rgba(255,255,255,.83);border:0;border-radius:20px;padding:5px;box-shadow:0 2px 0 #4562332e;gap:4px}
+.sky-day.pet-scene-page.sky-day .boutique-tab,
+.sky-day.pet-scene-page.sky-day .orchard-tabs>button,
+.sky-day.pet-scene-page.sky-day .cr-shelf-stages>button,
+.sky-day.pet-scene-page.sky-day .segmented>button{border:0;border-radius:14px;color:var(--ink);background:transparent;box-shadow:none;font-weight:800}
+.sky-day.pet-scene-page.sky-day .boutique-tab.is-current,
+.sky-day.pet-scene-page.sky-day .orchard-tabs>button.on,
+.sky-day.pet-scene-page.sky-day .cr-shelf-stages>button.selected,
+.sky-day.pet-scene-page.sky-day .segmented>button.active,
+.sky-day.pet-scene-page.sky-day .chip.active,
+.sky-day.pet-scene-page.sky-day .cr-shelf-edition.selected{border:0;background:var(--key);box-shadow:0 2px 0 var(--base);color:var(--keyInk)}
+.sky-day.sky-day .lobby-course-progress-track,
+.sky-day.sky-day .match-score-rail,
+.sky-day.sky-day .course-result-track,
+.sky-day.sky-day .cr-shelf-current-track,
+.sky-day.sky-day .map-progress-track,
+.sky-day.sky-day .deci-growth-rail,
+.sky-day.sky-day .deci-game-hud-rail,
+.sky-day.sky-day .recall-track,
+.sky-day.sky-day .sr-bar,
+.sky-day.sky-day .profile-progress{box-sizing:border-box;height:10px;border-radius:12px;overflow:hidden;border:0;background:white;box-shadow:inset 0 2px 3px #45421d14}
+.sky-day.sky-day .lobby-course-progress-track>view,
+.sky-day.sky-day .match-score-rail>view,
+.sky-day.sky-day .course-result-track>view,
+.sky-day.sky-day .cr-shelf-current-track>view,
+.sky-day.sky-day .map-progress-track>view,
+.sky-day.sky-day .deci-growth-rail>view,
+.sky-day.sky-day .deci-game-hud-rail>view,
+.sky-day.sky-day .recall-track>view,
+.sky-day.sky-day .sr-bar>view,
+.sky-day.sky-day .profile-progress>view{height:100%;border-radius:inherit;background:#8db257;box-shadow:inset 0 2px 0 #ffffff50,inset 0 -2px 0 #49702238}
+.sky-day .auth-sheet,.sky-day .checkin-panel,.sky-day .contest-sheet,.sky-day .pk-panel,.sky-day.pet-scene-page .course-match-words-sheet,.sky-day.pet-scene-page .words-sheet{border:0;border-radius:28px 28px 0 0;background:var(--paper);color:var(--ink);box-shadow:0 -5px 24px #2d411f21}
+.sky-day .auth-mask,.sky-day .checkin-scrim,.sky-day .course-match-words-overlay{background:var(--veil)}
+.sky-day .auth-sheet-head,.sky-day .checkin-heading,.sky-day .course-match-words-title{color:var(--ink);font-size:20px;font-weight:850}
+.sky-day .checkin-streak,.sky-day .auth-sheet .auth-check.checked{background:var(--warm);color:var(--ink);border-radius:18px}
+@media(max-width:350px){.sky-day .student-nav .student-nav-title{font-size:16px}.sky-day .lobby-course-progress-track{height:6px}}
+.sky-reader{position:relative;flex:none;display:block;width:95px;height:95px}
+.sky-cheer{overflow:hidden}
+.sky-cheer image{display:block;width:200%;height:100%;max-width:none}
+.sky-intro{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px 12px 12px 17px;border-radius:24px;border:2.5px solid white;background:var(--warm);box-shadow:var(--shadow);color:var(--ink)}
+.sky-intro-copy{min-width:0;flex:1;font-size:14px;line-height:1.5;color:var(--muted)}
+.sky-intro-copy>text:first-child{font-size:13px;color:var(--accent)}
+.sky-intro-copy>view{font-size:23px;line-height:1.35;font-weight:850;margin:5px 0;color:var(--ink)}
+.sky-day .sky-row{text-align:left;display:flex;align-items:center;gap:10px;padding:9px 0;border:0;border-bottom:1px solid var(--line);background:transparent;line-height:1.45;color:var(--ink);font-size:16px;font-weight:750}
+.sky-day .sky-row:last-child{border-bottom:0}
+.sky-day .sky-row>text:last-child{margin-left:auto}
+.sky-day .sky-tag{display:inline-block;flex:none;font-size:13px;color:var(--ink);font-weight:750;padding:4px 9px;border-radius:13px;background:var(--tint)}
+.sky-day .sky-form,.sky-day input.family-code-input,.sky-day .cr-spell-input,.sky-day .recall-input,.sky-day .writing-input{box-sizing:border-box;min-height:50px;border-radius:18px;border:1px solid #c9cda1;background:white;padding:0 12px;font-size:16px;color:var(--ink)}
+@media(max-width:350px){.sky-reader{width:74px;height:74px}.sky-intro-copy>view{font-size:19px}}
+/* Shared list, form and family workspaces */
+.sky-day .club-detail-heading .detail-kicker,.sky-day .club-detail-heading .detail-glyph,.sky-day .deci-page-heading .deci-page-eyebrow{display:none}
+.sky-day .sky-settings{margin:16px 18px}
+.sky-day.skin .settings-main .pref-card,.sky-day.skin .deci-empty,.sky-day.skin .journal-card,.sky-day.skin .content-browser,.sky-day.skin .perk-owner,.sky-day.skin .library-tools,.sky-day .deci-growth,.sky-day .inbox-head,.sky-day .recall-top,.sky-day .recall-card,.sky-day .week-grid,.sky-day .lottery-head{box-sizing:border-box;border:2.5px solid white;box-shadow:var(--shadow);border-radius:24px;background:var(--paper);padding:15px;color:var(--ink)}
+.sky-day.skin .perk-owner,.sky-day.skin .library-tools,.sky-day .deci-growth,.sky-day .inbox-head,.sky-day .recall-top,.sky-day .lottery-head{background:var(--warm)}
+.sky-day .settings-main .pref-heading,.sky-day .fm-heading,.sky-day .sr-panel-title{font-size:17px;font-weight:850;line-height:1.4;color:var(--ink)}
+.sky-day .settings-main .pref-heading::before,.sky-day .sr-panel-title::before,.sky-day .profile-section-title::before,.sky-day .sky-daily-heading::before{content:'';display:inline-block;margin-right:7px;height:16px;width:5px;vertical-align:-1px;border-radius:5px;background:#91b15b}
+.sky-day .pref-row .pref-help,.sky-day .pref-row .pref-value,.sky-day .profile-secondary,.sky-day .small,.sky-day .weekly-section .paragraph{font-size:13px;color:var(--muted);line-height:1.5}
+.sky-day .deci-empty .deci-action{margin-top:12px}
+.sky-day .fam{padding:16px 18px calc(24px + env(safe-area-inset-bottom));gap:16px}
+.sky-day .fam .sky-family-banner,.sky-day .fam .perk-owner{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:5px;background:var(--warm);border-radius:18px;color:var(--ink);padding:10px}
+.sky-day .fam .sky-family-banner .fm-heading,.sky-day .fam .perk-owner .fm-heading{font-size:22px}
+.sky-day .fam .family-code-input,.sky-day .fam .family-code-input input{border-radius:16px;background:white;color:var(--ink)}
+.sky-day .fam .family-code-input{border:1px solid #c8cfa4}
+.sky-day .fam .fm-tag,.sky-day .fam .fm-chips button{border-radius:14px;font-weight:750;line-height:1.4}
+.sky-day .fam .fm-chips button.selected,.sky-day .fam .fm-chips button.on{background:var(--key);color:var(--ink);box-shadow:0 2px 0 var(--base)}
+.sky-day.skin .dictionary-lookup{background:transparent}
+.sky-day .lookup-intro .sky-paw,.sky-day .library-tools .sky-paw{width:35px;height:35px}
+.sky-day .lookup-intro .sky-paw image,.sky-day .library-tools .sky-paw image{width:420.93%;height:315.7%}
+.sky-day.skin .dictionary-lookup .lookup-intro{display:flex;align-items:center;gap:9px;padding:14px;border-radius:23px}
+.sky-day .dictionary-lookup .lookup-scope{flex:1;min-width:0}
+.sky-day.skin .dictionary-lookup .lookup-search,.sky-day.skin .search-field,.sky-day.skin .dictionary-search{display:flex;align-items:center;gap:5px;box-sizing:border-box;padding:5px 8px;border:1px solid #c8cfa4;border-radius:17px;background:white;min-height:48px;color:var(--ink)}
+.sky-day.skin .dictionary-lookup .lookup-submit{border-radius:14px;background:var(--key);color:var(--ink);border:1px solid var(--base);box-shadow:0 2px 0 var(--base)}
+.sky-day .library-tools button,.sky-day .lookup-row,.sky-day .journal-row{color:var(--ink);font-weight:750}
+.sky-day.skin .shelves .shelf{border-radius:16px;border:1px solid #d6dcb6;background:var(--paper);box-shadow:0 2px 0 #56743c44;color:var(--ink)}
+.sky-day.skin .shelves .shelf.current{background:var(--key);color:var(--ink);border-color:var(--base)}
+.sky-day .recall-card,.sky-day .recall-top{border-radius:23px}
+.sky-day .recall-card .recall-prompt{color:var(--ink);font-weight:850}
+.sky-day.tab-shell{padding-bottom:calc(89px + env(safe-area-inset-bottom))}
+
+.sky-day .sky-paw{flex-grow:0;flex-shrink:0;aspect-ratio:1}
+/* Account lists use the same spacing and arrow whether they open from 我的 or 设置. */
+.sky-day.profile-page .personal-inner .profile-shortcuts .sky-row,.sky-day.settings-custom .settings-main .pref-card .pref-row{
+  display:flex;align-items:center;box-sizing:border-box;min-height:56px;gap:10px;padding:10px 0;font-size:16px;line-height:1.45
+}
+.sky-day .profile-shortcuts .sky-row .sky-paw{width:32px;height:32px;flex:none}
+.sky-day.profile-page .profile-service>image,.sky-day.settings-custom .pref-row .avatar-icon{width:32px;height:32px;flex:none}
+.sky-day .profile-service .ui-arrow,.sky-day .profile-shortcuts .ui-arrow,.sky-day .pref-row .ui-arrow,.sky-day .member-link .ui-arrow{
+  color:var(--muted);width:8px;height:8px;flex:none;margin-right:4px
+}
+.sky-day.profile-page .profile-person-copy,.sky-day .settings-main .pref-copy{min-width:0;overflow-wrap:anywhere}
+.sky-day.settings-custom .settings-main .pref-help,.sky-day.profile-page .personal-inner .profile-secondary{font-size:14px;line-height:1.5}
+.sky-day.settings-custom .settings-main .pref-heading{margin:16px 0 9px}
+.sky-day.settings-custom .settings-main .pref-card{border-radius:24px;padding:4px 16px}
+.sky-day.settings-custom .settings-main .pref-value{flex:none;max-width:48%;font-size:14px}
+.sky-day.settings-custom .pref-row .reminder-pill{min-height:44px}
+.sky-day.profile-page .personal-inner .profile-service,.sky-day.profile-page .personal-inner .profile-learning{border-radius:24px}

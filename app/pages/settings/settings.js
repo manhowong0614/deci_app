@@ -14,7 +14,7 @@ const soundOptions=[
 const goals=[5,10,15,20,30,50]
 function selected(options){return new Promise(resolve=>wx.showActionSheet({
   itemList:options,success:r=>resolve(r.tapIndex),fail:()=>resolve(-1)}))}
-function message(title,content){wx.showModal({title,content,showCancel:false})}
+function message(title,content){require('../../lib/learning-dialog').show({title,content,showCancel:false})}
 const {catalogGoals,catalogMaterials,school,sourceMaterial,textbookMaterial,selection,selectionView,materialScroll,coverError}=require('../../lib/materials')
 register({
   data:{themes:appearance.themes,soundOptions,moreSettingsOpen:false,materialPreviewOpen:false,contentRows:[],contentLoading:false,contentError:'',contentCursor:null},
@@ -70,15 +70,15 @@ register({
   operations(){if(this.requireAccount())wx.navigateTo({url:'/pages/operations/operations'})},
   async nickname(){
     if(!this.requireAccount())return
-    const name=await new Promise(resolve=>wx.showModal({title:'修改昵称',editable:true,
-      placeholderText:'请输入新的昵称（最多 30 字）',content:this.data.me.nickname||'',success:r=>resolve(r.confirm?r.content?.trim():''),fail:()=>resolve('')}))
+    const name=await require('../../lib/learning-dialog').show({title:'修改昵称',editable:true,
+      confirmText:'保存',content:this.data.me.nickname||''})
     if(!name||name===this.data.me.nickname)return
     if(Array.from(name).length>30)throw new Error('昵称最多 30 个字')
     await api.put('/me/profile',{nickname:name});await this.reload()
   },
   async chooseAvatar(){
     if(!this.requireAccount())return
-    if(this.data.me.shop_looks?.frame){wx.navigateTo({url:'/pages/mall/detail?id='+encodeURIComponent(this.data.me.shop_looks.frame)});return}
+    if(this.data.me.shop_looks?.frame){studentNav.open(this,'/pages/mall/detail?id='+encodeURIComponent(this.data.me.shop_looks.frame));return}
     const i=await selected(personal.avatars.map(a=>a.icon+' '+a.name))
     if(i<0)return
     await api.put('/me/profile',{avatar:personal.avatars[i].id});await this.reload()
@@ -139,7 +139,7 @@ register({
     try{await api.signOut()}finally{
       const stack=typeof getCurrentPages==='function'?getCurrentPages():[]
       const openProfile=()=>wx.redirectTo({url:'/pages/profile/profile'})
-      if(stack.at(-2)?.route==='pages/profile/profile')wx.navigateBack({delta:1,fail:openProfile})
+      if(stack.at(-2)?.route==='pages/profile/profile')studentNav.leave(this,'/pages/profile/profile')
       else openProfile()
     }
   },
@@ -207,15 +207,15 @@ register({
     if(this.data.trainingMaterial){
       const selection={book_id:saved?.book_id||payload.book_id,unit_id:saved?.unit_id??payload.unit_id}
       const game=this.data.trainingGame?.id
-      const fallback=()=>wx.redirectTo({url:training.url('training',{book:selection.book_id,unit:selection.unit_id,game,start:game?1:null,mode:this.data.trainingFree?'free':null})})
+      const url=training.url('training',{book:selection.book_id,unit:selection.unit_id,game,start:game?1:null,mode:this.data.trainingFree?'free':null})
       const channel=this.getOpenerEventChannel?.()
-      if(!channel?.emit||!wx.navigateBack){fallback();return}
+      if(!channel?.emit||!wx.navigateBack){wx.redirectTo({url});return}
       channel.emit('materialSaved',selection)
-      wx.navigateBack({delta:1,fail:fallback});return
+      studentNav.leave(this,url);return
     }
     wx.switchTab({url:'/pages/home/home'})
   },
-  themeStore(){wx.navigateTo({url:'/pages/mall/mall?category=theme'})},
+  themeStore(){studentNav.open(this,'/pages/mall/mall?category=theme')},
   async look(e){
     const {field,value}=e.currentTarget.dataset
     if(field==='shopTheme'){

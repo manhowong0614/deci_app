@@ -28,7 +28,7 @@
 .map-stars{font-size:23rpx;margin-top:6rpx;color:var(--accent,#29644a)}
 .map-sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end}
 .map-scrim{position:absolute;inset:0;background:rgba(13,24,20,.55)}
-.map-sheet-card{position:relative;width:100%;padding:24rpx 28rpx calc(30rpx + env(safe-area-inset-bottom));border-radius:32rpx 32rpx 0 0;background:var(--paper,#fff);color:var(--ink,#203329);max-height:75vh;overflow:auto}
+.map-sheet-card{position:relative;width:100%;padding:24rpx 28rpx calc(30rpx + env(safe-area-inset-bottom));border-radius:32rpx 32rpx 0 0;background:var(--paper,#fff);color:var(--ink,#203329);box-sizing:border-box;max-height:min(75vh,calc(100vh - var(--student-nav-height,98px) - 8px));overflow:auto}
 .map-gate{margin:12rpx 0;padding:12rpx;border-radius:12rpx;background:var(--canvas,#edf4ed)}
 
 

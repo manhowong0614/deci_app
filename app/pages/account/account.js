@@ -1,3 +1,4 @@
+const studentNav=require('../../lib/student-nav')
 const {register,api,confirm}=require('../../lib/screen')
 const {weeklyView}=require('../../lib/weekly-report')
 const {displayName}=require('../../lib/personal')
@@ -8,7 +9,7 @@ const historyRows=items=>items.map(r=>({...r,statusName:statusName[r.status],dat
 const readImage=filePath=>new Promise((resolve,reject)=>wx.getFileSystemManager().readFile({filePath,encoding:'base64',success:r=>resolve(r.data),fail:()=>reject(new Error('无法读取图片，请重新选取'))}))
 const copy={
   feedback:{title:'意见反馈',intro:'遇到了问题，或者有更好的想法？欢迎告诉我们。',label:'问题或建议',form:true},
-  partner:{title:'合伙人计划',intro:'适合想一起开发教材资源、推广课程或开展学校合作的伙伴。提交后等待运营联系。',label:'合作方向与想法',form:true},
+  partner:{title:'合作人计划',intro:'适合想一起开发教材资源、推广课程或开展学校合作的伙伴。提交后等待运营联系。',label:'合作方向与想法',form:true},
   author:{title:'联系作者 / 合作',intro:'可提交教材定制、内容合作和使用问题。',label:'想联系的事项',form:true},
   close_account:{title:'注销账号',intro:'这里提交注销申请，不会立即删除账号。运营核对后处理，期间仍可登录。'},
   terms,privacy,
@@ -49,16 +50,21 @@ register({
       const view=weeklyView(report)
       return {me,displayName:displayName(me.nickname),remaining,used:me.trial_used,report:view,selectedDay:view.days[view.days.length-1]||null}
     }
-    return {me,remaining:0,used:me.trial_used,report:null,selectedDay:null}
+    const attendance=await api.get('/check-in/today')
+    const week=attendance.calendar||[]
+    const visits=week.filter(d=>d.checked).length
+    const familyTip=visits?'请孩子挑两个学过的词，遮住释义说说意思，明天再试一次。':'和孩子选好课本，一起完成一轮认词。遇到难词时，可以先听示范。'
+    return {me,displayName:displayName(me.nickname),visits,familyTip,week,remaining:0,used:me.trial_used,report:null,selectedDay:null}
   },
-  onHide(){if(this.data.view==='member'){this.reportHidden=true;clearTimeout(this.reportExpiry);this.setData({report:null,selectedDay:null});this.hasView=false}},
+  onHide(){if(this.data.view==='member'){this.reportHidden=true;clearTimeout(this.reportExpiry);this.setData({report:null,selectedDay:null,week:null,visits:0});this.hasView=false}},
   onUnload(){clearTimeout(this.reportExpiry)},
+  membership(){studentNav.membership(this,'report')},
   selectDay(e){const day=this.data.report?.days.find(item=>item.day===e.currentTarget.dataset.day);if(day)this.setData({selectedDay:day})},
   input(e){this.setData({[e.currentTarget.dataset.key]:e.detail.value})},
   planInput(e){this.setData({['plan.'+e.currentTarget.dataset.key]:e.detail.value})},
   channel(e){const id=e.currentTarget.dataset.id;this.setData({['selectedChannels.'+id]:!this.data.selectedChannels[id]})},
   agreement(e){const key=e.currentTarget.dataset.key;this.setData({[key]:!this.data[key]})},
-  scrollForm(){wx.pageScrollTo?.({selector:'#partner-application',duration:this.data.motion==='quiet'?0:250})},
+  scrollForm(){wx.pageScrollTo?.({selector:'#partner-application',offsetTop:-(this.data.studentNav?.height||0)-10,duration:this.data.motion==='quiet'?0:250})},
   toggleProgram(){this.setData({programOpen:!this.data.programOpen})},
   toggleTerms(){this.setData({termsOpen:!this.data.termsOpen})},
   async serviceTab(e){const tab=e.currentTarget.dataset.tab;if(tab===this.data.tab)return;this.setData({tab});if(tab==='history')await this.reload()},
@@ -102,6 +108,7 @@ register({
     if(this.disposed)return
     this.setData({receipt,message:'',contact:'',photos:[],plan:{},selectedChannels:{},adult:false,terms:false})
     if(view==='feedback'){this.setData({tab:'history'});await this.reload()}
+    else if(view==='partner')this.scrollForm()
   },
   async closeAccount(){
     if(!await confirm('提交注销申请？','这里只提交申请。运营核对后处理，不会立刻删除学习数据。','确认申请'))return
