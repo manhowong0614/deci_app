@@ -31,7 +31,9 @@ test('首页的默认入口成对对称，底栏居中，给对话框和闯关�
         assert.ok(entry.width >= 44 && entry.height >= 44)
         if (entry.bottom) assert.equal(v.height - entry.y - entry.height, v.gap)
       }
-      for (let i = 0; i < 8; i += 2) {
+      assert.deepEqual(entries.filter(e=>!e.bottom).map(e=>e.id), ['garden','dictionary','review','daily','phonics','more'])
+      assert.deepEqual(entries.filter(e=>e.bottom).map(e=>e.id), ['shop','tools','profile'])
+      for (let i = 0; i < 6; i += 2) {
         const [left, right] = entries.slice(i, i + 2)
         assert.equal(left.y, right.y)
         assert.equal(left.x + right.x + right.width, width)
@@ -39,6 +41,17 @@ test('首页的默认入口成对对称，底栏居中，给对话框和闯关�
       const map = entries.find(entry => entry.id === 'tools')
       assert.ok(Math.abs(map.x + map.width / 2 - width / 2) <= 0.5)
     }
+  }
+})
+
+test('旧布局里的签到、福利、邀请、排行只进入更多，不会触发自由模式', () => {
+  const hidden = ['checkin','gift','share','records']
+  assert.deepEqual(layout.moreActions.map(e=>e.id), hidden)
+  const v = layout.viewport(390, 750)
+  const oldOrder = ['garden','dictionary','review','daily','gift','share','checkin','records','shop','tools','profile']
+  const stale = Object.fromEntries(hidden.map(id=>[id,{x:.4,y:.7,free:true}]))
+  for (const saved of [null,{version:2,positions:stale},{version:3,positions:stale}]) {
+    assert.deepEqual(layout.resolve(saved,v,oldOrder), layout.defaults(v))
   }
 })
 
@@ -95,4 +108,31 @@ test('调整窗口后保留手动拖动的相对位置，未移动的图标跟�
     assert.ok(Math.abs(updated[axis] - saved.review[axis]) < 1e-6)
     assert.equal(entries[0][axis], large.slots[0][axis])
   }
+})
+
+test('旧坐标压住更多或教材卡时避让，保留原始布局数据',()=>{
+  const v=layout.viewport(360,600,20,46,true)
+  const more=v.slots[layout.defaultIds.indexOf('more')]
+  for(const [id,x,y] of [['garden',more.x,more.y],['more',80,v.cardTop]]){
+    const saved=layout.defaults(v)
+    saved[id]=layout.encode(id,x,y,v)
+    const original=structuredClone(saved)
+    const actions=layout.place(saved,v)
+    const button=actions.find(e=>e.id==='more')
+    assert.ok(button.y+button.height<=v.cardTop)
+    assert.ok(!actions.some(e=>e!==button&&layout.overlaps(e,button)))
+    assert.deepEqual(saved,original)
+  }
+})
+
+test('平板上保留教材卡旁的自定义位置，同时避免更多被重试按钮盖住',()=>{
+  const v=layout.viewport(1024,1220,0,46,true)
+  const saved=layout.defaults(v)
+  saved.more=layout.encode('more',14,v.cardTop,v)
+  const more=layout.place(saved,v).find(e=>e.id==='more')
+  assert.equal(more.x,14)
+  assert.equal(more.y,v.cardTop)
+  saved.more=layout.encode('more',(v.width-more.width)/2,v.speechTop+(v.speechHeight-more.height)/2,v)
+  const safe=layout.place(saved,v).find(e=>e.id==='more')
+  assert.equal(safe.x,v.slots[layout.defaultIds.indexOf('more')].x)
 })

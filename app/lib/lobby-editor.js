@@ -18,7 +18,7 @@ function refresh(page){
  const mascot={x:(v.width-v.artSize)/2,y:v.artTop,width:v.artSize,height:v.artSize}
  page.setData({
   freeLayout:Object.values(page.lobbyPositions).some(p=>p.free),
-  lobbyEntries:layout.place(page.lobbyPositions,v),lobbyCompact:v.height<610,
+  lobbyEntries:layout.place(page.lobbyPositions,v),lobbyCompact:v.height<610,lobbyTight:v.height<530,
   lobbyHeaderClass:headerWidth<254?'header-compact header-narrow':headerWidth<315?'header-compact':'',
   lobbyStyle:'--lobby-top:'+page.windowMetrics.top+'px;--lobby-bottom:'+page.windowMetrics.bottom+'px;'+
    '--lobby-reserve:'+reserve+'px;--lobby-label:'+v.label+'px;--lobby-icon:'+v.entryIcon+'px;--lobby-dock-icon:'+v.bottomIcon+'px',
@@ -75,7 +75,9 @@ const methods={
  restoreLobbyLayout(){clearDrag(this);this.lobbyPositions=layout.defaults(this.lobbyViewport);refresh(this);this.setData({layoutMessage:'点完成恢复学习优先首页'})},
  tapLobbyEntry(e){
   if(Date.now()<(this.ignoreLobbyTapUntil||0))return
-  const id=e.currentTarget.dataset.id,entry=layout.entries.find(row=>row.id===id);if(!entry)return
+  const id=e.currentTarget.dataset.id
+  const entry=layout.entries.find(row=>row.id===id)||layout.moreActions.find(row=>row.id===id)
+  if(!entry)return
   if(this.data.layoutEditing){this.setData({selectedEntry:id,layoutMessage:'拖动这个图标到任意位置'});return}
   if(this.data.moreOpen)this.closeMore()
   const action=this[entry.action];if(typeof action==='function')return action.call(this)
@@ -89,12 +91,22 @@ const methods={
   const state=this.dragState,p=point(e);if(!state||!p)return
   const dx=p.x-state.start.x,dy=p.y-state.start.y;if(Math.hypot(dx,dy)<7&&!state.moved)return
   state.moved=true;state.preview=layout.move(state.id,state.origin,dx,dy,this.lobbyViewport)
-  const entry=layout.entries.find(row=>row.id===state.id),overlap=this.data.lobbyEntries.some(row=>row.id!==state.id&&layout.overlaps(state.preview,row))
-  this.setData({dragId:state.id,dragIcon:entry.icon,dragTitle:entry.title,dragStyle:layout.style(state.preview),dragOverlap:overlap,layoutMessage:overlap?'这里与其他图标重叠，可继续挪开':'松手定位，其他图标保持原处'})
+  const entry=layout.entries.find(row=>row.id===state.id)
+  const overlap=layout.blocked(state.id,state.preview,this.data.lobbyEntries,this.lobbyViewport)
+  this.setData({dragId:state.id,dragIcon:entry.icon,dragTitle:entry.title,dragStyle:layout.style(state.preview),dragOverlap:overlap,layoutMessage:overlap?'这里会挡住其他按钮，请挪开':'松手定位，其他图标保持原处'})
  },
  endLobbyDrag(e){
   const state=this.dragState;if(!state)return
-  if(state.moved){if(point(e))this.moveLobbyIcon(e);const r=state.preview;this.lobbyPositions[state.id]=layout.encode(state.id,r.x,r.y,this.lobbyViewport);refresh(this);this.ignoreLobbyTapUntil=Date.now()+450;this.setData({layoutMessage:this.data.dragOverlap?'位置已保留，可再拖动避开重叠':'位置已保留，点完成保存'})}
+  if(state.moved){
+   if(point(e))this.moveLobbyIcon(e)
+   if(!this.data.dragOverlap){
+    const r=state.preview
+    this.lobbyPositions[state.id]=layout.encode(state.id,r.x,r.y,this.lobbyViewport)
+    refresh(this)
+   }
+   this.ignoreLobbyTapUntil=Date.now()+450
+   this.setData({layoutMessage:this.data.dragOverlap?'位置重叠，已放回原处':'位置已保留，点完成保存'})
+  }
   clearDrag(this)
  },
  cancelLobbyDrag(){clearDrag(this)}

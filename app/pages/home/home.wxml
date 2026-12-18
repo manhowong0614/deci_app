@@ -43,7 +43,7 @@
 </template>
 <view class="pet-lobby skin {{!freeLayout&&!layoutEditing?'study-home':''}} {{!night&&!shopTheme?'sky-day':''}} {{lobbyCompact?'lobby-compact':''}} {{layoutEditing?'layout-editing':''}} {{authOpen||moreOpen||checkInOpen||inviteOpen||learningDialog||openingGame?'lobby-covered':''}} {{motion==='quiet'?'quiet':''}} {{night?'lobby-night':''}}" style="{{palette}}">
   <image class="lobby-world" src="{{ossAssets.image('/assets/sky/meadow.png')}}" mode="scaleToFill" aria-hidden="true"/>
-  <view class="lobby-safe" style="{{lobbyStyle}}">
+  <view class="lobby-safe {{lobbyTight?'lobby-tight':''}}" style="{{lobbyStyle}}">
     <view class="lobby-top {{lobbyHeaderClass}}">
       <button class="lobby-gear" hover-class="lobby-pressed" hover-stay-time="90" bindtap="settings" aria-label="设置"><template is="lobby-paw" data="{{pawAtlas,icon:'settings'}}"/></button>
       <button class="lobby-version" hover-class="lobby-pressed" hover-stay-time="90" bindtap="switchVersion" disabled="{{layoutEditing}}" aria-label="学生版，切换版本"><text>学生版</text><image class="lobby-down" src="{{ossAssets.image('/assets/sky/down.png')}}" aria-hidden="true"/></button>
@@ -76,7 +76,13 @@
       <view wx:elif="{{!layoutEditing}}" class="mascot-speech" style="{{speechStyle}}" aria-label="{{catchphrase}}">
         <text aria-hidden="true">{{catchphrase}}</text>
       </view>
-      <button wx:for="{{lobbyEntries}}" wx:key="id" class="lobby-entry movable-entry {{item.bottom?'lobby-entry-bottom':''}} {{selectedEntry===item.id?'entry-selected':''}} {{dragId===item.id?'entry-dragging':''}}" hover-class="lobby-pressed" hover-stay-time="90" style="{{item.style}}" data-id="{{item.id}}" bindtap="tapLobbyEntry" bindlongpress="beginLayoutEdit" bindtouchstart="beginLobbyDrag" catchtouchmove="moveLobbyIcon" bindtouchend="endLobbyDrag" bindtouchcancel="cancelLobbyDrag" aria-label="{{layoutEditing?'移动'+item.title:item.id==='review'&&reviewBadge?item.title+'，'+reviewBadge:item.title}}"><view wx:if="{{item.id==='review'&&reviewBadge&&!layoutEditing}}" class="lobby-badge">{{reviewBadge}}</view><view wx:if="{{item.id==='gift'&&lottery.can_draw}}" class="lobby-badge">可领</view><view wx:if="{{item.id==='checkin'&&checkIn.state!=='pending'&&checkIn.state}}" class="lobby-badge">{{checkIn.state==='claimed'?'已打卡':'可打卡'}}</view><template is="lobby-entry-art" data="{{item,pawAtlas,avatarArt,avatarSymbol}}"/>
+      <button wx:for="{{lobbyEntries}}" wx:key="id" class="lobby-entry movable-entry {{item.bottom?'lobby-entry-bottom':''}} {{selectedEntry===item.id?'entry-selected':''}} {{dragId===item.id?'entry-dragging':''}}"
+        hover-class="lobby-pressed" hover-stay-time="90" style="{{item.style}}" data-id="{{item.id}}" bindtap="tapLobbyEntry" bindlongpress="beginLayoutEdit"
+        bindtouchstart="beginLobbyDrag" catchtouchmove="moveLobbyIcon" bindtouchend="endLobbyDrag" bindtouchcancel="cancelLobbyDrag"
+        aria-label="{{layoutEditing?'移动'+item.title:item.id==='review'&&reviewBadge?item.title+'，'+reviewBadge:item.title}}">
+        <view wx:if="{{item.id==='review'&&reviewBadge&&!layoutEditing}}" class="lobby-badge">{{reviewBadge}}</view>
+        <view wx:if="{{item.id==='more'&&!layoutEditing&&(lottery.can_draw||checkIn.state==='ready')}}" class="study-dot" aria-label="有奖励可领取"/>
+        <template is="lobby-entry-art" data="{{item,pawAtlas,avatarArt,avatarSymbol}}"/>
       <text>{{item.title}}</text></button>
       <view wx:if="{{dragId}}" class="lobby-entry drag-ghost {{dragOverlap?'drag-overlap':''}}" style="{{dragStyle}}">
         <template is="lobby-entry-art" data="{{item:{id:dragId,icon:dragIcon},pawAtlas,avatarArt,avatarSymbol}}"/>
@@ -99,9 +105,6 @@
         <button class="lobby-play" bindtap="continueCourse" disabled="{{layoutEditing}}">
           <text>{{!courseBook?'选择教材':!courseProgress||(!courseProgress.started&&!courseProgress.done)?'开始学习':courseProgress.left?'继续闯关':'复习巩固'}}</text>
           <image src="{{ossAssets.image('/assets/sky/play.png')}}" mode="aspectFit" aria-hidden="true"/>
-        </button>
-        <button wx:if="{{layoutEditing||freeLayout}}" class="lobby-phonics" hover-class="lobby-pressed" hover-stay-time="90" bindtap="openPhonics" disabled="{{layoutEditing}}">
-          <template is="lobby-paw" data="{{pawAtlas,icon:'headphones'}}"/>自然拼读
         </button>
       </view>
     </view>
@@ -135,7 +138,7 @@
     <view wx:if="{{layoutEditing}}" class="lobby-editor"><text>自由排列</text><button bindtap="cancelLayoutEdit">取消</button><button bindtap="restoreLobbyLayout">恢复</button><button class="editor-done" bindtap="finishLayoutEdit">完成</button></view>
   </view>
   <template wx:if="{{openingGame||(!layoutEditing&&loading&&!pageError)}}" is="deci-loading" data="{{title:openingGame||'正在同步学习数据…',detail:openingGame?'小得正在准备…':'',motion,night}}"/>
-  <view wx:if="{{moreOpen}}" class="study-overlay" role="dialog" aria-modal="true" aria-label="更多功能">
+  <view wx:if="{{moreOpen}}" class="study-overlay" style="{{lobbyStyle}}" role="dialog" aria-modal="true" aria-label="更多功能">
     <view class="learning-shade" catchtap="closeMore" catchtouchmove="holdLobby"/>
     <view class="study-panel {{motion==='quiet'?'':'ui-rise'}}">
       <view class="study-panel-head">更多功能<button class="ui-close" bindtap="closeMore" aria-label="关闭更多功能">×</button></view>

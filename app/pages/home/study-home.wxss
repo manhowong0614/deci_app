@@ -1,10 +1,10 @@
-.study-home{
+.pet-lobby{
   --study-rim:var(--line);--study-lift:var(--surface-shadow);--study-pad:17px;
   --study-entry:clamp(42px,6.2vh,55px);--study-nav:clamp(37px,5.2vh,48px);
   --lobby-play-height:clamp(44px,6.52vh,58px);--study-font:clamp(13px,3.6vw,16px);
   --study-speech:var(--paper);--study-sheet:var(--paper)
 }
-.study-home.sky-day{--study-rim:#fff;--study-lift:0 5px #38562236,0 9px 19px #45613617;--study-speech:#fff;--study-sheet:#fffdf3f5}
+.pet-lobby.sky-day{--study-rim:#fff;--study-lift:0 5px #38562236,0 9px 19px #45613617;--study-speech:#fff;--study-sheet:#fffdf3f5}
 .study-home .lobby-safe{
   margin:0 auto;max-width:540px;padding-top:44px;box-sizing:border-box;
   display:flex;flex-direction:column;align-items:center;min-height:484px;color:var(--ink);font-family:var(--font-ui)
@@ -55,7 +55,7 @@
 .study-review .lobby-paw-icon{transform:rotate(6deg)}
 .study-links,.study-dock{flex:none;width:100%;display:flex;align-items:center;justify-content:space-around;box-sizing:border-box;padding:0 10px}
 .lobby-safe>.study-links{margin:clamp(13px,2.84vh,32px) 0 clamp(16px,3.55vh,38px)}
-.study-home .study-action{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;font-weight:800;font-size:var(--study-font)}
+.pet-lobby .study-action{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;font-weight:800;font-size:var(--study-font)}
 .study-action .lobby-paw-icon{width:var(--study-entry);height:var(--study-entry);filter:drop-shadow(0 3px 1px #4862364a)}
 .study-links .study-action>text{box-sizing:border-box;min-width:4.9em;padding:3px 8px 4px;background:var(--study-sheet);white-space:nowrap;color:var(--ink);border-radius:11px;box-shadow:0 2px #55693738;letter-spacing:-.25px}
 .study-dot{position:absolute;z-index:2;top:1px;right:20%;background:#ef6040;border-radius:50%;border:2px solid white;width:9px;height:9px}
@@ -67,13 +67,14 @@
 .study-dock .study-dock-tools .lobby-paw-icon{width:calc(var(--study-nav) + 10px);height:calc(var(--study-nav) + 10px)}
 .study-dock .study-dock-tools{margin-top:-10px}
 .study-overlay{position:fixed;inset:0;z-index:1600;display:flex;align-items:flex-end;justify-content:center}
-.study-panel{position:relative;box-sizing:border-box;max-width:540px;width:100%;background:var(--warm);color:var(--ink);border:3px solid var(--study-rim);border-bottom:0;border-radius:30px 30px 0 0;padding:16px 8px calc(27px + env(safe-area-inset-bottom))}
+.study-panel{position:relative;box-sizing:border-box;max-width:540px;width:100%;background:var(--warm);color:var(--ink);border:3px solid var(--study-rim);border-bottom:0;border-radius:30px 30px 0 0;padding:16px 8px calc(27px + max(var(--lobby-bottom,0px),env(safe-area-inset-bottom,0px)))}
 .study-panel-head{display:flex;align-items:center;justify-content:space-between;font-size:20px;font-weight:850;margin:0 10px 28px 15px}
 .study-panel .study-links{padding:0}
-.study-home .study-panel .ui-close{background:var(--paper);color:var(--ink);border-radius:50%;margin:0}
+.pet-lobby .study-panel .ui-close{background:var(--paper);color:var(--ink);border-radius:50%;margin:0}
 .study-panel .study-action .lobby-badge{right:2%;top:-13px}
 @media(max-width:360px){
   .study-home{--study-pad:12px}
+  .study-home .lobby-safe .lobby-course-progress-line>text:first-child{font-size:1em}
   .study-home .study-tile{padding:0 2px 0 8px;border-radius:18px}
   .study-pair{gap:9px}
   .study-links .study-action>text{padding:3px 6px}
@@ -88,7 +89,17 @@
   .study-spark{font-size:17px}
 }
 @media(max-height:580px){
-  .study-home{--study-entry:37px;--study-nav:34px}
+  .pet-lobby{--study-entry:37px;--study-nav:34px}
   .study-home .study-speech{font-size:12px}
   .lobby-safe>.study-links{margin:10px 0 13px}
 }
+/* Keep the same actions and dock on short screens with tall system bars. */
+.study-home .lobby-safe.lobby-tight{min-height:456px;--study-entry:34px;--study-nav:30px}
+.lobby-tight .study-hero{min-height:76px}
+.lobby-tight .study-intro{height:calc(100% - 6px);gap:2px}
+.lobby-tight .study-speech{min-height:34px;padding:1px 2px;font-size:12px;line-height:1.3}
+.lobby-tight .study-pair{height:58px;margin-top:8px}
+.lobby-tight .study-tile .lobby-paw-icon{width:42px;height:42px}
+.lobby-tight>.study-links{margin:8px 0 10px}
+.lobby-tight .study-links .study-action>text{padding:1px 5px 2px}
+.lobby-tight .study-dock{height:56px}

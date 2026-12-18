@@ -1,24 +1,30 @@
 const storageKey='deci.lobby.layout.v2',legacyStorageKey='deci.lobby.layout.v1'
-const entries=[
+const shortcuts=rows=>rows.map(([id,title,icon,action])=>({id,title,icon,action}))
+const moreActions=shortcuts([
+ ['checkin','签到打卡','calendar','checkIn'],['gift','今日福利','gift','lottery'],
+ ['share','邀请伙伴','friends','inviteFriends'],['records','排行榜','trophy','records']
+])
+const entries=shortcuts([
  ['garden','小得农场','garden','garden'],['dictionary','快查单词','search','dictionary'],
  ['review','复习计划','review','review'],['daily','每日挑战','hint','contest'],
- ['gift','今日福利','gift','lottery'],['share','邀请伙伴','friends','inviteFriends'],
- ['checkin','签到打卡','calendar','checkIn'],['records','排行榜','trophy','records'],
+ ['phonics','自然拼读','headphones','openPhonics'],['more','更多','more','openMore'],
  ['shop','商店','shop','wallet'],['tools','教材地图','map','openCourseMap'],['profile','我的','profile','profile']
-].map(([id,title,icon,action])=>({id,title,icon,action}))
+])
 const defaultIds=entries.map(e=>e.id)
+const sideCount=defaultIds.indexOf('shop')
 function normalize(saved){
  const valid=Array.isArray(saved)?saved:[],ids=[]
- const movable=defaultIds.filter(id=>id!=='garden'&&id!=='tools')
+ const fixed=['garden','phonics','more','tools']
+ const movable=defaultIds.filter(id=>!fixed.includes(id))
  for(const value of valid){const id=value==='wrong'?'daily':value;if(movable.includes(id)&&!ids.includes(id))ids.push(id)}
  const order=ids.concat(movable.filter(id=>!ids.includes(id)))
- for(const id of ['garden','tools'])order.splice(defaultIds.indexOf(id),0,id)
+ for(const id of fixed)order.splice(defaultIds.indexOf(id),0,id)
  return order
 }
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 
 // Coordinates are relative to the safe area. Reserve space for the controls and
-// bottom row first, then distribute the four pairs evenly around the mascot.
+// bottom row first, then distribute the pairs evenly around the mascot.
 function viewport(width=375,height=720,safeBottom=0,navHeight=46,progress=false){
  const h=Math.max(456,Math.round(height-safeBottom))
  const w=Math.round(width)
@@ -37,11 +43,13 @@ function viewport(width=375,height=720,safeBottom=0,navHeight=46,progress=false)
  const cardHeight=playHeight+Math.max(48,Math.round(77*zoom))+(progress?Math.round(48*zoom):0)
  const cardTop=bottom-Math.round(18*zoom)-cardHeight
  const space=cardTop-navHeight
- const entryHeight=Math.min(Math.round(86*zoom),Math.floor((space-10)/4))
- const padding=Math.max(2,Math.round((space-4*entryHeight)*.34))
- const step=(space-padding-Math.round(12*zoom)-entryHeight)/3
+ const pairs=sideCount/2
+ const entryHeight=Math.min(Math.round(86*zoom),Math.floor((space-10)/pairs))
+ // Each row uses the centre of an equal share of the available height.
+ const padding=Math.max(2,Math.round((space/pairs-entryHeight)/2))
+ const step=(space-2*padding-entryHeight)/(pairs-1)
  const slots=[]
- for(let i=0;i<4;i++){
+ for(let i=0;i<pairs;i++){
   const y=Math.round(navHeight+padding+step*i)
   for(const x of [inset+edge,w-inset-edge-entryWidth])slots.push({x,y,width:entryWidth,height:entryHeight})
  }
@@ -68,7 +76,7 @@ function bounds(id,v){
  const index=defaultIds.indexOf(id)
  const {width,height}=v.slots[index]
  const minX=6,maxX=Math.max(minX,v.width-width-6),minY=v.navHeight+2,maxY=v.height-height-v.gap
- return {width,height,bottom:index>=8,minX,maxX,minY,maxY}
+ return {width,height,bottom:index>=sideCount,minX,maxX,minY,maxY}
 }
 function encode(id,x,y,v){const b=bounds(id,v);return {x:clamp((x-b.minX)/(b.maxX-b.minX||1),0,1),y:clamp((y-b.minY)/(b.maxY-b.minY||1),0,1),free:true}}
 function defaults(v,legacy){
@@ -88,13 +96,34 @@ function resolve(saved,v,legacy){
  }
  return result
 }
+function blocked(id,rect,placed,v){
+ // Match the centred card in home.wxss. On tablets its side margins stay usable.
+ const width=Math.min(v.width-(v.height<610?32:44),480)
+ const card={x:(v.width-width)/2,y:v.cardTop,width,height:v.cardHeight}
+ // Allow the edges of a dragged icon to pass the speech bubble, but keep its tap centre clear.
+ const centreY=rect.y+rect.height/2
+ const covered=Math.abs(rect.x+rect.width/2-v.width/2)<v.speechWidth/2&&
+  centreY>=v.speechTop&&centreY<v.speechTop+Math.max(44,v.speechHeight)
+ return overlaps(rect,card)||covered||placed.some(other=>other.id!==id&&overlaps(rect,other))
+}
 function place(positions,v){
- return entries.map((entry,index)=>{
+ const placed=entries.map((entry,index)=>{
   const b=bounds(entry.id,v),p=positions[entry.id]
   const rect=p?.free?{x:b.minX+p.x*(b.maxX-b.minX),y:b.minY+p.y*(b.maxY-b.minY),
    width:b.width,height:b.height}:v.slots[index]
   return {...entry,...rect,bottom:b.bottom,style:style(rect,v)}
  })
+ // A saved position can land under the course card or another button after resizing.
+ // Reflow only the conflicting icons, leaving the stored layout intact.
+ const custom=new Set(placed.filter(item=>positions[item.id]?.free))
+ while(custom.size){
+  const item=[...custom].find(entry=>blocked(entry.id,entry,placed,v))
+  if(!item)break
+  const slot=v.slots[defaultIds.indexOf(item.id)]
+  Object.assign(item,slot,{style:style(slot,v)})
+  custom.delete(item)
+ }
+ return placed
 }
 function style(rect,v){
  const {x,y,width,height}=rect
@@ -107,4 +136,4 @@ function style(rect,v){
 function move(id,origin,dx,dy,v){const b=bounds(id,v);return {x:clamp(origin.x+dx,b.minX,b.maxX),y:clamp(origin.y+dy,b.minY,b.maxY),width:b.width,height:b.height}}
 function overlaps(a,b){return Math.min(a.x+a.width,b.x+b.width)>Math.max(a.x,b.x)+2&&Math.min(a.y+a.height,b.y+b.height)>Math.max(a.y,b.y)+2}
 function snapshot(positions){return {version:3,positions:Object.fromEntries(defaultIds.map(id=>[id,{...positions[id]}]))}}
-module.exports={storageKey,legacyStorageKey,entries,defaultIds,normalize,geometry,viewport,bounds,encode,defaults,resolve,place,style,move,overlaps,snapshot}
+module.exports={storageKey,legacyStorageKey,entries,moreActions,defaultIds,normalize,geometry,viewport,bounds,encode,defaults,resolve,place,style,move,overlaps,blocked,snapshot}

@@ -542,6 +542,41 @@ test('首页常用入口和更多弹层保留原有去向，返回关闭弹层�
   assert.equal(stored.positions.garden.free,false)
 })
 
+test('首页跨屏和自由排列保留相同入口，只有点击更多才展示四项次级功能',t=>{
+  const page=load(t,'pages/home/home')
+  const hidden=['checkin','gift','share','records']
+  const visible=['dictionary','daily','garden','more','phonics','review','shop','tools','profile'].sort()
+  page.setData({lottery:{can_draw:true},checkIn:{state:'ready'}})
+  for(const custom of [false,true]){
+    if(custom)page.lobbyPositions.garden={x:.03,y:.07,free:true}
+    for(const [windowWidth,windowHeight] of [[320,568],[375,667],[390,844],[430,932],[768,1024],[1024,1366],[360,640]]){
+      page.onResize({size:{windowWidth,windowHeight}})
+      assert.equal(page.data.freeLayout,custom)
+      assert.equal(page.data.moreOpen,false)
+      const {quickActions,dockActions,lobbyEntries,moreActions}=page.data
+      assert.deepEqual(lobbyEntries.map(e=>e.id).sort(),visible)
+      assert.deepEqual([...quickActions,...dockActions].map(e=>e.id).concat('more','phonics','review').sort(),visible)
+      assert.deepEqual(moreActions.map(e=>e.id),hidden)
+      if(custom)page.tapLobbyEntry(tap('more'))
+      else page.openMore()
+      assert.equal(page.data.moreOpen,true)
+      page.studentBack()
+      assert.equal(page.data.moreOpen,false)
+    }
+  }
+  page.beginLayoutEdit()
+  page.tapLobbyEntry(tap('more'))
+  assert.equal(page.data.moreOpen,false)
+  const before=structuredClone(page.lobbyPositions)
+  const origin=page.data.lobbyEntries.find(e=>e.id==='more')
+  const touch=(x,y)=>({...tap('more'),touches:[{clientX:x,clientY:y}]})
+  page.beginLobbyDrag(touch(origin.x,origin.y))
+  page.moveLobbyIcon(touch(90,page.lobbyViewport.cardTop))
+  assert.equal(page.data.dragOverlap,true)
+  page.endLobbyDrag()
+  assert.deepEqual(page.lobbyPositions,before)
+})
+
 test('合作人计划保留原申请协议，多选渠道，避免重复提交，受理后清空联系方式',async t=>{
   const p=load(t,'pages/account/account',{view:'partner'})
   assert.equal(p.data.title,'合作人计划')

@@ -2,7 +2,7 @@ const studentNav=require('../../lib/student-nav')
 const {register,api}=require('../../lib/screen')
 const published=require('../../lib/published-games'),overlay=require('../../lib/page-overlay'),personal=require('../../lib/personal')
 const editor=require('../../lib/lobby-editor')
-const {entries}=require('../../lib/lobby-layout')
+const {entries,moreActions}=require('../../lib/lobby-layout')
 const progressKey=require('../../lib/phonics-progress-key')
 const courseBooks=require('../../lib/course-books')
 const versions=require('../../lib/versions')
@@ -22,7 +22,7 @@ function practiced(learner,book){
 register({
  data:{lobbyMode:true,layoutEditing:false,lobbyEntries:[],mascotArt,mascotAction:'',mascotDuration:0,catchphrase,openingGame:'',pawAtlas,guestPreview:true,me:null,balance:0,courseBook:null,courseProgress:null,checkInOpen:false,checkInBusy:false,checkInError:'',
   quickActions:shortcuts('dictionary','daily','garden'),dockActions:shortcuts('shop','tools','profile'),
-  moreActions:shortcuts('checkin','gift','share','records'),moreOpen:false,phonicsSeen:0},
+  moreActions,moreOpen:false,phonicsSeen:0},
  onLoad(q){editor.init(this);this.restoreVersion=!q?.preview},
  switchVersion(){if(!this.data.layoutEditing)versions.open()},
  onReady(){
