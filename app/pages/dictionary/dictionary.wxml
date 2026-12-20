@@ -7,6 +7,39 @@
   <include src="../../templates/network.wxml"/>
   <view wx:if="{{!loading && !pageError}}" class="wrap {{view==='books'?'material-directory':'dictionary-lookup'}} {{view==='detail'?'word-detail':''}}">
     <block wx:if="{{view==='detail'}}">
+      <view wx:if="{{prompt}}" class="block recall-box">
+        <view class="recall-head">
+          <text>{{prompt.mode==='context'?'原句填空':'遮词拼写'}}</text>
+          <button disabled="{{submitting}}" bindtap="leaveRecall">返回词条</button>
+        </view>
+        <text class="recall-caption" wx:if="{{prompt.source}}">{{prompt.source}} · 按语境填写原句中的词形</text>
+        <text wx:if="{{prompt.line}}" class="recall-line" lang="en">{{prompt.line}}</text>
+        <view class="recall-cue">
+          <text>{{prompt.cue}}</text>
+          <pronounce wx:if="{{prompt.audio}}" icon-only="{{true}}" src="{{prompt.audio}}" term="{{prompt.line?'原句':'单词'}}"/>
+        </view>
+        <block wx:if="{{!feedback}}">
+          <input class="recall-input" value="{{attempt}}" bindinput="typeRecall" bindconfirm="checkRecall" disabled="{{submitting||retryPending}}"
+            placeholder="{{prompt.line?'写出空缺的英文':'根据释义写出英文'}}" maxlength="160" confirm-type="done" aria-label="英文作答"/>
+          <text wx:if="{{recallError}}" class="term-error" role="alert">{{recallError}}</text>
+          <button class="recall-main" bindtap="checkRecall" disabled="{{!attempt||submitting}}" loading="{{submitting}}">{{retryPending?'重新同步':'核对答案'}}</button>
+          <text class="recall-caption">答错的词会优先安排复习。自测不计闯关成绩。</text>
+        </block>
+        <block wx:else>
+          <view class="recall-result" role="status">
+            <text>{{feedback.correct?'答对了！':feedback.hint}}</text>
+            <text wx:if="{{!feedback.correct}}" class="recall-caption">你的答案 {{attempt}}</text>
+            <text class="recall-line">{{feedback.expected}}</text>
+            <text>{{feedback.headword}} · {{feedback.meaning}}</text>
+            <text wx:if="{{feedback.sentence}}">{{feedback.sentence}}</text>
+          </view>
+          <text class="recall-caption">{{feedback.due?'已排入待复习，稍后再回想一次。':'下次复习时间 '+feedback.next_label}}</text>
+          <button wx:if="{{!feedback.correct}}" class="recall-main" bindtap="retryRecall">遮住答案再试</button>
+          <button wx:elif="{{nextPrompt}}" class="recall-main" bindtap="nextRecall">再试原句填空</button>
+          <button bindtap="reviewPlan">查看复习计划</button>
+        </block>
+      </view>
+      <block wx:else>
       <view class="lookup-intro dictionary-term">
         <view class="term-head">
           <text class="term-name" lang="en" selectable>{{detail.headword}}</text>
@@ -17,6 +50,9 @@
           <button wx:if="{{detail.sense_id}}" class="term-save {{detail.saved?'saved':''}}" aria-pressed="{{!!detail.saved}}" aria-label="{{detail.saved?'取消收藏':'收藏单词'}}" bindtap="bookmark" disabled="{{savingWord||refreshing}}">{{savingWord?'同步中…':detail.saved?'★ 已收藏':'☆ 收藏'}}</button>
         </view>
         <view wx:if="{{bookmarkError}}" class="term-error" role="alert">{{bookmarkError}}<button bindtap="bookmark" disabled="{{savingWord||refreshing}}">重试</button></view>
+      </view>
+      <view wx:if="{{detail.practice&&detail.practice.length}}" class="recall-actions">
+        <button wx:for="{{detail.practice}}" wx:key="key" data-index="{{index}}" class="{{index===0?'recall-main':''}}" bindtap="startRecall" disabled="{{refreshing||savingWord}}">{{item.mode==='spell'?'遮住单词，试着拼写':'原句填空'}}</button>
       </view>
       <view wx:for="{{sections}}" wx:key="key" class="block dictionary-section terms-{{item.key}}">
         <view class="section">{{item.title}}<text wx:if="{{item.rows.length>1}}" class="term-count">{{item.rows.length}}</text></view>
@@ -33,6 +69,7 @@
         </view>
       </view>
       <view wx:if="{{detail.memory_hint}}" class="banner">{{detail.memory_hint}}</view>
+      </block>
     </block>
     <block wx:else>
       <view wx:if="{{view==='textbook'}}" class="lookup-intro">

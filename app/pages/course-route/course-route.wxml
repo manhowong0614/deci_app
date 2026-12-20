@@ -21,7 +21,7 @@
     <view wx:if="{{refreshError}}" class="cr-message" role="status">{{refreshError}}<button class="cr-link" bindtap="reload">重新同步</button></view>
     <block wx:if="{{!playing || !round}}">
       <view wx:if="{{bookMenu}}" class="cr-book-picker">
-        <view wx:if="{{!night&&!shopTheme||!course&&!practiceBook}}" class="sky-intro"><view class="sky-intro-copy"><text>{{pkBookPicker?'对战教材':practicePicker?'练习教材':'闯关教材'}}</text><view>选择正在学的教材</view><text>{{practicePicker?practiceBook.title:course?course.book.title:'按教材版本和年级查找。'}}</text></view><template is="sky-art" data="{{icon:'reader'}}"/></view>
+        <view wx:if="{{!night&&!shopTheme||!course&&!practiceBook}}" class="sky-intro"><view class="sky-intro-copy"><text>{{pkBookPicker?'对战教材':practicePicker?'练习教材':'教材书架'}}</text><view>选择正在学的教材</view><text>{{practicePicker?practiceBook.title:course?course.book.title:'按教材版本和年级查找。'}}</text></view><template is="sky-art" data="{{icon:'reader'}}"/></view>
         <view wx:if="{{(night||shopTheme)&&(course || practiceBook)}}" class="cr-shelf-current">
           <image wx:if="{{bookSummaryCover}}" class="cr-shelf-current-cover" src="{{bookSummaryCover}}" mode="aspectFit" aria-hidden="true"/>
           <view class="cr-shelf-current-copy">
@@ -43,16 +43,17 @@
             <button wx:for="{{groupOptions}}" wx:key="name" data-id="{{item.name}}" class="cr-shelf-edition {{group===item.name?'selected':''}}" bindtap="group" disabled="{{busy || refreshing}}" aria-pressed="{{group===item.name}}">{{item.name}}</button>
           </view>
           <view class="cr-shelf-volumes" aria-label="{{group}}册次">
-            <view class="cr-shelf-count">{{volumeCount}} 册</view>
+            <view class="cr-shelf-count">{{publisher?publisher+' · ':''}}{{volumeCount}} 册</view>
             <view class="cr-shelf-grid">
-              <button wx:for="{{volumeCards}}" wx:key="id" class="cr-shelf-book {{bookId===item.id?'current':''}}" data-i="{{item.index}}" bindtap="book" disabled="{{busy || refreshing || !!item.statusText}}" aria-pressed="{{bookId===item.id}}" aria-label="{{item.edition+' '+item.caption+(bookId===item.id?'，当前教材':'')+(item.statusText?'，'+item.statusText:'')}}">
+              <button wx:for="{{volumeCards}}" wx:key="id" class="cr-shelf-book {{bookId===item.id?'current':''}}" data-i="{{item.index}}" bindtap="book" disabled="{{busy || refreshing || !!item.statusText}}" aria-pressed="{{bookId===item.id}}" aria-label="{{item.edition+' '+item.caption+(item.selfStudy?'，词汇自学':'')+(bookId===item.id?'，当前教材':'')+(item.statusText?'，'+item.statusText:'')}}">
                 <view class="cr-shelf-cover">
                   <image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFit" data-i="{{item.index}}" data-id="{{item.id}}" binderror="coverError" aria-hidden="true"/>
                   <template wx:else is="sky-art" data="{{icon:'reader'}}"/>
                   <text wx:if="{{bookId===item.id}}" class="cr-shelf-check" aria-hidden="true">✓</text>
                 </view>
                 <text class="cr-shelf-caption">{{night||shopTheme?'':item.edition+' '}}{{item.caption}}</text>
-                <text wx:if="{{!night&&!shopTheme}}" class="sky-tag">{{bookId===item.id?'当前':'›'}}</text>
+                <text wx:if="{{item.selfStudy}}" class="cr-study-label">词汇自学 ›</text>
+                <text wx:elif="{{!night&&!shopTheme}}" class="sky-tag">{{bookId===item.id?'当前':'›'}}</text>
                 <text wx:if="{{item.statusText}}" class="cr-shelf-unavailable">{{item.statusText}}</text>
               </button>
             </view>

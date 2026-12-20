@@ -2,9 +2,11 @@ const {register,api}=require('../../lib/screen')
 const studentNav=require('../../lib/student-nav')
 const {url}=require('../../lib/training')
 const {catalogGoals,catalogMaterials,selection,selectionView,materialScroll,coverError}=require('../../lib/materials')
+const recall=require('./recall')
 const materials=[['translations','释义','gloss_en'],['sentences','例句','sentence_en'],['phrases','短语','phrase_en'],['synonyms','近义词','synonym_en'],['cognates','同根词','cognate_en']]
 register({
-  data:{draft:'',term:'',total:null,editions:null,rows:[],cursor:null,lookupStart:false,
+  ...recall.methods,
+  data:{...recall.empty,draft:'',term:'',total:null,editions:null,rows:[],cursor:null,lookupStart:false,
     initials:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')},
   onLoad(q){
     if(q.id||(!q.book&&q.view!=='words'))return
@@ -36,11 +38,12 @@ register({
       if(!sections.some(s=>s.key==='translations')&&detail.gloss_zh){
         sections.unshift({key:'translations',title:'释义',rows:[{id:'gloss',zh:detail.gloss_zh}]})
       }
-      return {view:'detail',detail,sections,bookmarkError:''}
+      const same=this.data.prompt&&detail.practice?.some(p=>p.key===this.data.prompt.key)
+      return {view:'detail',detail,sections,bookmarkError:'',...(same?{}:recall.empty)}
     }
     const view=this.query.book?'textbook':this.query.view==='words'?'words':'books'
     if(view==='books'){
-      this.catalog=catalogMaterials(await api.get('/dictionary/categories'))
+      this.catalog=catalogMaterials(await api.get('/dictionary/categories',{study:1}))
       const goals=catalogGoals(this.catalog).map(g=>({...g,label:{primary:'小学',junior:'初中',senior:'高中'}[g.id]||g.name}))
       const goal=goals.find(g=>g.id===this.data.goal)?.id || goals[0]?.id||''
       const schoolGoals=goals.filter(g=>['primary','junior','senior'].includes(g.id)).sort((a,b)=>['primary','junior','senior'].indexOf(a.id)-['primary','junior','senior'].indexOf(b.id))
@@ -54,7 +57,7 @@ register({
   },
   page(view,term,cursor){
     if(view==='textbook')return api.get('/words',{book_id:this.query.book,unit_id:this.query.unit,q:term,cursor})
-    const browse=!term&&!this.query.slug
+    const browse=!!cursor||term.length<3
     return api.get('/dictionary/words',{book_slug:this.query.slug,q:term,limit:30,cursor,...(browse?{include_total:0}:{})})
   },
   async more(){
@@ -75,6 +78,7 @@ register({
   group(e){selectionView(this,selection(this.catalog,this.data.goal,{group:e.currentTarget.dataset.id}))},
   book(e){
     const book=this.data.volumes[Number(e.currentTarget.dataset.i)]
+    if(book?.selfStudy)return studentNav.open(this,url('course-content',{book:book.id}))
     if(book && book.wordCount!==0)studentNav.open(this,url('dictionary',{view:'words',slug:book.id,label:book.title}))
   },
   words(e){studentNav.open(this,url('dictionary',{view:'words',slug:e.currentTarget.dataset.slug}))},
