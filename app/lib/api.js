@@ -118,6 +118,7 @@ async function signOut(){
   }
   clearAccountCache()
   pending.clear()
+  reads.clear()
   if(active&&active.expires_at*1000>Date.now()){
     try{
       await revoke(active)
@@ -166,9 +167,11 @@ async function call(method,path,data,options={}){
 // Share only simultaneous reads. Never reuse a settled response or cross a write/login boundary.
 function get(path,params={}){
   const qs=query(params),url=path+(qs?'?'+qs:'')
-  const key=JSON.stringify([base(),authRevision,url])
+  return shareRead(JSON.stringify([base(),authRevision,url]),()=>call('GET',url))
+}
+function shareRead(key,load){
   if(reads.has(key))return reads.get(key).then(data=>data&&typeof data==='object'?JSON.parse(JSON.stringify(data)):data)
-  const read=call('GET',url).finally(()=>{if(reads.get(key)===read)reads.delete(key)})
+  const read=load().finally(()=>{if(reads.get(key)===read)reads.delete(key)})
   reads.set(key,read)
   return read
 }
@@ -221,13 +224,18 @@ async function coursePreview(method,path,data){
   if(!isPhonics&&!isMap&&!isContent&&!/^\/(lessons|lesson(?:\?lesson=[0-9]{1,2})?|(?:(?:practice|maze|sorting)\/)?rounds(?:\/[\w-]{16,96}(?:\/actions)?)?)$/.test(path))throw new Error('无效的教材试练地址')
   const url=base()+'/course-preview'+path
   const options={url,method,data}
+  if(isMap||isContent||isPhonics)return shareRead('preview:'+url,()=>previewRequest(options))
+  const response=await previewRequest(options)
+  // Restored preview rounds can still contain previous authored character labels.
+  return path.startsWith('/practice/rounds')?require('./companion-copy').labels(response):response
+}
+async function previewRequest(options){
   let response
   try{response=await request(options)}catch(e){
     if(!e.network||e.localDevice)throw e
     response=await request(options)
   }
-  // Restored preview rounds can still contain previous authored character labels.
-  return path.startsWith('/practice/rounds')?require('./companion-copy').labels(response):response
+  return response
 }
 async function audio(path){
   if(!/^\/deci\/v1\/rounds\/[\w-]+\/audio\/[\w-]+$/.test(path))throw new Error('发音地址无效')

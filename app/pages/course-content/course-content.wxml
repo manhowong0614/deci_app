@@ -22,9 +22,38 @@
         <view wx:if="{{view.unit || view.section}}" class="cr-label">{{view.book.title}}</view>
         <view wx:if="{{view.lesson}}" class="cr-label">{{courseUnit.label(view.book,view.unit.number)}} · 第 {{view.lesson.number}} {{view.book.label}}</view>
         <view class="cr-title">{{view.lesson.title || view.unit.title || view.section.title || view.book.title}}</view>
+        <view wx:if="{{view.book.publisher}}" class="reader-meta">{{view.book.publisher}}{{view.book.editor?' · 主编 '+view.book.editor:''}}</view>
         <view wx:if="{{view.units}}" class="reader-meta">{{view.units.length}} 个单元</view>
       </view>
     </view>
+    <block wx:if="{{view.book.self_study}}">
+      <view class="cr-box deci-card reader-study">
+        <view class="reader-page-head"><text class="cr-label">词汇自学</text><text class="reader-meta">已拼对 {{completed}} / {{cardCount}}</text></view>
+        <block wx:if="{{card}}">
+          <view class="reader-cue">{{card.zh}}</view>
+          <pronounce src="{{card.audio}}" label="听发音" term="本题录音"/>
+          <input class="reader-answer" placeholder="听音或看释义，写出英文" value="{{attempt}}" disabled="{{checked||refreshing}}" maxlength="64" bindinput="studyInput" bindconfirm="checkStudy" confirm-type="done"/>
+          <view wx:if="{{studyHint}}" role="status">{{studyHint}}</view>
+          <block wx:if="{{checked}}">
+            <view class="reader-cue" selectable="true">{{card.en}}</view>
+            <view wx:if="{{card.phonetic}}" class="reader-meta">{{card.phonetic}}</view>
+            <button class="cr-main deci-action" bindtap="nextStudy" disabled="{{refreshing}}">{{correct?(remaining===1?'完成本册自学':'下一个'):(remaining===1?'再拼一次':'加入重练，继续')}}</button>
+            <button class="cr-link" bindtap="studyDetail">查看词典释义与用法 ›</button>
+          </block>
+          <block wx:else>
+            <button class="cr-main deci-action" bindtap="checkStudy" disabled="{{refreshing}}">检查拼写</button>
+            <button class="cr-link" bindtap="revealStudy">看答案</button>
+          </block>
+          <view class="reader-meta">词表线索来自本册 PDF 第 {{card.page}} 页</view>
+        </block>
+        <block wx:else>
+          <view class="reader-cue">本册 {{cardCount}} 张词卡都拼对了</view>
+          <view wx:if="{{missed}}">已重练并拼对 {{missed}} 个词</view>
+          <button class="cr-main deci-action" bindtap="restartStudy">再练一遍</button>
+        </block>
+      </view>
+      <view class="cr-box deci-card reader-meta">按本册词表匹配得词词典，释义与录音来自已核准词条。自学进度保存在本机，正式关卡待核准。</view>
+    </block>
     <view wx:if="{{view.units.length}}" class="cr-box reader-list deci-card">
       <view class="cr-title">单元目录</view>
       <button wx:for="{{view.units}}" wx:key="id" class="reader-row" data-number="{{item.number}}" bindtap="openUnit">

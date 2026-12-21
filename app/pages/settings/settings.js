@@ -30,8 +30,8 @@ register({
       return {me,ownedThemes,themeLoadFailed:!stock}
     }
     let sourceError=''
-    const [me,books,dictionary]=await Promise.all([api.get('/me'),api.get('/books',{scope:'all'}),
-      api.get('/dictionary/categories').catch(e=>{sourceError=e.message;return {items:[]}})])
+    const [me,books,dictionary]=await Promise.all([api.get('/me'),api.get('/books',{scope:'all',study:1}),
+      api.get('/dictionary/categories',{study:1}).catch(e=>{sourceError=e.message;return {items:[]}})])
     this.catalog=[...books.items.map(textbookMaterial),...catalogMaterials(dictionary)]
     const pending=this.data.materialPreviewOpen&&this.data.material
     if(pending&&!this.catalog.some(r=>r.id===pending.id&&r.kind===pending.kind))this.catalog.push(pending)
@@ -151,6 +151,7 @@ register({
   book(e){
     const book=this.data.volumes[Number(e.currentTarget.dataset.i)]
     if(!book)return
+    if(book.selfStudy)return studentNav.open(this,courseBooks.contentPage({book:book.id}))
     const previous=book.id===this.data.material?.id?this.data.unit?.id:null
     const unit=previous||(book.units.find(item=>item.word_count>0)||book.units[0])?.id
     this.setData(selection(this.catalog,this.data.goal,{...book,unit}))
@@ -161,6 +162,7 @@ register({
   openMaterialPreview(){
     const material=this.data.material
     if(!material)return
+    if(material.selfStudy)return studentNav.open(this,courseBooks.contentPage({book:material.id}))
     this.setData({materialPreviewOpen:true,materialPreviewStage:this.data.materialGoals?.find(g=>g.id===material.goal)?.label||material.goalName||'',contentScrollTop:0})
     studentNav.refresh(this)
     return contentPreview.load(this,{kind:material.kind,book:material.id,unit:this.data.unit?.id})

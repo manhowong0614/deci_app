@@ -61,7 +61,7 @@
   ],
   "preloadRule": {
     "pages/home/home": {
-      "network": "all",
+      "network": "wifi",
       "packages": [
         "gameplay",
         "phonics"

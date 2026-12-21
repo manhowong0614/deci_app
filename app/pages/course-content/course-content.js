@@ -1,10 +1,20 @@
 const {register,api}=require('../../lib/screen')
 const books=require('../../lib/course-books')
 
+const study=require('./study')
+
 register({
+  ...study.methods,
   data:{view:null,cover:'',imageError:false},
   async fetchView(){
+    const version=this.sequence
     const view=await books.content(this.query)
+    if(version!==this.sequence)return
+    if(view.book.self_study){
+      const state=study.open(this,view)
+      this.studyOwner=this.deck.key
+      return {view:{book:view.book},...state}
+    }
     const pages=(view.pages||[]).map(page=>({...page,src:page.image_url?api.resource(page.image_url):''}))
     return {view:{...view,pages},cover:books.bookCover(view.book),imageError:false}
   },

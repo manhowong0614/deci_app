@@ -104,13 +104,13 @@ register({
        ...books.picker(shelf,this.bookId,{goal:this.data.goal,group:this.data.group})}
    }
    let list
-   try{list=await books.shelf()}
+   try{list=await books.shelf(undefined,true)}
    catch(e){
      if(!canPreview(e))throw e
      return this.previewMap(version)
    }
    if(version!==this.sequence)return
-   const book=books.pageBook(this,list)
+   const book=books.pageBook(this,{...list,items:list.items.filter(b=>!b.self_study)})
    if(!book)throw new Error('暂时没有可闯关的教材。')
    const changed=!!this.data.bookId&&this.data.bookId!==book.id
    const reset=changed?{missionOpen:false,missionView:null,missionLoading:false,rulesOpen:false,bookMenu:false,learningOpen:false}:{}
@@ -226,6 +226,10 @@ register({
    const id=e.currentTarget.dataset.id
    const selected=this.data.books.find(book=>book.id===id)
    if(this.data.busy||this.data.refreshing||!selected||selected.practiceUnavailable)return
+   if(selected.self_study){
+     studentNav.open(this,books.contentPage({book:id}))
+     return
+   }
    if(this.data.practicePicker){
      const channel=this.getOpenerEventChannel?.()
      if(!channel?.emit)return

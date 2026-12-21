@@ -99,3 +99,18 @@
 .word-detail .student-word-meaning{font-size:18px;align-items:baseline}
 .word-detail .entry-audio{flex:none}
 .word-detail .term-head,.word-detail .term-foot,.word-detail .term-error{width:100%}
+
+.word-detail .recall-actions,.word-detail .recall-head,.word-detail .recall-cue{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.word-detail .recall-actions{margin:0 0 16px;flex-wrap:wrap}
+.word-detail .recall-box,.word-detail .recall-result{display:flex;flex-direction:column;gap:14px;overflow-wrap:anywhere;line-height:1.55}
+.word-detail .recall-box{padding:18px;border-radius:24px}
+.word-detail .recall-head{font-size:18px;font-weight:800}
+.word-detail .recall-box button,.word-detail .recall-actions button{margin:0;min-height:44px;padding:10px 14px;font-size:16px;line-height:1.5;color:var(--ink);background:var(--tint);border-radius:16px}
+.word-detail .recall-actions button{flex:1 0 auto}
+.word-detail .recall-box .recall-main,.word-detail .recall-actions .recall-main{background:var(--key);color:var(--keyInk);font-weight:750}
+.word-detail .recall-box button[disabled]{opacity:.55}
+.word-detail .recall-caption{color:var(--muted);font-size:14px}
+.word-detail .recall-line{font-size:23px;font-weight:750}
+.word-detail .recall-cue{font-size:18px}
+.word-detail .recall-input{font-size:20px;padding:10px 14px;height:32px;border:2px solid var(--line);border-radius:14px;color:var(--ink);background:var(--paper)}
+.word-detail .recall-result{padding:16px;background:var(--tint);border-radius:16px;gap:6px}

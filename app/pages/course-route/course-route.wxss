@@ -166,3 +166,4 @@
 .sky-day.course-route .cr-shelf-book{padding:10px 0}
 .course-route .cr-shelf-cover .sky-reader{width:100%;height:100%}
 .sky-day.course-route .cr-shelf-stages .selected::before,.sky-day.course-route .cr-shelf-edition.selected::before{display:none}
+.cr-study-label{flex:none;color:var(--accent);font-size:13px;font-weight:700}

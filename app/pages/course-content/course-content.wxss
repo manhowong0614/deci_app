@@ -21,3 +21,7 @@
 .sky-day.course-reader .reader-meta{font-size:13px;color:var(--muted)}
 .sky-day.course-reader .reader-list .reader-row-title{font-size:16px;font-weight:800}
 .sky-day.course-reader .reader-row::after{border:none}
+.reader-study{text-align:center;overflow-wrap:anywhere}
+.reader-study .reader-cue{font-size:39rpx;font-weight:750;line-height:1.5;margin:22rpx 0}
+.reader-study .reader-answer{font-size:32rpx;line-height:1.5;height:96rpx;border:2rpx solid var(--cr-line);border-radius:20rpx;margin:24rpx 0;padding:0 12rpx}
+.reader-study .cr-main,.reader-study .cr-link{margin:20rpx auto;display:block}

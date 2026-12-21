@@ -17,12 +17,16 @@ const choose=id=>api.post(path+'/selection',{book_id:id})
 let guestBook=null,adopting=null
 function rememberGuest(book){guestBook=book}
 function guestSelection(){return guestBook}
-async function shelf(options){
+async function shelf(options,includeStudy=false){
+  const list=await loadShelf(options)
+  return includeStudy?list:{...list,items:list.items.filter(b=>!b.self_study)}
+}
+async function loadShelf(options){
   // Only an explicit guest selection follows the learner through login, including login from home.
   const pending=guestBook
   const list=await api.get(path,options)
   if(!pending)return list
-  if(list.selected===pending.id||!list.items.some(book=>book.id===pending.id)){
+  if(list.selected===pending.id||!list.items.some(book=>book.id===pending.id&&!book.self_study)){
     if(guestBook===pending)guestBook=null
     return list
   }
@@ -65,7 +69,14 @@ function picker(list,id,state={}){
   const picked=selection(rows,goal,{id,group:state.group||selected?.edition})
   // The general material picker also returns an empty "units" field. Keep map nodes intact.
   const {group,groupOptions,volumeCards}=picked
-  return {goal,group,groupOptions,volumeCards,stages,volumeCount:volumeCards.length}
+  const index=new Map(list.map(b=>[b.id,b]))
+  for(const card of volumeCards){
+    const book=index.get(card.id)
+    card.selfStudy=!!book.self_study
+    if(book.stage==='高中'&&book.grade_label)card.caption=book.grade_label+' · '+book.volume
+  }
+  const publisher=index.get(volumeCards[0]?.id)?.publisher||''
+  return {goal,group,groupOptions,volumeCards,publisher,stages,volumeCount:volumeCards.length}
 }
 function activeRun(mission,id){
   return [mission?.run,mission?.other_run].find(run=>run?.status==='active'&&(!id||run.game===id))

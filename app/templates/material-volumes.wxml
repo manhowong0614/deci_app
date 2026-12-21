@@ -8,7 +8,7 @@
     <view class="material-book-grid">
       <button wx:for="{{volumeCards}}" wx:key="id" class="material-book {{material.id===item.id?'picked':''}}" data-i="{{item.index}}" bindtap="book" aria-label="{{item.edition+' '+item.caption+(item.statusText?'，'+item.statusText:'')+(material.id===item.id?'，已选':'')}}" aria-pressed="{{material.id===item.id}}">
         <view class="material-cover">
-          <image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFit" data-i="{{item.index}}" data-id="{{item.id}}" binderror="coverError"/>
+          <image wx:if="{{item.cover}}" lazy-load="true" src="{{item.cover}}" mode="aspectFit" data-i="{{item.index}}" data-id="{{item.id}}" binderror="coverError"/>
           <view wx:else class="material-cover-missing" aria-hidden="true">
             <text>{{item.edition}}</text><template is="sky-art" data="{{icon:'reader'}}"/><text>{{item.caption}}</text>
           </view>
