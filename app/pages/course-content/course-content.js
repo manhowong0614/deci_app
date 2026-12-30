@@ -5,18 +5,22 @@ const study=require('./study')
 
 register({
   ...study.methods,
-  data:{view:null,cover:'',imageError:false},
+  data:{view:null,cover:'',imageError:false,expandedWord:''},
   async fetchView(){
     const version=this.sequence
     const view=await books.content(this.query)
     if(version!==this.sequence)return
     if(view.book.self_study){
       const state=study.open(this,view)
-      this.studyOwner=this.deck.key
       return {view:{book:view.book},...state}
     }
+    this.deck=null
     const pages=(view.pages||[]).map(page=>({...page,src:page.image_url?api.resource(page.image_url):''}))
-    return {view:{...view,pages},cover:books.bookCover(view.book),imageError:false}
+    return {view:{...view,pages},cover:books.bookCover(view.book),imageError:false,expandedWord:''}
+  },
+  toggleExamples(e){
+    const id=e.currentTarget.dataset.id
+    this.setData({expandedWord:this.data.expandedWord===id?'':id})
   },
   openUnit(e){
     wx.navigateTo({url:books.contentPage({book:this.query.book,unit:e.currentTarget.dataset.number})})

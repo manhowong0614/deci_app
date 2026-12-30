@@ -2,7 +2,11 @@ const {publicUrl}=require('./image-assets')
 const defaultBase='https://wenhao.ciyouji.cn/deci/v1'
 function base(){
   const config=wx.getExtConfigSync?wx.getExtConfigSync():null
-  return config?.apiBase?config.apiBase.replace(/\/+$/,''):defaultBase
+  if(config?.apiBase)return config.apiBase.replace(/\/+$/,'')
+  if(wx.getDeviceInfo?.()?.platform==='devtools'&&wx.getAccountInfoSync?.()?.miniProgram?.envVersion==='develop'){
+    return 'http://127.0.0.1:9004/deci/v1'
+  }
+  return defaultBase
 }
 function resource(path){
   if(typeof path==='string' && /^https:\/\/[^/\s]+\//i.test(path))return publicUrl(path)
@@ -53,7 +57,7 @@ function consent(){
 function learner(){
   return session?.learner_id|| (consent()?'pending':null)
 }
-function loginRequired(){return Object.assign(new Error('请先登录得词 · 闯词关'),{code:'LOGIN_REQUIRED',status:401})}
+function loginRequired(){return Object.assign(new Error('请先登录得词'),{code:'LOGIN_REQUIRED',status:401})}
 function wxCode(){
   return new Promise((resolve,reject)=>wx.login({success:r=>r.code?resolve(r.code):reject(new Error('微信未返回登录码，请重试')),
     fail:()=>reject(new Error('授权登录失败，请重试'))}))
@@ -132,12 +136,12 @@ function isLocalDevelopment(){
 const pending=new Map()
 const reads=new Map()
 function newKey(){return 'deci-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2)}
-async function call(method,path,data,options={}){
+async function call(method,path,data,options={},requestKey){
   const revision=authRevision
   const write=method!=='GET'
   if(write)reads.clear()
-  const signature=write && JSON.stringify([method,path,data])
-  const key=write && (pending.get(signature)||newKey())
+  const signature=write && JSON.stringify([method,path,data,requestKey])
+  const key=write && (requestKey||pending.get(signature)||newKey())
   if(write)pending.set(signature,key)
   let renewed=false,retried=false
   while(true){
@@ -165,6 +169,9 @@ async function call(method,path,data,options={}){
   }
 }
 // Share only simultaneous reads. Never reuse a settled response or cross a write/login boundary.
+function homeScenes(period){
+  return request({url:base()+'/home/scenes?'+query({period}),method:'GET'})
+}
 function get(path,params={}){
   const qs=query(params),url=path+(qs?'?'+qs:'')
   return shareRead(JSON.stringify([base(),authRevision,url]),()=>call('GET',url))
@@ -175,6 +182,7 @@ function shareRead(key,load){
   reads.set(key,read)
   return read
 }
+function postOnce(path,body,key){return call('POST',path,body,{},key)}
 function post(path,body={},params={}){
   const qs=query(params)
   return call('POST',path+(qs?'?'+qs:''),body)
@@ -252,4 +260,4 @@ const matchBooks = () => request({url:base()+'/writing/match-books',method:'GET'
 const newMatchBoard = book => request({url:base()+'/writing/match-board?'+query({book}),method:'GET'})
 const updateMatchBoard = (token,ids) => request({url:base()+'/writing/match-board',method:'POST',data:ids?{token,ids}:{token}})
 const continueMatchBoard = (token,action) => request({url:base()+'/writing/match-board',method:'POST',data:{token,action}})
-module.exports={rememberReferral,signIn,signOut,wxCode,agreement,staffWriter,query,base,resource,get,post,put,all,roundUrl,audio,coursePreview,coursePreviewEnabled,writingBooks,writingRound,writingCheck,textbookRound,textbookCheck,matchBooks,newMatchBoard,updateMatchBoard,continueMatchBoard,learner}
+module.exports={homeScenes,postOnce,newKey,rememberReferral,signIn,signOut,wxCode,agreement,staffWriter,query,base,resource,get,post,put,all,roundUrl,audio,coursePreview,coursePreviewEnabled,writingBooks,writingRound,writingCheck,textbookRound,textbookCheck,matchBooks,newMatchBoard,updateMatchBoard,continueMatchBoard,learner}

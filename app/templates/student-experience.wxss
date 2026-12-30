@@ -60,7 +60,7 @@
 .student-ui.forest-club-home .club-title,.student-ui.forest-club-home .supply-title{font-family:var(--student-font-heading);font-weight:600}
 .student-ui.skin button{font-weight:600}
 .student-ui.skin .word-en,.student-ui.skin .sr-word,.student-ui.skin .compact-title,.student-ui.skin .sr-result-name{font-family:var(--font-ui);font-weight:600;line-height:1.4;letter-spacing:0}
-.student-ui.skin .dictionary-phonetics,.student-ui.skin .sr-phonetic{font-family:"Arial","PingFang SC","Microsoft YaHei",sans-serif;font-weight:400;line-height:1.7}
+.student-ui.skin .dictionary-phonetics,.student-ui.skin .sr-phonetic{font-family:var(--font-ui);font-weight:400;line-height:1.7}
 .student-ui.skin .deci-page-heading.is-compact{min-height:0;padding:13rpx 0 8rpx;margin-bottom:8rpx}
 .student-ui.skin .deci-page-heading.is-compact::after{display:none}
 .student-ui.skin .deci-page-heading.is-compact .deci-page-description{margin:0;font-size:var(--font-small);line-height:1.7}

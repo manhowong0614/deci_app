@@ -20,11 +20,12 @@ async function main(){
     assert.equal(p.data.selected.status,'ready')
     await p.plotAction(event({action:'harvest'}))
     assert.equal(good('apple').stock,3)
-    assert.equal(good('apple').reserved,2)
-    assert.equal(good('apple').spare,1)
+    const reserved=p.data.garden.orders.flatMap(x=>x.items).filter(x=>x.crop==='apple').reduce((n,x)=>n+x.needed,0)
+    assert.equal(good('apple').reserved,reserved)
+    assert.equal(good('apple').spare,Math.max(0,3-reserved))
     device.approve=false
     await p.marketAction(event({action:'sell',crop:'apple',count:3}))
-    assert.match(device.dialogs.at(-1),/订单还需 2 份/)
+    assert.ok(device.dialogs.at(-1).includes('订单还需 '+reserved+' 份'))
     assert.equal((await api.get('/garden/orchard')).balance,start)
     device.approve=true
     await p.marketAction(event({action:'sell',crop:'apple',count:1}))

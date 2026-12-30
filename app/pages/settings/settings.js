@@ -150,7 +150,7 @@ register({
   group(e){selectionView(this,selection(this.catalog,this.data.goal,{kind:this.data.kind,group:e.currentTarget.dataset.id}))},
   book(e){
     const book=this.data.volumes[Number(e.currentTarget.dataset.i)]
-    if(!book)return
+    if(!book||book.catalogOnly)return
     if(book.selfStudy)return studentNav.open(this,courseBooks.contentPage({book:book.id}))
     const previous=book.id===this.data.material?.id?this.data.unit?.id:null
     const unit=previous||(book.units.find(item=>item.word_count>0)||book.units[0])?.id
@@ -161,7 +161,7 @@ register({
   onUnload(){contentPreview.cancel(this)},
   openMaterialPreview(){
     const material=this.data.material
-    if(!material)return
+    if(!material||material.catalogOnly)return
     if(material.selfStudy)return studentNav.open(this,courseBooks.contentPage({book:material.id}))
     this.setData({materialPreviewOpen:true,materialPreviewStage:this.data.materialGoals?.find(g=>g.id===material.goal)?.label||material.goalName||'',contentScrollTop:0})
     studentNav.refresh(this)

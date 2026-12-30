@@ -19,6 +19,15 @@ function timeLabel(seconds){
   return Math.floor(seconds/60)+' 分 '+String(seconds%60).padStart(2,'0')+' 秒'
 }
 
+function coopView(garden,offset){
+  if(!garden.coop)return null
+  const {ready_at,eggs,price}=garden.coop
+  const seconds=Math.max(0,ready_at-Math.floor((Date.now()-offset)/1000))
+  const corn=garden.goods.find(item=>item.id==='corn')
+  return {corn,total:eggs*price,seconds,ready:!!ready_at&&!seconds,
+    label:seconds?timeLabel(seconds)+' 后收蛋':ready_at?'鸡蛋可以收啦':'等待喂食'}
+}
+
 function shown(source,offset,index){
   const at=Math.floor((Date.now()-offset)/1000)
   const plots=source.plots.map(plot=>{
@@ -57,11 +66,12 @@ register({
       const missing=items.filter(item=>item.missing).map(item=>item.name+' '+item.missing+' 份').join('、')
       return {...order,items,missing}
     })
-    return {garden:{...garden,orders,readyOrders:orders.filter(order=>order.ready).length,
+    const current={...garden,orders,readyOrders:orders.filter(order=>order.ready).length,
       fruit:garden.goods.reduce((sum,item)=>sum+item.stock,0),
       goods:garden.goods.map(item=>({...item,saleTotal:item.stock*item.sale_price,
         reserved:reserved[item.id]||0,spare:Math.max(0,item.stock-(reserved[item.id]||0))})),
-      visits:garden.visits.map(visit=>({...visit,...visitDetails[visit.action],date:timeOfVisit(visit.at)}))}}
+      visits:garden.visits.map(visit=>({...visit,...visitDetails[visit.action],date:timeOfVisit(visit.at)}))}
+    return {garden:current,coop:coopView(current,this.ownClock),cornPlanted:garden.plots.some(p=>p.crop==='corn')}
   },
   async fetchView(){
     const garden=await this.client.get(root)
@@ -107,6 +117,10 @@ register({
       }
     }
     if(shareInvite&&shareInvite.expires_at*1000<=Date.now()-this.ownClock)this.setData({shareInvite:null})
+    if(tab==='coop'&&garden?.coop){
+      const coop=coopView(garden,this.ownClock)
+      if(coop.seconds!==this.data.coop?.seconds)this.setData({coop})
+    }
     if(tab!=='field')return
     const source=friend||(area==='own'&&garden)
     if(!source)return
@@ -130,6 +144,29 @@ register({
     this.display()
   },
   marketTo(e){this.setData({market:e.currentTarget.dataset.market,notice:''})},
+  findCorn(){
+    const own=shown(this.data.garden,this.ownClock)
+    const target=own.plots.find(p=>p.crop==='corn'&&p.status==='ready')||
+      own.plots.find(p=>p.crop==='corn')||own.plots.find(p=>p.status==='empty')
+    this.friendId=''
+    this.setData({...own,area:'own',friend:null,tab:'field',selected:target||own.selected,
+      plotOpen:!!target,notice:target?(target.crop?'':'选玉米播种，收获后去鸡舍喂鸡。'):'先收获一块地，再种玉米。'})
+  },
+  async henAction(e){
+    const {garden,coop,refreshing,busy}=this.data
+    const action=e.currentTarget.dataset.action
+    if(!garden?.coop||refreshing||busy)return
+    if(action==='feed'&&coop.corn.spare<1&&!await confirm('用订单需要的玉米喂鸡？',
+      '未交订单还需要 '+coop.corn.reserved+' 份玉米，喂鸡后要补种。','确认喂鸡'))return
+    if(this.disposed||this.data.garden!==garden)return
+    this.setData({busy:true,notice:''})
+    try{
+      const result=await this.client.post(root+'/coop',{action,revision:garden.coop.revision})
+      const notes={feed:'喂了 1 份玉米，等母鸡下蛋吧。',collect:'收获 1 枚鸡蛋，可以卖出或继续喂鸡。',sell:'鸡蛋已卖出，金币 +'+result.coins+'。'}
+      this.applyResult(result,notes[action])
+    }catch(error){await this.actionError(error)}
+    finally{this.setData({busy:false})}
+  },
   goTask(e){
     const id=e.currentTarget.dataset.id
     if(id==='delivered'){
@@ -173,7 +210,7 @@ register({
     this.setData({...patch,notice})
   },
   async actionError(error){
-    if(!staleCodes.has(error.code))throw error
+    if(!staleCodes.has(error.code)&&error.code!=='ORCHARD_COOP_CHANGED')throw error
     await this.reload()
     this.setData({notice:error.message})
   },
@@ -274,4 +311,4 @@ register({
   material(){
     courseBooks.openPracticePicker('match',null,id=>{this.pendingBook=id})
   }
-},['visit','plotAction','marketAction','submitWork','prepareInvite','joinInvite','removeFriend'])
+},['visit','plotAction','marketAction','henAction','submitWork','prepareInvite','joinInvite','removeFriend'])

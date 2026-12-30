@@ -31,7 +31,11 @@
     "pages/account/account",
     "pages/desk-pk/desk-pk",
     "pages/referral/referral",
-    "pages/lottery/lottery"
+    "pages/lottery/lottery",
+    "pages/home/classic",
+    "pages/library/classic",
+    "core/me",
+    "core/flow"
   ],
   "subPackages": [
     {
@@ -60,13 +64,6 @@
     }
   ],
   "preloadRule": {
-    "pages/home/home": {
-      "network": "wifi",
-      "packages": [
-        "gameplay",
-        "phonics"
-      ]
-    },
     "pages/training/training": {
       "network": "all",
       "packages": [
@@ -74,32 +71,33 @@
       ]
     }
   },
+  "darkmode": true,
   "window": {
     "navigationStyle": "custom",
-    "navigationBarTitleText": "得词 · 闯词关",
-    "navigationBarBackgroundColor": "#fbf7ea",
+    "navigationBarTitleText": "得词",
+    "navigationBarBackgroundColor": "#FAF8F2",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#fbf7ea",
+    "backgroundColor": "#FAF8F2",
     "pageOrientation": "portrait"
   },
   "sitemapLocation": "sitemap.json",
   "tabBar": {
     "custom": true,
-    "color": "#65708a",
-    "selectedColor": "#306b49",
-    "backgroundColor": "#ffffff",
+    "color": "#475657",
+    "selectedColor": "#805D2F",
+    "backgroundColor": "#FAF8F2",
     "list": [
       {
         "pagePath": "pages/home/home",
-        "text": "学习"
+        "text": "今日"
       },
       {
         "pagePath": "pages/library/library",
         "text": "词库"
       },
       {
-        "pagePath": "pages/station/station",
-        "text": "伙伴"
+        "pagePath": "core/me",
+        "text": "我的"
       }
     ]
   }

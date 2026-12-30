@@ -114,3 +114,5 @@
 .word-detail .recall-cue{font-size:18px}
 .word-detail .recall-input{font-size:20px;padding:10px 14px;height:32px;border:2px solid var(--line);border-radius:14px;color:var(--ink);background:var(--paper)}
 .word-detail .recall-result{padding:16px;background:var(--tint);border-radius:16px;gap:6px}
+.word-detail .student-word-meaning .meaning-body{flex:1;min-width:0;overflow-wrap:anywhere}
+.word-detail .student-word-meaning .entry-audio{align-self:center}

@@ -7,6 +7,8 @@ const {entries}=require('../../lib/published-games')
 const {image}=require('../../lib/image-assets')
 const {cancelCheck,queueCheck}=require('../../lib/answer-completion')
 const {selectCard}=require('../../lib/match-selection')
+const voice=require('../../lib/answer-voice')
+const personal=require('../../lib/personal')
 const statuses={passed:'已通过',current:'可闯关',locked:'未解锁'}
 const scenes={
  match:{skill:'识词',cover:'match'},
@@ -79,13 +81,41 @@ register({
      this.setData({practicePicker:true,pkBookPicker:query.source==='pk',bookMenu:true})
    }
  },
- onShow(){if(this.wantBooks&&this.data.books.length){this.wantBooks=false;this.showBookMenu(true)}else if(this.data.missionOpen&&!this.data.bookMenu&&!this.data.guestMap)return this.showMissions()},
- onHide(){cancelCheck(this)},
- onUnload(){cancelCheck(this)},
+ onShow(){
+   if(this.wantBooks&&this.data.books.length){this.wantBooks=false;this.showBookMenu(true)}
+   else if(this.data.bookMenu&&this.data.books.length){
+     this.setData(books.picker(this.data.books,this.bookId,{goal:this.data.goal,group:this.data.group}))
+   }else if(this.data.missionOpen&&!this.data.guestMap)return this.showMissions()
+ },
+ stopAudio(){voice.stop(this)},
+ onHide(){cancelCheck(this);this.stopAudio()},
+ onUnload(){cancelCheck(this);this.stopAudio()},
+ shelfWithoutMap(items,guestMap){
+   if(!items.length)throw new Error('暂时没有可浏览的教材。')
+   this.directPicker=true
+   this.wantBooks=false
+   this.bookId=''
+   this.attempt=null
+   const ready=items.some(b=>b.self_study&&!b.catalog_only)
+   return {books:items,course:null,bookId:'',guestMap,bookMenu:true,bookSummaryCover:'',units:[],sections:[],
+     selectedUnit:null,expandedChapter:'',mapError:'',playing:false,pending:false,missionOpen:false,missionView:null,
+     missionLoading:false,rulesOpen:false,learningOpen:false,balance:0,...present(null),
+     notice:ready?'可用已审核的词卡自学，教材闯关暂未开放。':'教材正在审核，暂可查看版本和册次。',
+     ...books.picker(items,'',{goal:this.data.goal,group:this.data.group})}
+ },
  async previewMap(version){
    const guest=books.guestSelection()
-   const view=await books.preview(this.requestedBook||guest?.id)
+   const wanted=this.requestedBook||guest?.id
+   let view
+   try{view=await books.preview(wanted)}
+   catch(e){
+     if(!wanted||e.status!==404)throw e
+     books.rememberGuest(null)
+     this.requestedBook=''
+     view=await books.preview()
+   }
    if(version!==this.sequence)return
+   if(!view.course)return this.shelfWithoutMap(view.books,true)
    this.bookId=view.course.book.id;this.attempt=null
    return {course:view.course,books:view.books,bookId:this.bookId,guestMap:true,mapError:'',playing:false,missionOpen:false,missionView:null,missionLoading:false,
      balance:0,pending:false,notice:'',...mapView(this,view.course,true),...present(null)}
@@ -111,7 +141,7 @@ register({
    }
    if(version!==this.sequence)return
    const book=books.pageBook(this,{...list,items:list.items.filter(b=>!b.self_study)})
-   if(!book)throw new Error('暂时没有可闯关的教材。')
+   if(!book)return this.shelfWithoutMap(list.items,false)
    const changed=!!this.data.bookId&&this.data.bookId!==book.id
    const reset=changed?{missionOpen:false,missionView:null,missionLoading:false,rulesOpen:false,bookMenu:false,learningOpen:false}:{}
    let course
@@ -200,7 +230,7 @@ register({
    if(unit?.status==='passed')wx.navigateTo({url:books.unitMatchPage(this.bookId,unit.id,unit.lessons[0].id)})
  },
  openGrowth(){if(!this.data.busy)wx.navigateTo({url:'/pages/profile/profile'})},
- openCompanion(){if(!this.data.busy)wx.switchTab({url:'/pages/station/station'})},
+ openCompanion(){if(!this.data.busy)wx.navigateTo({url:'/pages/station/station'})},
  showBookMenu(direct=false){
    this.directPicker=direct===true
    this.setData({bookMenu:true,...books.picker(this.data.books,this.bookId)},()=>{
@@ -225,7 +255,7 @@ register({
  async selectBook(e){
    const id=e.currentTarget.dataset.id
    const selected=this.data.books.find(book=>book.id===id)
-   if(this.data.busy||this.data.refreshing||!selected||selected.practiceUnavailable)return
+   if(this.data.busy||this.data.refreshing||!selected||selected.practiceUnavailable||selected.catalog_only)return
    if(selected.self_study){
      studentNav.open(this,books.contentPage({book:id}))
      return
@@ -256,6 +286,7 @@ register({
  openBooks(){return this.showMap(true)},
  async showMap(keepBooks){
    if(this.data.busy)return
+   this.stopAudio()
    cancelCheck(this)
    this.wantPlay=false
    this.attempt=null
@@ -414,6 +445,8 @@ register({
        patch.feedback={tone:'retry'}
        patch.notice={match:'这两张卡意思不同，再找找。',spell:'密码还不对，检查一下字母。',phrase:'再读一遍中文，换一个词组试试。',sentence:'这个词块不在这里，试试另一个。'}[body.action]
      }else if(last.verdict==='correct'){
+       if(last.audio_url&&this.appearanceVisible!==false&&personal.cache().game_sound)
+         voice.play(this,last.audio_url,null,{queue:body.action==='match'})
        patch.feedback={tone:'correct',line:last.line,meaning:last.meaning}
        patch.notice=body.action==='spell'?'密码正确，门打开了！':'答对了！'
      }else{

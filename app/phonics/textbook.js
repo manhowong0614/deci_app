@@ -8,14 +8,21 @@ const small=s=>s.length>10?s.slice(0,9)+'…':s
 function makeBook(data,id){
   if(data?.book!==id||!Array.isArray(data.items))throw Error('教材数据异常，请重试')
   const items=data.items.map(row=>{
+    const word=row.surface?.toLowerCase()===row.word?row.surface:row.word
     const parts=row.parts.map((part,index)=>{
+      let letter=part.letter
+      if(word!==row.word){
+        if(part.positions?.length){
+          letter=part.positions.map((p,i)=>(i&&p!==part.positions[i-1]+1?'_':'')+word[p]).join('')
+        }else if(!index)letter=word[0]+letter.slice(1)
+      }
       const sounds=part.phones.map(k=>data.sounds[k])
       const ipa=sounds.map(p=>p.ipa).join('')
-      return {...part,index,ipa,ruleName:data.rules[part.rule],clips:part.phones.map(k=>data.sounds[k].clip||'ph-'+k),
+      return {...part,letter,index,ipa,ruleName:data.rules[part.rule],clips:part.phones.map(k=>data.sounds[k].clip||'ph-'+k),
         tip:sounds.length>1?'依次读出这几个音。':sounds[0]?.tip||'这个字母在这里不发音。'}
     })
     const focus=parts.findIndex(x=>x.rule!=='consonant')
-    return {...row,parts,focus:Math.max(focus,0),picture:catalog.entries[row.word]?.picture||art,
+    return {...row,word,parts,focus:Math.max(focus,0),picture:catalog.entries[row.word]?.picture||art,
       short:small(row.zh),src:api.resource(row.audio)}
   })
   const rules=Object.entries(data.rules).map(([key,label])=>({key,label}))
@@ -59,7 +66,7 @@ function parentScope(){
 function choices(scope,target){
   const options=unique(catalog.order(scope.items.filter(w=>w.ipa!==target.ipa&&w.word!==target.word)),'ipa').slice(0,2)
   if(!options.length){
-    const extras=catalog.order(catalog.letters.filter(l=>l.lower!==target.word[0])).slice(0,2).map(l=>l.lower)
+    const extras=catalog.order(catalog.letters.filter(l=>l.lower!==target.word[0].toLowerCase())).slice(0,2).map(l=>l.lower)
     return {initial:true,choices:catalog.order([target.word[0],...extras]).map((word,i)=>({word,key:'ABC'[i]}))}
   }
   return {initial:false,choices:catalog.order([target,...options]).map((word,i)=>({...word,key:'ABC'[i]}))}

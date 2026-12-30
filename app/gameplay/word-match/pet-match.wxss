@@ -1,4 +1,4 @@
-.match-page{min-height:100vh;background:#f6fbe9;color:#294b36;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.match-page{min-height:100vh;background:#f6fbe9;color:#294b36;font-family:var(--font-ui);padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .match-page .match-nav{position:relative;z-index:5;background:#fffbed;color:#3e5035}
 .match-page .nav-title{font-size:17px;letter-spacing:0;font-weight:700}.match-page .nav-actions{left:12px;gap:8px}.match-page .nav-actions button{min-width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:#ffdf7b;border:2px solid #7c925b;border-bottom-width:4px;border-radius:12px;color:#3e5035}
 .nav-actions image{width:20px;height:20px}.match-back-icon{width:9px;height:9px;border-left:2px solid #3e5035;border-bottom:2px solid #3e5035;transform:rotate(45deg);margin-left:4px}

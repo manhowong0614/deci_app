@@ -21,8 +21,8 @@
 .ph-line,.ph-between,.ph-mid,.ph-steps,.ph-tag,.ph-aside{display:flex;align-items:center;gap:8px}
 .ph-between,.ph-steps{justify-content:space-between}
 .ph-mid{justify-content:center}
-.ph-body .ph-abc{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;font-weight:800}
-.ph-ipa{font:600 21px/1.2 "Segoe UI",Arial,sans-serif}
+.ph-body .ph-abc{font-family:var(--font-ui);font-weight:800}
+.ph-ipa{font:600 21px/1.2 var(--font-ui)}
 .ph-fullword{font-size:44px;line-height:1.18;letter-spacing:.5px}
 .ph-minor{font-size:14px;color:var(--muted);font-weight:600;line-height:1.4}
 .ph-orange,.ph-body button.ph-orange{color:var(--ph-accent)}

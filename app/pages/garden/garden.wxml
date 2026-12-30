@@ -10,11 +10,12 @@
       <view class="orchard-wallet"><template is="sky-art" data="{{icon:'coin'}}"/><text class="orchard-wallet-value">{{garden.balance}} 金币</text></view>
       <view class="orchard-wallet"><template is="sky-art" data="{{icon:'garden'}}"/><text>收成</text><text class="orchard-wallet-value">{{garden.fruit}} 份</text></view>
     </view>
-    <view class="orchard-tabs" role="tablist" aria-label="农场导航">
+    <view class="orchard-tabs {{garden.coop?'with-coop':''}}" role="tablist" aria-label="农场导航">
       <button class="{{tab==='field'?'on':''}}" data-tab="field" bindtap="tabTo" role="tab" aria-selected="{{tab==='field'}}">田地</button>
+      <button wx:if="{{garden.coop}}" class="{{tab==='coop'?'on':''}}" data-tab="coop" bindtap="tabTo" role="tab" aria-selected="{{tab==='coop'}}">鸡舍</button>
       <button class="{{tab==='market'?'on':''}}" data-tab="market" bindtap="tabTo" role="tab" aria-selected="{{tab==='market'}}">集市</button>
       <button class="{{tab==='daily'?'on':''}}" data-tab="daily" bindtap="tabTo" role="tab" aria-selected="{{tab==='daily'}}">农事</button>
-      <button class="{{tab==='visits'?'on':''}}" data-tab="visits" bindtap="tabTo" role="tab" aria-selected="{{tab==='visits'}}">来访记录</button>
+      <button class="{{tab==='visits'?'on':''}}" data-tab="visits" bindtap="tabTo" role="tab" aria-selected="{{tab==='visits'}}">来访</button>
     </view>
 
     <view wx:if="{{invite}}" class="orchard-panel orchard-invite">
@@ -68,6 +69,10 @@
           </view>
         </view>
 
+        <view wx:if="{{!friend&&garden.coop}}" class="orchard-panel orchard-guide">
+          <text class="orchard-sub">点空地播种，成熟后收获。收成可去集市交单，玉米还能喂鸡。</text>
+          <button class="orchard-secondary" data-tab="coop" bindtap="tabTo">去鸡舍</button>
+        </view>
         <view wx:if="{{plotOpen&&selected}}" class="sky-plot-mask" role="dialog" aria-modal="true" aria-label="田地管理">
           <view class="sky-plot-shade" bindtap="closePlot" catchtouchmove="holdPlot"/>
           <view class="sky-plot-sheet {{motion==='quiet'?'':'ui-rise'}}">
@@ -115,11 +120,11 @@
             <text aria-hidden="true">›</text>
           </button>
         </view>
-        <view wx:if="{{!friend}}" class="orchard-panel orchard-learn">
+        <view wx:if="{{!friend&&garden.practice_open!==false}}" class="orchard-panel orchard-learn">
           <view class="orchard-line"><view class="orchard-learn-copy"><image class="orchard-learn-icon" src="{{ossAssets.image('/assets/lobby/books.svg')}}" mode="aspectFit" aria-hidden="true"/><view><text class="orchard-title">学词领种子</text><text class="orchard-sub">再练 {{garden.words_to_seed}} 个新词，领 1 颗苹果种子</text></view></view><button class="orchard-primary" bindtap="learn">去练词</button></view>
           <button class="orchard-link" bindtap="material">切换教材 ›</button>
         </view>
-        <button wx:else class="orchard-link orchard-remove" bindtap="removeFriend">解除农场好友</button>
+        <button wx:elif="{{friend}}" class="orchard-link orchard-remove" bindtap="removeFriend">解除农场好友</button>
       </block>
       <view wx:else class="orchard-panel">
         <view class="orchard-line"><text class="orchard-title">去好友家串门</text>
@@ -128,6 +133,36 @@
         </view>
         <text wx:if="{{!garden.friends.length}}" class="orchard-sub">分享邀请，对方接受后就能互相访问农场。</text>
         <button wx:for="{{garden.friends}}" wx:key="id" class="orchard-friend" bindtap="visit" data-id="{{item.id}}"><view class="orchard-friend-name"><image src="{{ossAssets.image('/assets/lobby/friends.svg')}}" mode="aspectFit" aria-hidden="true"/><text>{{item.name}}</text></view><text>去串门 ›</text></button>
+      </view>
+    </block>
+
+    <block wx:elif="{{tab==='coop'&&coop}}">
+      <view class="orchard-panel orchard-coop">
+        <view class="orchard-line">
+          <text class="orchard-title">🐔 小母鸡</text>
+          <text class="orchard-gain">{{coop.label}}</text>
+        </view>
+        <text class="orchard-sub">种玉米 → 喂鸡 → 收蛋 → 卖蛋</text>
+        <text class="orchard-sub">喂 1 份玉米，{{garden.coop.seconds}} 秒后收 1 枚蛋。离开农场也会计时。</text>
+        <view class="orchard-trade">
+          <view><text class="orchard-name">🌽 玉米 {{coop.corn.stock}} 份</text>
+            <text class="orchard-sub" wx:if="{{coop.corn.reserved}}">未交订单需 {{coop.corn.reserved}} 份</text>
+          </view>
+          <button wx:if="{{coop.ready}}" class="orchard-primary" data-action="collect" bindtap="henAction" disabled="{{busy}}">收 1 枚蛋</button>
+          <button wx:elif="{{coop.seconds}}" class="orchard-secondary" disabled>等下蛋</button>
+          <button wx:elif="{{coop.corn.stock}}" class="orchard-primary" data-action="feed" bindtap="henAction" disabled="{{busy}}">喂 1 份</button>
+          <button wx:elif="{{coop.corn.seeds||cornPlanted}}" class="orchard-primary" bindtap="findCorn" disabled="{{busy}}">{{cornPlanted?'查看玉米':'去种玉米'}}</button>
+          <button wx:else class="orchard-primary" data-action="buy_seed" data-crop="corn" bindtap="marketAction" disabled="{{busy||garden.balance<coop.corn.seed_price}}">买种子 · {{coop.corn.seed_price}} 金币</button>
+        </view>
+        <text wx:if="{{!garden.coop.ready_at&&!coop.corn.stock&&!coop.corn.seeds&&!cornPlanted&&garden.balance<coop.corn.seed_price}}" class="orchard-sub">金币不足，先去集市卖收成或交订单。</text>
+        <view class="orchard-trade">
+          <view><text class="orchard-name">🥚 鸡蛋 {{garden.coop.eggs}} 枚</text><text class="orchard-sub">每枚 {{garden.coop.price}} 金币</text></view>
+          <button class="orchard-secondary" data-action="sell" bindtap="henAction" disabled="{{busy||!coop.total}}">{{coop.total?'全卖 +'+coop.total+' 金币':'暂无鸡蛋'}}</button>
+        </view>
+      </view>
+      <view class="orchard-buttons">
+        <button class="orchard-secondary" data-tab="field" bindtap="tabTo">回田地</button>
+        <button class="orchard-secondary" data-tab="market" data-market="orders" bindtap="tabTo">去集市</button>
       </view>
     </block>
 

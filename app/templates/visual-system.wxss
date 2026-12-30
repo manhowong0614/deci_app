@@ -1,5 +1,5 @@
 /* Shared rhythm, touch feedback and semantic surfaces for native pages. */
-page{--bg:#f5f5fb;--paper:#fff;--ink:#222641;--muted:#59617c;--line:#e6e7f1;--tint:#ebedff;--accent:#3f46aa;--on:#fff;--deep:#33398e;--mid:#5651c2;--swatch:#474dc9;--warm:#fff2d8;--cool:#eef1ff;--radius-card:28rpx;--radius-control:18rpx;--surface-shadow:0 8rpx 25rpx rgba(44,44,94,.055);font-size:28rpx;line-height:1.55;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+page{--bg:#f5f5fb;--paper:#fff;--ink:#222641;--muted:#59617c;--line:#e6e7f1;--tint:#ebedff;--accent:#3f46aa;--on:#fff;--deep:#33398e;--mid:#5651c2;--swatch:#474dc9;--warm:#fff2d8;--cool:#eef1ff;--radius-card:28rpx;--radius-control:18rpx;--surface-shadow:0 8rpx 25rpx rgba(44,44,94,.055);font-size:28rpx;line-height:1.55;font-family:var(--font-ui);-webkit-font-smoothing:antialiased}
 button{box-sizing:border-box;overflow-wrap:anywhere;transition:transform .12s ease,opacity .12s ease}
 button:not([disabled]):active{transform:translateY(3rpx);opacity:.88}button[disabled]{opacity:.48}
 .quiet button{transition:none}.quiet button:active{transform:none}

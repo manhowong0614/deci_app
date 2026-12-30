@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>得词 · 标志定稿 05 日行</title>
+<link rel="preload" as="image" href="https://hdjustice2026.oss-cn-shenzhen.aliyuncs.com/deci/images/81e9bccfb04add34b62b5f388ae9efa86f9cc874f61660f9f31f6318a1e1e80d.png?x-oss-process=image/resize,w_960/format,webp/quality,q_90">
+<style>
+.dc-day{--rule:1px solid #1C282921;--wash:#805D2F1f;--track:#1C28291f;--base:#FAF8F2;--left:#AEC7C6;--right:#F1DDB9;--low:#BDD2D2;--foot:#EDE2CF;--ink:#1C2829;--muted:#475657;--key:#805D2F;--lit:#FFFAF0;--btn:#213335;--fill:#ffffff87;--stroke:#ffffffd9;--alert:#954f38;--ok:#265e54}
+.dc-night{--rule:1px solid #F8F1E421;--wash:#ebd4a71f;--track:#F8F1E41f;--base:#151719;--left:#354347;--right:#544531;--low:#243337;--foot:#3C332A;--ink:#F8F1E4;--muted:#CFCDC7;--key:#EBD4A7;--lit:#2B251D;--btn:#EBD4A7;--fill:#ffffff0f;--stroke:#f4e4c829;--alert:#ffc1a5;--ok:#95d6c6}
+.dc-paper{background:
+radial-gradient(ellipse 93% 42% at 0 -1%,var(--left) 1%,transparent 90%),
+radial-gradient(ellipse 83% 40% at 103% 18%,var(--right),transparent 86%),
+radial-gradient(ellipse 82% 46% at 2% 98%,var(--low),transparent 83%),
+radial-gradient(ellipse 90% 39% at 102% 86%,var(--foot),transparent 81%),var(--base)}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 "Noto Sans","Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;background:#f0efeb;color:#1c2829}
+main{max-width:1480px;margin:auto}
+button{cursor:pointer;font:inherit;color:inherit;border:0;background:transparent;padding:0}
+button:focus-visible{outline:2px solid var(--key);outline-offset:4px}
+button:hover{background-color:#97744810}
+#board{display:grid;grid-template-columns:1fr 1fr}
+section{padding:clamp(24px,3.7vw,62px);color:var(--ink);min-width:0}
+header,footer,.lockup,.top,.sizes,.bottom,.row{display:flex;align-items:center}
+header,footer,.top,.bottom,.row{justify-content:space-between}
+header{border-bottom:var(--rule);padding-bottom:24px}
+header strong{font-size:25px;letter-spacing:.06em}
+.small{font-size:12px;letter-spacing:.13em;color:var(--muted)}
+header .small{display:flex;align-items:center;gap:12px}
+.dot{width:10px;height:10px;background:var(--key);border-radius:100%}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:34px 10px;margin:46px -12px}
+.grid button{border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:22px;padding:22px 0;position:relative}
+.grid .mark{width:clamp(66px,6.2vw,96px)}
+.mark{aspect-ratio:1;display:block;overflow:hidden;flex:none;width:54px;color:var(--key)}
+.mark:before{content:"";display:block;height:100%;width:100%;position:relative;left:-200px;filter:drop-shadow(200px 0 0 currentColor);background:url("https://hdjustice2026.oss-cn-shenzhen.aliyuncs.com/deci/images/81e9bccfb04add34b62b5f388ae9efa86f9cc874f61660f9f31f6318a1e1e80d.png?x-oss-process=image/resize,w_960/format,webp/quality,q_90") no-repeat;background-size:var(--scale);background-position:var(--center)}
+.grid span{font-size:15px;letter-spacing:.08em}
+.grid em{font-size:11px;font-style:normal;color:var(--muted);letter-spacing:.09em;margin-right:10px}
+.grid button[aria-pressed=true]:after{content:"";position:absolute;bottom:6px;height:2px;width:26px;background:var(--key);border-radius:2px}
+footer{border-top:var(--rule);padding-top:26px}
+footer .mark{width:22px}
+.sizes{gap:18px}
+footer small{font-size:12px;letter-spacing:.1em;color:var(--muted)}
+#detail{padding:44px 6% 56px;--key:#805d2f}
+h1{margin:0;font-size:26px;font-weight:600;letter-spacing:.04em}
+p{margin:4px 0;color:#475657}
+.row{gap:10px;margin-bottom:28px}
+.controls{display:flex;gap:8px}
+.controls button{width:44px;height:44px;border-radius:50%;border:1px solid #20333633;font-size:21px}
+.preview{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.phone{border-radius:32px;padding:28px 32px;display:flex;flex-direction:column;gap:18px;color:var(--ink)}
+.top .mark{width:22px}
+.top{padding-bottom:18px;border-bottom:var(--rule)}
+.lockup{gap:10px;letter-spacing:.08em;font-size:17px}
+.loading{display:grid;justify-items:center;align-content:center;height:245px;gap:16px}
+.loading span{text-align:center;font-size:14px;color:var(--muted)}
+.bottom{border-top:var(--rule);padding-top:18px;gap:8px}
+.tile{background:var(--btn);color:var(--lit);display:grid;place-items:center;border-radius:15px;width:58px;height:58px}
+.tile .mark{color:var(--lit);width:35px}
+.tile.round{border-radius:50%;background:var(--fill)}
+.tile.round .mark{color:var(--key)}
+.pill{background:var(--btn);color:var(--lit);padding:14px 28px;font-size:15px;border-radius:40px;display:flex;gap:8px;align-items:center;justify-content:center}
+.pill .mark{color:var(--lit);width:22px}
+@media(max-width:960px){
+#board{grid-template-columns:1fr}
+.grid{margin:20px 0;gap:12px}
+.grid button{gap:14px}
+.preview{grid-template-columns:1fr}
+}
+@media(max-width:540px){
+section{padding:24px 18px}
+.grid{margin:12px -4px;gap:2px}
+.grid .mark{width:50px}
+.grid span{font-size:13px}
+.grid em{font-size:10px;margin-right:4px}
+header{padding-bottom:14px}
+header strong{font-size:19px}
+footer{padding-top:16px}
+.sizes{gap:14px}
+footer .mark{width:18px}
+.phone{padding:22px 16px}
+.tile{width:46px;height:46px}
+.tile .mark{width:29px}
+.pill{padding:12px 16px;font-size:14px}
+h1{font-size:21px}
+p{font-size:13px}
+.controls button{width:36px;height:36px}
+}
+</style>
+</head>
+<body>
+<main>
+<div id="board"></div>
+<div id="detail">
+<div class="row">
+<div aria-live="polite"><h1></h1><p></p></div>
+<div class="controls"><button aria-label="上一个方案">←</button><button aria-label="下一个方案">→</button></div>
+</div>
+<div class="preview"></div>
+</div>
+</main>
+<script>
+const options=[
+ ['落笔','把钢笔尖藏进小写 d 的上端，呼应单词拼写。',248,254,390],
+ ['书上日出','书页托起朝阳，把「日有所得」画成一个图形。',766,267,448],
+ ['圆满','用一道勾划开圆面，让每天完成学习的动作成为标志。',1289,264,393],
+ ['书签 d','把字母 d 的竖笔折成书签，记住上次读到的地方。',236,756,388],
+ ['日行','从「得」字的双人旁取形，向着一轮小太阳迈步。',759,758,391],
+ ['月读','一弯月牙收笔成书页，把白天与夜晚连在一起。',1281,754,387]
+]
+const $=s=>document.querySelector(s)
+const index=i=>'0'+(i+1)
+function icon(i){
+ const [,,x,y,w]=options[i]
+ return '<i aria-hidden="true" class="mark" style="--scale:'+153600/w+'% '+102400/w+'%;--center:'+(x-w/2)*100/(1536-w)+'% '+(y-w/2)*100/(1024-w)+'%"></i>'
+}
+const themes=[['dc-day','晨雾暖金'],['dc-night','墨夜浅金']]
+$('#board').innerHTML=themes.map(([theme,name])=>'<section class="dc-paper '+theme+'"><header><strong>得词</strong><span class="small"><i class="dot"></i>'+name+'</span></header><div class="grid">'+options.map(([label],i)=>'<button data-i="'+i+'">'+icon(i)+'<span><em>'+index(i)+'</em>'+label+'</span></button>').join('')+'</div><footer><small>日有所得</small><div class="sizes">'+options.map((_,i)=>icon(i)).join('')+'</div></footer></section>').join('')
+let current=4
+function select(n){
+ current=(n+options.length)%options.length
+ const [name,desc]=options[current], mark=icon(current)
+ $('h1').textContent=index(current)+' · '+name
+ $('p').textContent=desc
+ document.querySelectorAll('[data-i]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.i)===current))
+ $('.preview').innerHTML=themes.map(([theme,mode])=>'<div class="phone dc-paper '+theme+'"><div class="top"><div class="lockup">'+mark+'<b>得词</b></div><span class="small">'+mode+'</span></div><div class="loading">'+mark+'<span>让每一个单词，以不同的方式与你相遇。</span></div><div class="bottom"><div class="tile">'+mark+'</div><div class="tile round">'+mark+'</div><div class="pill">'+mark+'继续学习</div></div></div>').join('')
+}
+document.querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{
+ select(Number(el.dataset.i))
+ if($('#detail').getBoundingClientRect().bottom>innerHeight)$('#detail').scrollIntoView({block:'start'})
+})
+$('.controls button').onclick=()=>select(current-1)
+$('.controls button:last-child').onclick=()=>select(current+1)
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')select(current-1);if(e.key==='ArrowRight')select(current+1)})
+select(current)
+</script>
+</body>
+</html>

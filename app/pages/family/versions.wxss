@@ -7,7 +7,7 @@
 }
 .ver-brand{
   display:block;align-self:center;flex:none;width:48%;height:clamp(108px,18vh,176px);
-  margin-bottom:clamp(4px,1.4vh,16px);filter:drop-shadow(0 4px #31573a24)
+  margin-bottom:clamp(4px,1.4vh,16px)
 }
 .family .fam button.ver-choice{
   width:100%;min-height:clamp(110px,15.4vh,145px);gap:clamp(9px,3vw,18px);

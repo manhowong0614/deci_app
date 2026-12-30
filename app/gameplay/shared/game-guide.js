@@ -58,6 +58,7 @@ function guidedPage(identify,page,replays={restart:true}){
    cancelCheck(this)
    wx.hideKeyboard?.()
    if(d.playing)this.stopAudio?.()
+   score.stopVoice(this)
    const id=d.missionRound?.game||this.guideId
    const answer=show(this,id,'继续游戏',true)
    if(this.guideResolve)score.close(this)

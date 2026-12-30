@@ -64,6 +64,8 @@ async function setPreference(page,field,value){
   if(field==='themeId'&&!themes.some(t=>t.id===value)||field==='light'&&!['day','night'].includes(value)||field==='motion'&&!['full','quiet'].includes(value))throw new Error('请选择有效的外观设置')
   const change={theme:page.data.themeId,light:page.data.light,motion:page.data.motion}
   change[field==='themeId'?'theme':field]=value
+  // Guests can switch display mode locally without starting a login flow.
+  if(field==='light'&&page.data.me===null)return remember(page,change)
   page.setData({themeSaving:true})
   try{
     const target=themes.find(t=>t.id===change.theme)||themes[0]

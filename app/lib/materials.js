@@ -22,8 +22,9 @@ function volumeDetails(title, gradeLabel = '') {
 function sourceMaterial(book) {
   return {id:book.book_slug, title:book.title_zh, group:book.series_name, goal:book.category_id,
     goalName:book.category_name, kind:'dictionary', units:[], wordCount:book.word_count,
-    grade:book.section_name, course:'', shortTitle:book.leaf_name,cover:cover(book.book_slug,book.cover_url),
-    selfStudy:!!book.self_study,editionNote:book.self_study?'词汇自学 ›':legacyWordbook.test(book.book_slug)?'旧版词表':''}
+    grade:book.section_name, course:'', shortTitle:book.leaf_name,cover:cover(book.book_slug,book.self_study?'':book.cover_url),
+    catalogOnly:!!book.catalog_only,selfStudy:!!book.self_study,
+    editionNote:book.catalog_only?'待审核':book.self_study?'词汇自学 ›':legacyWordbook.test(book.book_slug)?'旧版词表':''}
 }
 
 function catalogMaterials(tree) {
@@ -47,8 +48,8 @@ function textbookMaterial(book) {
   const course = {compulsory:'必修', selective_compulsory:'选择性必修'}[book.course_type]
   return {id:book.id, title:book.volume, group:book.edition, goal:book.stage, kind:'textbook', units:book.units,
     ...details, course:course || details.course || book.course_type || '',
-    selfStudy:!!book.self_study,editionNote:book.self_study?'词汇自学 ›':'',
-    wordCount:book.self_study?null:book.units.reduce((sum, unit) => sum + unit.word_count, 0),cover:cover(book.id,book.cover_url)}
+    catalogOnly:!!book.catalog_only,selfStudy:!!book.self_study,editionNote:book.catalog_only?'待审核':book.self_study?'词汇自学 ›':'',
+    wordCount:book.self_study?null:book.units.reduce((sum, unit) => sum + unit.word_count, 0),cover:cover(book.id,book.self_study?'':book.cover_url)}
 }
 
 function unique(list) { return Array.from(new Set(list)) }
@@ -71,7 +72,7 @@ function selection(all, goal, state = {}) {
   const material = volumes.find(row => row.id === state.id) || null
   const volumeCards=volumes.map((book,index)=>({id:book.id,index,caption:book.grade&&/^(上册|下册|全一册|全册)$/.test(book.shortTitle)?book.grade+book.shortTitle:/^高[一二三]年级$/.test(book.grade)?book.grade+' · '+book.shortTitle:book.title,
     edition:book.group,cover:book.cover,wordCount:book.wordCount,empty:book.wordCount===0,
-    statusText:book.wordCount===0?'词表未收录':book.editionNote||''}))
+    catalogOnly:!!book.catalogOnly,statusText:book.wordCount===0?'词表未收录':book.editionNote||''}))
   const units = material?.units || []
   const unit = units.find(u => u.id === state.unit) || null
   return {goal, kind, kinds, group, groupOptions, volumeSections:Array.from(sections.values()), volumeCards,volumes, material, units, unit,

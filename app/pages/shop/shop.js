@@ -62,7 +62,7 @@ register({
     }finally{await this.reload();if(!this.disposed)this.setData({exchanging:''})}
   },
   showCollection(e){
-    if(e.currentTarget.dataset.room==='true')wx.switchTab({url:'/pages/station/station'})
+    if(e.currentTarget.dataset.room==='true')wx.navigateTo({url:'/pages/station/station'})
     else wx.navigateTo({url:'/pages/profile/profile'})
   },
   suggestedOffer(){const id=this.data.suggested?.id;if(!id)return;this.setData({focused:id});wx.pageScrollTo?.({selector:'#offer-'+id,duration:this.data.motion==='quiet'?0:250})},

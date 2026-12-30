@@ -32,14 +32,15 @@ function presentResult(run,start){
   return {
     ...result,certificate,title,elapsed,mascot,correct,total,accuracy,comparison,perfect,outcome,encouragement,
     unitLabel,
-    caption:run.mode==='unit-match'?unitLabel+' · 整单元复习':result.extension?'本册词汇 · 原创拓展':result.book_practice?'全册练习':`${unitLabel} · 第 ${lesson.lesson_no} ${result.lesson_label||'关'}`,
+    caption:run.mode==='unit-match'?unitLabel+' · 整单元复习':result.extension?'本册词汇 · 原创拓展':
+      result.unit_practice?unitLabel+' · 本单元巩固':result.book_practice?'全册练习':`${unitLabel} · 第 ${lesson.lesson_no} ${result.lesson_label||'关'}`,
     unitPercent:unit?.total?Math.round(unit.done*100/unit.total):0,
     hasWords:!!result.words?.length,
     canContinueGame:!['unit-match','trial'].includes(run.mode),
     practice:elapsedPractice,
     nextLabel:result.book_complete?'再玩一局':result.next?'下一局':passed||elapsedPractice?'再玩一局':'再挑战一次',
     primary:result.book_complete||run.mode==='unit-match'?'返回教材地图':result.next?'换个游戏闯关':
-      result.book_practice||isComparison(run.game)?'选择过关游戏':'返回游戏列表'
+      result.book_practice||result.unit_practice||isComparison(run.game)?'选择过关游戏':'返回游戏列表'
   }
 }
 

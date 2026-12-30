@@ -1,1 +1,2 @@
-App({globalData:{selectedChapter:null}})
+const {loadFonts}=require('./lib/typography')
+App({globalData:{selectedChapter:null},onLaunch:loadFonts})

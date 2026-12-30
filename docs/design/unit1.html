@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>得词 · 换你来 | 粤教沪外教三下</title>
+<style>
+@font-face{font-family:Noto;src:url('../../.tmp/noto.woff')}
+@font-face{font-family:Hei;src:url('../../.tmp/hei.woff')}
+@font-face{font-family:Display;src:url('../../.tmp/display.woff');font-weight:800}
+*{box-sizing:border-box}body{margin:0;background:#e9ebe6;color:#192d2d;font:16px/1.55 Noto,Hei,"PingFang SC","Microsoft YaHei",sans-serif;display:grid;place-items:center;min-height:100dvh}
+button,input{font:inherit;color:inherit;background:none;border:none;padding:0}button{cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #997748;outline-offset:2px}button:active{opacity:.7}
+main{width:min(100%,420px);min-height:min(864px,100dvh);padding:24px 25px 25px;display:flex;flex-direction:column;background:radial-gradient(100% 56% at 0% 2%,#bad2d0,transparent),radial-gradient(100% 68% at 105% 10%,#f5dfb8,transparent),radial-gradient(100% 46% at 0% 95%,#cee1de,transparent),#faf7f0}
+@media(min-width:500px){body{padding:22px}main{border-radius:35px;box-shadow:0 24px 65px #293e3924;min-height:min(844px,94dvh)}}@media(max-width:499px){main{min-height:100dvh;width:100%;padding-bottom:max(24px,env(safe-area-inset-bottom))}}
+header,.row,footer,.split,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{font-weight:600}header button,.audio{min-height:42px;min-width:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:28px}
+.audio{background:#fff9;padding:0 12px;font-size:15px}.playing{background:#214143;color:white}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.track{display:flex;gap:5px;margin:15px 0 32px}.track i{height:3px;border-radius:3px;flex:1;background:#213c3919}.track .on{background:#375854}.track .now{background:#996c30}
+article{background:linear-gradient(115deg,#ffffffcf,#fffdf79e);border:1px solid #ffffffbe;box-shadow:0 10px 26px #1e32310b;border-radius:26px;padding:22px 20px}
+h1,h2,p{margin:0}h1{font:800 44px/1.28 Display,Noto,Hei,sans-serif;letter-spacing:-.025em}h2{font-size:26px;line-height:1.4}small,.muted{font-size:14px;color:#516463}.gold,b{color:#855c25}b{font-weight:700}
+hr{border:none;border-top:1px solid #23373521;margin:22px 0}.split{justify-content:flex-start;margin:16px 0;gap:6px}.split span{min-width:42px;text-align:center;padding:4px 6px;border-radius:9px;background:#608a840e;font-size:19px;font-weight:600}.split small{display:block;font-weight:400}
+.sentence{font-size:22px;line-height:1.44;margin:12px 0 7px;overflow-wrap:anywhere}.answer{font-size:25px;line-height:1.5;margin:38px 0 12px}.blank{display:inline-block;min-width:3.25em;border-bottom:2px solid #926d37;text-align:center}.pair{font-size:18px}.pair small{margin-right:10px}
+footer{margin-top:auto;padding-top:24px}footer button,.pick{border:1px solid #2c454622;min-height:54px;padding:10px 14px;border-radius:32px;flex:1;background:#ffffff8f;font-weight:600}
+.primary{background:#213a3b;color:white;flex:1.55;box-shadow:0 6px 14px #19363916}
+.choice{margin:30px 0 6px;display:flex;gap:10px}.pick{font-size:19px}.line{padding:14px 0;border-bottom:1px solid #2844401a}.line:last-child{border-bottom:none}.line strong{font-size:20px}
+.hero{margin:auto 0;padding:40px 5px}.hero h2{font-size:35px;margin:10px 0 12px}.hero p{font-size:20px;color:#526261}
+input{width:100%;margin:20px 0 0;background:#fff9;padding:13px 15px;border:1px solid #3d58563a;border-radius:14px;font-size:22px}
+.note{margin:20px 4px 0;font-size:14px;color:#4d6461}#status{font-size:13px;color:#855c25;margin-top:6px}
+.feedback{margin:18px 0 2px;font-size:17px}.tag{letter-spacing:.08em;font-size:13px;font-weight:600}.flag{color:#805925;background:#ffeac975;padding:5px 10px;border-radius:20px;font-size:13px}.summary{margin:14px 0}.mini{font-size:14px;font-weight:400}
+</style>
+<main id="app"></main>
+<script>
+const words=[{"word":"hand","zh":"手","pos":"名词","ipa":"hænd","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/a4fa8b5219bea9f200b90bd4f1967694f366f7362ae02fcd592e58b997b3539b","parts":[["h","h"],["a","æ"],["n","n"],["d","d"]],"form":"hands","ex":{"en":"My hands are big.","zh":"我的手很大。","page":10,"clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/73a48f7e757f2b7f61dc9a9b00512f6e26dc2f569a53811fd8ef750b1a13f2b0"},"mode":"confusion","tasks":{"spell":{"id":"7967a7b1271b4b795a9c8ed9a7eb15d5b850fa07616e0ab717814d0ff4ce54e4","mode":"spell","source_id":"primary-en-1e67055e1e0b/vocab-0001","cue":"手","answer":"hand","explain":"手"},"dictation":{"id":"2cef333e82cf0df231ddc9a43df6a771307754e471de148e2b87299733841330","mode":"dictation","source_id":"primary-en-1e67055e1e0b/vocab-0001","cue":"手","audio":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/a4fa8b5219bea9f200b90bd4f1967694f366f7362ae02fcd592e58b997b3539b","answer":"hand","explain":"手"},"context":{"id":"1546eea11d5b148a1d8bd55672c42423e3b90d93ac116e56764a56d2058c52e0","mode":"context","source_id":"365ff78e63c5625e6feebc28903b972e883592f0f8cc5684a180c8642fe11dba","line":"These are my ____.","cue":"这是我的双手。","answer":"hands","explain":"These are my hands. 这是我的双手。","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/a697986ee9dbeef93f7b96f963f1a6b34cb78ef15d1449f9ed1a90fec14a7e5d"},"inflection":{"id":"51aeb782f51b93c2bb3f04bca0220c3d179cff7cc6d536f9bc4e1ebeffb4279b","mode":"inflection","source_id":"365ff78e63c5625e6feebc28903b972e883592f0f8cc5684a180c8642fe11dba","line":"These are my ____.","lemma":"hand","cue":"这是我的双手。","answer":"hands","explain":"hand 的复数为 hands。这是我的双手。","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/a697986ee9dbeef93f7b96f963f1a6b34cb78ef15d1449f9ed1a90fec14a7e5d"},"confusion":{"id":"d8634bf5c3b4f953831448a6d254f2ca39e045363c14fa39a87fdad542894f45","mode":"confusion","source_id":"365ff78e63c5625e6feebc28903b972e883592f0f8cc5684a180c8642fe11dba","line":"These are my ____.","choices":["arms","hands"],"cue":"这是我的双手。","answer":"hands","explain":"双手用 hands，双臂用 arms。这里指自己的双手。","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/a697986ee9dbeef93f7b96f963f1a6b34cb78ef15d1449f9ed1a90fec14a7e5d"}}},{"word":"arm","zh":"手臂","pos":"名词","ipa":"ɑɹm","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/0fe8b0ca5a23d779906f9ac06f0cb3f8fb48ed3556d80c8db26df4e69ac85d11","parts":[["ar","ɑɹ"],["m","m"]],"form":"arms","ex":{"en":"These are my arms.","zh":"这是我的两条手臂。","page":10,"clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/ae891b5974906339a43c7917febac3bbce747a9f2283d68d54079f90e9390549"},"mode":"confusion","tasks":{"spell":{"id":"4b34e6419884324b17ff2953489acc991e35e0b9eed4407c7c0c8b3b2f7d18bc","mode":"spell","source_id":"primary-en-1e67055e1e0b/vocab-0002","cue":"手臂","answer":"arm","explain":"手臂"},"dictation":{"id":"984f068f4ef009512fbff82ccbd2c06e276c779237338929107f51c0c69a69b5","mode":"dictation","source_id":"primary-en-1e67055e1e0b/vocab-0002","cue":"手臂","audio":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/0fe8b0ca5a23d779906f9ac06f0cb3f8fb48ed3556d80c8db26df4e69ac85d11","answer":"arm","explain":"手臂"},"context":{"id":"f3b0992435bb2204cad4d0d144e3f0e6cfca3176c2a96e180b4e4972bac82d58","mode":"context","source_id":"e7e144e590163a8bde2f5aa752b23c943fac3dc9fad6b01be0971c55a9b33284","line":"My ____ are long.","cue":"我的手臂很长。","answer":"arms","explain":"My arms are long. 我的手臂很长。","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/f53b0df387331b91c263cbac60fbe6836d098f08ec829626f4ea8b7cacdb537b"},"inflection":{"id":"c20b2598aa625b25ea5e00a1f6d5c06683b27052b931a2c3949aa4dc5f74dc17","mode":"inflection","source_id":"e7e144e590163a8bde2f5aa752b23c943fac3dc9fad6b01be0971c55a9b33284","line":"My ____ are long.","lemma":"arm","cue":"我的手臂很长。","answer":"arms","explain":"arm 的复数为 arms。我的手臂很长。","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/f53b0df387331b91c263cbac60fbe6836d098f08ec829626f4ea8b7cacdb537b"},"confusion":{"id":"3eb34588a0aa3b7519ad2219b38edf5d892dcd8f2ace44a65520f59812ecd5cb","mode":"confusion","source_id":"e7e144e590163a8bde2f5aa752b23c943fac3dc9fad6b01be0971c55a9b33284","line":"My ____ are long.","choices":["arms","hands"],"cue":"我的手臂很长。","answer":"arms","explain":"提示说手臂，用 arms。hands 表示手。","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/f53b0df387331b91c263cbac60fbe6836d098f08ec829626f4ea8b7cacdb537b"}}},{"word":"leg","zh":"腿","pos":"名词","ipa":"lɛɡ","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/b427c379d29a1eb8f7d3f0b3d238571cfc110220965853eeba1aaf67834c3f02","parts":[["l","l"],["e","ɛ"],["g","ɡ"]],"form":"legs","ex":{"en":"These are my legs.","zh":"这是我的两条腿。","page":10,"clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/1030cefa376eabb9b6fb0c1416a24a5ec50da130f167d2c71bf4e0681efbb637"},"mode":"collocation","tasks":{"spell":{"id":"c30e647f85f10296d39081b35ce4642490c5d4de112a81e4c165f263db8020e0","mode":"spell","source_id":"primary-en-1e67055e1e0b/vocab-0003","cue":"腿","answer":"leg","explain":"腿"},"dictation":{"id":"ec3131fcd8a015dc0a311987527c9a82d92150f90d30a50b70fb64cd760d5f4b","mode":"dictation","source_id":"primary-en-1e67055e1e0b/vocab-0003","cue":"腿","audio":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/b427c379d29a1eb8f7d3f0b3d238571cfc110220965853eeba1aaf67834c3f02","answer":"leg","explain":"腿"},"context":{"id":"6782002f6bd8472fdbf727f8d67d683aef12bee5a2fcf6172726daf731548cd9","mode":"context","source_id":"3260bb4cf7f979d5a6b4924f2507410f196db5766c7c24b31068532e4538b83d","line":"These are my ____.","cue":"这是我的两条腿。","answer":"legs","explain":"These are my legs. 这是我的两条腿。","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/1030cefa376eabb9b6fb0c1416a24a5ec50da130f167d2c71bf4e0681efbb637"},"inflection":{"id":"6d46a304fee250f6d3dae4ccf05a085bb3b4a8e888924a17a9e6339071b0dd4c","mode":"inflection","source_id":"3260bb4cf7f979d5a6b4924f2507410f196db5766c7c24b31068532e4538b83d","line":"These are my ____.","lemma":"leg","cue":"这是我的两条腿。","answer":"legs","explain":"leg 的复数为 legs。这是我的两条腿。","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/1030cefa376eabb9b6fb0c1416a24a5ec50da130f167d2c71bf4e0681efbb637"},"confusion":{"id":"85b486f1e93ab4e8f045918b28b460eb4c371b2400543c6cdc4214708ae2abbb","mode":"confusion","source_id":"3260bb4cf7f979d5a6b4924f2507410f196db5766c7c24b31068532e4538b83d","line":"These are my ____.","choices":["legs","feet"],"cue":"这是我的两条腿。","answer":"legs","explain":"legs 指双腿。feet 是 foot 的复数，表示双脚。","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/1030cefa376eabb9b6fb0c1416a24a5ec50da130f167d2c71bf4e0681efbb637"},"collocation":{"id":"2dfd32f4d28354e187bbaf8449d17d9b741eba66f1a38688b202d7fa056c73a3","mode":"collocation","source_id":"8a19db65d053bd44016329fd9bf168d039afe5cd67337c80ba910704c2fd5c8a","line":"I have black hair and long ____.","choices":["leg","legs"],"cue":"我有一头黑发和一双长腿。","answer":"legs","explain":"这里泛指一双长腿，long 后的名词用复数 legs。","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/79d1d370c04f48bbbc3c79743a0a4e6a8470f49b790965a43441254a338f1425"}}},{"word":"foot","zh":"脚","pos":"名词","ipa":"fʊt","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/8bfde65e66c23566af1dea8d357a5dcf56974e534922313d2ccc15c972bcd6bf","parts":[["f","f"],["oo","ʊ"],["t","t"]],"form":"feet","ex":{"en":"These are my feet.","zh":"这是我的双脚。","page":10,"clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/6055b474349319fd65327438c87136e8a1e33a4b90c745ea2243c85c8ccb1488"},"mode":"confusion","tasks":{"spell":{"id":"418378e70b37b631e466eacb1e689b91d2f4455b66528e9a25d305a77b44a57b","mode":"spell","source_id":"primary-en-1e67055e1e0b/vocab-0004","cue":"脚","answer":"foot","explain":"脚"},"dictation":{"id":"768a2d696ceecc0d9c6cc46f40c56503fe2bdbbe3b35ec325ee5fcf92c1fa8de","mode":"dictation","source_id":"primary-en-1e67055e1e0b/vocab-0004","cue":"脚","audio":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/8bfde65e66c23566af1dea8d357a5dcf56974e534922313d2ccc15c972bcd6bf","answer":"foot","explain":"脚"},"context":{"id":"faee6ce2ba5afe9d240c74ce5a5f4f45d81354fe5d10afe454e2c30ab45e19ff","mode":"context","source_id":"bfbfa69d6863ae43023be2088fcdca304c0e79b7c7c3de7887d995810415d767","line":"These are my ____.","cue":"这是我的双脚。","answer":"feet","explain":"These are my feet. 这是我的双脚。","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/6055b474349319fd65327438c87136e8a1e33a4b90c745ea2243c85c8ccb1488"},"inflection":{"id":"f3c5df0f6e96f39d8b3eea7c33a02b6c1c01f632ef7a20388e44ff76845ae610","mode":"inflection","source_id":"bfbfa69d6863ae43023be2088fcdca304c0e79b7c7c3de7887d995810415d767","line":"These are my ____.","lemma":"foot","cue":"这是我的双脚。","answer":"feet","explain":"foot 的复数为 feet。这是我的双脚。","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/6055b474349319fd65327438c87136e8a1e33a4b90c745ea2243c85c8ccb1488"},"confusion":{"id":"6129d59f3d1d54d3b0ae2c2ea238a3095c0269eb3cd0f5febcecae28bb17885c","mode":"confusion","source_id":"bfbfa69d6863ae43023be2088fcdca304c0e79b7c7c3de7887d995810415d767","line":"These are my ____.","choices":["feet","legs"],"cue":"这是我的双脚。","answer":"feet","explain":"foot 指脚，两只脚用 feet，legs 是腿。","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/6055b474349319fd65327438c87136e8a1e33a4b90c745ea2243c85c8ccb1488"}}},{"word":"body","zh":"身体","pos":"名词","ipa":"ˈbɑdi","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/6413efbbaa8e974eb5b9a9574df2142a5c41115a0cfd32e0ea3a0339135c1f64","parts":[["b","b"],["o","ɑ"],["d","d"],["y","i"]],"form":"bodies","ex":{"en":"That's the body.","zh":"那是身体。","page":9,"clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/582d56678de856c7bf0abe5ec371dceec19c52b135e8ad630511377da7744411"},"mode":"dictation","tasks":{"spell":{"id":"53d5e4b4b56ad4e851eda3dce656201bcd670415365a1d37859b02f50319a02d","mode":"spell","source_id":"primary-en-1e67055e1e0b/vocab-0005","cue":"身体","answer":"body","explain":"身体"},"dictation":{"id":"3495ccb48cdc37379b801d03f6e420b030dfeb7146fd2331088a7d45e13efa74","mode":"dictation","source_id":"primary-en-1e67055e1e0b/vocab-0005","cue":"身体","audio":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/6413efbbaa8e974eb5b9a9574df2142a5c41115a0cfd32e0ea3a0339135c1f64","answer":"body","explain":"身体"},"context":{"id":"0ea95004fb16a2f252af21833acf112fa7f5f04a486ed8efeb8f314f64254ce8","mode":"context","source_id":"83423bdcaca0b4f717289302e3be222b544afd3534d2196371ddce40f3bb5c23","line":"That's the ____.","cue":"那是身体。","answer":"body","explain":"That's the body. 那是身体。","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/582d56678de856c7bf0abe5ec371dceec19c52b135e8ad630511377da7744411"},"confusion":{"id":"4b7f61f84f41191d5ce69476453fbee27ba6d12a577a55a3f0893d80f0fdc45f","mode":"confusion","source_id":"83423bdcaca0b4f717289302e3be222b544afd3534d2196371ddce40f3bb5c23","line":"That's the ____.","choices":["head","body"],"cue":"那是身体。","answer":"body","explain":"body 表示身体，head 表示头。指身体时用 body，指头时用 head。","clip":"/deci/v1/course-preview/media/primary-en-1e67055e1e0b/582d56678de856c7bf0abe5ec371dceec19c52b135e8ad630511377da7744411"}}}],clips={}
+const root=document.querySelector('#app')
+const speaker='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>'
+const kind={confusion:'辨一辨',collocation:'选搭配',inflection:'变词形',dictation:'听音写词',spell:'看义拼写',context:'补全原句'}
+const sequence=[['read',0],['read',1],['quiz',0],['read',2],['read',3],['quiz',1],['read',4],['quiz',3],['quiz',2],['quiz',4]]
+const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const audio=new Audio()
+let step=-1,results=[],extra=[],index=0,active=null
+function hear(path,then){
+ audio.pause()
+ document.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'))
+ if(!path)return
+ audio.src=clips[path]||'http://127.0.0.1:9004'+path
+ const el=[...root.querySelectorAll('[data-audio]')].find(x=>x.dataset.audio===path)
+ el?.classList.add('playing')
+ audio.onended=()=>{el?.classList.remove('playing');if(then)hear(then)}
+ audio.play().catch(err=>{
+  if(err.name==='AbortError')return
+  el?.classList.remove('playing')
+  document.querySelector('#status').textContent='录音暂不可用，可跳过本题。'
+ })
+}
+function sound(path,title=''){return '<button class="audio" aria-label="播放'+(title||'例句')+'" data-audio="'+path+'">'+speaker+title+'</button>'}
+function button(text,action='next',primary=true){return '<button class="'+(primary?'primary':'')+'" data-do="'+action+'">'+text+'</button>'}
+function frame(title,body,footer,count='',path,then){
+ hear(null)
+ root.innerHTML='<header><span>'+title+'</span><div class="row"><small>'+count+'</small>'+(step<0?'': '<button class="mini" data-do="reset">重来</button>')+'</div></header>'+
+ (step<0?'':'<div class="track">'+sequence.map((_,i)=>'<i class="'+(i<step?'on':i===step?'now':'')+'"></i>').join('')+'</div>')+
+ body+'<div id="status" role="status"></div><footer>'+footer+'</footer>'
+ window.scrollTo(0,0)
+ if(path)hear(path,then)
+}
+function start(){
+ step=-1;results=[];extra=[];active=null
+ frame('得词','<section class="hero"><small class="tag">UNIT 1　 /　 LESSON 1</small><h2>认识身体</h2><p>听一句，换你来。</p></section><article><div class="row"><strong>今日学习</strong><small>5 个词</small></div><hr><p class="sentence">'+words.map(w=>w.word).join(' · ')+'</p><small>粤教沪外教版 · 三年级下册</small></article><p class="note">设计体验版 · 不写入学习记录</p>',button('开始学习'))
+}
+function read(w,i){
+ const e=w.ex
+ const example=e.en.split(' ').map(x=>[w.word,w.form].includes(x.toLowerCase().replace(/[.,]/g,''))?'<b>'+x+'</b>':x).join(' ')
+ const parts=w.parts.map(([a,s])=>'<span>'+a+'<small>/'+s+'/</small></span>').join('')
+ frame('新词学习','<article><div class="row"><h1>'+w.word+'</h1>'+sound(w.clip,'美')+'</div><small>/'+w.ipa+'/</small><div class="split">'+parts+'</div><p class="pair"><small>'+w.pos+'</small>'+w.zh+'</p><hr><div class="row"><small>教材原句 · 第 '+e.page+' 页</small>'+sound(e.clip)+'</div><p class="sentence">'+example+'</p><p>'+e.zh+'</p>'+(w.form?'<hr><p class="pair"><small>复数</small>'+w.form+'</p>':'')+'</article>',button('下一步'),(i+1)+' / 5',w.clip,e.clip)
+}
+
+function task(i,mode,bonus=false){
+ const w=words[i],t=w.tasks[mode]
+ active={i,w,t,bonus}
+ const top=mode==='dictation'?sound(t.audio,'再听一遍'):mode==='inflection'?'<b>'+t.lemma+'</b>':mode==='spell'?'写出单词':'选出合适的词'
+ const prompt=t.line?'<div class="answer">'+t.line.replace('____','<span class="blank"></span>')+'</div><p>'+t.cue+'</p>':mode==='dictation'?'<p class="answer">你听到了哪个词？</p>':'<h2 class="answer">'+t.cue+'</h2>'
+ const input=t.choices?'<div class="choice">'+t.choices.map((x,i)=>'<button class="pick" data-pick="'+i+'">'+x+'</button>').join('')+'</div>':'<input id="text" lang="en" placeholder="输入英文" aria-label="输入英文" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">'
+ frame((bonus?'再练一次 · ':'')+kind[mode],'<article><div class="muted">'+top+'</div>'+prompt+input+'</article>',
+ button('想不起来','skip',false)+(t.choices?'':button('确认','submit')),bonus?(index+1)+' / '+extra.length:(results.length+1)+' / 5',t.audio)
+}
+function answer(input){
+ if(!active)return
+ const {i,w,t,bonus}=active
+ active=null
+ const ok=input.trim().toLowerCase()===t.answer.toLowerCase()
+ if(!bonus)results.push({i,ok,mode:t.mode})
+ else extra[index].ok=ok
+ const sentence=t.line?t.line.replace('____','<b>'+t.answer+'</b>'):'<b>'+t.answer+'</b>'
+ const hint=t.line?t.explain:t.cue
+ const note=ok?'答对了':input?'再看一眼':'一起读一遍'
+ const replay=t.clip||w.clip
+ frame(note,'<article><div class="row"><small>'+kind[t.mode]+'</small>'+sound(replay,'重听')+'</div><p class="answer">'+sentence+'</p>'+
+ (ok||!input?'':'<p class="muted">你的答案　'+escapeText(input)+'</p>')+
+ '<hr><p class="feedback">'+(t.mode==='context'?t.cue:hint)+'</p>'+
+ (!ok&&t.mode==='dictation'?'<div class="split">'+w.parts.map(([a,s])=>'<span>'+a+'<small>/'+s+'/</small></span>').join('')+'</div>':'')+'</article>'+
+ (!ok&&!bonus?'<p class="note">本组结束后，可以再试一次。</p>':''),button('继续'),'',
+ t.clip||w.clip)
+}
+function finish(){
+ const weak=results.filter(r=>!r.ok)
+ const done=extra.length>0
+ const rows=results.map(r=>{
+  const attempt=extra.find(a=>a.i===r.i)
+  const status=attempt?(attempt.ok?'复练答对':'还需复练'):r.ok?'答对':'待复练'
+  return '<div class="line"><strong>'+words[r.i].word+'</strong><small>'+kind[r.mode]+'</small><span class="'+(status.includes('答对')?'muted':'flag')+'">'+status+'</span></div>'
+ })
+ frame('本组完成','<h2>首次答对 '+(5-weak.length)+' / 5</h2><article class="summary">'+rows.join('')+'</article><small>'+(done?'本次复练不改变首次结果。':weak.length?'只练刚才没答对的词。':'试试撤掉选项，自己写出复数。')+'</small>',
+ done?button('重新体验','reset'):button('结束','reset',false)+button(weak.length?'再练 '+weak.length+' 个词':'挑战词形','retry'))
+}
+function advance(){
+ if(extra.length){
+  if(++index<extra.length)return task(extra[index].i,extra[index].mode,true)
+  return finish()
+ }
+ if(++step>=sequence.length)return finish()
+ const [action,i]=sequence[step]
+ if(action==='read')read(words[i],i)
+ else task(i,words[i].mode)
+}
+function retry(){
+ extra=results.filter(r=>!r.ok).map(r=>({i:r.i,mode:r.mode}))
+ if(!extra.length)extra=[{i:3,mode:'inflection'}]
+ index=-1
+ advance()
+}
+function submit(){
+ const x=document.querySelector('#text')
+ if(x?.value.trim())answer(x.value.trim())
+ else x?.focus()
+}
+root.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ if(b.dataset.audio)return hear(b.dataset.audio)
+ if(b.dataset.pick!==undefined)return answer(active.t.choices[Number(b.dataset.pick)])
+ const actions={next:advance,skip:()=>answer(''),submit,reset:start,retry}
+ actions[b.dataset.do]?.()
+})
+root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='text'&&!e.isComposing)submit()})
+start()
+</script></html>

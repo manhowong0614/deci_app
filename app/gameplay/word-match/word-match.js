@@ -275,7 +275,6 @@ const matchPage={
   async move(ids){
     if(!this.data.round||this.data.pending||this.data.round.complete)return
     const before=this.data.round.id
-    clearTimeout(this.speechDelay)
     const marked={}
     ids.forEach(id=>{marked[id]='picked'})
     this.setData({pending:true,marked})
@@ -287,16 +286,13 @@ const matchPage={
       if(data.verdict==='incorrect')this.missedCards.add(ids[0])
       ids.forEach(id=>{marked[id]=data.verdict==='correct'?'correct':'wrong'})
       this.setData({marked:{...marked},notice:data.verdict==='correct'?'配对成功！':'还不对，换一张试试'})
-      if(data.round.complete)this.stopAudio()
-      if(!data.round.complete)this.cue(data.verdict)
-      if(!data.round.complete&&data.verdict==='correct'&&this.data.sound){
-        const word=this.data.lesson.words.flatMap(w=>w.forms).find(f=>f.en===data.matched_word)
-        if(word?.audio_url)this.speechDelay=setTimeout(()=>this.play(word.audio_url,true),275)
-      }
+      if(data.round.complete)score.close(this)
+      const spoken=data.verdict==='correct'&&this.speakMatch(data)
+      if(!spoken&&!data.round.complete)this.cue(data.verdict)
       await delay(data.verdict==='correct'?250:380)
       if(this.open&&this.data.round.id===before){
         if(data.garden)this.setData({gardenReward:data.garden})
-        this.sync(data.round,true)
+        this.sync(data.round,!spoken)
         this.setData({marked:{}})
         if(this.data.textbook&&!this.data.gardenPractice&&data.round.complete)this.saveRecall(data.round.token)
       }
@@ -333,16 +329,18 @@ const matchPage={
       this.enableCues=true
       this.music()
     }else{
-      clearTimeout(this.speechDelay)
-      for(const [id,player] of Object.entries(this.channels||{}))if(id!=='voice')player.stop()
+      score.stopVoice(this)
+      this.stopMatchSound()
       score.close(this)
     }
   },
   stopAudio(){
-    clearTimeout(this.speechDelay)
-    clearTimeout(this.duckTimer)
-    for(const audio of Object.values(this.channels||{}))audio.stop()
+    score.stopVoice(this)
+    this.stopMatchSound()
     score.leave(this)
+  },
+  stopMatchSound(){
+    for(const audio of Object.values(this.channels||{}))audio.stop()
   },
   channel(name){
     if(!wx.createInnerAudioContext)return null
@@ -351,15 +349,11 @@ const matchPage={
       const audio=wx.createInnerAudioContext()
       audio.onError(()=>{
         if(!this.open)return
-        if(name==='voice')score.release(this)
         if(localCues[name]&&!this.localEffects[name]){
           this.localEffects[name]=true
           audio.src=localCues[name]
         }
-        if(this.visible&&name==='voice'&&!this.quietAudio)
-          wx.showToast({title:'读音暂时无法播放，请重试',icon:'none'})
       })
-      if(name==='voice')audio.onEnded?.(()=>score.release(this))
       this.channels[name]=audio
     }
     return this.channels[name]
@@ -376,34 +370,31 @@ const matchPage={
       audio.src=this.localEffects[name]?localCues[name]:score.track('match',name)||api.resource(sounds[name])
     }
   },
-  playAudio(channel,path,options={}){
-    if(!this.open||!this.visible||!path||!wx.createInnerAudioContext)return false
-    const audio=this.channel(channel)
-    audio.stop()
-    audio.loop=!!options.loop
-    audio.volume=options.volume??.6
-    audio.src=api.resource(path)
-    audio.play()
-    return true
-  },
   music(){
     if(this.data.round)score.start(this)
   },
   cue(name){
-    if(!this.data.sound||(!this.enableCues&&!personal.cache().game_sound)||!this.open||!this.visible||this.voiceBusy)return
+    if(!this.data.sound||(!this.enableCues&&!personal.cache().game_sound)||!this.open||!this.visible||this.answerVoice)return
     const audio=this.channels?.[name]
     if(!audio?.src)return
-    for(const [id,player] of Object.entries(this.channels))if(id!=='voice')player.stop()
+    this.stopMatchSound()
     audio.play()
   },
-  play(path,quiet=false){
-    if(!this.visible||!this.open||!path)return
-    this.quietAudio=quiet
-    for(const [id,player] of Object.entries(this.channels||{}))if(id!=='voice')player.stop()
-    score.silence(this)
-    if(!this.playAudio('voice',path,{volume:.85}))score.release(this)
+  speakMatch({audio_url,matched_word,round}){
+    if(!this.data.sound||(!this.enableCues&&!personal.cache().game_sound)||!this.visible||!this.open)return false
+    // Preview and older match-board endpoints supply the exact form in the lesson.
+    const path=audio_url||this.data.lesson.words.flatMap(w=>w.forms||[w]).find(f=>f.en===matched_word)?.audio_url
+    return score.speak(this,path,failed=>{
+      if(round.complete)this.cue(this.channels?.clap?.src?'clap':'clear')
+      else if(failed)this.cue('correct')
+    },{queue:true})
   },
-  wordAudio(e){this.play(e.currentTarget.dataset.audio)},
+  wordAudio(e){
+    if(!this.open||!this.visible)return
+    score.speak(this,e.currentTarget.dataset.audio,failed=>{
+      if(failed)wx.showToast({title:'读音暂时无法播放，请重试',icon:'none'})
+    })
+  },
   returnGarden(){
     if(this.data.pending)return
     const previous=typeof getCurrentPages==='function'?getCurrentPages().slice(-2,-1)[0]:null

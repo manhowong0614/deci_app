@@ -1,0 +1,48 @@
+/* Tint the existing meadow so the scene stays in place as the display mode changes. */
+.pet-lobby.lobby-night{background:linear-gradient(180deg,#102343,#314d70 39%,#24483e 70%,#143426)}
+.lobby-night .lobby-world{opacity:.27;filter:brightness(.8) saturate(.85)}
+.pet-lobby.lobby-night .lobby-version,.pet-lobby.lobby-night .lobby-balance{color:var(--ink)}
+.pet-lobby.lobby-night .lobby-version::before,.pet-lobby.lobby-night .lobby-balance::before,
+.pet-lobby.lobby-night .lobby-entry>text,.pet-lobby.lobby-night .mascot-speech,.pet-lobby.lobby-night .mascot-speech::after{
+ background:var(--paper);color:var(--ink);border-color:var(--line)
+}
+.lobby-night .lobby-down,.lobby-night .lobby-course-book>image{filter:brightness(0) invert(1)}
+.lobby-night .lobby-safe::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(circle at 9% 8%,#ffedbc 1px,transparent 2px),
+  radial-gradient(circle at 42% 11%,#e2f1ff 1px,transparent 2px),
+  radial-gradient(circle at 94% 21%,#ffedbc 1.5px,transparent 2.5px),
+  radial-gradient(circle at 84% 7%,#fff3b9 1px,transparent 2px),
+  radial-gradient(circle at 57% 6%,#d7effc 1.5px,transparent 2.5px)
+}
+
+.pet-lobby:not(.sky-day) .night-panel{--keyInk:var(--heroInk)}
+.learning-panel.night-panel{
+ max-width:344px;overflow:hidden;padding-top:0;border-color:var(--paper);text-align:center;gap:17px
+}
+.night-sky{
+ position:relative;flex:none;margin:0 -18px;height:clamp(112px,19vh,156px);overflow:hidden;
+ background:radial-gradient(circle at 19% 30%,#ffe6a431,transparent 23%),linear-gradient(165deg,#263f65,#5474a4 61%,#9fbfd7)
+}
+.night-sky::before,.night-sky::after{
+ content:"";position:absolute;bottom:-72%;left:-32%;width:128%;height:100%;border-radius:50%;background:#537687
+}
+.night-sky::after{left:22%;bottom:-79%;background:#3d626b}
+.night-moon{position:absolute;width:38px;height:38px;border-radius:50%;left:17%;top:12%;box-shadow:-9px 6px 0 #ffecaa;transform:rotate(-12deg)}
+.night-star{position:absolute;color:#fff1bc;font-size:17px;line-height:1}
+.star-left{left:10%;top:51%;font-size:12px}
+.star-top{left:34%;top:12%;font-size:11px}
+.star-right{right:12%;top:35%;font-size:20px}
+.night-reader{position:absolute;z-index:1;left:50%;bottom:2%;transform:translateX(-50%);width:clamp(102px,17vh,140px);height:clamp(102px,17vh,140px);filter:drop-shadow(0 3px #1e35464f)}
+.night-reader .mascot-head{transform:translateY(5%) rotate(-7deg)}
+.night-reader .mascot-face .mascot-sheet{left:-300%;top:-500%}
+.night-reader .mascot-zzz{opacity:1;top:10%;left:84%;color:#fff1bc;font-size:17px;letter-spacing:1px;text-shadow:0 2px #294566}
+.night-copy{color:var(--muted);font-size:16px;line-height:1.55}
+.night-copy>view{color:var(--ink);font-size:22px;font-weight:850;margin-bottom:3px}
+.night-copy .night-error{color:var(--bad-ink)}
+.night-panel .learning-actions button[disabled]{opacity:.7}
+@media(max-height:420px){
+ .learning-panel.night-panel{gap:10px;max-height:94vh}
+ .night-sky{height:84px}
+ .night-reader{width:78px;height:78px}
+}

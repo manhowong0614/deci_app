@@ -5,6 +5,10 @@ const library='/pages/library/library'
 const mall='/pages/mall/mall'
 const pages={
   'pages/home/home':['得词',home],
+  'pages/home/classic':['更多活动',home],
+  'pages/library/classic':['旧版学习记录',library],
+  'core/me':['我的',home],
+  'core/flow':['得词',home],
   'phonics/learn/home':['自然拼读',home],
   'phonics/learn/lesson':['短元音','/phonics/learn/home'],
   'phonics/learn/blend':['拆音合读','/phonics/learn/home'],
@@ -53,7 +57,7 @@ const sectionIcons={
   route:'books','course-route':'books','course-games':'trophy','course-content':'books','course-review':'review',
   training:'review',shop:'coin',mall:'shop',detail:'shop',privileges:'trophy',daily:'trophy',lottery:'gift',play:'review'
 }
-const bottomTabs=new Set([home,library,'/pages/station/station'])
+const bottomTabs=new Set([home,library,'/core/me'])
 
 const positive=n=>Number.isFinite(n)&&n>0
 function geometry(info={},menu){
@@ -210,7 +214,8 @@ function back(page){
   }
   if(page.data.authOpen){if(page.data.authPolicy)page.closeAuthPolicy();else page.closeAuth();return}
   if(page.data.inviteOpen)return page.closeInvite()
-  if(page.route==='pages/home/home'&&page.data.moreOpen)return page.closeMore()
+  if(page.data.nightPrompt)return page.dismissNightPrompt()
+  if(page.route==='pages/home/classic'&&page.data.moreOpen)return page.closeMore()
   if(page.data.checkInOpen)return page.closeCheckIn()
   if(page.data.guideCard?.dismissible)return page.guideCancel()
   if(page.data.gameTip)return page.closeGameTip()

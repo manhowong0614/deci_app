@@ -36,6 +36,13 @@
   background: var(--paper);
 }
 .orchard-tabs { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.orchard-tabs.with-coop { grid-template-columns: repeat(5,minmax(0,1fr)); }
+.orchard .orchard-tabs button { padding: 0 2px; min-width: 0; min-height: 42px; }
+.orchard-guide { display:flex; gap:10px; align-items:center; }
+.orchard-guide .orchard-sub { flex:1; min-width:0; }
+.orchard-coop > .orchard-sub { display:block; margin:10px 0; line-height:1.6; }
+.orchard-coop .orchard-line,.orchard-coop .orchard-trade { flex-wrap:wrap; gap:8px; }
+.orchard-coop button,.orchard-guide button { margin:0; min-height:44px; }
 .orchard-switch { grid-template-columns: repeat(2,minmax(0,1fr)); background: var(--tint); }
 .orchard-market-nav { grid-template-columns: repeat(3,minmax(0,1fr)); background: var(--tint); }
 .orchard-tabs button,.orchard-switch button,.orchard-market-nav button {

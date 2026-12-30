@@ -205,7 +205,7 @@
   .sky-day .play-panel .match-notice,.sky-day .play-panel .match-mission-notice{font-size:14px;margin-bottom:9px}
   .sky-day .play-panel .match-tools,.sky-day .play-panel .course-match-controls{margin-top:15px}
 }
-.sky-day .play-panel .match-grid .tile-en{font-family:"Trebuchet MS","Segoe UI",var(--font-ui)}
+.sky-day .play-panel .match-grid .tile-en{font-family:var(--font-ui)}
 .sky-day .play-panel .match-grid:not(.match-grid-dense):not(.match-grid-medium):not(.match-grid-narrow):not(.match-grid-wide) .tile-en{font-size:clamp(17px,5.55vw,22px)}
 .sky-day .match-score-row .match-clock.writing-timer-low{background:var(--bad-bg);color:var(--bad-ink)}
 @media(max-width:375px){

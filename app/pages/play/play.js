@@ -94,7 +94,14 @@ register({
       await match.show(this,result.correct,fields.card_ids,lastWord.audio_url,audioSettings.preferences().game_sound)
       audioSettings.cue(this,result.correct?'correct':'incorrect',r.stage,{effect:false})
       if(this.disposed||sequence!==this.sequence)return
-    }else {this.stopAudio();audioSettings.cue(this,result.correct?'correct':'incorrect',r.stage)}
+    }else {
+      // The preview holds word recordings only. Self-ratings and sentence ordering
+      // do not have a graded word to pronounce.
+      const wordAnswer=result.correct&&lastWord.audio_url&&!['flash','order'].includes(this.data.kind)
+      if(wordAnswer&&audioSettings.preferences().game_sound)match.speak(this,lastWord.audio_url,r.mode==='pair')
+      else if(!this.answerVoice||r.mode!=='pair')this.stopAudio()
+      audioSettings.cue(this,result.correct?'correct':'incorrect',r.stage)
+    }
     history.push(lastWord)
     this.setData({...state(result.round,this.data.previewWords),history,lastWord,matchIds:[],matchEffect:'',feedback:r.mode==='clear'?'':result.feedback,correct:result.correct,
       awaitNext:!r.board,bookmarked:false})

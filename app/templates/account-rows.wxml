@@ -8,6 +8,7 @@
 </view>
 <view class="pref-heading">外观与提醒</view>
 <view class="pref-card">
+  <view wx:if="{{!me}}" class="pref-row"><view class="pref-copy"><text>夜晚模式</text><text class="pref-help">仅保存在这台设备上</text></view><switch checked="{{night}}" color="{{accent}}" aria-label="夜晚模式" data-field="light" data-value="{{night?'day':'night'}}" bindchange="look"/></view>
   <button class="pref-row" bindtap="appearanceSettings"><view class="pref-copy"><text>外观与动效</text><text class="pref-help">白天与夜晚、轻快或减少动效</text></view><text class="chevron ui-arrow ui-arrow-right" aria-hidden="true"></text></button>
   <view class="pref-row"><view class="pref-copy"><text>明日学习提醒</text><text class="pref-help">签到后，可订阅一次微信学习提醒</text></view><button class="reminder-pill" bindtap="reminder">{{reminder.scheduled?'已设置':'设置提醒'}}</button></view>
 </view>

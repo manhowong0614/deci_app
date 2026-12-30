@@ -1,6 +1,7 @@
 // Exact catalogue IDs and byte-verified OSS image digests. Do not substitute covers across editions.
 const {publicUrl}=require('./image-assets')
 const base='https://hdjustice2026.oss-cn-shenzhen.aliyuncs.com/deci/images/'
+const originals=require('./course-covers')
 const digests={
   "BEC_2":"cea628424711fa775822aeea1b01c34d0906f945822541f9b35d860e70a3333a",
   "BEC_3":"966170f9757eb6044c057b7891a8eb4a6cc2abcd131de3ff5c31fa088d7d96aa",
@@ -141,7 +142,7 @@ const digests={
   "yl-2019-hs-en-selective-compulsory-4":"9525fed0331e0596765767fec48f7dae2ab35eb11083d25c8dd5f163b5f57d0d",
 }
 function cover(id,remote){
-  // Current editions serve their own OSS asset through the verified course media endpoint.
+  if(Object.prototype.hasOwnProperty.call(originals,id))return publicUrl(base+originals[id])
   if(/^\/deci\/v1\/course-preview\/media\/(?:[a-z0-9-]{1,120}\/)?[a-z0-9-]{1,64}$/.test(remote||''))return require('./api').resource(remote)
   if(Object.prototype.hasOwnProperty.call(digests,id))return publicUrl(base+digests[id]+'.jpg')
   return typeof remote==='string'&&/^https:\/\//i.test(remote)?publicUrl(remote):''

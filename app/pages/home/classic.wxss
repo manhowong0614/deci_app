@@ -1,0 +1,123 @@
+@import "home-alive.wxss";
+@import "mascot.wxss";
+@import "study-home.wxss";
+@import "night.wxss";
+.pet-lobby{position:relative;width:100%;height:100vh;height:100dvh;min-height:0;overflow-x:hidden;overflow-y:auto;background:#c0e3f5;color:#344b2b;font-family:var(--font-ui);box-sizing:border-box}
+.lobby-world{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill;object-position:center}
+.pet-lobby button{padding:0;margin:0;box-sizing:border-box;line-height:1.4;font-family:inherit;overflow:visible;color:inherit;background:transparent;border:0;box-shadow:none;border-radius:0;text-align:center}.pet-lobby button::after{border:0}.pet-lobby button:active,.pet-lobby:not(.layout-editing) button.lobby-pressed{transform:translateY(2px)}
+.pet-lobby:not(.layout-editing) .lobby-pressed .lobby-paw-icon,.pet-lobby:not(.layout-editing) .lobby-pressed .lobby-avatar{transform:scale(.94)}
+.lobby-safe{
+ position:absolute;left:0;right:0;min-height:456px;
+ top:var(--lobby-top,20px);bottom:var(--lobby-bottom,0px);
+ top:max(var(--lobby-top,20px),env(safe-area-inset-top,0px));
+ bottom:max(var(--lobby-bottom,0px),env(safe-area-inset-bottom,0px))
+}
+
+.pet-lobby .lobby-entry{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;pointer-events:auto}.lobby-entry>image{flex:none;filter:drop-shadow(0 2px 0 #ffffffb0)}
+
+
+.pet-lobby .lobby-retry{position:absolute;left:50%;transform:translateX(-50%);z-index:6;min-height:44px;padding:4px 6px;border:1px solid #93834e;border-radius:14px;background:#fff8dd;box-shadow:0 2px 0 #55724038;color:#654e24;font-size:12px;font-weight:700;white-space:nowrap}
+.pet-lobby .lobby-retry:active{transform:translate(-50%,2px)}
+
+
+.layout-editing .lobby-course-actions{opacity:.55;pointer-events:none}
+
+.lobby-entry .lobby-avatar{width:var(--lobby-icon);height:var(--lobby-icon);box-sizing:border-box;border-radius:50%;background:var(--paper,#fffdf4);padding:2px;box-shadow:0 2px 0 rgba(65,100,49,.27)}
+.lobby-avatar-symbol{display:grid;place-items:center;font-size:28px}
+.lobby-entry-bottom .lobby-avatar{width:var(--lobby-dock-icon);height:var(--lobby-dock-icon)}
+
+.checkin-overlay,.checkin-scrim{position:fixed;inset:0}
+.checkin-overlay{z-index:180;display:flex;align-items:flex-end;justify-content:center;color:var(--ink)}
+.checkin-scrim{background:#17342983}
+.checkin-panel{position:relative;display:flex;flex-direction:column;width:100%;max-width:500px;max-height:calc(100vh - var(--student-nav-height,98px) - 8px);box-sizing:border-box;border-radius:24px 24px 0 0;background:var(--paper);box-shadow:0 -8px 36px #1c34291e}
+.checkin-heading,.checkin-streak,.checkin-reward{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.checkin-heading{flex:none;padding:15px 12px 10px 17px}
+.checkin-heading>view{display:flex;flex-direction:column;gap:3px;font-size:21px;font-weight:800}
+.checkin-heading>view>text+text,.checkin-status{font-size:12px;font-weight:500;color:var(--muted)}
+.checkin-heading button,.checkin-footer button{margin:0;border:0;box-shadow:none}
+.checkin-heading button{width:42px;height:42px;padding:0;border-radius:50%;background:var(--tint);color:var(--accent);font-size:25px}
+.checkin-body{min-height:0;flex:1;overflow:hidden}
+.checkin-streak,.checkin-calendar,.checkin-reward,.checkin-earned,.checkin-milestones,.checkin-milestone-title,.checkin-status{margin-left:17px;margin-right:17px}
+.checkin-streak{padding:7px 12px;border-radius:12px;background:var(--tint);color:var(--accent);font-size:14px;font-weight:750}
+.checkin-streak>text+text{font-size:26px}
+.checkin-streak>text+text text{font-size:13px}
+.checkin-calendar,.checkin-milestones{display:grid;gap:5px}
+.checkin-calendar{grid-template-columns:repeat(7,minmax(0,1fr));margin-top:12px;margin-bottom:12px}
+.checkin-calendar>view{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);font-size:10px;white-space:nowrap}
+.checkin-mark{display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:var(--bg);color:var(--muted);border-radius:50%;font-size:16px;font-weight:800}
+.checkin-calendar .is-today .checkin-mark{box-shadow:inset 0 0 0 1px var(--accent)}
+.checkin-calendar .is-checked .checkin-mark{background:var(--accent);color:var(--on)}
+.checkin-reward{padding:9px 0;border-top:1px solid var(--line);font-size:13px;font-weight:720}
+.checkin-reward>text+text{color:var(--accent)}
+.checkin-earned{margin-bottom:7px;color:var(--accent);font-size:12px;font-weight:700}
+.checkin-milestone-title,.checkin-status{display:block;padding:2px 0 6px}
+.checkin-milestone-title{font-size:13px;font-weight:800}
+.checkin-milestones{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}
+.checkin-milestones>view{display:flex;flex-direction:column;gap:1px;padding:6px 2px;text-align:center;border-radius:8px;background:var(--bg);font-size:12px;font-weight:750}
+.checkin-milestones>view>text+text{color:var(--muted);font-size:11px;font-weight:550}
+.checkin-milestones .is-reached{background:var(--tint);color:var(--accent)}
+.checkin-footer{flex:none;padding:6px 17px max(11px,env(safe-area-inset-bottom))}
+.checkin-footer button{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:11px;background:#ffdb5f;color:#244532;font-size:14px;font-weight:800}
+.checkin-footer button[disabled]{opacity:.6}
+
+/* 晴空草地 · position and icon sizes come from lobby-layout. */
+.lobby-top{position:absolute;top:0;left:14px;right:var(--lobby-reserve);display:flex;align-items:center;gap:8px;z-index:3;height:42px}
+.lobby-gear{display:flex;align-items:center;justify-content:center;width:44px;flex:none;height:44px}
+.lobby-gear .lobby-paw-icon{width:39px;height:39px}
+.pet-lobby .lobby-version,.pet-lobby .lobby-balance{display:flex;position:relative;align-items:center;justify-content:center;gap:5px;padding:0 10px;height:44px;background:transparent;isolation:isolate;font-size:14px;font-weight:800;color:#413c2e;white-space:nowrap;flex:none}
+.pet-lobby .lobby-version::before,.pet-lobby .lobby-balance::before{content:'';position:absolute;inset:5px 0 6px;background:#ffffffe0;border:1px solid white;border-radius:22px;box-shadow:0 2px 0 #34534c20;z-index:-1}
+.lobby-down{width:13px;height:13px}
+.pet-lobby .lobby-balance{font-size:16px;padding:0 6px 0 0;min-width:0;flex:0 1 auto;font-variant-numeric:tabular-nums}
+.lobby-balance>text{min-width:0;text-overflow:ellipsis;overflow:hidden}
+.lobby-balance>.lobby-plus{width:19px;height:19px;flex:none}
+.header-narrow.lobby-top{left:5px;gap:4px}
+.header-narrow .lobby-version,.header-narrow .lobby-balance{font-size:12px;padding:0 4px;gap:3px}
+.header-narrow .lobby-balance>.lobby-plus{width:15px;height:15px}
+.header-narrow .lobby-balance .lobby-paw-icon{width:24px;height:24px}
+.lobby-logo{position:absolute;left:50%;transform:translateX(-50%);width:51.2821%;pointer-events:none}
+.lobby-top .lobby-plus{border-radius:50%;background:var(--key);padding:3px;box-sizing:border-box}
+.pet-lobby .mascot-speech{display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:28px;background:white;color:#25452e;font-size:calc(var(--lobby-label) * 1.14);font-weight:850;box-shadow:0 4px 0 #31513b22}
+.pet-lobby .mascot-speech::after{background:white;border:0}
+.pet-lobby .lobby-tight .mascot-speech{font-size:11px;white-space:nowrap}
+.mascot-speech .mascot-slogan{white-space:normal;font-size:var(--lobby-label);line-height:1.15;max-width:10em}
+.pet-lobby:not(.sky-day) .lobby-course-progress-track{background:var(--paper);border-radius:12px;overflow:hidden}
+.pet-lobby:not(.sky-day) .lobby-course-progress-track>view{height:100%;background:var(--key);border-radius:inherit}
+.lobby-night .lobby-course-actions{border-color:var(--line);color:var(--ink)}
+.lobby-night .lobby-course-change{color:var(--ink)}
+.pet-lobby.lobby-compact .lobby-course-actions .lobby-course-progress-track{height:6px}
+.pet-lobby .lobby-entry{gap:2px}
+.lobby-entry>text{display:block;white-space:nowrap;background:#fffef8ed;color:#413c2e;border:1px solid white;border-radius:9px;font-size:var(--lobby-label);line-height:1.43;padding:0 6px;font-weight:850;box-shadow:0 2px 0 #34534c23}
+.pet-lobby .lobby-badge{position:absolute;z-index:3;top:-1px;right:6%;padding:0 4px;background:#e75640;color:white;border:2px solid white;font-weight:800;font-size:11px;line-height:16px;border-radius:18px}
+.pet-lobby .lobby-course-actions{box-sizing:border-box;position:absolute;z-index:3;left:50%;transform:translateX(-50%);width:min(calc(100% - 44px),480px);padding:7px 17px 14px;display:flex;flex-direction:column;justify-content:space-between;border:3px solid white;border-radius:29px;background:var(--warm);box-shadow:var(--surface-shadow);color:var(--ink)}
+.pet-lobby .lobby-course-book,.layout-instruction{display:flex;flex:none;align-items:center;gap:6px;width:100%;height:44px;font-size:calc(var(--lobby-label) * 1.16);font-weight:850}
+.lobby-course-book .lobby-paw-icon{width:31px;height:31px}
+.lobby-course-book>image{width:13px;height:14px;flex:none}
+.lobby-course-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.lobby-course-change{flex:none;font-size:var(--lobby-label)}
+.lobby-course-progress{display:flex;flex-direction:column;gap:7px;margin-bottom:6px}
+.lobby-course-progress-line{display:flex;justify-content:space-between;align-items:center;gap:5px;white-space:nowrap;font-size:var(--lobby-label);font-weight:800}
+.lobby-course-progress-line>text:first-child{font-size:1.14em;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lobby-course-progress-track{height:10px}
+.pet-lobby .lobby-play{position:relative;display:flex;flex:none;align-items:center;justify-content:center;gap:10px;width:100%;height:var(--lobby-play-height);border:1.5px solid var(--base);border-radius:20px;background:var(--key);color:var(--keyInk);box-shadow:0 4px 0 var(--base),inset 0 3px 0 #ffffff50;font-size:calc(var(--lobby-label) * 1.62);font-weight:900}
+.lobby-play>image{width:19px;height:21px}
+.lobby-study{display:flex;gap:10px;align-items:center;width:100%;flex:none}
+.pet-lobby .lobby-study .lobby-play{min-width:0;flex:1;gap:6px;font-size:clamp(16px,5vw,21px);white-space:nowrap}
+.lobby-play::before{content:'';position:absolute;top:6px;left:13px;width:14px;height:4px;border-radius:8px;transform:rotate(-14deg);background:#ffffff85}
+.pet-lobby.lobby-compact .lobby-course-actions{width:min(calc(100% - 32px),480px);border-radius:22px;padding:0 12px 8px}
+.lobby-compact .lobby-course-progress{gap:3px;margin-bottom:3px}
+.lobby-compact .lobby-course-book{height:38px}
+.lobby-compact .lobby-course-book .lobby-paw-icon{width:23px;height:23px}
+.lobby-compact .lobby-entry>text{padding:0 4px}
+.sky-checkin-icon{display:flex;justify-content:center}
+.sky-checkin-icon .lobby-paw-icon{width:76px;height:76px}
+.sky-day .checkin-panel .checkin-streak{background:none;justify-content:center;gap:5px;font-size:18px}
+.sky-day .checkin-streak>text+text,.sky-day .checkin-streak>text+text text{font-size:18px;font-weight:850}
+.sky-day .checkin-panel .checkin-calendar>view{flex-direction:column-reverse;font-size:12px;font-weight:700}
+.sky-day .checkin-calendar .checkin-mark{border-radius:50%;background:var(--warm)}
+.sky-day .checkin-calendar .is-checked .checkin-mark{background:var(--tint);color:var(--ink)}
+.checkin-panel .checkin-reward{border:2px solid white;background:var(--warm);box-shadow:var(--shadow);border-radius:21px;padding:14px;margin:14px 18px 20px}
+.checkin-reward>view{flex:1;display:flex;flex-direction:column;text-align:center;line-height:1.5;color:var(--ink)}
+.checkin-reward>view+view{border-left:1px solid var(--line)}
+.checkin-reward>view>text{font-size:22px;font-weight:900}
+.checkin-panel::before,.auth-sheet::before{content:'';display:block;flex:none;margin:12px auto 0;width:44px;height:4px;border-radius:6px;background:#d5dec1}
+.pet-lobby .lobby-entry.lobby-entry-bottom .lobby-paw-icon{width:var(--lobby-dock-icon);height:var(--lobby-dock-icon)}

@@ -18,7 +18,7 @@ function mount(t,route){
 }
 
 test('首页并行加载账号和教材，角标慢也不会挡住首页',async t=>{
-  const page=mount(t,'pages/home/home')
+  const page=mount(t,'pages/home/classic')
   const paths=[]
   let finishAccount,finishCourse
   t.mock.method(api,'get',async path=>{

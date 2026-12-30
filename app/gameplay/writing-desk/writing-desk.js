@@ -145,6 +145,7 @@ const page={
   },
 
   async startRound(level,{replay=false}={}) {
+    score.stopVoice(this)
     const book = this.data.books[this.data.bookIndex]
     const levelKey=`deci.practice.level:${api.base()}:${book.id}:${this.mode}`
     if(replay){
@@ -266,6 +267,7 @@ const page={
     const url = own ? this.clip : question.clips?.[index]
     if(!url) return
     if(!wx.createInnerAudioContext){this.setData({submitError:'当前环境无法播放录音。'});return}
+    score.stopVoice(this)
     this.stopAudio()
     score.silence(this)
     const player=this.player=wx.createInnerAudioContext()
@@ -294,6 +296,7 @@ const page={
     if(this.data.recording){recorder.stop(this);return}
     const {question,starting,feedback} = this.data
     if(starting||feedback||question?.kind!=='speak'||question.modelFirst&&!this.requiredAudio()) return
+    score.stopVoice(this)
     this.stopAudio()
     score.silence(this)
     this.setData({starting:true,submitError:''})
@@ -379,7 +382,8 @@ const page={
       if (!this.closed){
         this.setData({feedback:result,response,
           showAnswer:!result.retry_proof||!this.data.stock.answer_retry||this.data.retried})
-        this.playMatchSound(result.verdict==='correct'?'correct':result.verdict==='compare'?'clear':'incorrect')
+        const correct=result.verdict==='correct'
+        this.playMatchSound(correct?'correct':result.verdict==='compare'?'clear':'incorrect',correct&&result.audio_url)
       }
     } catch (error) {
       if (!this.closed) this.setData({submitError:error.message,checkFailed:true})

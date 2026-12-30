@@ -7,13 +7,12 @@
 <view class="skin course-route course-reader {{night?'night':''}} deci-surface {{!night&&!shopTheme?'sky-day':''}} pet-scene-page" style="{{palette}}">
   <template wx:if="{{!night&&!shopTheme}}" is="forest-scene" data="{{name:'study',night:night,shopTheme}}"/>
   <include src="../../templates/student-nav.wxml"/>
-  <template wx:if="{{loading}}" is="deci-loading" data="{{title:'正在加载教材内容…',motion,night}}"/>
-  <view wx:elif="{{pageError}}" class="cr-box cr-status deci-card" role="status">
+  <template wx:if="{{loading||refreshing}}" is="deci-loading" data="{{title:'正在加载教材内容…',motion,night}}"/>
+  <view wx:elif="{{pageError||refreshError}}" class="cr-box cr-status deci-card" role="status">
     <template wx:if="{{!guestLocked}}" is="companion" data="{{mood:'offline',motion}}"/>
-    <text>{{pageError}}</text><button class="cr-secondary deci-utility" bindtap="reload">再试一次</button>
+    <text>{{pageError||refreshError}}</text><button class="cr-secondary deci-utility" bindtap="reload">再试一次</button>
   </view>
   <block wx:elif="{{view}}">
-    <view wx:if="{{refreshError}}" class="cr-message" role="status">{{refreshError}}<button class="cr-link" bindtap="reload">重试</button></view>
     <view class="cr-box reader-heading deci-card">
       <image wx:if="{{cover && view.units}}" class="reader-cover" src="{{cover}}" mode="aspectFit" binderror="coverError" aria-hidden="true"/>
       <template wx:elif="{{view.units}}" is="sky-art" data="{{icon:'reader'}}"/>
@@ -27,7 +26,11 @@
       </view>
     </view>
     <block wx:if="{{view.book.self_study}}">
-      <view class="cr-box deci-card reader-study">
+      <view wx:if="{{!cardCount}}" class="cr-box deci-card reader-study" role="status">
+        <view class="cr-title">本册词卡正在审核</view>
+        <view class="reader-meta">暂时没有匹配的已审核词卡，请先选择其他教材。</view>
+      </view>
+      <view wx:else class="cr-box deci-card reader-study">
         <view class="reader-page-head"><text class="cr-label">词汇自学</text><text class="reader-meta">已拼对 {{completed}} / {{cardCount}}</text></view>
         <block wx:if="{{card}}">
           <view class="reader-cue">{{card.zh}}</view>
@@ -37,6 +40,7 @@
           <block wx:if="{{checked}}">
             <view class="reader-cue" selectable="true">{{card.en}}</view>
             <view wx:if="{{card.phonetic}}" class="reader-meta">{{card.phonetic}}</view>
+            <view wx:if="{{card.reading_note}}" class="reader-meta">{{card.reading_note}}</view>
             <button class="cr-main deci-action" bindtap="nextStudy" disabled="{{refreshing}}">{{correct?(remaining===1?'完成本册自学':'下一个'):(remaining===1?'再拼一次':'加入重练，继续')}}</button>
             <button class="cr-link" bindtap="studyDetail">查看词典释义与用法 ›</button>
           </block>
@@ -49,10 +53,11 @@
         <block wx:else>
           <view class="reader-cue">本册 {{cardCount}} 张词卡都拼对了</view>
           <view wx:if="{{missed}}">已重练并拼对 {{missed}} 个词</view>
+          <button wx:if="{{missed}}" class="cr-secondary deci-utility" bindtap="retryMissed">只练错词（{{missed}}）</button>
           <button class="cr-main deci-action" bindtap="restartStudy">再练一遍</button>
         </block>
       </view>
-      <view class="cr-box deci-card reader-meta">按本册词表匹配得词词典，释义与录音来自已核准词条。自学进度保存在本机，正式关卡待核准。</view>
+      <view wx:if="{{cardCount}}" class="cr-box deci-card reader-meta">按本册词表匹配得词词典，释义与录音来自已核准词条。自学进度保存在本机，正式关卡待核准。</view>
     </block>
     <view wx:if="{{view.units.length}}" class="cr-box reader-list deci-card">
       <view class="cr-title">单元目录</view>
@@ -75,7 +80,36 @@
     </view>
     <view wx:if="{{view.words.length}}" class="cr-box reader-list deci-card">
       <view class="cr-title">本课词汇</view>
-      <view wx:for="{{view.words}}" wx:key="id" class="reader-entry"><text class="reader-row-title" selectable="true">{{item.en}}</text><text selectable="true">{{item.zh}}</text><text wx:if="{{item.role==='review'}}" class="reader-meta">复习</text></view>
+      <view wx:for="{{view.words}}" wx:key="id" class="reader-entry">
+        <view class="reader-word">
+          <view class="reader-copy">
+            <text class="reader-row-title" selectable="true">{{item.en}}</text>
+            <text wx:if="{{item.phonetic}}" class="reader-meta" selectable="true">/{{item.phonetic}}/</text>
+            <view wx:if="{{item.reading_note}}" class="reader-meta">{{item.reading_note}}</view>
+            <text wx:if="{{item.role==='review'}}" class="reader-meta">复习</text>
+          </view>
+          <pronounce wx:if="{{item.audio_url}}" src="{{item.audio_url}}" term="{{item.en}}" icon-only="{{true}}"/>
+        </view>
+        <block wx:if="{{item.senses.length}}">
+          <view wx:for="{{item.senses}}" wx:for-item="sense" wx:key="number" class="reader-word">
+            <text class="reader-copy" selectable="true">{{sense.pos}} {{sense.zh}}<text wx:if="{{sense.ipa}}" class="reader-meta"> /{{sense.ipa}}/</text></text>
+            <pronounce wx:if="{{sense.audio_url}}" src="{{sense.audio_url}}" term="{{item.en}}" icon-only="{{true}}"/>
+          </view>
+        </block>
+        <text wx:else selectable="true">{{item.zh}}</text>
+        <button wx:if="{{item.examples.length}}" class="reader-context-toggle" data-id="{{item.id}}" bindtap="toggleExamples"
+                aria-expanded="{{expandedWord===item.id}}">{{expandedWord===item.id?'收起原句':'教材原句 · '+item.examples.length}}</button>
+        <block wx:if="{{expandedWord===item.id}}">
+          <view wx:for="{{item.examples}}" wx:for-item="example" wx:key="id" class="reader-context">
+            <view class="reader-word">
+              <text class="reader-copy reader-meta">{{example.form}} · {{example.meaning}} · PDF 第 {{example.page}} 页</text>
+              <pronounce src="{{example.audio_url}}" term="{{example.en}}" label="听原句" icon-only="{{true}}"/>
+            </view>
+            <text class="reader-row-title" selectable="true">{{example.en}}</text>
+            <text selectable="true">{{example.zh}}</text>
+          </view>
+        </block>
+      </view>
     </view>
     <view wx:if="{{view.expressions.length}}" class="cr-box reader-list deci-card">
       <view class="cr-title">重点表达</view>

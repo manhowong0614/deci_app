@@ -3,7 +3,7 @@
  --club-ink:var(--ink,#284838);--club-paper:var(--paper,#fffdf6);--club-edge:var(--edge,#1d5745);
  --club-yellow:var(--sun,#ffda64);--club-coral:var(--coral,#ff875f);--club-mint:var(--mint,#c7e784);--club-aqua:var(--aqua,#a8e1d2);
  --shop-radius:var(--radius-card,24rpx);--shop-control:var(--radius-control,18rpx);
- font-family:var(--font-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif);
+ font-family:var(--font-ui);
  font-size:var(--font-body,14px);line-height:1.6;color:var(--ink);background-color:var(--bg);letter-spacing:0;
 }
 .deci-ui button,.deci-ui input,.deci-ui textarea{font-family:inherit;letter-spacing:0}

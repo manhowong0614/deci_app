@@ -78,6 +78,7 @@ const methods={
     const previous=this.data.missionRound
     const item=run.item
     const newRound=previous?.id!==run.id
+    if(newRound||packet?.action==='replay')score.stopVoice(this)
     // Do not infer a duration for rounds resumed from another session.
     if(newRound)this.roundStart=run.revision===0&&run.status==='active'?run.now:null
     const changed=newRound||old?.id!==item?.id
@@ -91,7 +92,7 @@ const methods={
     const deskRemaining=readDuelTimer(this,run)
     const patch={
       ...(changed?this.inputState():{}),
-      scopeLabel:run.extension?'原创拓展':run.book_practice?'全册巩固':isComparison(run.game)?'自主对照':run.mode==='practice'?'通关复习':'',
+      scopeLabel:run.extension?'原创拓展':run.unit_practice?'本单元巩固':run.book_practice?'全册巩固':isComparison(run.game)?'自主对照':run.mode==='practice'?'通关复习':'',
       missionRound:run,deskRemaining,deskClock:duelClock(deskRemaining),missionWaiting:!!this.mission.desk&&!item&&run.status==='active',
       question:this.displayQuestion(item?{...item,ticket:item.id,cards}:null),
       missionRemaining:item?.deadline_ms?Math.max(0,Math.ceil((item.deadline_ms-run.now_ms)/1000)):item?.deadline?Math.max(0,item.deadline-run.now):null,
@@ -176,7 +177,11 @@ const methods={
       else if(item)score.start(this)
       if(patch.resultView!==undefined)studentNav.refresh(this)
       if(patch.certificateOpen)this.loadCertificateName()
-      if(cue)this.playMatchSound(cue)
+      if(cue){
+        const success=packet.action==='answer'&&run.revision!==previous?.revision&&
+          (run.last?.verdict==='correct'||this.data.matchMission&&run.last?.verdict==='placed')
+        this.playMatchSound(cue,success&&run.last?.audio_url)
+      }
       if(patch.matchTransition){this.waitForMatchGroup();return}
       if(patch.questionTransition){this.waitForQuestion();return}
       if(this.mission.desk&&!item&&run.status==='active'){this.missionReady();return}

@@ -1,0 +1,57 @@
+<!-- Bounded layout tree. All content is plain text or a native control. -->
+<template name="content">
+  <image wx:if="{{node.brand}}" src="{{node.brand}}" mode="aspectFit" style="width:100%;height:100%;left:0;top:0" aria-hidden="true"/>
+  <image wx:elif="{{node.icon}}" src="{{atlas}}" mode="scaleToFill" style="{{node.icon}}" aria-hidden="true"/>
+  <image wx:elif="{{node.cover}}" class="dc-jacket" mode="aspectFit" lazy-load src="{{node.cover}}" data-cover="{{node.cover}}" binderror="coverError" aria-hidden="true"/>
+  <textarea wx:elif="{{node.field==='note'}}" class="dc-edit" value="{{node.value}}" placeholder="{{node.hint}}" data-name="note" bindinput="input" maxlength="600" auto-height="{{false}}"/>
+  <input wx:elif="{{node.field}}" class="{{node.field==='answer'?'dc-entry':'dc-search'}}" placeholder="{{node.hint}}" value="{{node.value}}" data-name="{{node.field}}" bindinput="input" bindconfirm="confirm" confirm-type="{{node.field==='answer'?'done':'search'}}" maxlength="100"/>
+  <picker wx:elif="{{node.date}}" mode="date" start="{{node.start}}" value="{{node.date}}" bindchange="changeDate">{{node.date}}</picker>
+  <block wx:else>{{node.text}}</block>
+</template>
+<template name="level7">
+  <view wx:for="{{nodes}}" wx:key="key" class="{{item.c}}" style="{{item.s}}" data-action="{{item.a}}" bindtap="{{item.a?'tap':''}}" hover-class="{{item.a?'dc-tap':'none'}}" hover-stay-time="60" aria-label="{{item.label}}">
+    <template is="content" data="{{node:item,atlas}}"/>
+  </view>
+</template>
+<template name="level6">
+  <view wx:for="{{nodes}}" wx:key="key" class="{{item.c}}" style="{{item.s}}" data-action="{{item.a}}" bindtap="{{item.a?'tap':''}}" hover-class="{{item.a?'dc-tap':'none'}}" hover-stay-time="60" aria-label="{{item.label}}">
+    <template wx:if="{{item.nodes}}" is="level7" data="{{nodes:item.nodes,atlas}}"/>
+    <template wx:else is="content" data="{{node:item,atlas}}"/>
+  </view>
+</template>
+<template name="level5">
+  <view wx:for="{{nodes}}" wx:key="key" class="{{item.c}}" style="{{item.s}}" data-action="{{item.a}}" bindtap="{{item.a?'tap':''}}" hover-class="{{item.a?'dc-tap':'none'}}" hover-stay-time="60" aria-label="{{item.label}}">
+    <template wx:if="{{item.nodes}}" is="level6" data="{{nodes:item.nodes,atlas}}"/>
+    <template wx:else is="content" data="{{node:item,atlas}}"/>
+  </view>
+</template>
+<template name="level4">
+  <view wx:for="{{nodes}}" wx:key="key" class="{{item.c}}" style="{{item.s}}" data-action="{{item.a}}" bindtap="{{item.a?'tap':''}}" hover-class="{{item.a?'dc-tap':'none'}}" hover-stay-time="60" aria-label="{{item.label}}">
+    <template wx:if="{{item.nodes}}" is="level5" data="{{nodes:item.nodes,atlas}}"/>
+    <template wx:else is="content" data="{{node:item,atlas}}"/>
+  </view>
+</template>
+<template name="level3">
+  <view wx:for="{{nodes}}" wx:key="key" class="{{item.c}}" style="{{item.s}}" data-action="{{item.a}}" bindtap="{{item.a?'tap':''}}" hover-class="{{item.a?'dc-tap':'none'}}" hover-stay-time="60" aria-label="{{item.label}}">
+    <template wx:if="{{item.nodes}}" is="level4" data="{{nodes:item.nodes,atlas}}"/>
+    <template wx:else is="content" data="{{node:item,atlas}}"/>
+  </view>
+</template>
+<template name="level2">
+  <view wx:for="{{nodes}}" wx:key="key" class="{{item.c}}" style="{{item.s}}" data-action="{{item.a}}" bindtap="{{item.a?'tap':''}}" hover-class="{{item.a?'dc-tap':'none'}}" hover-stay-time="60" aria-label="{{item.label}}">
+    <template wx:if="{{item.nodes}}" is="level3" data="{{nodes:item.nodes,atlas}}"/>
+    <template wx:else is="content" data="{{node:item,atlas}}"/>
+  </view>
+</template>
+<template name="level1">
+  <view wx:for="{{nodes}}" wx:key="key" class="{{item.c}}" style="{{item.s}}" data-action="{{item.a}}" bindtap="{{item.a?'tap':''}}" hover-class="{{item.a?'dc-tap':'none'}}" hover-stay-time="60" aria-label="{{item.label}}">
+    <template wx:if="{{item.nodes}}" is="level2" data="{{nodes:item.nodes,atlas}}"/>
+    <template wx:else is="content" data="{{node:item,atlas}}"/>
+  </view>
+</template>
+<template name="level0">
+  <view wx:for="{{nodes}}" wx:key="key" class="{{item.c}}" style="{{item.s}}" data-action="{{item.a}}" bindtap="{{item.a?'tap':''}}" hover-class="{{item.a?'dc-tap':'none'}}" hover-stay-time="60" aria-label="{{item.label}}">
+    <template wx:if="{{item.nodes}}" is="level1" data="{{nodes:item.nodes,atlas}}"/>
+    <template wx:else is="content" data="{{node:item,atlas}}"/>
+  </view>
+</template>

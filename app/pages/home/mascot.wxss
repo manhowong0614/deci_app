@@ -24,7 +24,7 @@
 .mascot-heart{left:77%;top:27%;opacity:0}
 .mascot-heart .mascot-sheet{top:-100%}
 .mascot-hi,.mascot-zzz{
-  position:absolute;left:-1%;top:6%;font:italic 900 clamp(18px,6.1vw,30px)/1.1 Arial,sans-serif;
+  position:absolute;left:-1%;top:6%;font:italic 900 clamp(18px,6.1vw,30px)/1.1 var(--font-ui);
   letter-spacing:-1px;color:#275538;transform:rotate(-12deg);transform-origin:100% 100%;
   text-shadow:-2px -2px white,0 -3px white,2px -2px white,3px 0 white,2px 2px white,0 3px white,-2px 2px white,-3px 0 white,0 5px #31573a40
 }

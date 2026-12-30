@@ -1,5 +1,5 @@
 /* Common forest controls. The illustrated play fields and their custom states stay local. */
-.deci-play.deci-play{background:var(--bg,#f6fbe9);color:var(--ink,#294b36);font-family:var(--font-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif)}
+.deci-play.deci-play{background:var(--bg,#f6fbe9);color:var(--ink,#294b36);font-family:var(--font-ui)}
 .deci-game-hud{margin:0 0 10px;padding:8px 12px 9px;border:1px solid var(--line,#b7ce90);border-radius:16px;background:var(--paper,#fffef7);color:var(--ink,#294b36)}
 .deci-game-hud-line{display:flex;min-width:0;align-items:center;gap:7px;font-size:13px;font-weight:750;line-height:1.35}
 .deci-game-hud-line>image{flex:none;width:23px;height:23px}.deci-game-hud-mode{color:var(--muted,#52664b);font-weight:550}

@@ -3,9 +3,6 @@ const duration={hello:2200,read:3600,chase:4200,wink:2000,nap:3900}
 const reactions=['chase','wink','hello','read','nap']
 const idle=['read','chase','read','nap','wink']
 
-function covered(d){
- return d.layoutEditing||d.authOpen||d.moreOpen||d.checkInOpen||d.inviteOpen||d.learningDialog||d.openingGame
-}
 function ready(page){
  return !page.disposed&&page.appearanceVisible!==false&&page.lobbyReady&&page.mascotReady&&page.data.mascotArt
 }
@@ -14,7 +11,7 @@ function wait(page){
  page.mascotTimer=setTimeout(()=>{
   page.mascotTimer=null
   if(!ready(page)||page.data.motion==='quiet')return
-  if(covered(page.data))return wait(page)
+  if(page.lobbyCovered())return wait(page)
   const i=page.idleIndex||0
   page.idleIndex=(i+1)%idle.length
   play(page,idle[i],false)
@@ -34,6 +31,10 @@ function play(page,action,interactive){
 }
 
 module.exports={
+ lobbyCovered(){
+  const d=this.data
+  return d.layoutEditing||d.authOpen||d.moreOpen||d.checkInOpen||d.inviteOpen||d.learningDialog||d.openingGame||d.nightPrompt
+ },
  mascotLoaded(){
   this.mascotReady=true
   this.welcomeOnce()
@@ -48,11 +49,11 @@ module.exports={
   if(!ready(this))return
   if(this.welcomed)return wait(this)
   this.welcomed=true
-  if(this.data.motion==='quiet'||covered(this.data))return wait(this)
+  if(this.data.motion==='quiet'||this.lobbyCovered())return wait(this)
   play(this,'hello',true)
  },
  greetMascot(){
-  if(this.disposed||this.appearanceVisible===false||covered(this.data)||this.responding)return
+  if(this.disposed||this.appearanceVisible===false||this.lobbyCovered()||this.responding)return
   if(!this.data.mascotArt||this.data.motion==='quiet')return play(this,'hello',true)
   const start=this.reactionIndex||0
   const index=reactions[start]===this.data.mascotAction?(start+1)%reactions.length:start

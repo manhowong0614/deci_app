@@ -97,7 +97,7 @@ test('从地图切换教材及访客登录过期时不沿用旧标题',async t=>
 })
 
 test('首页连续点击继续闯关只进一层，导航失败和返回后均可再次进入',t=>{
-  const page=pageOf(t,'pages/home/home')
+  const page=pageOf(t,'pages/home/classic')
   const hops=[]
   global.wx.navigateTo=opts=>hops.push(opts)
   page.setData({courseBook:{id:'a'}})

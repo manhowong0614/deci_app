@@ -3,7 +3,7 @@ const studentNav=require('../../lib/student-nav')
 const {url}=require('../../lib/training')
 const {catalogGoals,catalogMaterials,selection,selectionView,materialScroll,coverError}=require('../../lib/materials')
 const recall=require('./recall')
-const materials=[['translations','释义','gloss_en'],['sentences','例句','sentence_en'],['phrases','短语','phrase_en'],['synonyms','近义词','synonym_en'],['cognates','同根词','cognate_en']]
+const materials=[['translations','释义','gloss_en'],['parallel_forms','教材并列用法','form_en'],['sentences','例句','sentence_en'],['phrases','短语','phrase_en'],['synonyms','近义词','synonym_en'],['cognates','同根词','cognate_en']]
 register({
   ...recall.methods,
   data:{...recall.empty,draft:'',term:'',total:null,editions:null,rows:[],cursor:null,lookupStart:false,
@@ -31,7 +31,7 @@ register({
         rows:(detail[key]||[]).map((r,index)=>({
           id:key+'-'+index,
           en:r[field],zh:r.gloss_zh,pos:r.part_of_speech||'',audio_url:r.audio_url||null,
-          sense:r.sense_no||null,page:r.source_page||null,form:r.matched_form||'',
+          ipa:r.phonetic_us||'',sense:r.sense_no||null,page:r.source_page||null,form:r.matched_form||'',
           source:r.source_label||(r.source_page?'教材原句':'')
         }))
       })).filter(s=>s.rows.length)
@@ -78,6 +78,7 @@ register({
   group(e){selectionView(this,selection(this.catalog,this.data.goal,{group:e.currentTarget.dataset.id}))},
   book(e){
     const book=this.data.volumes[Number(e.currentTarget.dataset.i)]
+    if(book?.catalogOnly)return
     if(book?.selfStudy)return studentNav.open(this,url('course-content',{book:book.id}))
     if(book && book.wordCount!==0)studentNav.open(this,url('dictionary',{view:'words',slug:book.id,label:book.title}))
   },

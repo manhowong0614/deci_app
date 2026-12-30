@@ -1,5 +1,6 @@
 // One loop per visible game. The learner's voice and textbook recordings always have priority.
 const personal=require('../../lib/personal')
+const voice=require('../../lib/answer-voice')
 const {songs,track}=require('./score-assets')
 function allowed(page){
   const d=page.data
@@ -74,4 +75,8 @@ function leave(page){
   page.musicFailed=false
   close(page)
 }
-module.exports={start,silence,release,leave,close,track}
+function speak(page,path,finished,options){
+  if(page.data.playing)return false
+  return voice.play(page,path,finished,{...options,focus:{acquire:silence,release}})
+}
+module.exports={start,silence,release,leave,close,track,speak,stopVoice:voice.stop}

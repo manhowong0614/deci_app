@@ -59,11 +59,12 @@ const preview=id=>api.coursePreview('GET','/course-map'+(id?'?book='+encodeURICo
 const contentQuery=({book,unit,lesson,section})=>api.query({book,unit,lesson,section})
 const content=scope=>api.coursePreview('GET','/book-content?'+contentQuery(scope))
 const contentPage=scope=>'/pages/course-content/course-content?'+contentQuery(scope)
-const bookCover=book=>cover(book.id,book.cover_url)
+const bookCover=book=>cover(book.id,book.self_study?'':book.cover_url)
 function picker(list,id,state={}){
   const selected=list.find(b=>b.id===id)
   const rows=list.map(b=>({id:b.id,goal:b.stage||'其他',group:b.edition||'其他版本',kind:'textbook',units:[],
-    wordCount:null,title:b.volume?.length>2?b.volume:b.title,cover:bookCover(b),editionNote:b.practiceUnavailable?'词对不足':''}))
+    wordCount:null,title:b.volume?.length>2?b.volume:b.title,cover:bookCover(b),
+    editionNote:b.catalog_only?'待审核':b.practiceUnavailable?'词对不足':''}))
   const stages=[...new Set(['小学','初中','高中',...rows.map(b=>b.goal)])]
   const goal=stages.includes(state.goal)?state.goal:selected?.stage||rows[0]?.goal||stages[0]
   const picked=selection(rows,goal,{id,group:state.group||selected?.edition})
@@ -72,7 +73,7 @@ function picker(list,id,state={}){
   const index=new Map(list.map(b=>[b.id,b]))
   for(const card of volumeCards){
     const book=index.get(card.id)
-    card.selfStudy=!!book.self_study
+    card.selfStudy=!!book.self_study&&!book.catalog_only
     if(book.stage==='高中'&&book.grade_label)card.caption=book.grade_label+' · '+book.volume
   }
   const publisher=index.get(volumeCards[0]?.id)?.publisher||''
@@ -84,13 +85,14 @@ function activeRun(mission,id){
 function gameOption(mission,skill,game,id){
   const run=activeRun(mission,id)
   const active=!!run&&run.mode!=='trial'
-  const advances=!!game&&!mission.completed&&!game.comparison&&!game.book_practice&&
+  const advances=!!game&&!mission.completed&&!game.comparison&&!game.book_practice&&!game.unit_practice&&
     (game.advances??(skill?.required&&!skill.passed&&mission.ready))
   const remaining=game?.remaining??game?.practice_left
   const quotaBlocked=!!game&&!active&&remaining===0
   const allowed=active||!!game&&!quotaBlocked
   const label=active?'继续上次':!game?'本册暂无可用题目':quotaBlocked?'今日次数已用完':
-    advances?'达标过关':game.extension?'原创拓展':game.comparison?'自主对照':mission.completed?'通关复习':'全册巩固'
+    advances?'达标过关':game.extension?'原创拓展':game.unit_practice?'本单元巩固':game.book_practice?'全册巩固':
+    game.comparison?'自主对照':mission.completed?'通关复习':'全册巩固'
   return {mode:'learn',active,advances,allowed,label,quotaBlocked,memberOffer:quotaBlocked&&!mission.plus,remaining,
     alternative:!quotaBlocked?'':mission.can_review?'免费复习已学内容':'换个游戏练',
     quotaText:!active&&allowed&&Number.isInteger(remaining)?'本游戏剩 '+remaining+' 次':''}

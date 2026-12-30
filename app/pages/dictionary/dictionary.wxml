@@ -58,12 +58,14 @@
         <view class="section">{{item.title}}<text wx:if="{{item.rows.length>1}}" class="term-count">{{item.rows.length}}</text></view>
         <view wx:for="{{item.rows}}" wx:for-item="line" wx:key="id" class="entry">
           <view wx:if="{{item.key==='translations'}}" class="student-word-meaning">
-            <text>{{line.sense ? line.sense+'. ' : ''}}{{line.pos}}</text><view>{{line.zh}}</view>
+            <text>{{line.sense ? line.sense+'. ' : ''}}{{line.pos}}</text>
+            <view class="meaning-body">{{line.zh}}<view wx:if="{{line.ipa}}" class="dictionary-phonetics" lang="en">美 /{{line.ipa}}/</view></view>
+            <pronounce wx:if="{{line.ipa&&line.audio_url}}" icon-only="{{true}}" class="entry-audio" src="{{line.audio_url}}" term="{{detail.headword}}"/>
           </view>
           <view wx:if="{{line.source}}" class="dictionary-phonetics">{{line.source}}<text wx:if="{{line.sense}}"> · 义项 {{line.sense}}</text><text wx:if="{{line.form}}"> · {{line.form}}</text><text wx:if="{{line.page}}"> · PDF 第 {{line.page}} 页</text></view>
           <view wx:if="{{line.en}}" class="spread term-english">
             <text selectable lang="en" class="{{item.key==='translations'?'student-definition-en':''}}">{{item.key==='translations'||!line.pos?line.en:(line.pos+' '+line.en)}}</text>
-            <pronounce icon-only="{{true}}" class="entry-audio" wx:if="{{line.audio_url}}" src="{{line.audio_url}}" term="{{line.en}}"/>
+            <pronounce icon-only="{{true}}" class="entry-audio" wx:if="{{line.audio_url&&(item.key!=='translations'||!line.ipa)}}" src="{{line.audio_url}}" term="{{line.en}}"/>
           </view>
           <view wx:if="{{item.key!=='translations'&&line.zh}}" class="term-translation">{{line.zh}}</view>
         </view>

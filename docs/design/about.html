@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>得词 · 换个场景会用吗？</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eeede9;color:#1c2829;font:16px/1.55 "Times New Roman",Times,"Noto Serif SC","Songti SC",SimSun,serif}
+main{min-height:100svh;display:flex;align-items:center;justify-content:center;gap:clamp(48px,8vw,144px);padding:32px}
+aside{width:min(36vw,464px)}h1,h2,h3,p{margin:0}h1{font-weight:500;font-size:clamp(30px,4vw,55px);line-height:1.3;margin:28px 0 22px}
+aside p{color:#475657;max-width:320px;line-height:1.9}em,mark,.key{color:var(--gold,#805d2f);background:none}mark{font-weight:bold}
+ol{padding:0;list-style:none;margin:42px 0 0;border-top:1px solid #1c28291c}
+li{padding:12px 0;border-bottom:1px solid #1c28291c;color:#626b6c;font-size:15px}
+li.active{color:#805d2f;font-weight:bold}
+.phone{--fg:#1c2829;--dim:#475657;--base:#faf8f2;--a:#aec7c6;--b:#f1ddb9;--c:#bdd2d2;--d:#ede2cf;--gold:#805d2f;--btn:#213335;--lit:#fffaf0;--fill:#ffffff87;--line:#ffffffd9;--rule:#1c282921;--card:linear-gradient(128deg,#ffffffc7,#fffef97d);
+width:390px;max-width:100%;min-height:770px;border-radius:44px;
+background:radial-gradient(ellipse 93% 42% at 0 -1%,var(--a) 1%,transparent 90%),radial-gradient(ellipse 83% 40% at 103% 18%,var(--b),transparent 86%),radial-gradient(ellipse 82% 46% at 2% 98%,var(--c),transparent 83%),radial-gradient(ellipse 90% 39% at 102% 86%,var(--d),transparent 81%),var(--base);
+color:var(--fg);padding:28px 25px 32px;box-shadow:0 22px 48px -23px #15272655;display:flex;flex-direction:column}
+.phone.night{--fg:#f8f1e4;--dim:#cfcdc7;--base:#151719;--a:#354347;--b:#544531;--c:#243337;--d:#3c332a;--gold:#ebd4a7;--btn:#ebd4a7;--lit:#2b251d;--fill:#ffffff0f;--line:#f4e4c829;--rule:#f8f1e421;--card:linear-gradient(118deg,#ffffff17,#ffffff08)}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+button,input{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:active{opacity:.65}button:disabled{opacity:.6;cursor:default}
+button{min-height:40px}nav button{font-size:14px;color:var(--dim)}nav strong{font-size:18px}
+.k{letter-spacing:.14em;font-size:11.5px;text-transform:uppercase;color:var(--dim,#475657)}
+h2{font-size:28px;line-height:1.35;font-weight:500;margin:8px 0 22px}
+h3{font-size:45px;font-weight:400;line-height:1.15;margin:14px 0 3px}
+.hero{font-size:38px;line-height:1.14}
+.card{border:1px solid var(--line);border-radius:26px;padding:21px;background:var(--card);box-shadow:0 16px 25px -19px #23343536}
+.line{padding-top:16px;border-top:1px solid var(--rule);margin-top:16px}
+.en{font-size:22px;line-height:1.36;margin:9px 0 6px}
+.hint{color:var(--dim);font-size:14px;line-height:1.75}
+.prompt{margin:21px 0 15px;line-height:1.75}
+.option,.primary{border:1px solid var(--line);border-radius:32px;background:var(--fill);flex:1;min-height:51px;font-size:20px}
+.option.picked{border-color:var(--gold);color:var(--gold);font-weight:600}
+.primary{background:var(--btn);color:var(--lit);font-size:16px;width:100%;letter-spacing:.045em;font-weight:600}
+.reply{margin-top:16px;border-left:2px solid var(--gold);padding-left:15px}
+.blank{display:inline-block;border-bottom:1.5px solid var(--gold);min-width:58px;text-align:center;color:var(--gold);line-height:1.28}
+input{width:85px;cursor:text;border-radius:0}
+#scene{margin:27px 0 18px}
+footer{margin-top:auto}.bar{height:3px;background:var(--rule);margin:10px 0 22px;border-radius:9px}
+#progress{background:var(--gold);height:100%;border-radius:inherit}
+.tiny{font-size:13px;color:var(--dim)}.textbtn{color:var(--gold);font-size:14px}
+.reply:empty,[hidden]{display:none}
+@media(max-width:840px){main{padding:0}aside{display:none}.phone{width:min(100%,460px);min-height:100svh;border-radius:0;padding:calc(18px + env(safe-area-inset-top)) min(6vw,28px) calc(22px + env(safe-area-inset-bottom))}}
+@media(min-width:841px){main{padding:18px}.phone{padding-block:22px;min-height:min(804px,calc(100svh - 36px))}#scene{margin:18px 0 10px}.card{padding:18px}.prompt{margin:17px 0 12px}}
+@media(max-height:720px){#scene{margin:13px 0}h2{font-size:25px;margin-bottom:16px}.card{padding:16px}.en{font-size:20px}.prompt,.reply{margin-top:12px}.bar{margin-bottom:14px}}
+</style>
+<main>
+<aside>
+<div class="k">得词　 /　 Product concept</div>
+<h1>从课本里学，<br>换个场景<em>也会用。</em></h1>
+<p>试着跟校报记者聊两句。换一个介词，看对方会怎么接话。</p>
+<ol><li>01　读懂书里的用法</li><li>02　看看对方听懂了什么</li><li>03　自己问一句</li><li>04　隔天换个话题</li></ol>
+</aside>
+<section class="phone">
+<nav><strong>得词</strong><span class="tiny">训练体验 · 样例</span><button id="theme">夜间</button></nav>
+<div id="scene" aria-live="polite"></div>
+<footer>
+<div class="row"><span class="k" id="stage"></span><button id="restart" class="tiny">重新体验</button></div>
+<div class="bar"><div id="progress"></div></div>
+<button id="next" class="primary"></button>
+</footer>
+</section>
+</main>
+<template id="learn">
+  <div class="k">课内学习　 /　 New words</div>
+  <h2 class="hero">New <em>words.</em></h2><div class="card"><div class="k">01　 /　 05</div>
+  <h3>about</h3><div class="hint">美　/əˈbaʊt/</div>
+  <div class="line"><b>prep.　关于</b><p class="en">I can ask and answer questions <mark>about</mark> names and classes.</p><p class="hint">我会询问和回答有关姓名和班级的问题。</p></div>
+  <div class="line"><p class="en">ask <mark>about</mark> something</p><p class="hint">打听某件事</p></div></div>
+  <p class="prompt">如果你想打听校报的事，开口该怎么问？</p>
+</template>
+<template id="fair">
+  <div class="k">校园开放日　 /　 School fair</div><h2>校报社正在招新</h2>
+  <div class="card"><div class="k">Mia　·　校报记者</div><p class="en">Hi! How can I help?</p><p class="hint">你好，有什么想问的吗？</p>
+  <div class="line"><div class="k">You</div><p class="en">Can I ask <span class="blank" id="word"></span> the school paper?</p></div></div>
+  <p class="prompt">你想打听校报的事，再决定要不要加入。</p>
+  <div class="row"><button class="option">for</button><button class="option">about</button></div><div id="feedback" class="reply"></div>
+</template>
+<template id="practice">
+  <div class="k" id="place"></div><h2 id="heading"></h2>
+  <div class="card"><div class="k" id="speaker"></div><p class="en" id="opening"></p><p class="hint" id="zh"></p></div>
+  <p class="prompt" id="goal"></p>
+  <div class="card"><div class="k">You</div><p class="en"><span id="prefix"></span> <input id="answer" class="blank" maxlength="20" spellcheck="false" aria-label="填写一个英文单词" autocapitalize="off" autocomplete="off">?</p>
+  <p class="hint">先说出整句，再填一个词。</p></div>
+  <button id="hint" class="textbtn">给我一点提示</button><div id="feedback" class="reply"></div>
+</template>
+<script>
+const $=id=>document.getElementById(id)
+const phone=document.querySelector('.phone')
+let first=''
+$('theme').onclick=()=>{$('theme').textContent=phone.classList.toggle('night')?'日间':'夜间'}
+$('restart').onclick=()=>{first='';draw(0)}
+function button(label,fn){
+  $('next').textContent=label
+  $('next').onclick=fn
+  $('next').disabled=!fn
+}
+function draw(n){
+  document.querySelectorAll('li').forEach((el,i)=>el.classList.toggle('active',i===n))
+  $('stage').textContent=['01 / 04　Learn','02 / 04　In context','03 / 04　Your turn','04 / 04　Recall'][n]
+  $('progress').style.width=25*(n+1)+'%'
+  $('scene').replaceChildren($(['learn','fair','practice','practice'][n]).content.cloneNode(true))
+  if(n===0)return button('去校园开放日　→',()=>draw(1))
+  if(n===1){
+    const options=[...document.querySelectorAll('.option')]
+    for(const el of options)el.onclick=()=>{
+      const answer=el.textContent
+      if(!first)first=answer
+      $('word').textContent=answer
+      options.forEach(o=>o.classList.toggle('picked',o===el))
+      const ok=answer==='about'
+      $('feedback').innerHTML=ok?
+        '<div class="k">Mia</div><p class="en">Sure! What would you like to know?</p><p class="hint">她听懂了你想了解校报，等着你继续提问。</p>':
+        '<div class="k">Mia</div><p class="en">Of course. Here’s a copy!</p><p class="hint">她递给你一份报纸。ask for 是向人索要东西。想打听校报的事，再换一个词试试。</p>'
+      button(ok?'接着问她　→':'换个词试试',ok?()=>draw(2):()=>options[1].click())
+    }
+    return button('选一个词，看看她怎么回答',null)
+  }
+  const review=n===3
+  let helped=false
+  $('place').textContent=review?'次日复习模拟　 /　 At lunch':'校报社　 /　 Your turn'
+  $('heading').textContent=review?'午餐时，朋友带来一本新书':'这次，自己问一句'
+  $('speaker').textContent=review?'Lin　·　同桌':'Mia　·　校报记者'
+  $('opening').textContent=review?'I’ve just finished this book. I loved it!':'I write for the school paper every week.'
+  $('zh').textContent=review?'我刚读完这本书。特别喜欢！':'我每周都给校报写稿。'
+  $('goal').textContent=review?'问问他，这本书讲的是什么？':'问问她，你通常写些什么？'
+  $('prefix').textContent=review?'What’s it':'What do you usually write'
+  const input=$('answer')
+  $('hint').onclick=()=>{
+    helped=true
+    $('feedback').innerHTML='<p class="hint">你想问的是内容或主题。想想第一句中表示“关于”的词，首字母是 a。</p>'
+    input.focus()
+  }
+  function submit(){
+    if(!input.value.trim()){input.focus();return}
+    if(input.value.trim().toLowerCase()!=='about'){
+      helped=true
+      $('feedback').innerHTML='<p class="hint">表示“关于什么”时，这里用 about。再把整句说一遍，然后补上这个词。</p>'
+      input.select()
+      return
+    }
+    input.value='about';input.disabled=true;$('hint').hidden=true
+    $('feedback').innerHTML=review?
+      '<div class="k">Lin</div><p class="en">It’s about a boy who can fly.</p><p class="hint">'+(helped?'这次借助提示完成。下次再换个话题，试试独立说出来。':'这次你独立问出了书的内容。')+'</p>':
+      '<div class="k">Mia</div><p class="en">I write about school sports.</p><p class="hint">我写校园体育报道。'+(first==='for'?'记住这次区别，ask for 是索要，ask about 是打听。':'你从打听校报，聊到了她写的内容。')+'</p>'
+    button(review?'再体验一次':'模拟次日复习　→',review?()=>$('restart').click():()=>draw(3))
+  }
+  input.onkeydown=e=>{if(e.key==='Enter')submit()}
+  button('看看对方怎么回答',submit)
+}
+draw(0)
+</script>
+</html>

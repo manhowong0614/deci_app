@@ -20,7 +20,7 @@ register({
  },
  onHide(){cancelCheck(this)},
  onUnload(){cancelCheck(this)},
- openCompanion(){if(!this.data.busy)wx.switchTab({url:'/pages/station/station'})},
+ openCompanion(){if(!this.data.busy)wx.navigateTo({url:'/pages/station/station'})},
  async fetchView(){
   const list=await books.shelf()
   const book=books.pageBook(this,list)

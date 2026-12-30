@@ -244,7 +244,7 @@ page { background:#f4f8e9; color:#284933; }
 .sky-day.writing-world .writing-main.is-recording{background:var(--bad-bg);color:var(--bad-ink);border-color:var(--bad-line)}
 .sky-day.scene-maze .writing-round .writing-task{background:transparent;text-align:center;justify-content:center}
 .sky-day.scene-maze .writing-task-copy{align-items:center;display:flex;flex-direction:column;gap:14px}
-.sky-day.scene-maze .writing-task .writing-prompt{order:-1;font-size:30px;font-family:"Trebuchet MS",var(--font-ui)}
+.sky-day.scene-maze .writing-task .writing-prompt{order:-1;font-size:30px;font-family:var(--font-ui)}
 .sky-day.scene-maze .writing-task .writing-clue{font-size:15px}
 .sky-day.scene-maze .writing-options.choice-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .sky-day.scene-maze .writing-options.choice-list .writing-chip{justify-content:center;text-align:center;min-height:56px}

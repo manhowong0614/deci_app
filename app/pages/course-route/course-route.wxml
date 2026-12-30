@@ -53,7 +53,7 @@
                 </view>
                 <text class="cr-shelf-caption">{{night||shopTheme?'':item.edition+' '}}{{item.caption}}</text>
                 <text wx:if="{{item.selfStudy}}" class="cr-study-label">词汇自学 ›</text>
-                <text wx:elif="{{!night&&!shopTheme}}" class="sky-tag">{{bookId===item.id?'当前':'›'}}</text>
+                <text wx:elif="{{!night&&!shopTheme&&!item.statusText}}" class="sky-tag">{{bookId===item.id?'当前':'›'}}</text>
                 <text wx:if="{{item.statusText}}" class="cr-shelf-unavailable">{{item.statusText}}</text>
               </button>
             </view>

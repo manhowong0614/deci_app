@@ -1,0 +1,43 @@
+<import src="./nodes.wxml"/>
+<view class="dc-root dc-{{theme}} dc-n{{screen}} {{arrival}}" style="{{metrics}}">
+  <view class="dc-paper">
+    <block wx:if="{{sceneUrl}}">
+      <image class="dc-wall {{wallReady?'dc-ready':''}}" mode="aspectFill" webp="{{true}}" bindload="sceneLoaded" src="{{sceneUrl}}" data-src="{{sceneUrl}}" binderror="sceneError" aria-hidden="true"/>
+      <view class="dc-veil"/>
+    </block>
+  </view>
+  <view class="dc-flow" style="{{insets}}">
+    <template is="level0" data="{{nodes,atlas}}"/>
+  </view>
+  <block wx:if="{{authOpen}}">
+    <view class="dc-mask" catchtouchmove="authHold" bindtap="closeAuth"/>
+    <view class="dc-auth" role="dialog">
+      <view class="dc-between">
+        <view class="dc-h2">{{authPolicy?authPolicyTitle:'登录得词'}}</view>
+        <view class="dc-cross" bindtap="{{authPolicy?'closeAuthPolicy':'closeAuth'}}" aria-label="关闭">×</view>
+      </view>
+      <block wx:if="{{authPolicy}}">
+        <scroll-view scroll-y>
+          <view wx:for="{{authPolicySections}}" wx:key="title" class="dc-pad">
+            <view class="dc-h3">{{item.title}}</view>
+            <view class="dc-note">{{item.text}}</view>
+          </view>
+          <view wx:if="{{authPolicy==='privacy'}}" class="dc-gold dc-pad" bindtap="openAuthPrivacyGuide">微信隐私保护指引 ›</view>
+        </scroll-view>
+        <view class="dc-btn dc-dark" bindtap="closeAuthPolicy">返回登录</view>
+      </block>
+      <block wx:else>
+        <view class="dc-note">登录后可查看教材与词典。学习计划、练习进度和笔记按账号保存在本机。</view>
+        <view class="dc-terms">
+          <checkbox-group bindchange="changeAuthAgreement">
+            <label><checkbox value="agree" checked="{{authAgreed}}" color="#805d2f"/>我已阅读并同意</label>
+          </checkbox-group>
+          <text class="dc-gold" data-view="terms" bindtap="showAuthPolicy">用户协议</text>和
+          <text class="dc-gold" data-view="privacy" bindtap="showAuthPolicy">隐私政策</text>
+        </view>
+        <view wx:if="{{authError}}" class="dc-alert">{{authError}}</view>
+        <view class="dc-btn dc-dark" bindtap="confirmAuth">{{authBusy?'正在登录…':'微信登录'}}</view>
+      </block>
+    </view>
+  </block>
+</view>

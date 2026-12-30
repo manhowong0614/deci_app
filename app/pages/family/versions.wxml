@@ -5,7 +5,7 @@
   <template wx:if="{{!night&&!shopTheme}}" is="forest-scene" data="{{name:'study',night:night,shopTheme}}"/>
   <include src="../../templates/network.wxml"/>
   <view class="fam ver-list" wx:if="{{!loading&&!pageError}}">
-    <image class="ver-brand" mode="aspectFit" src="{{art.image('/assets/sky/deci-logo.png')}}" aria-label="得词"/>
+    <image class="ver-brand" mode="aspectFit" src="{{art.image(night?'/assets/sky/deci-logo-night.png':'/assets/sky/deci-logo.png')}}" aria-label="得词"/>
     <button wx:for="{{versions}}" wx:key="id" data-id="{{item.id}}" bindtap="choose"
       class="ver-choice {{current===item.id?'ver-selected':''}}" aria-pressed="{{current===item.id}}"
       hover-class="ver-pressed" hover-stay-time="90">

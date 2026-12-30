@@ -14,7 +14,7 @@ function catalogue(mission){
     const brief=entry.id==='match'?'把词卡和对应释义配对，消除整组卡片。':(writing[entry.id]||textbook[entry.id])?.brief
     const option=books.gameOption(mission,skill,game,entry.id)
     return {...entry,brief,cover:image(entry.cover)||entry.cover,...option,extension:!!game?.extension,
-      skill:skill?.id||'',skillLabel:skill?.label||'',selfCheck:!!game?.comparison,wholeBook:!!game?.book_practice}
+      skill:skill?.id||'',skillLabel:skill?.label||'',selfCheck:!!game?.comparison,wholeBook:!!game?.book_practice||!!game?.unit_practice}
   }).filter(Boolean)})).filter(group=>group.games.length)
   const visible=menu.flatMap(group=>group.games)
   for(const item of mission?.recommendations||[]){
@@ -53,7 +53,7 @@ function bookHeading(title=''){
 }
 function previousTitle(requested){
   const source=typeof getCurrentPages==='function'&&getCurrentPages().slice(-2,-1)[0]
-  const book=source?.route==='pages/home/home'?source.data.courseBook:
+  const book=['pages/home/home','pages/home/classic'].includes(source?.route)?source.data.courseBook:
     source?.route==='pages/course-route/course-route'?source.data.course?.book:null
   return book&&(!requested||book.id===requested)?book.title:''
 }

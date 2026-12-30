@@ -18,9 +18,36 @@ function load(t,route,query={}){
 }
 const tap=id=>({currentTarget:{dataset:{id}}})
 
+test('教材原句只展开所点的词条，再次点击收起',t=>{
+  const page=load(t,'pages/course-content/course-content',{book:'test'})
+  page.toggleExamples(tap('one'))
+  assert.equal(page.data.expandedWord,'one')
+  page.toggleExamples(tap('two'))
+  assert.equal(page.data.expandedWord,'two')
+  page.toggleExamples(tap('two'))
+  assert.equal(page.data.expandedWord,'')
+})
+
+test('拼读保留 I 和缩写的首字母大小写，撇号没有独立发音按钮',t=>{
+  const before=global.wx
+  global.wx={getExtConfigSync:()=>null}
+  t.after(()=>{global.wx=before})
+  const text=require('../app/phonics/textbook')
+  const data={book:'demo',units:[],rules:{other:'特殊拼读'},sounds:{ai:{ipa:'aɪ'},m:{ipa:'m'}},
+    items:[{word:"i'm",surface:"I'm",zh:'我是',audio:'/deci/v1/course-preview/media/demo',parts:[
+      {letter:'i',phones:['ai'],rule:'other'},{letter:"'m",phones:['m'],rule:'other'}]}]}
+  const book=text.makeBook(data,'demo')
+  assert.equal(book.items[0].word,"I'm")
+  assert.deepEqual(text.question(book,0,'spell').pieces,['I',"'m"])
+  data.items=[{...data.items[0],word:'wi-fi',surface:'Wi-Fi',parts:[
+    {letter:'wi-',phones:['ai'],rule:'other',positions:[0,1,2]},
+    {letter:'fi',phones:['ai'],rule:'other',positions:[3,4]}]}]
+  assert.deepEqual(text.makeBook(data,'demo').items[0].parts.map(p=>p.letter),['Wi-','Fi'])
+})
+
 test('小得等首页和图片就绪后只自动问好一次，连点不叠加，离开时停止',t=>{
   t.mock.timers.enable({apis:['setTimeout']})
-  const page=load(t,'pages/home/home')
+  const page=load(t,'pages/home/classic')
   page.mascotLoaded()
   assert.equal(page.data.mascotAction,'')
   page.syncLobby()
@@ -43,7 +70,7 @@ test('小得等首页和图片就绪后只自动问好一次，连点不叠加�
 
 for(const [mode,title] of [['full','图片晚到时补播'],['quiet','减少动效时仅点击回应'],['editing','编辑布局时不打扰']]){
   test('小得问好在'+title,t=>{
-    const page=load(t,'pages/home/home')
+    const page=load(t,'pages/home/classic')
     page.setData({motion:mode==='quiet'?'quiet':'full',layoutEditing:mode==='editing'})
     page.syncLobby()
     assert.equal(page.data.mascotAction,'')
@@ -62,7 +89,7 @@ for(const [mode,title] of [['full','图片晚到时补播'],['quiet','减少动�
 test('互动可打断闲时动作，打盹和追蝴蝶等反应按次切换，始终保留学习进度',t=>{
   t.mock.timers.enable({apis:['setTimeout']})
   t.mock.method(Math,'random',()=>0)
-  const page=load(t,'pages/home/home')
+  const page=load(t,'pages/home/classic')
   const progress={total:8,done:5,left:3}
   page.setData({courseProgress:progress})
   page.syncLobby()
@@ -89,6 +116,120 @@ test('互动可打断闲时动作，打盹和追蝴蝶等反应按次切换，�
   assert.deepEqual(page.data.courseProgress,progress)
 })
 
+function nightHome(t,hour,minute=0,second=0){
+  const now=new Date(2026,11,18,hour,minute,second).getTime()
+  t.mock.timers.enable({apis:['Date','setTimeout'],now})
+  const page=load(t,'pages/home/classic'),storage=new Map()
+  wx.getStorageSync=k=>storage.get(k)
+  wx.setStorageSync=(k,v)=>storage.set(k,v)
+  page.appearanceVisible=true
+  page.setData({loading:false})
+  return page
+}
+
+test('首页在本地 21 点问好，取消后跨午夜和重新进入均不重弹，下一晚重新提示',t=>{
+  const page=nightHome(t,20,59,59)
+  page.syncLobby()
+  t.mock.timers.tick(999)
+  assert.equal(page.data.nightGreeting,'')
+  t.mock.timers.tick(1)
+  assert.match(page.data.nightGreeting,/夜深/)
+  assert.equal(page.data.nightPrompt,false)
+  t.mock.timers.tick(2200)
+  assert.equal(page.data.nightPrompt,true)
+  assert.equal(page.data.night,false)
+  page.studentBack()
+  assert.equal(page.data.nightPrompt,false)
+  assert.equal(page.data.light,'day')
+  page.onHide()
+  assert.equal(page.nightTimer,null)
+  t.mock.timers.tick(4*3600000)
+  page.lastNight=undefined
+  page.appearanceVisible=true
+  page.syncLobby()
+  t.mock.timers.tick(3000)
+  assert.equal(page.data.nightPrompt,false)
+  t.mock.timers.tick(20*3600000)
+  t.mock.timers.tick(2200)
+  assert.equal(page.data.nightPrompt,true)
+})
+
+test('夜晚问候避开其他弹层、退出首页时停止，夜晚模式只问好，清晨不弹窗',t=>{
+  const page=nightHome(t,5,59,40)
+  page.setData({authOpen:true})
+  page.syncLobby()
+  t.mock.timers.tick(3000)
+  assert.equal(page.data.nightGreeting,'')
+  page.closeAuth()
+  t.mock.timers.tick(2000)
+  assert(page.data.nightGreeting)
+  page.onHide()
+  t.mock.timers.tick(3000)
+  assert.equal(page.data.nightPrompt,false)
+  page.appearanceVisible=true
+  page.setData({night:true,light:'night'})
+  page.syncLobby()
+  assert(page.data.nightGreeting)
+  t.mock.timers.tick(2200)
+  assert.equal(page.data.nightGreeting,'')
+  assert.equal(page.data.nightPrompt,false)
+  t.mock.timers.tick(10000)
+  page.setData({night:false,light:'day'})
+  page.syncLobby()
+  t.mock.timers.tick(3000)
+  assert.equal(page.data.nightGreeting,'')
+  assert.equal(page.data.nightPrompt,false)
+})
+
+test('游客可在首页开启夜晚模式、从设置切回白天，保留原有动效且不发账号请求',async t=>{
+  const page=nightHome(t,21)
+  const put=t.mock.method(api,'put',async()=>{throw Error('unexpected request')})
+  page.setData({motion:'quiet',freeLayout:true})
+  page.syncLobby()
+  t.mock.timers.tick(2200)
+  await page.enableNight()
+  assert.equal(page.data.nightPrompt,false)
+  assert.equal(page.data.night,true)
+  assert.equal(wx.getStorageSync('deci.ui.appearance').motion,'quiet')
+  const local=wx,settings=load(t,'pages/settings/settings')
+  global.wx=local
+  settings.onLoad({})
+  settings.setData({me:null})
+  assert.equal(settings.data.night,true)
+  await settings.look({currentTarget:{dataset:{field:'light',value:'day'}}})
+  assert.equal(wx.getStorageSync('deci.ui.appearance').light,'day')
+  assert.equal(put.mock.callCount(),0)
+})
+
+test('夜晚模式切换沿用账号设置，保存失败可重试，连续点击只提交一次',async t=>{
+  const page=nightHome(t,23)
+  const saves=[],before=global.getApp
+  global.getApp=()=>({globalData:{}})
+  t.after(()=>{global.getApp=before})
+  t.mock.method(api,'get',async url=>url==='/me'?{learner_id:8,preferences:{light:'day',motion:'quiet'}}:{})
+  t.mock.method(books,'current',async()=>null)
+  t.mock.method(api,'put',(url,prefs)=>new Promise((resolve,reject)=>saves.push({url,prefs,resolve,reject})))
+  await page.onShow()
+  t.mock.timers.tick(2200)
+  const first=page.enableNight()
+  await page.enableNight()
+  page.dismissNightPrompt()
+  assert.equal(saves.length,1)
+  assert.equal(saves[0].url,'/me/preferences')
+  assert.deepEqual(saves[0].prefs,{theme:page.data.themeId,light:'night',motion:'quiet'})
+  saves[0].reject(Error('offline'))
+  await first
+  assert.equal(page.data.nightPrompt,true)
+  assert.equal(page.data.nightError,true)
+  assert.equal(page.data.night,false)
+  const retry=page.enableNight()
+  saves[1].resolve(saves[1].prefs)
+  await retry
+  assert.equal(page.data.night,true)
+  assert.equal(page.data.nightPrompt,false)
+  assert.equal(wx.getStorageSync('deci.ui.appearance').light,'night')
+})
+
 test('教材同步失败时首页保留本账号进度，重试恢复且不串到其他账号',async t=>{
   const before=global.getApp
   global.getApp=()=>({globalData:{}})
@@ -105,7 +246,7 @@ test('教材同步失败时首页保留本账号进度，重试恢复且不串�
     if(!online)throw Error('network failure')
     return course
   })
-  const page=load(t,'pages/home/home')
+  const page=load(t,'pages/home/classic')
   wx.setStorageSync=()=>{}
   await page.onShow()
   assert.equal(page.data.courseProgress.percent,50)
@@ -170,7 +311,7 @@ test('本机按账号记住常用版本，首页恢复家长版，不把推荐�
   assert.equal(versions.preference(9),'parent')
   assert.equal(versions.preference(10),'child')
   url=''
-  const home=load(t,'pages/home/home')
+  const home=load(t,'pages/home/classic')
   Object.assign(wx,stubs)
   await home.onShow()
   assert.equal(url,versions.url('parent'))
@@ -401,10 +542,14 @@ test('两种旧入口都显示同一局，带次数耗尽状态仍可续玩',asy
 test('统一入口搜索全部游戏，明确区分可过关题和跨单元巩固题',t=>{
   const p=load(t,'pages/course-games/course-games',{track:'lesson'})
   const mission={ready:true,groups:[{games:[{id:'match',remaining:2,advances:true}]},
-    {label:'听力',games:[{id:'courier',remaining:4,book_practice:true,advances:false}]}]}
+    {label:'听力',games:[{id:'courier',remaining:4,book_practice:true,advances:false},
+      {id:'fireworks',remaining:3,unit_practice:true,advances:false}]}]}
   p.setData(p.withFilters(mission,{}))
   assert.equal(p.data.results.length,29)
   assert.equal(p.data.results.find(g=>g.id==='courier').label,'全册巩固')
+  const practice=p.data.results.find(g=>g.id==='fireworks')
+  assert.equal(practice.label,'本单元巩固')
+  assert.equal(practice.advances,false)
   p.search({detail:{value:'消消乐'}})
   assert.equal(p.data.results.length,1)
   assert.equal(p.data.results[0].id,'match')
@@ -473,7 +618,7 @@ test('复习先恢复未完一组，换教材后清除旧课次，空清单不�
 })
 
 test('学习优先首页按当前账号和教材汇总拼读词，忽略旧请求和重复单词',async t=>{
-  const page=load(t,'pages/home/home')
+  const page=load(t,'pages/home/classic')
   const key=require('../app/lib/phonics-progress-key')
   const saved=new Map([[key(8,'first'),['cat','bat']],[key(9,'second'),['cake']],[key(null,'second'),['me','you']]])
   wx.getStorageSync=k=>saved.get(k)
@@ -504,7 +649,7 @@ test('学习优先首页按当前账号和教材汇总拼读词，忽略旧请�
 })
 
 test('首页常用入口和更多弹层保留原有去向，返回关闭弹层，长按编辑可恢复默认',t=>{
-  const page=load(t,'pages/home/home')
+  const page=load(t,'pages/home/classic')
   assert.equal(page.data.quickActions[0].title,'快查单词')
   assert.equal(page.data.lobbyEntries.find(e=>e.id==='dictionary').title,'快查单词')
   assert.deepEqual(page.data.quickActions.map(x=>x.id),['dictionary','daily','garden'])
@@ -543,7 +688,7 @@ test('首页常用入口和更多弹层保留原有去向，返回关闭弹层�
 })
 
 test('首页跨屏和自由排列保留相同入口，只有点击更多才展示四项次级功能',t=>{
-  const page=load(t,'pages/home/home')
+  const page=load(t,'pages/home/classic')
   const hidden=['checkin','gift','share','records']
   const visible=['dictionary','daily','garden','more','phonics','review','shop','tools','profile'].sort()
   page.setData({lottery:{can_draw:true},checkIn:{state:'ready'}})

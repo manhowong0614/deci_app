@@ -26,13 +26,21 @@ test('晴空草地素材在 JS 与 WXS 中指向同一 OSS 对象，小程序目
   }
 })
 
-test('所有主包、分包页面接入统一主题，夜间与已购皮肤不套用白天配色',()=>{
+test('新版学习页使用共享日夜主题，其他页面保留已购皮肤，夜间与已购皮肤不套用白天配色',()=>{
   const theme=activeTheme({})
   assert.deepEqual(['sky','key','warm','ink'].map(k=>theme.day[k]),['#c0e3f5','#a9cd65','#fcf5d2','#25452e'])
   assert.notEqual(theme.day.ink,theme.night.ink)
   assert.notEqual(activeTheme({shopTheme:'dawn'}).day.key,theme.day.key)
   for(const route of routes){
     const w=fs.readFileSync(path.join(dir,route+'.wxml'),'utf8')
+    if(['pages/home/home','pages/library/library','core/me','core/flow'].includes(route)){
+      assert.match(w,/include src=".*layout.wxml"/,route)
+      assert.match(fs.readFileSync(path.join(dir,route+'.wxss'),'utf8'),/theme.wxss/,route)
+      const theme=fs.readFileSync(path.join(dir,'core/theme.wxss'),'utf8')
+      assert.match(theme,/dc-day\{.*--base:#FAF8F2/)
+      assert.match(theme,/dc-night\{.*--base:#151719/)
+      continue
+    }
     assert.match(w,/!(deciNight|night)&&!shopTheme\?'sky-day'/,route)
     assert.match(w,/is="forest-scene"|\/assets\/sky\/meadow\.png/,route)
   }
@@ -56,7 +64,7 @@ test('结算只显示本次可计算的时长，不为恢复会话或异常时�
 })
 
 test('教材卡先展示教材和进度再提供闯关，保留切换、闯关和布局编辑操作',()=>{
-  const w=fs.readFileSync(path.join(dir,'pages/home/home.wxml'),'utf8')
+  const w=fs.readFileSync(path.join(dir,'pages/home/classic.wxml'),'utf8')
   const order=['bindtap="openCoursePicker"','class="lobby-course-progress"','bindtap="continueCourse"'].map(x=>w.indexOf(x))
   assert.ok(order[0]>0&&order[0]<order[1]&&order[1]<order[2])
   assert.match(w,/bindlongpress="beginLayoutEdit"/)
@@ -193,7 +201,7 @@ test('首页和我的均在当前页邀请，分享按钮带邀请码，普通�
   const code='a'.repeat(32)
   const get=t.mock.method(api,'get',async()=>({coins:30,count:1,inviter_reward:30,new_reward:20}))
   const post=t.mock.method(api,'post',async()=>({code}))
-  for(const route of ['pages/home/home','pages/profile/profile']){
+  for(const route of ['pages/home/classic','pages/profile/profile']){
     const page=localPage(t,route)
     page.setData({me:{}})
     if(route.includes('home'))await page.tapLobbyEntry(tap({id:'share'}))
@@ -239,7 +247,7 @@ test('同步蒙层隐藏独立标签栏，成功或失败后恢复，局部加�
   assert.equal(overlay.hidden({loading:true}),true)
   assert.equal(overlay.hidden({refreshing:true}),false)
   assert.equal(overlay.hidden({contentLoading:true}),false)
-  const page=localPage(t,'pages/library/library')
+  const page=localPage(t,'pages/library/classic')
   const hidden=[]
   page.getTabBar=()=>({setOverlayHidden:value=>hidden.push(value)})
   const previous=global.getApp

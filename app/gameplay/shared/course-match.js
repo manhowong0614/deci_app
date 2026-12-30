@@ -16,16 +16,20 @@ const matchMethods={
   toggleMatchSound(){
     const matchSound=!this.data.matchSound
     this.setData({matchSound})
-    if(!matchSound){this.stopMatchSound();score.close(this)}
+    if(!matchSound){score.stopVoice(this);this.stopMatchSound();score.close(this)}
     else{
       this.effectsEnabled=true
       this.musicFailed=false
       score.start(this)
     }
   },
-  playMatchSound(effect){
-    if(!this.data.matchSound||this.effectsEnabled===false||this.matchHidden||this.data.playing||
+  playMatchSound(effect,recording){
+    if(!this.data.matchSound||this.effectsEnabled===false||this.closed||this.matchHidden||this.data.playing||
       this.data.recording||this.data.starting||!wx.createInnerAudioContext)return
+    if(recording&&score.speak(this,recording,failed=>{
+      if(failed||effect!=='correct')this.playMatchSound(effect)
+    },{queue:this.data.matchMission}))return
+    if(this.answerVoice)return
     this.stopMatchSound()
     try{
       const audio=wx.createInnerAudioContext()
@@ -58,6 +62,7 @@ const matchMethods={
   },
   hideMatchControls(){
     this.matchHidden=true
+    score.stopVoice(this)
     score.leave(this)
     clearTimeout(this.matchGroupTimer)
     this.stopMatchSound()

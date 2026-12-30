@@ -52,20 +52,20 @@ async function loadBook(page,refresh){
     if(!id)return basic(page)
     page.query.book=id
     // Read public content in parallel, but resolve the learner before restoring their range.
-    const reuse=refresh&&page.book?.id===id&&page.scope
     const [data]=await Promise.all([
-      reuse?null:api.coursePreview('GET','/phonics?book='+encodeURIComponent(id)),
+      api.coursePreview('GET','/phonics?book='+encodeURIComponent(id)),
       api.learner()==='pending'?api.get('/me').catch(()=>null):null
     ])
     if(!active())return
-    if(reuse)return choose(page,reuse.unitIndex,reuse.ruleIndex)
     page.book=textbook.makeBook(data,id)
     choose(page,...study.filters(page.book))
-  }catch{
+  }catch(error){
     if(!active())return
     page.book=null
     page.scope=null
-    page.setData({waitingBook:false,fromBook:false,bookTitle:'',bookError:'暂时无法读取教材拼读，请检查网络或重试。'})
+    const unavailable=error?.status===404||error?.code==='NOT_FOUND'
+    page.setData({waitingBook:false,fromBook:false,bookTitle:'',bookError:unavailable?
+      '这册教材的拼读尚未开放，可以先练基础发音或切换教材。':'暂时无法读取教材拼读，请检查网络或重试。'})
   }
 }
 register('home',{

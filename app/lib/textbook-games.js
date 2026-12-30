@@ -23,7 +23,7 @@ const activities = {
   'sound-spell': [names['sound-spell'],'打字台','先听，再完整默写单词。'],
   'listen-order': [names['listen-order'],'小火车轨道','先听整句，再按录音顺序排列词块。'],
   'word-rebuild': [names['word-rebuild'],'重建工坊','把常见字母组合和单字母拼回单词。'],
-  'phrase-edit': [names['phrase-edit'],'搭配站','从常用介词里选一个，把教材词组接起来。'],
+  'phrase-edit': [names['phrase-edit'],'搭配站','看中文提示，选出教材搭配里缺少的词。'],
   'question-order': [names['question-order'],'问句小桥','根据中文，把教材词库里的完整问句排好。'],
   'sentence-translate': [names['sentence-translate'],'摆渡码头','读完英文，选能完整表达句意的中文。'],
   'double-context': [names['double-context'],'故事门','读两个例句，写出它们共同缺少的词。'],

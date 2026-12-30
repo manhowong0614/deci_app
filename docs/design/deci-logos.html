@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>得词 · 标志选稿</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f7f3;color:#183638;font:15px/1.5 "PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(1060px,92vw);margin:5vh auto}
+header,.sizes,.actions,.labels{display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1,h2,p{margin:0}
+header{padding-bottom:20px;border-bottom:1px solid #19333722}
+h1{font-size:22px;letter-spacing:.06em}small{letter-spacing:.15em;font:12px system-ui}
+section{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5vw;margin:32px 0}
+article{background:#eeeae1;min-height:330px;border-radius:26px;display:grid;place-content:center;text-align:center;gap:18px;transition:background-color .2s,color .2s}
+article.dark{background:#15242f;color:#f6f1e6}
+article i{width:144px;box-shadow:0 10px 22px #0001}
+article strong{font-size:20px;letter-spacing:.08em}
+h2{font-size:28px}
+p{margin:10px 0 22px;opacity:.8}
+.sizes{justify-content:flex-start;align-items:baseline;gap:36px}
+figure{margin:0;text-align:center}
+figcaption{font:12px system-ui;margin-top:9px;opacity:.65}
+i{display:block;aspect-ratio:1;width:100%;background-image:var(--art);background-position:var(--pos);background-size:300% 200%;border-radius:23%;box-shadow:0 0 0 1px #15242f0a}
+.round i{border-radius:50%}
+button{cursor:pointer;color:inherit;font:inherit;background:none;padding:0;border:0}
+.actions{justify-content:flex-start;margin-top:24px}
+.actions button{padding:7px 15px;border:1px solid #15353944;border-radius:24px;font-size:13px}
+button[aria-pressed=true]{background:#183638;color:#fff}
+#options{display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
+#options button{padding:10px 14%;border-radius:16px;font-size:13px;white-space:nowrap}
+#options i{margin-bottom:10px}
+#options button:hover{outline:1px solid #18363888}
+@media(max-width:700px){
+ main{margin:20px auto}
+ section{grid-template-columns:1fr;gap:16px;margin:16px 0}
+ article{min-height:195px;gap:8px}article i{width:108px}
+ h2{font-size:21px}p{font-size:13px;margin:6px 0 12px}
+ .actions{margin:10px 0}#options{grid-template-columns:repeat(3,1fr);gap:5px}
+ #options button{padding:10px 11%;font-size:12px}
+}
+</style>
+<main>
+<header><h1>得词 · 标志选稿</h1><small>02 &nbsp; / &nbsp; 12 CONCEPTS</small></header>
+<section>
+<article><i></i><strong>得词</strong></article>
+<div>
+<div aria-live="polite"><h2></h2><p></p></div>
+<div class="sizes">
+<figure><i style="width:24px"></i><figcaption>24 px</figcaption></figure>
+<figure><i style="width:40px"></i><figcaption>40 px</figcaption></figure>
+<figure><i style="width:64px"></i><figcaption>64 px</figcaption></figure>
+</div>
+<div class="actions"><button id="round" aria-pressed="false">圆形头像</button><button id="dark" aria-pressed="false">深色背景</button></div>
+</div>
+</section>
+<div id="options" aria-label="选择标志"></div>
+</main>
+<script>
+const urls=["https://hdjustice2026.oss-cn-shenzhen.aliyuncs.com/deci/images/f30ac28a87695faecc7f30ed697e0070ddf1c6275aabc5057afb0082a2ed408c.png","https://hdjustice2026.oss-cn-shenzhen.aliyuncs.com/deci/images/0784533148e9a0bb2fe2a4a997a5a69ffd658f7b51ccd2eea37c7946e18f3b35.png"]
+const ideas=[
+ ['一点得','把「得」的末笔变成一枚朱点。每天记住一点，日子久了就有所得。'],
+ ['掌中日','手掌托起一轮朝阳，呼应「日有所得」。'],
+ ['笑脸词','把笑脸藏在「词」里，让人看见笑容，也记住品牌。'],
+ ['向前','两道上扬的笔画像脚步，也像通向日出的路。'],
+ ['得字印','用一枚小印记下今天的收获。朱点可延伸到学习完成的提示。'],
+ ['醒狮','用云朵般的鬃毛和额间一点朱红，画一只守在书桌边的小狮子。'],
+ ['小鲸','把刚记住的词想成一颗被小鲸轻轻吹起的气泡。'],
+ ['抱月猫','小猫在尾巴围成的月亮里睡着了，怀里还抱着今天学的词。'],
+ ['衔词鹊','喜鹊每天衔来一颗橙色的词粒。长尾和鸟喙让侧影一眼可认。'],
+ ['探头','小伙伴从屏幕边缘探头，顶着一颗橙子等你。'],
+ ['笔尖兔','兔耳向后舒展，耳尖藏着钢笔的笔尖。橙色尾巴像写完一句话的句号。'],
+ ['拾词象','用象鼻轻轻接住一个词。圆润的轮廓适合小尺寸图标。']
+]
+const get=s=>document.querySelector(s)
+function mark(el,n){
+ el.style.setProperty('--art','url("'+urls[Math.floor(n/6)]+'")')
+ el.style.setProperty('--pos',(n%3*50)+'% '+(Math.floor(n/3)%2*100)+'%')
+}
+function select(n){
+ mark(get('section'),n)
+ get('h2').textContent=code(n)+' · '+ideas[n][0]
+ get('p').textContent=ideas[n][1]
+ Array.from(get('#options').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',i===n))
+}
+const code=n=>(n<6?'A':'B')+(n%6+1)
+ideas.forEach(([name],n)=>{
+ const btn=document.createElement('button')
+ btn.append(document.createElement('i'),code(n)+' '+name)
+ mark(btn,n)
+ btn.onclick=()=>select(n)
+ get('#options').append(btn)
+})
+for(const name of ['round','dark'])get('#'+name).onclick=e=>{
+ e.currentTarget.setAttribute('aria-pressed',get(name==='round'?'section':'article').classList.toggle(name))
+}
+select(10)
+</script>
+</html>

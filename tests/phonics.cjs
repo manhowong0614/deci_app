@@ -7,6 +7,11 @@ const focus=require('../app/lib/audio-focus')
 const {letters,courses,entries,question}=require('../app/phonics/catalog')
 const progress=require('../app/phonics/progress')
 const tap=dataset=>({currentTarget:{dataset}})
+test('重读和非重读的卷舌元音分别使用对应录音',()=>{
+  const clip=name=>fs.readFileSync(path.join(__dirname,'../app/phonics/audio/ph-'+name+'.mp3'))
+  assert.notDeepEqual(clip('ar'),clip('er'))
+  assert.notDeepEqual(clip('schwa'),clip('uh'))
+})
 function selectFilter(page,kind,index){
   page.toggleFilter(tap({kind}))
   page.pickFilter(tap({kind,index}))
@@ -572,6 +577,19 @@ test('教材拼词按拼写顺序处理分离元音和连续字母组合，x 合
   blend.part(tap({index:2}))
   assert.equal(sounds.at(-1).src,'/phonics/audio/ph-k.mp3')
   assert.equal(blend.track.queue[0].key,'ph-s')
+})
+
+test('本机联调只在开发版模拟器生效，真机、体验版和正式版使用公网地址',t=>{
+  device(t)
+  wx.getExtConfigSync=()=>({})
+  for(const envVersion of ['develop','trial','release']){
+    wx.getAccountInfoSync=()=>({miniProgram:{envVersion}})
+    for(const platform of ['devtools','ios','android']){
+      wx.getDeviceInfo=()=>({platform})
+      const local=envVersion==='develop'&&platform==='devtools'
+      assert.equal(api.base(),local?'http://127.0.0.1:9004/deci/v1':'https://wenhao.ciyouji.cn/deci/v1')
+    }
+  }
 })
 
 test('开发者工具和真机默认走同一 HTTPS 服务，拼读数据与音频同源，404 不跨环境回退',async t=>{

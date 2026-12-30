@@ -1,10 +1,11 @@
-const {resource} = require('./api')
+const voice = require('./answer-voice')
 const focus = require('./audio-focus')
 
 const chime = '/assets/match.wav'
 const retry = '/assets/retry.wav'
 
 function stop(page) {
+  voice.stop(page)
   const sound = page.matchSound
   if (sound) {
     page.matchSound = null
@@ -12,13 +13,18 @@ function stop(page) {
   }
 }
 
+function speak(page, recording, queue=false) {
+  if (!page.answerVoice) page.stopAudio()
+  return voice.play(page, recording, failed => {
+    if (failed) soundFor(page, true)
+  }, {queue})
+}
+
 // A failed recording should never block the server-confirmed move.
-function soundFor(page, correct, recording) {
+function soundFor(page, correct) {
   page.stopAudio()
   let sound
   try {
-    const hasVoice = correct && recording
-    const src = hasVoice ? resource(recording) : correct ? chime : retry
     sound = wx.createInnerAudioContext()
     focus.acquire(page)
     page.matchSound = sound
@@ -28,9 +34,8 @@ function soundFor(page, correct, recording) {
     sound.onError(() => {
       if (page.matchSound !== sound) return
       page.stopAudio()
-      if (hasVoice) soundFor(page, true, null)
     })
-    sound.src = src
+    sound.src = correct ? chime : retry
     sound.play()
   } catch (error) {
     page.stopAudio()
@@ -41,9 +46,10 @@ function soundFor(page, correct, recording) {
 async function show(page, correct, ids, recording, enabled = true) {
   const quiet = page.data.motion === 'quiet'
   page.setData({matchIds: ids, matchEffect: correct ? 'match-win' : 'match-miss'})
-  if (enabled) soundFor(page, correct, recording)
-  else page.stopAudio()
+  if (!enabled) page.stopAudio()
+  else if (correct && recording) speak(page, recording, true)
+  else if (!page.answerVoice) soundFor(page, correct)
   await new Promise(resolve => setTimeout(resolve, quiet ? 170 : 340))
 }
 
-module.exports = {show, stop}
+module.exports = {show, stop, speak}

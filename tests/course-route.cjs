@@ -7,6 +7,58 @@ const api=require('../app/lib/api')
 const books=require('../app/lib/course-books')
 const {methods,presentResult}=require('../app/gameplay/shared/course-result')
 
+test('未发布时游客和学生可看全目录，待审不能选为闯关教材，自学只打开词卡',async t=>{
+  const before={wx:global.wx,Page:global.Page}
+  const editions=['人教版','冀教版','北师大版','外研社版','沪外教版','沪教版','译林版','重庆大学版']
+  const items=editions.flatMap((edition,n)=>Array.from({length:7},(_,i)=>({
+    id:'volume-'+n+'-'+i,stage:'高中',edition,volume:'第'+(i+1)+'册',self_study:true,catalog_only:true
+  })))
+  let def,destination,guest=true
+  global.wx={getStorageSync:()=>null,navigateTo:({url})=>{destination=url}}
+  global.Page=value=>{def=value}
+  const file=require.resolve('../app/pages/course-route/course-route')
+  delete require.cache[file]
+  require(file)
+  t.after(()=>{delete require.cache[file];Object.assign(global,before);books.rememberGuest(null)})
+  t.mock.method(api,'get',async path=>{
+    assert.equal(path,'/course-route-books')
+    if(guest)throw Object.assign(new Error(),{code:'LOGIN_REQUIRED'})
+    return {items,selected:null}
+  })
+  t.mock.method(api,'coursePreview',async()=>({books:items,course:null}))
+  const post=t.mock.method(api,'post',()=>assert.fail('不得写入闯关教材'))
+  const event=id=>({currentTarget:{dataset:{id}}})
+  for(const loggedIn of [false,true]){
+    guest=!loggedIn
+    const p={...def,route:'pages/course-route/course-route',data:structuredClone(def.data),
+      setData(patch,cb){Object.assign(this.data,patch);cb?.()}}
+    p.onLoad({view:'map',picker:guest?'1':''})
+    await p.onShow()
+    assert.equal(p.data.pageError,'')
+    assert.equal(p.data.guestMap,guest)
+    assert.equal(p.data.course,null)
+    assert.ok(p.data.bookMenu&&p.directPicker)
+    assert.deepEqual(p.data.groupOptions.map(x=>x.name),editions)
+    p.group(event('沪教版'))
+    assert.equal(p.data.volumeCards.length,7)
+    assert.ok(p.data.volumeCards.every(c=>c.statusText==='待审核'&&!c.selfStudy&&!c.cover))
+    const id=p.data.volumeCards[0].id
+    await p.selectBook(event(id))
+    assert.equal(destination,undefined)
+    items.find(b=>b.id===id).catalog_only=false
+    await p.onShow()
+    assert.equal(p.data.group,'沪教版')
+    assert.equal(p.data.volumeCards[0].selfStudy,true)
+    await p.selectBook(event(id))
+    assert.equal(destination,books.contentPage({book:id}))
+    assert.equal(books.guestSelection(),null)
+    assert.equal(post.mock.callCount(),0)
+    items.find(b=>b.id===id).catalog_only=true
+    destination=undefined
+  }
+  assert.deepEqual((await books.shelf({catalogue:1})).items,[])
+})
+
 test('地图和游戏列表返回前台时跟随最新教材，切换后清理旧关卡，取消选书保留节点',async t=>{
   const before={wx:global.wx,Page:global.Page}
   const items=[

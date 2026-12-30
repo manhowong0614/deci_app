@@ -54,7 +54,7 @@ register({
     }
     if(id==='invite'){this.inviteFriends();return}
     if(id==='rank'){wx.navigateTo({url:'/pages/rank/rank'});return}
-    if(id==='station'){wx.switchTab({url:'/pages/station/station'});return}
+    if(id==='station'){wx.navigateTo({url:'/pages/station/station'});return}
     if(id==='wallet'){this.shop();return}
     const pages={spaced:'/pages/spaced-review/spaced-review',lottery:'/pages/lottery/lottery',friends:'/pages/desk-pk/desk-pk',notebook:'/pages/notebook/notebook',garden:'/pages/garden/garden'}
     if(pages[id])wx.navigateTo({url:pages[id]})

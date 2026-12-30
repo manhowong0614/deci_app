@@ -72,6 +72,7 @@ function mount(detail=false){
   },
   ledger(){studentNav.open(this,'/pages/shop/shop?view=ledger')},
   learn(){studentNav.open(this,require('./course-books').gamesPage)},
+  farm(){studentNav.open(this,'/pages/garden/garden')},
   report(){
    const previous=typeof getCurrentPages==='function'&&getCurrentPages().slice(-2,-1)[0]
    if(previous?.route==='pages/account/account'&&previous.data.view==='member')return studentNav.leave(this)
@@ -93,12 +94,15 @@ function mount(detail=false){
    if(blocked){require('./learning-dialog').show({title:i.title,content:blocked,showCancel:false});return}
    const quantity=i.quantity>1?'，共 '+i.quantity+' 件':''
    if(!await confirm('兑换'+i.title+'？','本次花费 '+i.price+' 金币'+quantity+'。兑换后剩余 '+i.after+' 金币。','确认兑换')||this.disposed)return
+   const latest=this.data.items.find(item=>item.id===i.id)
+   if(this.data.refreshing||!latest||latest.price!==i.price||latest.quantity!==i.quantity||
+     latest.purchase_blocked_reason||latest.after!==i.after||latest.count!==i.count)return
    this.setData({busy:true})
    try{
     const receipt=await api.post('/shop/goods/'+encodeURIComponent(i.id)+'/buy',{price:i.price,quantity:i.quantity})
     if(!this.disposed){await this.reload();wx.showToast({title:receipt.debit?'兑换成功':'已拥有此装扮',icon:'none'})}
    }catch(error){
-    if(['OFFER_CHANGED','OFFER_UNAVAILABLE'].includes(error.code)&&!this.disposed){await this.reload();throw error}
+    if(['OFFER_CHANGED','OFFER_UNAVAILABLE','GAME_NOT_OPEN','INSUFFICIENT_COINS'].includes(error.code)&&!this.disposed){await this.reload();throw error}
     if(i.id!=='recall'||error.code!=='NO_PRACTICE_WORDS')throw error
     if(!this.disposed){
      await this.reload()
@@ -108,7 +112,7 @@ function mount(detail=false){
   },
   async useGood(){
    const i=this.data.selected
-   if(!i?.usable||i.equipped||i.id==='recall'&&this.data.card&&!this.data.revealed)return
+   if(this.data.busy||this.data.refreshing||!i?.usable||i.equipped||i.id==='recall'&&this.data.card&&!this.data.revealed)return
    if(i.in_game){
     const route=i.in_game==='match'?'/gameplay/word-match/word-match?mode=textbook':entry(i.in_game)
     if(this.data.fromMatch){studentNav.leave(this,route);return}

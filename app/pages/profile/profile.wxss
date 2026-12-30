@@ -51,7 +51,7 @@
 .profile-person .profile-portrait::after{border:0}
 .profile-page .profile-person .profile-settings{align-self:center;position:relative}
 .profile-mail image{width:27px;height:27px}
-.profile-mail .profile-unread{position:absolute;right:-4px;top:-5px;background:#c84c32;color:white;font:700 12px/18px Arial;padding:0 5px}
+.profile-mail .profile-unread{position:absolute;right:-4px;top:-5px;background:#c84c32;color:white;font:700 12px/18px var(--font-ui);padding:0 5px}
 .profile-level-track{height:5px;width:100%;max-width:156px;margin-top:5px;overflow:hidden;border-radius:6px;background:var(--paper)}
 .profile-level-track>view{height:100%;background:var(--base);border-radius:inherit}
 .profile-identity .profile-goal{margin-top:13px;padding-top:12px;border-top:1px dashed var(--line)}
